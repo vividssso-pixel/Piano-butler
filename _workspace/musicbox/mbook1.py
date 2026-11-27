@@ -101,8 +101,20 @@ susanna = new('mb11.json', 'Oh! Susanna', 'Stephen Foster, 1848',
     'Count 1 2 3 out loud, then play C D on <i>four-and</i>. In two bars the chord changes on beat 3.',
     from2(2, None), 'Block chord', {'c': 5, 'd': 4, 'f': 2, 'g': 1}, 'C chord: C and G (5, 1). G chord: D and G (4, 1). F chord: C and F (5, 2).',
     'Thumb on middle C. Reach finger 5 to A, as in All My Little Ducklings.', rfing=RF, rmap={'c': 1, 'd': 2, 'e': 3, 'f': 4, 'g': 5, 'a': 5})
-ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, ode, old(14), old(15), hbsong(True)]
-UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 20: 'Unit 3 · The left hand joins the tune', 22: 'The last song: the same tune, a bigger left hand'}
+# ---- Morning (her 28 Nov 10:32: 'make it from what you find online; I will correct it'). NOT checked against a score file:
+# the letters are the theme as given by carvedculture.com (sol mi re do re mi ... in C), the rhythm (long-short, 6/8) and the
+# bar lines are written from the well-known theme. The original holds its bass on the keynote, so the left hand stays on C+G.
+# The last bar (a long C) is this book's ending, not Grieg's: the theme goes on into a new key.
+mb = lambda r, f: B(r, 'C+G', f, 'C+G - - - - -')
+morning = new('mb11.json', 'Morning', 'Edvard Grieg, 1875',
+    'The sun coming up over the sea, from Grieg’s music for the play Peer Gynt. The left hand holds one chord all the way, like the still morning.',
+    'Six small boxes a bar, counted in two big beats: <b>1</b> 2 3 <b>4</b> 5 6. Most notes go long, short: a note on 1 lasts two boxes, the next comes on 3.',
+    [[mb('G - E D - C', '4 - 3 2 - 1'), mb('D - E G - E', '2 - 3 4 - 3')], [mb('D - C D - E', '2 - 1 2 - 3'), mb('D - E G - E', '2 - 3 4 - 3')], [mb('G - A E - A', '4 - 5 3 - 5'), mb('G - E D - C', '4 - 3 2 - 1'), mb('C - - - - -', '1')]],
+    'Block chord', {'c': 5, 'g': 1}, 'C and G together, fingers 5 and 1. Press them on beat 1 of every bar and hold.',
+    'Thumb on middle C. Leave F out: C D E G A, fingers 1 2 3 4 5.', rfing={'C': 1, 'D': 2, 'E': 3, 'G': 4, 'A': 5}, rmap={'c': 1, 'd': 2, 'e': 3, 'g': 4, 'a': 5}, beats=6)
+morning['gig']['unchecked'] = 'Letters from carvedculture.com; rhythm and bars written by ear; last bar added. Waiting for Sohyun to correct.'
+ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, morning, ode, old(14), old(15), hbsong(True)]
+UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 21: 'Unit 3 · The left hand joins the tune', 23: 'The last song: the same tune, a bigger left hand'}
 P = 1; n = len(ORDER)
 for i, d in enumerate(ORDER, 1):
     d.update(id=f'me{i}', lesson=i, label='End of Music Box 1' if i == n else f'Song {i}', page0=P)
@@ -112,7 +124,7 @@ rows = ''
 for i, d in enumerate(ORDER, 1):
     if i in UNIT: rows += f'<tr class="u"><td colspan="3">{UNIT[i]}</td></tr>'
     rows += f'<tr><td class="n">{i}</td><td><b>{d["title"]}</b></td><td>{d["gig"].get("today") or ""}</td></tr>'
-p1 = f'''<div class="kick">Start here</div><h1>Music Box 1</h1><p class="byl">Twenty-two songs, from one key to two</p>
+p1 = f'''<div class="kick">Start here</div><h1>Music Box 1</h1><p class="byl">Twenty-three songs, from one key to two</p>
 {ST.LT}<table class="ftb sm"><tr><th style="width:5%"></th><th style="width:60%">Song</th><th style="width:35%">Left-hand pattern</th></tr>{rows}</table>'''
 ST.save('me1.json', 'me0', 'Music Box 1', 'Start here', [p1], 0)
 def said(ns):   # [1,2,3,5,6] -> 'Songs 1 to 3, 5 and 6'
