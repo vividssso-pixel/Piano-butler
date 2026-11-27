@@ -111,3 +111,8 @@ The whole tune is in the right hand (thumb on G); the old shared-hands version i
 ### Book 1 re-paced: two more Block chord songs (27 Nov 21:41)
 All My Little Ducklings (Song 14) and Oh! Susanna (Song 17), the same checked tunes as Music Box 2 Songs 1 and 2, now in letters
 with the two-key left hand. When Book 2 is re-paced, these two leave Book 2. 22 songs, 31 pages.
+
+### Book 1 re-paced: Grieg's Morning (her 28 Nov 10:32: 'make it from what you find online, I will correct it')
+Song 19, Block chord, 6/8, left hand holds C+G throughout (the original holds its bass on the keynote).
+NOT checked against a score file: letters from carvedculture.com, rhythm and bar lines written from the well-known theme,
+last bar (a long C) added as an ending. Marked 'unchecked' in me19.json until she corrects it. 23 songs, 32 pages.
