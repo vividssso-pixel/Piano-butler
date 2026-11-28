@@ -122,3 +122,10 @@ left hand C+G, E+B under the B G# F# E bar. Rhythm and the last long C are still
 Her 28 Nov 12:26 sent a photo of a piano score (musescore, F major, 6/8). Morning now follows it, moved to C: even quavers
 (not long-short), four bars a phrase, semiquavers D-E D-E in bar 2, F chord on beat 4 of bar 3, a quaver rest after the C,
 second ending B G# F# E over E major. The close is the score's own (bar 1, bar 2, a long tonic). Checked; no longer 'unchecked'.
+
+## Decision of 28 Nov 14:03: the letter story is ON HOLD
+No sentence about the letter in any book; already-printed ones were taken out (first-page line and torn-letter picture,
+"Returned:" on the pattern cards, the card's letter sentence). The books say plainly what they are: each first page has one
+line saying what the book teaches. The pattern card stays as a plain revision table. The chord words (ACE, BEG, FAD) stay as a
+word game, without draft marks. The reserved place for the letter's G, C, D shapes in Book 2 is dropped with the story.
+music-box-story-pages-draft.pdf in this folder is out of date (kept, not deleted).

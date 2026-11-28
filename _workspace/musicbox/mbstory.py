@@ -1,3 +1,6 @@
+# 28 Nov 14:03 (her decision): THE LETTER STORY IS ON HOLD. Nothing from it is printed. What this file still does: the plain
+# 'what this book is' line on each first page, the pattern card (a revision table) at each book's end, and the chord words
+# (ACE, BEG, FAD) as a word game. letter() and LINE below are kept unused, in case the story comes back.
 # The story thread in the Music Box (her 27 Nov 14:40). Three touches, all marked DRAFT until she confirms the wording:
 #   1. the first page of each book: one line and a torn piece of the letter (lower staff empty; NOT the letter's real notes)
 #   2. the last page of each book: the pattern card, "Returned: Roots." and so on, as a revision table
@@ -27,15 +30,21 @@ def letter():   # a torn corner of a letter in notes: the upper staff has a few 
         g += f'<ellipse cx="{x}" cy="{y}" rx="4.7" ry="3.4" transform="rotate(-20 {x} {y})" fill="{N}"/><line x1="{x + 4.2}" x2="{x + 4.2}" y1="{y - 1}" y2="{y - 23}" stroke="{N}" stroke-width="1.3"/>'
     return f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="A torn piece of a letter written in notes. The lower staff is empty.">{g}</g></svg>'
 LINE = 'The letter has two hands. The lower one is the King’s, of all things low. This book gives some of it back.'
-LT = f'<div class="lt">{letter()}<p class="{DRF}">{LINE}</p></div>'
+# Her 28 Nov 14:03: the letter story is on hold. No letter line or picture in any book; the first page says only what the book is.
+ABOUT = {1: 'Famous tunes with your right hand, chords with your left. Two left-hand patterns: <b>Roots</b>, one key, and <b>Block chord</b>, keys together.',
+         '1old': 'Famous tunes with your right hand, chords with your left. The left-hand patterns: <b>Roots</b>, <b>Block chord</b> and <b>Zigzag</b>.',
+         2: 'Famous tunes read from notes on the staff, with chords in your left hand: <b>Block chord</b>, <b>Waltz style</b>, <b>Broken chord</b> and <b>Zigzag</b>.',
+         3: 'Longer tunes on the grand staff and from a melody with chord names. You choose the left-hand pattern.'}
+LT = ''   # kept so older callers still work; the about line is put in by about(n)
+about = lambda n: f'<p class="ab">{ABOUT[n]}</p>'
 def box(pat):   # four beat boxes for the card: 'C+E+G - - -'
     return '<span class="pcb">' + ''.join('<span>' + ('<i></i>' if t == '-' else '<br>'.join(reversed(t.split('+')))) + '</span>' for t in pat.split()) + '</span>'
 def card(n, intro, rows):
-    tr = ''.join(f'<tr><td class="rt">Returned: <b>{name}</b>.</td><td>{box(pat)}</td><td>{what}<br><span class="wh">{where}</span></td><td><span class="bx"></span></td></tr>' for name, pat, what, where in rows)
+    tr = ''.join(f'<tr><td class="rt"><b>{name}</b></td><td>{box(pat)}</td><td>{what}<br><span class="wh">{where}</span></td><td><span class="bx"></span></td></tr>' for name, pat, what, where in rows)
     return f'''<div class="kick">End of Music Box {n}</div><h1>Pattern card</h1><p class="byl">The left-hand patterns of this book, on one page</p>
-<div class="mb-intro"><p class="{DRF}" style="font-size:17px">{intro}</p></div><div class="sp"></div><table class="pct">{tr}</table>
+<div class="mb-intro"><p style="font-size:17px">{intro}</p></div><div class="sp"></div><table class="pct">{tr}</table>
 <div class="sp"></div><p class="fp" style="font-size:14px">The boxes show each pattern on a C chord, four slow beats. A line means keep holding. Letters stacked in one box are played together.</p>'''
-INTRO = 'Each pattern you learn gives back one piece of the letter’s lower hand. Play each one again, slowly, and tick it when it still feels easy.'
+INTRO = 'Every left-hand pattern in this book, on one page. Play each one again, slowly, and tick it when it still feels easy.'
 def save(base, id_, title, label, pages, page0):
     d = copy.deepcopy(json.load(open(base))); d.update(id=id_, title=title, lesson=0, label=label, page0=page0)
     for k in ('nokb', 'extra', 'split', 'steps', 'song_note', 'cword'): d['gig'].pop(k, None)
@@ -51,7 +60,7 @@ def main():
         P1 += len(PdfReader(f'lesson-mb{i}.pdf').pages) if os.path.exists(f'lesson-mb{i}.pdf') else 1
     rows = ''.join(f'<tr><td class="n">{i if i < 19 else ""}</td><td><b>{d["title"]}</b></td><td>{d["gig"].get("today") or ""}</td></tr>' for i, d in enumerate(S1, 1))
     p1 = f'''<div class="kick">Start here</div><h1>Music Box 1</h1><p class="byl">Eighteen songs and one old friend</p>
-    {LT}<table class="ftb"><tr><th style="width:5%"></th><th style="width:60%">Song</th><th style="width:35%">Left-hand pattern</th></tr>{rows}</table>'''
+    {about('1old')}<table class="ftb"><tr><th style="width:5%"></th><th style="width:60%">Song</th><th style="width:35%">Left-hand pattern</th></tr>{rows}</table>'''
     save('mb1.json', 'mb0', 'Music Box 1', 'Start here', [p1], 0)
     c1 = card(1, INTRO, [('Roots', 'C - - -', 'One key: the letter in the chord’s name. Hold it.', 'Songs 1 to 10, 12 and 15'),
                          ('Block chord', 'C+G - - -', 'The keys of the chord together. In this book, two: bottom and top. Hold them.', 'Song 11'),
@@ -59,7 +68,7 @@ def main():
     save('mb1.json', 'mb20', 'Pattern card', 'End of Music Box 1', [c1], P1)
     # ---- Music Box 2: the line on its first page, three chord words, the card
     d = json.load(open('mc0.json')); f = d['gig']['front']; a = '<div class="sp"></div><table class="ftb"><tr><th style="width:4%">'
-    assert f[0].count(a) == 1 and 'class="lt"' not in f[0]; f[0] = f[0].replace(a, '<div class="sp"></div>' + LT + a.replace('<div class="sp"></div>', ''), 1); d['page0'] = 0; json.dump(d, open('mc0.json', 'w'), ensure_ascii=False)
+    assert f[0].count(a) == 1 and 'class="ab"' not in f[0]; f[0] = f[0].replace(a, '<div class="sp"></div>' + about(2) + a.replace('<div class="sp"></div>', ''), 1); d['page0'] = 0; json.dump(d, open('mc0.json', 'w'), ensure_ascii=False)
     CW = {8: 'E minor is E, G and B. Turn the letters round and they spell <b>BEG</b>.',
           10: 'A, C, E, from the bottom up: the A minor chord spells <b>ACE</b>.',
           14: 'D minor is D, F and A. Turn the letters round and they spell <b>FAD</b>.'}
@@ -74,7 +83,7 @@ def main():
     save('mc1.json', 'mc15', 'Pattern card', 'End of Music Box 2', [c2], end2)
     # ---- Music Box 3: the line on its first page, the card
     d = json.load(open('md0.json')); f = d['gig']['front']; a = '<div class="sp"></div><table class="ftb"><tr><th style="width:4%">'
-    assert f[0].count(a) == 1 and 'class="lt"' not in f[0]; f[0] = f[0].replace(a, '<div class="sp"></div>' + LT + a.replace('<div class="sp"></div>', ''), 1); json.dump(d, open('md0.json', 'w'), ensure_ascii=False)
+    assert f[0].count(a) == 1 and 'class="ab"' not in f[0]; f[0] = f[0].replace(a, '<div class="sp"></div>' + about(3) + a.replace('<div class="sp"></div>', ''), 1); json.dump(d, open('md0.json', 'w'), ensure_ascii=False)
     last = json.load(open('md9.json')); end3 = last['page0'] + 1 + -(-len(last['gig']['song_grid']) // last['gig'].get('split', 99))
     c3 = card(3, INTRO, [('Roots', 'C - - -', 'One key: the letter in the chord’s name. Hold it.', 'On the menu, Songs 7 to 9'),
                          ('Block chord', 'C+E+G - - -', 'All three keys of the chord together. Hold them.', 'Songs 1, 2, 4 and 5'),
