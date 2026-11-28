@@ -111,3 +111,21 @@ The whole tune is in the right hand (thumb on G); the old shared-hands version i
 ### Book 1 re-paced: two more Block chord songs (27 Nov 21:41)
 All My Little Ducklings (Song 14) and Oh! Susanna (Song 17), the same checked tunes as Music Box 2 Songs 1 and 2, now in letters
 with the two-key left hand. When Book 2 is re-paced, these two leave Book 2. 22 songs, 31 pages.
+
+### Book 1 re-paced: Grieg's Morning (her 28 Nov 10:32: 'make it from what you find online, I will correct it')
+Song 19, Block chord, 6/8, left hand holds C+G throughout (the original holds its bass on the keynote).
+NOT checked against a score file: letters from carvedculture.com, rhythm and bar lines written from the well-known theme,
+last bar (a long C) added as an ending. Marked 'unchecked' in me19.json until she corrects it. 23 songs, 32 pages.
+Her 28 Nov 11:15 gave the shape in sol-fa: A (sol mi re do re mi sol mi re do re mi re mi sol mi sol la mi la sol mi re do),
+A an octave higher, B (A ending la mi la, si sol# fa# mi), A again, and an end. Built that way: 19 bars on two pages,
+left hand C+G, E+B under the B G# F# E bar. Rhythm and the last long C are still ours; 'unchecked' stays until she confirms.
+Her 28 Nov 12:26 sent a photo of a piano score (musescore, F major, 6/8). Morning now follows it, moved to C: even quavers
+(not long-short), four bars a phrase, semiquavers D-E D-E in bar 2, F chord on beat 4 of bar 3, a quaver rest after the C,
+second ending B G# F# E over E major. The close is the score's own (bar 1, bar 2, a long tonic). Checked; no longer 'unchecked'.
+
+## Decision of 28 Nov 14:03: the letter story is ON HOLD
+No sentence about the letter in any book; already-printed ones were taken out (first-page line and torn-letter picture,
+"Returned:" on the pattern cards, the card's letter sentence). The books say plainly what they are: each first page has one
+line saying what the book teaches. The pattern card stays as a plain revision table. The chord words (ACE, BEG, FAD) stay as a
+word game, without draft marks. The reserved place for the letter's G, C, D shapes in Book 2 is dropped with the story.
+music-box-story-pages-draft.pdf in this folder is out of date (kept, not deleted).
