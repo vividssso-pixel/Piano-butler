@@ -112,15 +112,17 @@ def mo(r, lp, f, up=False):
     return B(r, lp.split()[0], f, lp)
 CG = 'C+G - - - - -'
 def phrase(up=False, end=False):
-    b4 = mo('B G# F# E - r', 'E+B - - - - -', '5 3 2 1 - -') if end else mo('G E D C - r', CG, '4 3 2 1 - -', up)
+    b4 = mo('B G# F# E - r', 'E+B - - - - -', '5 3 2 1 - -', up) if end else mo('G E D C - r', CG, '4 3 2 1 - -', up)
     return [[mo('G E D C D E', CG, '4 3 2 1 2 3', up), mo('G E D C D.E D.E', CG, '4 3 2 1 2.3 2.3', up)],
             [mo('G E G A E A', 'C+G - - C+F - -', '4 3 4 5 3 5', up), b4]]
-lines = phrase() + phrase(True) + phrase(end=True) + [[mo('G E D C D E', CG, '4 3 2 1 2 3'), mo('G E D C D.E D.E', CG, '4 3 2 1 2.3 2.3')], [mo('C - - - - -', CG, '1')]]
+# her 28 Nov 12:37: the two endings change places -- the high time ends B G# F# E (high), the third time (low) ends G E D C;
+# and the last line is tidied: the long C is held across two bars, so the line has two bars like every other line.
+lines = phrase() + phrase(True, end=True) + phrase() + [[mo('G E D C D E', CG, '4 3 2 1 2 3'), mo('G E D C D.E D.E', CG, '4 3 2 1 2.3 2.3')], [mo('C - - - - -', CG, '1'), B('- - - - - -', '', None, '- - - - - -')]]
 morning = new('mb11.json', 'Morning', 'Edvard Grieg, 1875',
-    'The sun coming up over the sea, from Grieg’s music for the play Peer Gynt. The tune comes three times: low, high, low with a new ending. Then it says goodbye.',
-    'Six small boxes a bar, counted in two big beats: <b>1</b> 2 3 <b>4</b> 5 6, one note in each box. Two letters in one box are twice as quick. A small arrow ↑ means one C higher: move the whole hand up for lines 3 and 4.',
-    lines, 'Block chord', {'c': 5, 'f': 2, 'g': 1}, 'C chord: C and G (5, 1). F chord: C and F (5, 2). Once, at the end of line 6: E and B, with the hand moved up.',
-    'Thumb on middle C. Leave F out: C D E G A, fingers 1 2 3 4 5. At the end of line 6 the thumb moves to E for B G♯ F♯ E: black keys.', rfing=FA, rmap={'c': 1, 'd': 2, 'e': 3, 'g': 4, 'a': 5}, beats=6)
+    'The sun coming up over the sea, from Grieg’s music for the play Peer Gynt. The tune comes three times: low, high with a new ending, low again. Then it says goodbye.',
+    'Six boxes a bar, in two big beats: <b>1</b> 2 3 <b>4</b> 5 6. Two letters in one box are twice as quick. An arrow ↑ means one C higher: lines 3 and 4.',
+    lines, 'Block chord', {'c': 5, 'f': 2, 'g': 1}, 'C chord: C and G (5, 1). F chord: C and F (5, 2). Once, at the end of line 4: E and B, with the hand moved up.',
+    'Thumb on middle C. Leave F out: C D E G A, fingers 1 2 3 4 5. At the end of line 4 the thumb moves to E for B G♯ F♯ E: black keys.', rfing=FA, rmap={'c': 1, 'd': 2, 'e': 3, 'g': 4, 'a': 5}, beats=6)
 morning['gig']['shapes'] = 0   # the faint note shapes count a box as a crotchet; in 6/8 a box is a quaver, so they would mislead
 morning['gig']['split'] = 4   # lines 1-4 (low, high) on the first page, the rest on the next
 ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, morning, ode, old(14), old(15), hbsong(True)]
