@@ -40,8 +40,6 @@ filmlinks=''.join(f'<a href="{E_(os.path.relpath(f,B))}" target="_blank">{E_(nic
 xx=[]
 for f,topic,title,note,tid in (('Whole books (later)/scales-and-chords-book-1.pdf','Book','Scales and Chords, Book 1','Five fingers, all major scales, harmonic minors, thirds, chords, arpeggios. Right and left hand.','xx-sc1'),
     ('Whole books (later)/scales-and-chords-book-2.pdf','Book','Scales and Chords, Book 2','Natural and melodic minors, diminished, augmented, sevenths, chords of the key.','xx-sc2'),
-    ('Whole books (later)/the-letter-on-one-page.pdf','Story','The letter, on one page','The story thread in one page: what it is, what each part gives back, three rules.','xx-story'),
-    ('Whole books (later)/claras-letter-draft.pdf','Story','Clara’s Letter (for your decision)','The letter after each part, with its one moment. 12 pages.','xx-letterpack'),
     ('Where do I start - the Handbook check.pdf','Free','Where do I start? The Handbook check','A short check that points to the right part of the Handbook.','xx-check')):
     if os.path.exists(B+'/'+f): xx.append(card(f,topic,title,note,tid))
 # her 27 Nov: "안쓰고 있는거 따로 모아서": everything made and no longer in use, in one place; nothing is deleted
@@ -50,6 +48,8 @@ for f,topic,title,note,tid in (('Whole books (later)/scale-and-chord-book-draft.
     ('Whole books (later)/scale-and-chord-book-2-draft.pdf','Replaced','Scales and Chords, Book 2 (Secret Files)','The first frame. Replaced by the letter version.','xx-scales2'),
     ('Whole books (later)/scales-and-chords-book-1-letter-version.pdf','Replaced','Scales and Chords 1 (letter version)','The story frame. Replaced by the clean book.','xx-scalesL1'),
     ('Whole books (later)/scales-and-chords-book-2-letter-version.pdf','Replaced','Scales and Chords 2 (letter version)','The story frame. Replaced by the clean book.','xx-scalesL2'),
+    ('Whole books (later)/the-letter-on-one-page.pdf','Parked','The letter story, on one page','Parked 28 Nov: the books stay plain.','xx-story'),
+    ('Whole books (later)/claras-letter-draft.pdf','Parked','Clara’s Letter (draft pack)','Parked 28 Nov: the books stay plain.','xx-letterpack'),
     ('Whole books (later)/accompaniment-book-levels-1-3.pdf','Replaced','Accompaniment book, Levels 1 to 3','The Music Box grew out of this book.','xx-accomp'),
     ('Whole books (later)/music-box-songs-draft.pdf','Replaced','Music Box songs (first draft)','Before Music Box 1, 2 and 3.','old-mb0'),
     ('Whole books (later)/music-box-songs-1-12-draft.pdf','Replaced','Music Box songs 1 to 12 (draft)','Before Music Box 1, 2 and 3.','old-mb12'),
@@ -74,7 +74,7 @@ STYLE=('<style>.shelf.top{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px
        '.nowbox{border:2px solid #26296b;border-radius:12px;background:#fffefa;padding:14px 20px;margin:14px 0 6px;max-width:860px}.nowbox>b{font:800 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e4572e}.nowbox ol{margin:6px 0 4px;padding-left:20px;font-size:15px;line-height:1.55;color:#26296b}.nowbox p{margin:0;font-size:13px;color:var(--muted)}</style>')
 block=('<!--more-books:start-->'+series('pd','The Practice Diary','free · for every lesson','The lesson record book: one page a week.',pd)
        +series('ag','Activities and games',f'2 books · {len(ag)-2} free sheets','Games and activity sheets for rhythm and pitch.',ag)
-       +series('xx','Scales and Chords, and more',f'{len(xx)} books','The two Scale and Chord books, the letter story on one page, and the Handbook check.',xx)
+       +series('xx','Scales and Chords, and more',f'{len(xx)} books','The two Scale and Chord books and the Handbook check.',xx)
        +series('sc','On screen','4 doors · open in the browser','Everything that is used on a screen, not printed.',sc)
        +series('old','Older versions',f'{len(old)} items · not in use','Made earlier and not used now: replaced versions and paused drafts. Kept here so nothing is lost. Tell Claude which ones to delete.',old).replace('</section>',(f'<h3 style="margin:26px 0 8px">Level book films (paused)</h3><div class="nwl">{filmlinks}</div>' if filmlinks else '')+'</section>')+STYLE+'<!--more-books:end-->')
 BOW=lambda c: f'<span class="bw"><svg viewBox="0 0 40 24" width="34" height="20"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="{c}" stroke-width="2" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="{c}" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg></span>'
@@ -84,7 +84,7 @@ def top(sid,cls,kick,title,blurb,cap,sub,size=''):
             f'<span class="ti"{size}>{title}</span><span class="dv"></span><span class="bl">{blurb}</span>{BOW(ink)}</span></span><span class="cap"><b>{cap}</b><span>{sub}</span></span></button>')
 tops=('<!--more-tops:start-->'+top('pd','wb','Free','Diary','The lesson record: what to practise this week','The Practice Diary','free · tap to open')
       +top('ag','wb','Play','Games','Rhythm and pitch games, and the free sheets','Activities and games',f'{len(ag)} items · tap to open')
-      +top('xx','hb','Technique','Scales &amp; Chords','Books 1 and 2, the letter story, the Handbook check','Scales and Chords, and more',f'{len(xx)} books · tap to open',' style="font-size:9cqw"')
+      +top('xx','hb','Technique','Scales &amp; Chords','Books 1 and 2 and the Handbook check','Scales and Chords, and more',f'{len(xx)} books · tap to open',' style="font-size:9cqw"')
       +top('sc','wb','On screen','Screen','The picture lesson, picture books, the house, the Music Box','On screen','4 doors · tap to open')
       +top('old','wb','Not in use','Older','Replaced versions and paused drafts, kept in one place','Older versions',f'{len(old)} items · tap to open').replace('class="book top"','class="book top isold"')+'<!--more-tops:end-->')
 p=B+'/index.html'; s=open(p).read(); (os.path.exists(p+'.bak-more') or shutil.copy2(p,p+'.bak-more'))
@@ -105,7 +105,7 @@ for sid,(cls,lab) in STATE.items():
     if not m: continue
     b=m.group(0); q=b.rindex('</span></button>'); b2=b[:q]+f'<i class="st st-{cls}">{lab}</i>'+(f'<i class="now">{NOW[sid]}</i>' if sid in NOW else '')+b[q:]
     s=s.replace(b,b2,1)
-LEG=('<!--now:start--><div class="nowbox"><b>Working on now</b><ol><li><b>Your review, part by part:</b> the Handbook beside the picture lesson, then the Workbook. <a href="review-pitch.html" style="color:#e4572e;font-weight:800">Start here: the Pitch review →</a></li><li><b>Scales and Chords, Books 1 and 2:</b> drafts finished, waiting for your check (this window).</li><li><b>Music Box 1, 2, 3:</b> being made (Music Box window).</li><li><b>Note Writer:</b> being made (Note Writer window).</li></ol><p>Everything else is finished, or put away under Older versions.</p></div><!--now:end-->'
+LEG=('<!--now:start--><div class="nowbox"><b>Working on now</b><ol><li><b>Your review, part by part:</b> the Handbook beside the picture lesson, then the Workbook. <a href="review-pitch.html" style="color:#e4572e;font-weight:800">Start here: the Pitch review →</a></li><li><b>Scales and Chords, Books 1 and 2:</b> drafts finished, waiting for your check.</li><li><b>Music Box 1, 2, 3:</b> being made (Music Box window).</li><li><b>Note Writer:</b> being made (Note Writer window).</li></ol><p>Everything else is finished, or put away under Older versions.</p></div><!--now:end-->'
      '<p class="legend"><i class="now">Now</i>being worked on<i class="st st-ready">Ready</i>finished<i class="st st-review">In review</i>built, being checked<i class="st st-draft">Draft</i>not finished<i class="st st-old">Not in use</i>put away</p>')
 q=s.index('<div class="shelf top">'); s=s[:q]+LEG+s[q:]
 open(p,'w').write(s); print('top books',len(re.findall(r'class="book top',s)),'| diary',len(pd),'| games',len(ag),'| more',len(xx),'| older',len(old),'| films',len(films))
