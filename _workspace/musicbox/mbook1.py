@@ -101,27 +101,28 @@ susanna = new('mb11.json', 'Oh! Susanna', 'Stephen Foster, 1848',
     'Count 1 2 3 out loud, then play C D on <i>four-and</i>. In two bars the chord changes on beat 3.',
     from2(2, None), 'Block chord', {'c': 5, 'd': 4, 'f': 2, 'g': 1}, 'C chord: C and G (5, 1). G chord: D and G (4, 1). F chord: C and F (5, 2).',
     'Thumb on middle C. Reach finger 5 to A, as in All My Little Ducklings.', rfing=RF, rmap={'c': 1, 'd': 2, 'e': 3, 'f': 4, 'g': 5, 'a': 5})
-# ---- Morning (her 28 Nov 11:15, in sol-fa): A = sol mi re do re mi sol mi re do re mi re mi sol mi sol la mi la sol mi re do;
-# then A an octave higher; then B = the same but ending la mi la, si sol# fa# mi; then A again, and an end. In C: sol = G.
-# Rhythm (6/8, long-short, four notes a bar) and the last long C are this book's; she will correct anything else.
-A = ['G E D C', 'D E G E', 'D C D E', 'D E G E', 'G A E A', 'G E D C']
+# ---- Morning, checked (her 28 Nov 12:26: a photo of a piano score of 'Morning from Peer Gynt' in F, 6/8, on musescore.com).
+# Moved from F to C. Even quavers, not long-short: bar 1 G E D C D E; bar 2 G E D C D-E D-E (the last two boxes in semiquavers);
+# bar 3 G E G A E A over C then F (change on beat 4); bar 4 G E D C (crotchet) and a quaver rest. Second ending (score bar 5):
+# B G# F# E over E major. Shape as she gave it: A, A an octave higher, A with the second ending, then the score's own close
+# (bars 26-28: bar 1, bar 2, a long tonic chord).
 FA = {'C': 1, 'D': 2, 'E': 3, 'G': 4, 'A': 5}
-def mbar(notes, up=False, lh='C+G', fing=None):
-    n = notes.split(); r = f"{n[0]} - {n[1]} {n[2]} - {n[3]}"
-    if up: r = ' '.join(t if t == '-' else t + "'" for t in r.split())
-    f = fing or ' '.join('-' if t == '-' else str(FA[t[0]]) for t in f"{n[0]} - {n[1]} {n[2]} - {n[3]}".split())
-    return B(r, lh, f, lh + ' - - - - -')
-three = lambda bars: [bars[:3], bars[3:]]
-Bp = A[:4] + ['G A E A', 'B G# F# E']
-lines = three([mbar(x) for x in A]) + three([mbar(x, True) for x in A]) \
-      + three([mbar(x) for x in Bp[:5]] + [mbar(Bp[5], lh='E+B', fing='5 - 3 2 - 1')]) + three([mbar(x) for x in A]) + [[mbar('C C C C', fing='1').__class__(r='C - - - - -', l='C+G', f='1', lp='C+G - - - - -', w='')]]
+def mo(r, lp, f, up=False):
+    if up: r = ' '.join(t if t in ('-', 'r') else '.'.join(x + "'" for x in t.split('.')) for t in r.split())
+    return B(r, lp.split()[0], f, lp)
+CG = 'C+G - - - - -'
+def phrase(up=False, end=False):
+    b4 = mo('B G# F# E - r', 'E+B - - - - -', '5 3 2 1 - -') if end else mo('G E D C - r', CG, '4 3 2 1 - -', up)
+    return [[mo('G E D C D E', CG, '4 3 2 1 2 3', up), mo('G E D C D.E D.E', CG, '4 3 2 1 2.3 2.3', up)],
+            [mo('G E G A E A', 'C+G - - C+F - -', '4 3 4 5 3 5', up), b4]]
+lines = phrase() + phrase(True) + phrase(end=True) + [[mo('G E D C D E', CG, '4 3 2 1 2 3'), mo('G E D C D.E D.E', CG, '4 3 2 1 2.3 2.3')], [mo('C - - - - -', CG, '1')]]
 morning = new('mb11.json', 'Morning', 'Edvard Grieg, 1875',
-    'The sun coming up over the sea, from Grieg’s music for the play Peer Gynt. The tune comes four times: low, high, low with a new ending, low again.',
-    'Six small boxes a bar, counted in two big beats: <b>1</b> 2 3 <b>4</b> 5 6. Long, short: a note on 1 lasts two boxes, the next comes on 3. A small arrow ↑ means the same letter one C higher: move the whole hand up for lines 3 and 4.',
-    lines, 'Block chord', {'c': 5, 'e': 5, 'g': 1, 'b': 1}, 'C and G together (5, 1) almost all the way. Once, near the end of line 6: E and B (5, 1).',
-    'Thumb on middle C. Leave F out: C D E G A, fingers 1 2 3 4 5. In line 6 the thumb jumps to E for B G♯ F♯ E: black keys.', rfing=FA, rmap={'c': 1, 'd': 2, 'e': 3, 'g': 4, 'a': 5}, beats=6)
-morning['gig']['split'] = 4   # lines 1-4 (low, high) on the first page, 5-9 on the next
-morning['gig']['unchecked'] = 'Shape and notes from her sol-fa (28 Nov 11:15); rhythm and the last bar are ours. Waiting for her check.'
+    'The sun coming up over the sea, from Grieg’s music for the play Peer Gynt. The tune comes three times: low, high, low with a new ending. Then it says goodbye.',
+    'Six small boxes a bar, counted in two big beats: <b>1</b> 2 3 <b>4</b> 5 6, one note in each box. Two letters in one box are twice as quick. A small arrow ↑ means one C higher: move the whole hand up for lines 3 and 4.',
+    lines, 'Block chord', {'c': 5, 'f': 2, 'g': 1}, 'C chord: C and G (5, 1). F chord: C and F (5, 2). Once, at the end of line 6: E and B, with the hand moved up.',
+    'Thumb on middle C. Leave F out: C D E G A, fingers 1 2 3 4 5. At the end of line 6 the thumb moves to E for B G♯ F♯ E: black keys.', rfing=FA, rmap={'c': 1, 'd': 2, 'e': 3, 'g': 4, 'a': 5}, beats=6)
+morning['gig']['shapes'] = 0   # the faint note shapes count a box as a crotchet; in 6/8 a box is a quaver, so they would mislead
+morning['gig']['split'] = 4   # lines 1-4 (low, high) on the first page, the rest on the next
 ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, morning, ode, old(14), old(15), hbsong(True)]
 UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 21: 'Unit 3 · The left hand joins the tune', 23: 'The last song: the same tune, a bigger left hand'}
 P = 1; n = len(ORDER)
