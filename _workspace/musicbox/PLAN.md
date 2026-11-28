@@ -116,3 +116,6 @@ with the two-key left hand. When Book 2 is re-paced, these two leave Book 2. 22 
 Song 19, Block chord, 6/8, left hand holds C+G throughout (the original holds its bass on the keynote).
 NOT checked against a score file: letters from carvedculture.com, rhythm and bar lines written from the well-known theme,
 last bar (a long C) added as an ending. Marked 'unchecked' in me19.json until she corrects it. 23 songs, 32 pages.
+Her 28 Nov 11:15 gave the shape in sol-fa: A (sol mi re do re mi sol mi re do re mi re mi sol mi sol la mi la sol mi re do),
+A an octave higher, B (A ending la mi la, si sol# fa# mi), A again, and an end. Built that way: 19 bars on two pages,
+left hand C+G, E+B under the B G# F# E bar. Rhythm and the last long C are still ours; 'unchecked' stays until she confirms.
