@@ -137,7 +137,7 @@ for i, d in enumerate(ORDER, 1):
     if i in UNIT: rows += f'<tr class="u"><td colspan="3">{UNIT[i]}</td></tr>'
     rows += f'<tr><td class="n">{i}</td><td><b>{d["title"]}</b></td><td>{d["gig"].get("today") or ""}</td></tr>'
 p1 = f'''<div class="kick">Start here</div><h1>Music Box 1</h1><p class="byl">Twenty-three songs, from one key to two</p>
-{ST.LT}<table class="ftb sm"><tr><th style="width:5%"></th><th style="width:60%">Song</th><th style="width:35%">Left-hand pattern</th></tr>{rows}</table>'''
+{ST.about(1)}<table class="ftb sm"><tr><th style="width:5%"></th><th style="width:60%">Song</th><th style="width:35%">Left-hand pattern</th></tr>{rows}</table>'''
 ST.save('me1.json', 'me0', 'Music Box 1', 'Start here', [p1], 0)
 def said(ns):   # [1,2,3,5,6] -> 'Songs 1 to 3, 5 and 6'
     runs = []
