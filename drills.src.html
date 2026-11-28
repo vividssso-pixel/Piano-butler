@@ -2611,6 +2611,74 @@ function PrintWorksheet({ drillId, level, count }) {
   );
 }
 
+// ══ Build EK (her 2026-11-28 '최대한 단순하게'): Where should you start?, on paper: the online placement's piano ladder,
+// six questions a level from the same rooms (no sound), fixed by a seed so one answer key fits every copy ══
+// her 28 Nov: six set questions a level, chosen by hand from each floor's own drills (a random pick repeated easier
+// formats higher up and took items that need sound); a drill level, so the questions follow the drills when they change
+const PLACE_PAPER = [
+  ['Beginner', [['note-names', 1], ['hand-positions', 1], ['whole-staff', 1], ['note-values', 1], ['note-values', 3], ['dynamics', 2]]],
+  ['Prelim', [['reading-steps', 2], ['time-signatures', 1], ['signs', 3], ['time-signatures', 6], ['terms', 6], ['chords', 1]]],
+  ['Grade 1', [['ledger-lines', 3], ['reading-steps', 3], ['intervals', 1], ['six-eight', 3], ['terms', 1], ['chords', 3]]],
+  ['Grade 2', [['intervals', 9], ['rhythm', 1], ['rhythm', 5], ['harmony-3', 3], ['chords', 8], ['melody', 4]]],
+  ['Grade 3', [['harmony-3', 4], ['harmony-3', 6], ['rhythm-3', 2], ['rhythm-3', 4], ['scales-23', 3], ['harmony-3', 5]]],
+  ['Grade 4', [['harmony-4', 1], ['harmony-4', 3], ['rhythm-4', 1], ['rhythm-4', 4], ['keys-4', 2], ['keys-4', 5]]],
+  ['Grade 5', [['harmony-5', 2], ['harmony-5', 3], ['keys-5', 3], ['keys-5', 4], ['form', 5], ['time-signatures', 10]]],
+];
+function PlacePaper() {
+  useEffect(() => {   // paper: no sound buttons, no progress bar, no hint box (a hint can give the answer away)
+    const hide = () => {
+      document.querySelectorAll('.ws-q button').forEach(b => { if (/hear|play|들어|다시/i.test(b.textContent || '')) b.style.display = 'none'; });
+      document.querySelectorAll('.ws-q [role="img"][aria-label^="Question"], .ws-q [role="img"][aria-label*="문제"]').forEach(e => { e.style.display = 'none'; });
+      document.querySelectorAll('.ws-q *').forEach(e => { if (getComputedStyle(e).backgroundColor === 'rgb(251, 227, 218)') e.style.display = 'none'; });
+    };
+    hide(); const id = setTimeout(hide, 600); return () => clearTimeout(id);
+  }, []);
+  const levels = useMemo(() => {
+    const r = Math.random; Math.random = bkRand(bkHash('place-paper-v1'));
+    try {
+      return PLACE_PAPER.map(([k, list]) => ({ k, qs: list.map(([did, n]) => { const c = chkConcept(did), lv = c && c.levels.find(l => l.n === n); return c && lv ? { id: did, lv, c, q: c.generate(lv, null) } : null; }).filter(Boolean) }));
+    } finally { Math.random = r; }
+  }, []);
+  const ink = '#26296b', mute = '#6d6f9c';
+  const btn = <div className="no-print" style={{textAlign:'center',margin:'0 0 20px'}}><button onClick={() => window.print()} style={{padding:'10px 22px',fontSize:15,fontWeight:800,background:ink,color:'#fff',border:'none',borderRadius:8,cursor:'pointer'}}><PrintIcon/>{t('Print / Save as PDF', '인쇄 / PDF로 저장')}</button></div>;
+  return (
+    <div style={{maxWidth:720,margin:'0 auto',padding:'24px 20px 60px',fontFamily:'Inter,sans-serif',color:ink,background:'#fff'}}>
+      <style>{'@media print{.no-print{display:none !important}body{background:#fff !important}.ws-q{break-inside:avoid}.pp-lv{break-before:page}.pp-key{break-before:page}}'}</style>
+      {btn}
+      <div style={{borderBottom:'2px solid ' + ink,paddingBottom:8,marginBottom:10}}><div style={{fontSize:22,fontWeight:900}}>{t('Where should you start?', '어디서 시작할까?')}</div></div>
+      <div style={{display:'flex',gap:26,fontSize:13,marginBottom:14}}><div>{t('Name', '이름')}: <span style={{display:'inline-block',width:180,borderBottom:'1px solid ' + ink}}>&nbsp;</span></div><div>{t('Date', '날짜')}: <span style={{display:'inline-block',width:110,borderBottom:'1px solid ' + ink}}>&nbsp;</span></div></div>
+      <ol style={{fontSize:14,lineHeight:1.55,margin:'0 0 8px',paddingLeft:22}}>
+        <li>{t('Start at the level your teacher marks.', '선생님이 표시한 레벨에서 시작해요.')}</li>
+        <li>{t('Answer the 6 questions of that level.', '그 레벨의 6문제를 풀어요.')}</li>
+        <li>{t('5 or 6 right: go on to the next level. 4 or fewer: stop. Start your lessons in that level.', '5개나 6개 맞으면 다음 레벨로. 4개 이하면 멈춰요. 그 레벨에서 시작해요.')}</li>
+      </ol>
+      {levels.map(({ k, qs }, li) => (
+        <div key={k} className={li ? 'pp-lv' : ''} style={{marginTop:li ? 28 : 18}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',borderBottom:'2px solid ' + ink,paddingBottom:6,marginBottom:14}}>
+            <div style={{fontSize:19,fontWeight:900}}>{lvlName(k)}</div>
+            <div style={{fontSize:13}}>{t('Right', '맞은 개수')}: <span style={{display:'inline-block',width:40,borderBottom:'1px solid ' + ink}}>&nbsp;</span> / {qs.length}</div>
+          </div>
+          <div className="pp-grid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'4px 18px'}}>{qs.map(({ id, lv, c, q }, i) => { const Q = c.Question; return (
+            <div key={i} className="ws-q" style={{zoom:0.74,marginBottom:10,paddingBottom:10,borderBottom:'1px solid #dcdcea',minWidth:0,overflow:'hidden'}}>
+              <div style={{fontSize:13,fontWeight:900,color:'#e4572e',marginBottom:4}}>{i + 1}</div>
+              <Q q={q} level={lv} given={null} locked={true} onAnswer={() => {}} pixel={false}/>
+            </div>); })}</div>
+        </div>
+      ))}
+      <div className="pp-key" style={{marginTop:30,paddingTop:14,borderTop:'2px solid ' + ink}}>
+        <div style={{fontSize:18,fontWeight:900,marginBottom:4}}>{t('Answer key (for the teacher)', '정답 (선생님용)')}</div>
+        <div style={{fontSize:13,color:mute,marginBottom:12}}>{t('Mark the start: the level of the last exam passed, or the first level. 5 or 6 right: the next level. 4 or fewer: start in this level.', '시작 표시: 마지막으로 합격한 시험의 레벨, 없으면 첫 레벨. 5개나 6개 맞으면 다음 레벨. 4개 이하면 이 레벨에서 시작.')}</div>
+        {levels.map(({ k, qs }) => (
+          <div key={k} style={{marginBottom:10,breakInside:'avoid'}}>
+            <div style={{fontSize:14,fontWeight:900}}>{lvlName(k)}{lvlName(k) !== k && <span style={{fontWeight:600,color:mute}}> (≈ {k})</span>}</div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(3, 1fr)',gap:4,fontSize:13,wordBreak:'keep-all',overflowWrap:'anywhere'}}>{qs.map(({ c, q }, i) => <div key={i}>{i + 1}. {c.answerLabel(q)}</div>)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── Concept 2: Tempo Race (Italian tempo terms) ─────────────────────────────────
 // Phase 95 (2026-09-23). Idea borrowed from a classroom "tempo cars on a racetrack" teaching aid
 // Sohyun showed -- the CONCEPT only (terms lined up slowest-to-fastest like lanes/cars); every
@@ -82545,6 +82613,7 @@ function Root() {
   if (printParams && (printParams.get('book') === 'reference' || printParams.get('book') === 'lesson' || printParams.get('book') === 'work' || printParams.get('book') === 'teacher' || printParams.get('book') === 'cutouts' || printParams.get('book') === 'spread' || printParams.get('book') === 'concept' || printParams.get('book') === 'check' || printParams.get('book') === 'checkkey')) {
     return <BookRoot kind={printParams.get('book')} ch={printParams.get('ch') || 'staff'}/>;
   }
+  if (printParams && printParams.get('print') === 'place') return <PlacePaper/>;   // Build EK
   if (printParams && printParams.get('print') === '1') {
     const alias = { 'letter-chain': 'note-names', 'finger-numbers': 'posture-hands', 'five-finger': 'reading-steps', 'scale-fingering': 'scales', ...SPLIT_OLD };
     const drillId = alias[printParams.get('drill')] || printParams.get('drill') || (DRILLS[0] && DRILLS[0].id);
