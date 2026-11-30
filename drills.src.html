@@ -2587,14 +2587,14 @@ function PrintWorksheet({ drillId, level, count }) {
         <div style={{fontSize:20,fontWeight:900}}>Piano Butler: {drill.label}</div>
         <div style={{fontSize:12,color:'#6d6f9c'}}>{today}</div>
       </div>
-      <div style={{fontSize:12,color:'#6d6f9c',marginBottom:18}}>{lv.label}</div>
-      <div style={{display:'flex',gap:26,fontSize:13,marginBottom:24}}>
-        <div>Name: <span style={{display:'inline-block',width:180,borderBottom:'1px solid #26296b'}}>&nbsp;</span></div>
-        <div>Score: <span style={{display:'inline-block',width:50,borderBottom:'1px solid #26296b'}}>&nbsp;</span> / {n}</div>
+      <div style={{fontSize:12,color:'#6d6f9c',marginBottom:18}}>{t(lv.label, LEVEL_KO[lv.label] || lv.label)}</div>
+      <div style={{display:'flex',gap:26,fontSize:13,marginBottom:24,flexWrap:'wrap'}}>
+        <div>{t('Name', '이름')}: <span style={{display:'inline-block',width:160,borderBottom:'1px solid #26296b'}}>&nbsp;</span></div>
+        <div style={{whiteSpace:'nowrap'}}>{t('Score', '점수')}: <span style={{display:'inline-block',width:44,borderBottom:'1px solid #26296b'}}>&nbsp;</span> / {n}</div>
       </div>
       {qs.map((q, i) => (
         <div key={i} className="ws-q" style={{marginBottom:22,paddingBottom:14,borderBottom:'1px solid #dcdcea'}}>
-          <div style={{fontSize:13,fontWeight:900,color:'#e4572e',marginBottom:4}}>Question {i + 1}</div>
+          <div style={{fontSize:13,fontWeight:900,color:'#e4572e',marginBottom:4}}>{t('Question ' + (i + 1), '문제 ' + (i + 1))}</div>
           <Q q={q} level={lv} given={null} locked={true} onAnswer={() => {}} pixel={false}/>
         </div>
       ))}
@@ -2602,7 +2602,7 @@ function PrintWorksheet({ drillId, level, count }) {
         <button onClick={() => window.print()} style={{padding:'10px 22px',fontSize:15,fontWeight:800,background:'#26296b',color:'#fff',border:'none',borderRadius:8,cursor:'pointer'}}><PrintIcon/>{t('Print / Save as PDF', '인쇄 / PDF로 저장')}</button>
       </div>
       <div style={{marginTop:30,paddingTop:14,borderTop:'2px solid #26296b',breakInside:'avoid'}}>
-        <div style={{fontSize:15,fontWeight:900,marginBottom:8}}>Answer key</div>
+        <div style={{fontSize:15,fontWeight:900,marginBottom:8}}>{t('Answer key', '정답')}</div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(150px, 1fr))',gap:6,fontSize:13,wordBreak:'keep-all',overflowWrap:'anywhere'}}>
           {qs.map((q, i) => <div key={i}>{i + 1}. {concept.answerLabel(q)}</div>)}
         </div>
@@ -10833,7 +10833,7 @@ function ArticBar({ mark, ink = '#26296b', width = 220 }) {
   return (
     <svg viewBox={`0 6 ${width} 86`} style={{width:'100%',maxWidth:width * 1.4,display:'block',margin:'0 auto'}}>
       {[46, 54, 62, 70, 78].map(ly => <line key={ly} x1="8" x2={width - 8} y1={ly - 8} y2={ly - 8} stroke={ink} strokeOpacity="0.35"/>)}
-      {xs.map((x, i) => <g key={i} transform={`translate(0 ${dys[i]})`}><NoteShape base={mark === 'fermata' && i === 3 ? 2 : 1} cx={x} ink={ink}/></g>)}
+      {xs.map((x, i) => <g key={i} transform={`translate(0 ${dys[i]}) translate(${x} ${HEAD_Y}) scale(0.76) translate(${-x} ${-HEAD_Y})`}><NoteShape base={mark === 'fermata' && i === 3 ? 2 : 1} cx={x} ink={ink}/></g>)}
       {marks}
       {(mark === 'slur' || mark === 'mezzo') && <path d={`M${xs[0] - 4},${y + 18} Q${(xs[0] + xs[3]) / 2},${y + 34} ${xs[3] + 4},${y + 18}`} fill="none" stroke={ink} strokeWidth="2"/>}
       {mark === 'fermata' && <g><path d={`M${xs[3] - 11},${16} Q${xs[3]},${2} ${xs[3] + 11},${16}`} fill="none" stroke={ink} strokeWidth="2.4"/><circle cx={xs[3]} cy={13} r="2.4" fill={ink}/></g>}
@@ -49167,13 +49167,17 @@ const R2_Q = {
   dot: () => { const v = Math.floor(Math.random() * 2); return [
     { prompt: ['A dotted quaver is worth how many semiquavers?', '점8분음표는 16분음표 몇 개일까요?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '3', yes: ['Three: a quaver (two) and its dot (one more).', '셋: 8분음표(둘)와 점(하나 더).'], no: ['A quaver is two semiquavers; the dot adds half again: three.', '8분음표는 16분음표 둘, 점이 반을 더해요: 셋.'] },
     { prompt: ['Dotted quaver and semiquaver: on which count does the semiquaver fall?', '점8분음표와 16분음표: 16분음표는 어느 셈에?'], opts: [['e', 'e'], ['+', '+'], ['a', 'a']], ans: 'a', yes: ['On a: long, then short, just before the next beat.', 'a 에서: 길게, 그다음 다음 박 바로 앞에 짧게.'], no: ['The dotted quaver lasts 1 e +, so the semiquaver comes on a.', '점8분음표가 1 e + 동안 이어지니까, 16분음표는 a 에서.'] }][v]; },
-  trip: () => { const v = Math.floor(Math.random() * 2); return [
+  trip: () => { const v = Math.floor(Math.random() * 4); return [   // her rule 7 (answers vary): four questions
+    { prompt: ['In 2/4, a triplet of quavers lasts how long?', '2/4에서 8분음표 셋잇단음표 한 묶음은 얼마 동안?'], opts: [['half', t('half a beat', '반 박')], ['one', t('one beat', '한 박')], ['onehalf', t('a beat and a half', '한 박 반')]], ans: 'one', yes: ['One crotchet beat: three quavers in the time of two.', '4분음표 한 박: 8분음표 둘의 시간에 셋.'], no: ['Two quavers make one beat; the triplet fits three into that same beat.', '8분음표 둘이 한 박; 셋잇단음표는 그 한 박에 셋을 넣어요.'] },
+    { prompt: ['How is a triplet counted?', '셋잇단음표는 어떻게 셀까요?'], opts: [['1+a', '1 + a'], ['1e+', '1 e +'], ['1+', '1 +']], ans: '1+a', yes: ['1 + a: three even notes in one beat.', '1 + a: 한 박에 고른 음 셋.'], no: ['Three notes in the beat, evenly: 1 + a.', '한 박에 음 셋을 고르게: 1 + a.'] },
     { prompt: ['A triplet fits how many quavers into one crotchet beat?', '셋잇단음표는 4분음표 한 박에 8분음표 몇 개?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '3', yes: ['Three, where two would normally go: 1 + a.', '보통 둘 자리에 셋: 1 + a.'], no: ['The 3 over the beam: three in the time of two.', '빔 위의 3: 둘의 시간에 셋.'] },
     { fig: 'duA', prompt: ['In 6/8, a duplet fits how many notes into a dotted crotchet beat?', '6/8에서 둘잇단음표는 점4분음표 한 박에 몇 개?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '2', yes: ['Two, where three quavers would normally go.', '보통 8분음표 셋 자리에 둘.'], no: ['The 2 over the beam: two in the time of three.', '빔 위의 2: 셋의 시간에 둘.'] }][v]; },
   minim: () => { const v = Math.floor(Math.random() * 2); return [
     { prompt: ['In 3/2, how many minim beats are in a bar?', '3/2에서 한 마디에 2분음표 박이 몇 개?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '3', yes: ['Three: the top number. The bottom 2 means minims.', '셋: 위의 숫자. 아래의 2는 2분음표.'], no: ['Top number 3, bottom number 2 (minims): three minim beats.', '위의 3, 아래의 2(2분음표): 2분음표 세 박.'] },
     { fig: 'minC', prompt: ['Cut common time (C with a line) is the same as…', '세로선이 그어진 C는 어느 박자와 같을까요?'], opts: [['44', '4/4'], ['22', '2/2'], ['32', '3/2']], ans: '22', yes: ['2/2: two minim beats in a bar.', '2/2: 한 마디에 2분음표 두 박.'], no: ['The line cuts common time in half: 2/2, two minim beats.', '세로선이 4/4를 반으로 나눠요: 2/2, 2분음표 두 박.'] }][v]; },
-  e98: () => { const v = Math.floor(Math.random() * 2); return [
+  e98: () => { const v = Math.floor(Math.random() * 4); return [   // her rule 7 (answers vary): four questions
+    { prompt: ['9/8: how many quavers fill a bar?', '9/8: 한 마디를 채우는 8분음표는 몇 개?'], opts: [['3', '3'], ['6', '6'], ['9', '9']], ans: '9', yes: ['Nine: the top number, in three groups of three.', '아홉: 위의 숫자, 셋씩 세 묶음.'], no: ['The top number counts the quavers: nine, grouped in threes.', '위의 숫자가 8분음표 수예요: 아홉, 셋씩 묶어요.'] },
+    { fig: 'e38', prompt: ['3/8 is…', '3/8은…'], opts: [['st', t('simple triple', '홑박자 세 박')], ['cd', t('compound duple', '겹박자 두 박')], ['ct', t('compound triple', '겹박자 세 박')]], ans: 'st', yes: ['Simple triple: three quaver beats, counted 1 2 3.', '홑세박자: 8분음표 세 박, 1 2 3.'], no: ['Three quaver beats, each one a quaver: simple triple.', '박 하나가 8분음표 하나인 세 박: 홑세박자.'] },
     { prompt: ['9/8 is…', '9/8은…'], opts: [['ct', t('compound triple', '겹박자 세 박')], ['cd', t('compound duple', '겹박자 두 박')], ['st', t('simple triple', '홑박자 세 박')]], ans: 'ct', yes: ['Compound triple: nine quaver beats in three groups of three.', '겹세박자: 8분음표 9박을 셋씩 세 묶음.'], no: ['Nine quaver beats in threes: three groups, compound triple.', '8분음표 9박을 셋씩: 세 묶음, 겹세박자.'] },
     { fig: 'e38', prompt: ['3/8 has how many quaver beats in a bar?', '3/8은 한 마디에 8분음표 박이 몇 개?'], opts: [['2', '2'], ['3', '3'], ['6', '6']], ans: '3', yes: ['Three quaver beats: simple triple, counted 1 2 3.', '8분음표 세 박: 홑세박자, 1 2 3.'], no: ['Top 3, bottom 8 (quavers): three quaver beats.', '위의 3, 아래의 8(8분음표): 8분음표 세 박.'] }][v]; },
 };
@@ -59510,7 +59514,7 @@ function SdyQuestion(props) {
   else if (q.kind === 'word') body = <>{prompt(t('What does this word mean?', '이 줄임말은 무슨 뜻일까요?'))}<div style={{textAlign:'center',margin:'4px 0 14px',fontFamily:SDY_FONT,fontStyle:'italic',fontSize:40,color:ink}}>{q.w}</div>{grid(2, hairBtn, '8px 4px')}</>;
   else if (q.kind === 'hair') body = <>{prompt(t('This hairpin means:', '이 헤어핀의 뜻은:'))}{box(<div style={{maxWidth:320,margin:'0 auto'}}><SdyStaff full items={sdyHairItems(q.w)} o={{ D: 28, lit }} k={{ hair: [[0, 3, q.dir]] }}/></div>)}{grid(2, hairBtn, '8px 4px')}</>;
   else if (q.kind === 'touch') body = <>{prompt(t('Legato or staccato?', '레가토일까요, 스타카토일까요?'))}{box(<div style={{maxWidth:280,margin:'0 auto'}}><SdyStaff full items={sdyTouchItems(q.w)} o={{ D: 30, lit }} k={{ ...sdyTouchMarks(q.leg, 4), sound: done, lit }}/></div>)}{grid(2, c => <span style={{fontSize:pixel ? 11 : 16,fontWeight:900}}>{touchName(c)}</span>)}</>;
-  else if (q.kind === 'marks') body = <>{prompt(t('Which touch does this mark ask for?', '이 표는 어떤 터치일까요?'))}{box(<div style={{maxWidth:300,margin:'0 auto'}}><ArticBar mark={q.mark} ink={ink}/></div>)}{grid(2, c => <span style={{display:'flex',flexDirection:'column',gap:2}}><span style={{fontSize:pixel ? 11 : 16,fontWeight:900}}>{SDY_TOUCH[c]()}</span>{done && <span style={{fontSize:pixel ? 9 : 12.5,fontWeight:600}}>{SDY_TOUCH_MEAN[c]()}</span>}</span>)}</>;
+  else if (q.kind === 'marks') body = <>{prompt(t('Which touch does this mark ask for?', '이 표시는 어떤 터치일까요?'))}{box(<div style={{maxWidth:300,margin:'0 auto'}}><ArticBar mark={q.mark} ink={ink}/></div>)}{grid(2, c => <span style={{display:'flex',flexDirection:'column',gap:2}}><span style={{fontSize:pixel ? 11 : 16,fontWeight:900}}>{SDY_TOUCH[c]()}</span>{done && <span style={{fontSize:pixel ? 9 : 12.5,fontWeight:600}}>{SDY_TOUCH_MEAN[c]()}</span>}</span>)}</>;
   else if (q.kind === 'tie') body = <>{prompt(t('A tie or a slur?', '붙임줄일까요, 이음줄일까요?'))}{box(<div style={{maxWidth:280,margin:'0 auto'}}><SdyStaff full items={q.items} o={{ D: 36, x0: 52, lit }} k={{ ...q.k, sound: done, lit }}/></div>)}{grid(2, c => <span style={{fontSize:pixel ? 11 : 16,fontWeight:900}}>{c === 'tie' ? t('tie', '붙임줄') : t('slur', '이음줄')}</span>)}</>;
   else if (q.kind === 'earLoud') body = <>{prompt(t('The same tune, twice. Which time was louder?', '같은 선율이 두 번 나와요. 어느 쪽이 더 셌나요?'))}{box(<div style={{maxWidth:340,margin:'0 auto'}}><SdyStaff full items={sdyLoudItems(q.w)} o={{ D: 26, lit }} k={done ? { dyn: [[0, q.pr[0]], [3, q.pr[1]]], dynOk: [q.answer === '1' ? 0 : 3] } : {}}/></div>)}{again}{grid(2, c => <span style={{fontSize:pixel ? 11 : 16,fontWeight:900}}>{c === '1' ? t('the first time', '첫 번째') : t('the second time', '두 번째')}</span>)}</>;
   else if (q.kind === 'earHair') body = <>{prompt(t('Listen. Louder or softer?', '들어 봐요. 점점 세게일까요, 점점 여리게일까요?'))}{box(<div style={{maxWidth:320,margin:'0 auto'}}><SdyStaff full items={sdyHairItems(q.w)} o={{ D: 28, lit }} k={done ? { ...sdyHairMarks(q.dir), hairOk: [0], dynOk: [0, 4] } : {}}/></div>)}{again}{grid(2, hairBtn, '8px 4px')}</>;
@@ -63585,7 +63589,7 @@ function SacQuestion({ q, given, locked, onAnswer, pixel, fbAbove }) {
       return <SacStaff key={i} items={r} clef={clef} width={box} left o={{ ...o, ...oo, hl: (o.hl || []).filter(j => j >= k && j < k + cnt).map(j => j - k) }}/>; })}</div>, 300); };
   const coral = { hl: [q.at] };
   let body;
-  if (q.kind === 'sign') body = <>{prompt(t('What is this sign called?', '이 임시표의 이름은?'))}{staff(q.items, { D: 18 }, 'treble', 200)}{grid(3, c => sacSignBtn(c, 20))}</>;
+  if (q.kind === 'sign') body = <>{prompt(t('What is this sign called?', '이 임시표의 이름은?'))}{staff(q.items, { D: 18 }, 'treble', 200)}{grid(3, c => <span style={{fontSize:20 * 0.8,fontWeight:900}}>{SAC_WORD[c]()}</span>)}</>;   // the name only: a sign on the button would make it matching, not reading
   else if (q.kind === 'key') body = <>{prompt(t('Tap the key of this note.', '이 음의 건반을 눌러요.'))}{staff(q.items, { D: 18 }, 'treble', 200)}
     {paper(<SacKeys d0={28} n={8} o={{ lit: isDone ? [q.answer] : [], miss: isDone && given.ans !== q.answer ? given.ans : null, H: 120 }} onTap={(m) => { if (locked || isDone) return; sacKey(m); onAnswer(m); }}/>, 360)}</>;
   else if (q.kind === 'nat' || q.kind === 'bar' || q.kind === 'line' || q.kind === 'bass') body = <>{prompt(t('What is the red note?', '빨간 음의 이름은?'))}{q.kind === 'bar' || q.kind === 'bass' ? bars(q.items, coral, q.clef) : staff(q.items, coral, q.clef || 'treble')}{grid(4, c => word(c, 19))}</>;
