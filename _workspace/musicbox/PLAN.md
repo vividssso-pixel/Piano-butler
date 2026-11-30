@@ -129,3 +129,20 @@ No sentence about the letter in any book; already-printed ones were taken out (f
 line saying what the book teaches. The pattern card stays as a plain revision table. The chord words (ACE, BEG, FAD) stay as a
 word game, without draft marks. The reserved place for the letter's G, C, D shapes in Book 2 is dropped with the story.
 music-box-story-pages-draft.pdf in this folder is out of date (kept, not deleted).
+
+## 30 Nov: working without her (her 'OK' at 23:14)
+- The re-paced Book 1 (mbook1.py, ids me*) is now THE Book 1. music-box-1-draft.pdf is the re-paced book; the old order is kept
+  as music-box-1-old-order-draft.pdf (mb*.json untouched). The per-song PDFs in 'Books - latest/4 Music Box' still follow the
+  old order; renaming or removing them waits for her (deleting needs her yes).
+- CHECKLIST.md: the rules every song and page must pass, built from her corrections.
+- Songs: two sources compared by script, or the song goes on the "her ear" list (below), never from memory.
+- A separate reviewer checks each finished book's pages against CHECKLIST.md before it is called done.
+- Work in batches of five songs; commit each batch; a weekly summary on Sunday evening: one PDF of changed pages + a decision list.
+- Order: Book 1 finish -> Book 2 re-paced (Waltz style, Broken chord) -> Book 3 rebuilt -> Books 4-6; one renderer for all books.
+
+### Her ear list (open)
+- Book 1 Morning: high time ends B G# F# E one C higher (her swap) -- low or high?
+- Book 1 Mary Had a Little Lamb bar 4: E G G (kept) or E E E (source).
+- Book 1 Au Clair de la Lune B section: checked against an analysis only.
+- Book 2 Deck the Halls last line: from memory, no second source.
+- Happy Birthday pick-up: really dotted; the book has two even quavers.
