@@ -129,7 +129,7 @@ ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9),
 UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 21: 'Unit 3 · The left hand joins the tune', 23: 'The last song: the same tune, a bigger left hand'}
 P = 1; n = len(ORDER)
 for i, d in enumerate(ORDER, 1):
-    d.update(id=f'me{i}', lesson=i, label='End of Music Box 1' if i == n else f'Song {i}', page0=P)
+    d.update(id=f'me{i}', lesson=i, label=f'Song {i}', page0=P)
     json.dump(d, open(f'me{i}.json', 'w'), ensure_ascii=False)
     P += len(PdfReader(f'lesson-me{i}.pdf').pages) if os.path.exists(f'lesson-me{i}.pdf') else 1
 rows = ''
