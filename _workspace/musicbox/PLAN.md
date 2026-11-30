@@ -129,3 +129,47 @@ No sentence about the letter in any book; already-printed ones were taken out (f
 line saying what the book teaches. The pattern card stays as a plain revision table. The chord words (ACE, BEG, FAD) stay as a
 word game, without draft marks. The reserved place for the letter's G, C, D shapes in Book 2 is dropped with the story.
 music-box-story-pages-draft.pdf in this folder is out of date (kept, not deleted).
+
+## 30 Nov: working without her (her 'OK' at 23:14)
+- The re-paced Book 1 (mbook1.py, ids me*) is now THE Book 1. music-box-1-draft.pdf is the re-paced book; the old order is kept
+  as music-box-1-old-order-draft.pdf (mb*.json untouched). The per-song PDFs in 'Books - latest/4 Music Box' still follow the
+  old order; renaming or removing them waits for her (deleting needs her yes).
+- CHECKLIST.md: the rules every song and page must pass, built from her corrections.
+- Songs: two sources compared by script, or the song goes on the "her ear" list (below), never from memory.
+- A separate reviewer checks each finished book's pages against CHECKLIST.md before it is called done.
+- Work in batches of five songs; commit each batch; a weekly summary on Sunday evening: one PDF of changed pages + a decision list.
+- Order: Book 1 finish -> Book 2 re-paced (Waltz style, Broken chord) -> Book 3 rebuilt -> Books 4-6; one renderer for all books.
+
+### Her ear list (open)
+- Book 1 Morning: high time ends B G# F# E one C higher (her swap) -- low or high?
+- Book 1 Mary Had a Little Lamb bar 4: E G G (kept) or E E E (source).
+- Book 1 Au Clair de la Lune B section: checked against an analysis only.
+- Book 2 Deck the Halls last line: from memory, no second source.
+- Happy Birthday pick-up: really dotted; the book has two even quavers.
+
+### Timeline (her 30 Nov 23:20: "slowly, to January, if that is better")
+The standard is kept; the date moves. December: Book 1 finished (her ear list + review), Book 2 re-paced and checked,
+Book 3 rebuilt and checked, song lists for Books 4-6 and a Book 4 draft. January: Books 4-6 finished.
+Week plan: Dec wk1 Book 1 finish + Book 2 songs checked; wk2 Book 2 built and reviewed; wk3 Book 3 songs and build;
+wk4 Book 3 review, Books 4-6 song lists, Book 4 draft.
+No weekly scheduled summary (she declined the scheduled task); summaries come in this chat when a batch is ready.
+
+## Book 2 re-paced: song list (30 Nov, first step of December week 1)
+Reading keeps the current Book 2 ladder (note heads -> staff -> bare staff). Left hand: Waltz style, then Broken chord.
+Unit 1 Waltz style (3/4): The Blue Danube (from old Book 1, Mutopia), Brahms's Lullaby (NEW, checked below), The First Noel,
+  Daisy Bell, Silent Night. Unit end: Brahms's Lullaby again with a fuller waltz (growing song).
+Unit 2 Broken chord: Little Brown Jug, Good King Wenceslas, Greensleeves, Für Elise (22 bars), Minuet in G.
+Last song: Happy Birthday, Broken chord. Then the pattern card.
+Leaving Book 2: All My Little Ducklings, Oh! Susanna (now Book 1); Canon, In the Hall of the Mountain King (Book 3);
+  Twinkle, Now (ends Book 1's old order only); Deck the Halls (last line has one source only: on hold until a second source).
+
+### Brahms's Lullaby: checked
+Primary source: Mutopia, Brahms Op. 49 No. 4 'Wiegenlied' (voice and piano, from the Indiana University score), E flat, 3/4.
+Second source: Mutopia 'LullabyBrahms-C' (an arrangement, G). Pitches agree once both are moved to C, except three places where
+the arrangement simplifies (bar 2 a minim for crotchet-and-rest; bar 12 E-G instead of a minim G; the last bar's ornament).
+The book follows the original: pick-up E E | G. E E | G r E G | C' B. A | A G D E | F D D E | F r D F | B A G B | C' r C C |
+C' A F | G E C | F G A | G C C | C' A F | G E C | F E D | C. Harmony from the original piano part: I, then V7, then I7 IV I V I.
+Her 30 Nov 23:23: she is home until 5 January, then on holiday. Everything that needs her ear or her decision is brought to her
+before 5 Jan: Books 1-3 confirmed, the her-ear list cleared, the song lists and pattern direction of Books 4-6 approved,
+Book 4 draft heard. From 5 Jan: Books 4-6 drafted from checked sources; new her-ear items wait for her return. Work during the
+holiday needs either her messages or a work schedule she approves (not set up).
