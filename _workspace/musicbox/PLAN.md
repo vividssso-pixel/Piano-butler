@@ -173,3 +173,20 @@ Her 30 Nov 23:23: she is home until 5 January, then on holiday. Everything that 
 before 5 Jan: Books 1-3 confirmed, the her-ear list cleared, the song lists and pattern direction of Books 4-6 approved,
 Book 4 draft heard. From 5 Jan: Books 4-6 drafted from checked sources; new her-ear items wait for her return. Work during the
 holiday needs either her messages or a work schedule she approves (not set up).
+
+## Book 2 re-paced: built (1 Dec), a second version beside the current Book 2
+music-box-2-repaced-draft.pdf, made by mbook2.py (ids mf0..mf12); mc*.json untouched until she chooses. 11 songs, 33 pages.
+Unit 1 Waltz style: The Blue Danube, The First Noel, Brahms's Lullaby, Silent Night, Daisy Bell.
+Unit 2 Broken chord: Little Brown Jug, Good King Wenceslas, Minuet in G (a bass line), Greensleeves, Für Elise. Last: Happy Birthday.
+The left hand is written from the chord names by one rule per pattern (lh() in mbook2.py); a script checks every left-hand note
+is in its chord (Minuet excepted: Bach's bass). Two independent reviews of every page; their findings fixed (see history).
+
+### Her ear list: added 1 Dec
+- Book 2 Für Elise, middle part: Beethoven's notes need jumps of a seventh or an octave on quick notes (G to F', E to E').
+  Keep the notes and mark the jumps, or simplify that passage for this book?
+- Songs checked against one open score only (the rule is two sources, or the composer's own score):
+  folk and popular tunes Daisy Bell (Nottingham), Little Brown Jug, The First Noel, Greensleeves, Happy Birthday.
+  Blue Danube, Minuet in G, Für Elise, Brahms are composers' scores (accepted as one source). Second sources to be found.
+- Daisy Bell: only the chorus is printed. Add the verse (needs a source), or keep the chorus only?
+- Daisy Bell line 4 now A minor where the source has A7 (no new black key). Right?
+- Font: Atkinson Hyperlegible prints zero with a slash (10, 1500s). Keep, or change? (all books, her brand decision)

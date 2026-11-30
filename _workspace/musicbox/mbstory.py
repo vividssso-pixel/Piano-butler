@@ -43,7 +43,7 @@ def card(n, intro, rows):
     tr = ''.join(f'<tr><td class="rt"><b>{name}</b></td><td>{box(pat)}</td><td>{what}<br><span class="wh">{where}</span></td><td><span class="bx"></span></td></tr>' for name, pat, what, where in rows)
     return f'''<div class="kick">End of Music Box {n}</div><h1>Pattern card</h1><p class="byl">The left-hand patterns of this book, on one page</p>
 <div class="mb-intro"><p style="font-size:17px">{intro}</p></div><div class="sp"></div><table class="pct">{tr}</table>
-<div class="sp"></div><p class="fp" style="font-size:14px">The boxes show each pattern on a C chord, four slow beats. A line means keep holding. Letters stacked in one box are played together.</p>'''
+<div class="sp"></div><p class="fp" style="font-size:14px">The boxes show each pattern on a C chord, one box a beat (the bass line is one example). A line means keep holding. Letters stacked in one box are played together.</p>'''
 INTRO = 'Every left-hand pattern in this book, on one page. Play each one again, slowly, and tick it when it still feels easy.'
 def save(base, id_, title, label, pages, page0):
     d = copy.deepcopy(json.load(open(base))); d.update(id=id_, title=title, lesson=0, label=label, page0=page0)

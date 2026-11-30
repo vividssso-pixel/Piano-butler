@@ -590,10 +590,13 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             if dot and not staff and k == 1.0 and cx + rx + 9 < cw: g += f'<path d="M{cx + rx + 9} 40H{cw}" stroke="rgba(38,41,107,.45)" stroke-width="2.4"/>'
             if dot: g += f'<circle cx="{cx + rx + 5}" cy="{y - (S / 2 if staff and st % 2 == 0 else 0)}" r="2.2" fill="{N}"/>'
             return g
-        def rest(cx):
-            y = yof(4) if staff else 34
-            if unit == 'q': return f'<path d="M{cx - 3} {y - 12}l6 7l-5 6q7 -1 5 7q-7 -4 -5 5" fill="none" stroke="{N}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-            return f'<circle cx="{cx - 3}" cy="{y - 5}" r="2.4" fill="{N}"/><path d="M{cx - 2} {y - 4}q5 0 6 -3l-5 14" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
+        def rest(cx, L=1):   # review 1 Dec: the sign shows how long the silence is (L boxes), not only that there is one
+            y = yof(4) if staff else 34; q = L * {'q': 1, 'e': .5, 's': .25}.get(unit, 1)
+            dot = lambda dx: f'<circle cx="{cx + dx}" cy="{y - 4}" r="2" fill="{N}"/>'
+            if q >= 1: return f'<path d="M{cx - 3} {y - 12}l6 7l-5 6q7 -1 5 7q-7 -4 -5 5" fill="none" stroke="{N}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' + (dot(8) if q == 1.5 else '')
+            flag = f'<circle cx="{cx - 3}" cy="{y - 5}" r="2.4" fill="{N}"/><path d="M{cx - 2} {y - 4}q5 0 6 -3" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
+            if q >= .5: return flag + f'<path d="M{cx + 4} {y - 7}l-5 14" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>' + (dot(8) if q == .75 else '')
+            return flag + f'<circle cx="{cx - 5}" cy="{y + 2}" r="2.4" fill="{N}"/><path d="M{cx - 4} {y + 3}q5 0 6 -3" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/><path d="M{cx + 4} {y - 7}l-7 21" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
         def rhrow(bars):
             out = ''
             for b in bars:
@@ -620,7 +623,10 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                         return s
                     tie = t.startswith('~'); t = t.lstrip('~')
                     if t in ('', '-'): g = '' if staff or t == '' else f'<path d="M{cw * .2} 40H{cw * .8}" stroke="rgba(38,41,107,.3)" stroke-width="2"/>'
-                    elif t == 'r': g = rest(cx) if (unit == 'q' or i == 0 or R[i - 1] != 'r') else ''
+                    elif t == 'r':
+                        L = 1
+                        while unit != 'q' and i + L < len(R) and R[i + L] == 'r': L += 1
+                        g = rest(cx, L) if (unit == 'q' or i == 0 or R[i - 1] != 'r') else ''
                     elif '.' in t:
                         a, z = t.split('.')[:2]; pa, pz = ptok(a), ptok(z); xa, xz = cw * .27, cw * .73; k = min(.86, (cw * .27 - 1.6) / 9.5) if staff else .62
                         if staff and pa and (pa[1] or baracc.get((pa[0], pa[2]), pa[1]) != pa[1]) and xa - 9.5 * k - 3.4 < 5: xa += 5 - (xa - 9.5 * k - 3.4)   # a sign before the first of two quick notes needs room inside the box (her 27 Nov 17:33)
@@ -674,7 +680,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                 if t == '=': return chord(b['l'])
                 if '+' in t: return chord(t)
                 if '.' in t: return '<span class="hbx">' + ''.join(f'<span><b class="hk2">{x}</b></span>' for x in t.split('.')) + '</span>'
-                t = t.replace('#', '♯')
+                t = t.replace('#', '<small class="shp">♯</small>')   # review 1 Dec: a sharp beside a left-hand letter is small, as in Music Box 1, so narrow boxes keep room
                 return ('<b class="hk2">' + re.sub('([↑↓]+)', r'<small>\1</small>', t) + '</b>') if t else ''
             return (chord(b['l']) if b.get('l') else '') if i == 0 else ('<i class="hold"></i>' if b.get('l') else '')
         if any(b.get('ch') for b in bars): r += '<tr class="chn"><th></th>' + row(lambda b, i: f'<td class="cnm{b0(i)}">{chn(b, i)}</td>') + '</tr>'
@@ -781,7 +787,9 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         P1 = ''.join(page(h, LESSON) for h in G['front'])
     elif G.get('mb2'):   # Music Box 2: a spread per song -- left page gets you ready, right page is the song
         def EX(e):   # one bar of a song in a named pattern: the same tune, another left hand
-            keep = {k: G.get(k) for k in ('mb2', 'unit', 'key', 'song_grid', '_w')}; G.update(mb2=e['stage'], unit=e['unit'], key=e.get('key', 0), song_grid=[[e['bar']]], _w=306)
+            keep = {k: G.get(k) for k in ('mb2', 'unit', 'key', 'song_grid', '_w', 'counts')}; G.update(mb2=e['stage'], unit=e['unit'], key=e.get('key', 0), song_grid=[[e['bar']]], _w=306)
+            if e.get('counts'): G['counts'] = e['counts']
+            else: G.pop('counts', None)   # review 1 Dec: an example from another song counts in that song's way, not this page's
             h = GRID([[e['bar']]], e['beats'], cls='big ex')
             for k, v in keep.items():
                 if v is None: G.pop(k, None)
