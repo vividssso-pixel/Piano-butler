@@ -169,3 +169,7 @@ Second source: Mutopia 'LullabyBrahms-C' (an arrangement, G). Pitches agree once
 the arrangement simplifies (bar 2 a minim for crotchet-and-rest; bar 12 E-G instead of a minim G; the last bar's ornament).
 The book follows the original: pick-up E E | G. E E | G r E G | C' B. A | A G D E | F D D E | F r D F | B A G B | C' r C C |
 C' A F | G E C | F G A | G C C | C' A F | G E C | F E D | C. Harmony from the original piano part: I, then V7, then I7 IV I V I.
+Her 30 Nov 23:23: she is home until 5 January, then on holiday. Everything that needs her ear or her decision is brought to her
+before 5 Jan: Books 1-3 confirmed, the her-ear list cleared, the song lists and pattern direction of Books 4-6 approved,
+Book 4 draft heard. From 5 Jan: Books 4-6 drafted from checked sources; new her-ear items wait for her return. Work during the
+holiday needs either her messages or a work schedule she approves (not set up).
