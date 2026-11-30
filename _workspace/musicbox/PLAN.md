@@ -146,3 +146,10 @@ music-box-story-pages-draft.pdf in this folder is out of date (kept, not deleted
 - Book 1 Au Clair de la Lune B section: checked against an analysis only.
 - Book 2 Deck the Halls last line: from memory, no second source.
 - Happy Birthday pick-up: really dotted; the book has two even quavers.
+
+### Timeline (her 30 Nov 23:20: "slowly, to January, if that is better")
+The standard is kept; the date moves. December: Book 1 finished (her ear list + review), Book 2 re-paced and checked,
+Book 3 rebuilt and checked, song lists for Books 4-6 and a Book 4 draft. January: Books 4-6 finished.
+Week plan: Dec wk1 Book 1 finish + Book 2 songs checked; wk2 Book 2 built and reviewed; wk3 Book 3 songs and build;
+wk4 Book 3 review, Books 4-6 song lists, Book 4 draft.
+No weekly scheduled summary (she declined the scheduled task); summaries come in this chat when a batch is ready.
