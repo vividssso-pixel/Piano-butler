@@ -153,3 +153,19 @@ Book 3 rebuilt and checked, song lists for Books 4-6 and a Book 4 draft. January
 Week plan: Dec wk1 Book 1 finish + Book 2 songs checked; wk2 Book 2 built and reviewed; wk3 Book 3 songs and build;
 wk4 Book 3 review, Books 4-6 song lists, Book 4 draft.
 No weekly scheduled summary (she declined the scheduled task); summaries come in this chat when a batch is ready.
+
+## Book 2 re-paced: song list (30 Nov, first step of December week 1)
+Reading keeps the current Book 2 ladder (note heads -> staff -> bare staff). Left hand: Waltz style, then Broken chord.
+Unit 1 Waltz style (3/4): The Blue Danube (from old Book 1, Mutopia), Brahms's Lullaby (NEW, checked below), The First Noel,
+  Daisy Bell, Silent Night. Unit end: Brahms's Lullaby again with a fuller waltz (growing song).
+Unit 2 Broken chord: Little Brown Jug, Good King Wenceslas, Greensleeves, Für Elise (22 bars), Minuet in G.
+Last song: Happy Birthday, Broken chord. Then the pattern card.
+Leaving Book 2: All My Little Ducklings, Oh! Susanna (now Book 1); Canon, In the Hall of the Mountain King (Book 3);
+  Twinkle, Now (ends Book 1's old order only); Deck the Halls (last line has one source only: on hold until a second source).
+
+### Brahms's Lullaby: checked
+Primary source: Mutopia, Brahms Op. 49 No. 4 'Wiegenlied' (voice and piano, from the Indiana University score), E flat, 3/4.
+Second source: Mutopia 'LullabyBrahms-C' (an arrangement, G). Pitches agree once both are moved to C, except three places where
+the arrangement simplifies (bar 2 a minim for crotchet-and-rest; bar 12 E-G instead of a minim G; the last bar's ornament).
+The book follows the original: pick-up E E | G. E E | G r E G | C' B. A | A G D E | F D D E | F r D F | B A G B | C' r C C |
+C' A F | G E C | F G A | G C C | C' A F | G E C | F E D | C. Harmony from the original piano part: I, then V7, then I7 IV I V I.
