@@ -36,6 +36,9 @@ for c in CH:
     for i, m in enumerate(meta['clips']):
         shutil.copy(f'/mnt/user-data/outputs/audio/{c["k"]}/{m["file"]}', d)
         at = pg[0] if i == 0 else (pg[-1] if i == n - 1 else pg[min(1, len(pg) - 1)])
+        # 2 Dec: open the clip on the page its first line points at (else the page flicks over and back at the start)
+        cp = [l['cue']['p'] for l in m.get('lines', []) if isinstance(l.get('cue'), dict) and l['cue'].get('p') in pg]
+        if cp: at = cp[0]
         c['clips'].append({'t': m['title'], 'f': f'audio/{c["k"]}/{m["file"]}', 's': m['sec'], 'p': at, 'l': m.get('lines', [])})
 RG = json.load(open('/tmp/claude-0/pk/regions.json')) if os.path.exists('/tmp/claude-0/pk/regions.json') else {}
 REG = {}
