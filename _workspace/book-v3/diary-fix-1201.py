@@ -24,5 +24,8 @@ s = s.replace('<div><b>Total minutes</b><span class="fl"></span></div>', '').rep
 s = re.sub(r'<div class="fwk" style="margin-top:12px"><div><b>Notes</b>(?:<span class="fl"></span>){3}</div><div><b>What went well</b>(?:<span class="fl"></span>){3}</div>\s*<div style="grid-column:1/-1"><b>A question for next time</b><span class="fl"></span></div></div>',
            '<div class="fwk" style="margin-top:12px;grid-template-columns:1fr"><div><b>Notes</b>' + '<span class="fl"></span>' * 4 + '</div></div>', s)
 s = s.replace('Before the next lesson,</b> write what went well and one question.', 'Before the next lesson,</b> jot down anything to remember in Notes: what went well, a question, a tricky bar.')
+# her 1 Dec: the concert/exam page and both 'Music theory I know' pages are removed (47 pages)
+for m in reversed([m for m in re.finditer(r'<section class="pg">.*?</section>', s, re.S) if 'A concert or an exam' in m.group(0) or 'Music theory I know' in m.group(0)]):
+    s = s[:m.start()] + s[m.end():]
 open(out, 'w').write(s)
 # PDF: Chromium page.pdf({preferCSSPageSize:true, printBackground:true}), A4, 50 pages.
