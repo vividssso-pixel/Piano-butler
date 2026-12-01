@@ -3,7 +3,7 @@
 import re, json
 F = open('/mnt/user-data/outputs/pilot/full/front.html').read()
 head = F[:F.index('<section')]; S = re.findall(r'<section\b.*?</section>', F, re.S)
-NM = json.load(open('/tmp/claude-0/pk/newmap.json'))
+NM = json.load(open('/tmp/claude-0/pk/newmap.json'))   # 1 Dec: the theory checklist was rebuilt from the Handbook's current chapter list (books/read/index.html CH: Rhythm / Bars and time, Tones before Sharps, Finding the key before Relative minor, + anticipation) by _workspace/book-v3/diary-fix-1201.py
 CSS = '''<style>
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}.dl{border-bottom:1px solid #c9cbe0;height:30px}.dlab{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a8cb0;margin-top:10px}
 .tbox{border:1.5px solid #d9dbea;border-radius:10px;padding:10px 12px;min-height:330px}.tbox b{display:block;color:#e4572e;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
@@ -53,7 +53,7 @@ for part in (1, 2):
 # her 16 Nov ("마이너는?"): majors and minors apart, in circle-of-fifths order; each minor names its form (natural, harmonic, melodic)
 MAJ = ['C major', 'G major', 'D major', 'A major', 'E major', 'B major', 'F major', 'B♭ major', 'E♭ major', 'A♭ major', '']
 MIN = ['A minor', 'E minor', 'B minor', 'F♯ minor', 'D minor', 'G minor', 'C minor', 'F minor', '']
-OTH = ['Contrary motion', 'Chromatic', 'Arpeggios', '']
+OTH = ['', '', '', '']   # her 1 Dec: technique rows left blank for the pupil to write in
 def srow(name, minor=False):
     lab = f'<b>{name}</b>' + (' <span style="font-size:11px;color:#6d6f9c;letter-spacing:.04em;margin-left:6px">natural · harmonic · melodic</span>' if minor and name else '')
     return f'<tr><td>{lab}</td>' + ''.join(f'<td class="c">{box}</td>' for _ in range(3)) + '<td style="vertical-align:bottom"><span style="font-size:15px;color:#6d6f9c">♩ =</span><span style="display:inline-block;width:58%;border-bottom:1px solid #c9cbe0;height:16px;margin-left:4px"></span></td></tr>'
@@ -67,7 +67,7 @@ def keyboard(octaves=2, start=48):
     for i in range(n): g += f'<rect x="{i * W}" y="0" width="{W}" height="{H}" fill="#fff" stroke="#26296b" stroke-width="1.2"/>'
     for i in range(n - 1):
         if names[i % 7] in 'CDFGA': g += f'<rect x="{i * W + W - BW / 2}" y="0" width="{BW}" height="{BH}" rx="2" fill="#26296b"/>'
-    g += f'<text x="{7 * W * (octaves // 2) + W / 2}" y="{H - 8}" text-anchor="middle" font-size="9" font-weight="700" fill="#e4572e" font-family="Atkinson Hyperlegible,sans-serif">C</text>'
+    # her 1 Dec: no C label, just the keys
     return f'<svg viewBox="-2 -2 {n * W + 4} {H + 4}" style="width:86%;height:auto;display:block;margin:0 auto">{g}</svg>'
 def weeklist(n_rows):
     th = ''.join(f'<th style="text-align:center;padding-left:0;padding-right:0">{d[0]}</th>' for d in DAYS)
