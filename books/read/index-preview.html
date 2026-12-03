@@ -116,7 +116,7 @@ function site(p) { const local = location.protocol === 'file:' || location.hostn
 // her 18 Nov: one button that plays, pauses and resumes (like every music app), and the space bar does the same
 const PLAY_SVG = '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z" fill="currentColor"/></svg>', PAUSE_SVG = '<svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1" fill="currentColor"/></svg>';
 function allLabel() { const c = CH[ci]; if (playing < 0) return PLAY_SVG + (c.slice ? 'Listen to this part' : 'Listen to the whole chapter'); return audio.paused ? PLAY_SVG + 'Resume' : PAUSE_SVG + 'Pause'; }
-function togglePlay() { if (!CH[ci].clips) return; if (playing < 0) { chain = true; play(0); return; } if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
+function togglePlay() { if (!CH[ci].clips) return; if (playing < 0) { chain = true; play(0); try { if (EMBED) parent.postMessage({ pb: 'read-play', ch: CH[ci].k }, '*'); } catch (e) {} return; } if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
 ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, () => { const b = document.getElementById('all'); if (b) b.innerHTML = allLabel(); }));
 function drawSide() {
   const c = CH[ci];
