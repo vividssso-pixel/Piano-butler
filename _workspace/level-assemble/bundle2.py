@@ -1,4 +1,5 @@
-"""January bundles v2 (4 Dec, after the two reviewers): Level book, then 'Learn and use': room by room, in the
+"""January bundles v3 (4 Dec, her call: everything follows the Handbook; the Level book is left out): contents page, then
+(was v2: (4 Dec, after the two reviewers): Level book, then 'Learn and use': room by room, in the
 Level book's order, the room's Handbook page(s) (Learn) and its Workbook page(s) (Use), so every Workbook page faces
 the Handbook page its header names. Teacher copy: + the Workbook answers, with a note on how to find a page's row."""
 import fitz, json, re
@@ -20,17 +21,16 @@ def html_page(doc, html):
     p.insert_htmlbox(fitz.Rect(56, 70, 539, 800), html, css=CSS, archive=ARC)
 def build(level, name, ans):
     rooms = [r for i in FLOORS[level] if 'review' not in i for r in ROOMS if r['id'] == i]
-    names = [x['name'] for x in json.load(open(f'/tmp/lb/{level}.json'))['rooms']]
-    assert len(names) == len(rooms), (level, len(names), len(rooms))
+    names = [r['en'] for r in rooms]
     plan = [(n + 1, names[n], rng(r['pages']), rng(r['wb'][1] if r.get('wb') else '')) for n, r in enumerate(rooms)]
     for who in ('student', 'teacher'):
-        out = fitz.open(); out.insert_pdf(fitz.open(f'/tmp/lb/out/levelbook-{level}.pdf'))
+        out = fitz.open()
         rows = ''.join(f"<tr><td>{n}</td><td>{en}</td><td>{('p. ' + (str(h[0]) if len(h) == 1 else f'{h[0]}–{h[-1]}')) if h else '–'}</td>"
                        f"<td>{('p. ' + (str(w[0]) if len(w) == 1 else f'{w[0]}–{w[-1]}')) if w else 'online'}</td></tr>" for n, en, h, w in plan)
-        html_page(out, f"<div class='k'>{name.upper()} · PART 2</div><h1>Learn and use</h1>"
-                  "<p>Room by room, in the order of the Level book: first the room's Handbook page (<b>Learn</b>), then its Workbook page (<b>Use</b>). "
-                  "The pages in this part keep their own numbers, so a Workbook page that says <i>Handbook p. 22</i> comes after Handbook page 22 (and the pages after it, when a room has two).</p>"
-                  "<p>Read the story page at home; learn the room in the lesson; do its Workbook page during the week.</p>"
+        html_page(out, f"<div class='k'>THE PIANO BUTLER · JANUARY 2027</div><h1>{name}</h1>"
+                  "<p>Room by room, in the order of the drills' house: first the room's Handbook page (<b>Learn</b>), then its Workbook page (<b>Use</b>). "
+                  "Every page keeps its own Handbook or Workbook number, so a Workbook page that says <i>Handbook p. 22</i> comes after Handbook page 22 (and the pages after it, when a room has two).</p>"
+                  "<p>Learn the room in the lesson from its Handbook page; do its Workbook page during the week; play its drill on the drills link.</p>"
                   f"<table><tr><th>ROOM</th><th>NAME</th><th>LEARN · HANDBOOK</th><th>USE · WORKBOOK</th></tr>{rows}</table>")
         for n, en, h, w in plan:
             for p in h: out.insert_pdf(HB, from_page=p - 1, to_page=p - 1)
