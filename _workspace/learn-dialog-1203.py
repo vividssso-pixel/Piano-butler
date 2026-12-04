@@ -1,0 +1,30 @@
+# Key dialogue per open chapter (her 3 Dec): humour, but it must sum up the chapter's core point.
+# Clara asks or jokes; the Butler answers like a gentleman, with the rule in one breath.
+C, B = 'Clara', 'The Butler'
+DIALOG = {
+ 'P1': [(C, "So I don't have to count all eighty-eight?"), (B, "Find the twos and threes, Miss Clara. Only seven names, like the days of the week. After G comes A again, as surely as Monday follows Sunday.")],
+ 'P2': [(C, "Eight Cs! Which one is mine?"), (B, "The one nearest the middle: Middle C, your home. From one C to the next is an octave: eight white keys, counting both Cs.")],
+ 'P3': [(C, "My piece looks like a ladder fell over."), (B, "Five lines and four spaces, Miss Clara. The treble clef curls round G and sings high; the bass clef dots round F and hums low.")],
+ 'P4': [(C, "Which key is this note?"), (B, "Every line and every space is the very next white key. Step up the staff, step right on the piano.")],
+ 'P5': [(C, "Must I name every note from the bottom?"), (B, "Not at all. Line to the very next space is a step; line to the very next line is a skip. Read the distance, not every name.")],
+ 'P6': [(C, "The notes have climbed off the ladder!"), (B, "Then we lend them a ladder: ledger lines, short extra lines that carry the staff on. Middle C sits on one.")],
+ 'P7': [(C, "What is the smallest step on the piano?"), (B, "A semitone: the very next key, black or white. Two semitones make a tone. E to F and B to C have no black key between, so they are semitones already.")],
+ 'P8': [(C, "So E sharp is really F in disguise?"), (B, "The same key under another name, Miss Clara; a fine disguise. A sharp lifts a note one semitone, a flat lowers it one, and a natural sends it home.")],
+ 'P9': [(C, "Monday to Wednesday is two days."), (B, "On the calendar, yes. In music we count both ends: Monday, Tuesday, Wednesday, three. So C to E is a third, and C to G a fifth.")],
+ 'P10': [(C, "Perfect, major, minor… it sounds like the royal family."), (B, "Very nearly. Measured up from the key note of a major scale, fourths, fifths and octaves are perfect and the rest are major. Make a major one a semitone smaller and it is minor.")],
+ 'T5': [(C, "It's beating. Steady, steady. Oh good, I'm alive."), (B, "That steady beat is the pulse. Tempo is simply how fast it goes: largo slow, allegro quick.")],
+ 'T1': [(C, "Four whole beats? I nearly fell asleep."), (B, "With the crotchet as the beat: semibreve four, minim two, crotchet one, quaver a half. Each note lasts half as long as the one before.")],
+ 'T2': [(C, "Four beats of nothing. That was the hard part."), (B, "Silence takes practice, Miss Clara. A rest is a silence you still count, and every note has a rest of the same length.")],
+ 'T3': [(C, "A dot that makes things longer? I want one at the end of playtime."), (B, "A dot adds half of the note again. So a dotted minim is two plus one: three crotchet beats. A dotted crotchet is one and a half.")],
+ 'T4': [(C, "It forgot to play the second one!"), (B, "Not forgotten: tied. A tie joins two notes of the same pitch into one long sound.")],
+ 'T11': [(C, "Three notes in one beat? They'll never fit."), (B, "Same pie, smaller slices. A triplet fits three notes into the time of two.")],
+ 'T12': [(C, "It jumped over beat two!"), (B, "It did, and that is syncopation: the accent lands off the beat. Keep your count steady and every note arrives on time.")],
+ 'B1': [(C, "Why does the music have fences?"), (B, "Bar lines fence the beats into equal bars, and beat one of each bar is the strong one. And a long note keeps counting through every beat it holds.")],
+ 'T6': [(C, "A code! Like spies."), (B, "More like a train ticket. The bottom number names the kind of note; the top says how many of them fill each bar. Four-four: four crotchets a bar.")],
+ 'T7': [(C, "Six quavers, but it feels like two?"), (B, "Precisely. In six-eight the quavers walk in threes: two big beats, each a dotted crotchet.")],
+ 'T8': [(C, "Five beats in a bar? That's rude."), (B, "Merely unusual. Five-four is a two and a three, or a three and a two. Count the groups.")],
+ 'T9': [(C, "Why are some quavers joined together? Are they friends?"), (B, "The best of friends. Beams gather notes into beats, so you can see each beat at a glance.")],
+ 'T10': [(C, "Anacrusis? That sounds like a dinosaur."), (B, "A very small one: the upbeat before the first full bar. The last bar is usually short by the same amount, politely giving those beats back.")],
+ 'B2': [(C, "So the composer saves ink."), (B, "And paper. Two dots by a double bar mean: go back to the matching dots, or to the start, and play it again. First- and second-time bars show the way out.")],
+ 'B3': [(C, "Dad drives round the roundabout twice when he misses the turning."), (B, "Read the signs and you never will. D.C. means from the start, D.S. from the sign, and Fine means stop.")],
+}
