@@ -194,3 +194,17 @@ PAPER = ('<h2 class="part">On paper</h2><a class="paper" href="/printables/pract
 hub = hhead.replace('</head>', LS + '</head>') + '<main><div class="kick">Learn</div><h1>Piano theory, one small win at a time</h1><p class="lead">Watch, listen, then check it straight away. No need to read music to start.</p>' + g + PAPER + '</main>' + PROG + '</body></html>'
 open(OUT + 'index.html', 'w').write(fixnav(hub))
 print(len(chs), 'pages; open', sum(c['open'] for c in chs))
+
+# Since 4 Dec the pages live in learn/ (learn-preview/ holds only redirects). Same pages, with the head changed as the opening
+# script did: open pages get a canonical link (and, while HELD, the hold tag); locked pages keep "noindex, follow".
+LEARN_OUT = '/tmp/claude-0/pv/learn/'; HELD = True   # HELD: hidden until Sohyun says go (learn-go-public-1204.py removes the tag)
+_NOIDX = '<meta name="robots" content="noindex, nofollow">'; _HOLD = '<meta name="robots" content="noindex, nofollow"><!-- held: her check first (4 Dec) -->'
+os.makedirs(LEARN_OUT, exist_ok=True); _n = 0
+for _f in sorted(os.listdir(OUT)):
+    if not re.fullmatch(r'(index|[a-z]\d+)\.html', _f): continue
+    _h = open(OUT + _f).read(); assert _h.count(_NOIDX) == 1, _f
+    _url = 'https://thepianobutler.com/learn/' + ('' if _f == 'index.html' else _f)
+    if _f == 'index.html' or 'class="dlg"' in _h: _h = _h.replace(_NOIDX, (_HOLD if HELD else '') + f'<link rel="canonical" href="{_url}">')
+    else: _h = _h.replace(_NOIDX, '<meta name="robots" content="noindex, follow">')
+    open(LEARN_OUT + _f, 'w').write(_h); _n += 1
+print('learn/ pages written:', _n, '(held)' if HELD else '(public)')
