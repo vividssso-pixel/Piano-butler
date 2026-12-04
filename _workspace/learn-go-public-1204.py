@@ -16,10 +16,11 @@ block = re.sub(r'<lastmod>[^<]*</lastmod>', f'<lastmod>{today}</lastmod>', block
 sm2 = sm.rstrip()[:-len('</urlset>')].rstrip() + '\n' + block.rstrip('\n') + '\n\n</urlset>\n'
 home = open(R + '/index.html', encoding='utf-8').read(); a = '<a href="/">Home</a> | '
 assert home.count(a) == 1 and '/learn/' not in home, 'home link row not found once'
-print(f'{"DOING" if GO else "DRY RUN"}: {len(pages)} pages lose the search block (expected 27: the deck, 25 chapters, the diary page); sitemap +{block.count("<loc>")} urls; home +1 link')
+print(f'{"DOING" if GO else "DRY RUN"}: {len(pages)} pages lose the search block (expected 27: the deck, 25 chapters, the diary page); sitemap +{block.count("<loc>")} urls; home page gets the menu and the Learn band (idea D)')
 if GO:
     for p in pages:
         h = open(p, encoding='utf-8').read(); open(p, 'w', encoding='utf-8').write(h.replace(NO + '\n', '').replace(NO, ''))
     open(R + '/sitemap.xml', 'w', encoding='utf-8').write(sm2)
-    open(R + '/index.html', 'w', encoding='utf-8').write(home.replace(a, a + '<a href="/learn/">Learn piano theory</a> | '))
+    import importlib.util; sp = importlib.util.spec_from_file_location('homed', R + '/_workspace/home-learn-d-1204.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    open(R + '/index.html', 'w', encoding='utf-8').write(m.apply(home))   # idea D (her choice, 4 Dec): menu on top and the Learn band, plus the plain link
     print('done. Next: git add learn printables/practice-diary.html sitemap.xml index.html, commit, then push.')
