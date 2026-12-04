@@ -311,3 +311,14 @@ left-hand chords through the same drawing as single notes; a sign before the sec
 One source each for songs 2 and 3 (an edition of the score): her-ear list. No independent review of Book 4 yet.
 Next: Unit 2 Wide arpeggio and pedal (Canon again · Bach, Prelude in C · Satie, Gymnopédie No. 1 · Moonlight opening),
 Unit 3 Minor colours (Greensleeves again · Tchaikovsky, Old French Song · Für Elise longer), front pages, pattern card.
+
+## 5 Dec morning: Book 4 Unit 2, Wide arpeggio and pedal (her "carry on making it")
+mh4 Canon again (the Book 3 tune at half speed; left hand bottom-fifth-octave-fifth; pedal at every chord) ·
+mh5 Bach, Prelude in C BWV 846, bars 1-19 as written (the two left-hand notes start together here) ·
+mh6 Satie, Gymnopédie No. 1, bars 1-31 and the second ending, without the repeat (inner chords of the third-last bar left out;
+two chords stretch a ninth: "leave out the lowest note if you cannot reach"). Book 4 is now 28 pages.
+New: ly2notes.py compiles a Mutopia .ly with LilyPond to MIDI and lists the notes bar by bar; the Bach and Satie notes come from it
+(it caught a wrong octave in the Gymnopédie bass). Renderer: a pedal line under the left hand ('ped': 'bar' or 'chord', or per bar 'pd');
+a whole-bar rest; chords with a second keep clear of the barline; a sign leans into the box before only when that box has at most one head.
+For her: Gymnopédie in Book 4 or later (the left-hand leap and the ninths) · Moonlight is not in yet.
+Next: Unit 3 Minor colours (Greensleeves again · Tchaikovsky, Old French Song · Für Elise longer), the pattern card, an independent review of Book 4.
