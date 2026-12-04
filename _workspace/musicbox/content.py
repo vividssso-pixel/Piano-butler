@@ -9,7 +9,7 @@ def step(tok):   # diatonic step number of a note token like C, F#', B,
     m = re.match(r"~?([A-G])[#b]?([',]*)", tok)
     if not m: return None
     return 'CDEFGAB'.index(m.group(1)) + 7 * (m.group(2).count("'") - m.group(2).count(','))
-BOOKS = (('Book 1', 'me', 23), ('Book 2 re-paced', 'mf', 11), ('Book 3 rebuilt', 'mg', 10))
+BOOKS = (('Book 1', 'me', 15), ('Book 2 re-paced', 'mf', 12), ('Book 3 rebuilt', 'mg', 10))
 tot = {'chord': 0, 'span': 0, 'nofing': 0}
 for name, p, n in BOOKS:
     for i in range(1, n + 1):

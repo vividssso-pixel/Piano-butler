@@ -263,3 +263,17 @@ Unit 2 Arranging on your own (lead sheets only): Londonderry Air · Auld Lang Sy
 End: Twinkle with one easy variation from Mozart's K. 265 (needs a piano source; Mutopia has only a guitar version), then a blank page:
 a new melody, arranged by you.
 All composers died before 1955; traditional tunes only where no arrangement is copied.
+
+## 4 Dec 16:56, her direction: Book 1 is too long; the staff from Book 2 on; from Book 2 songs longer, closer to the original
+Done the same day:
+- Book 1 is now 15 songs (21 pages): Hot Cross Buns, Mary Had a Little Lamb, Au Clair de la Lune, Ode to Joy, Jingle Bells, Twinkle,
+  When the Saints, Happy Birthday | All My Little Ducklings, Camptown Races, Oh! Susanna, Long Long Ago, Ode to Joy Again |
+  Amazing Grace, Happy Birthday Again. Resting (mbook1.py SPARE, data kept): Lightly Row, London Bridge, Are You Sleeping,
+  Old MacDonald, Canon (in Book 3), Go Tell Aunt Rhody (now Book 2 Song 1), Morning (waits for Book 2 or 3), Yankee Doodle.
+  The 23-song version is in git (commit 6bbe333) and mbook1.pre-trim.py.
+- Book 2 is now 12 songs (36 pages), every one on five lines. Song 1 is Go Tell Aunt Rhody with Music Box 1's Block chord, so only
+  the staff is new; the Waltz style starts with Song 2. (Before: Songs 1-3 were note heads without lines.) mbook2.pre-staff.py is the old order.
+Next, songs to lengthen toward the original (each from a checked score, never from memory):
+  Book 2: The Blue Danube (16 bars -> the whole first waltz) · Für Elise (first section -> with the middle section) ·
+  Book 3: Goin' Home (8 bars -> the whole theme) · Mountain King (12 bars -> longer) · K. 545 (4 bars -> about 12) · Canon (more rounds).
+  Books 4-6: whole pieces or whole sections as the default.
