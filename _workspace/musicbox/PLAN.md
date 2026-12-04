@@ -301,3 +301,13 @@ Next, songs to lengthen toward the original (each from a checked score, never fr
 - HER EAR, one source only: Long, Long Ago line 3 (the middle part; the Tune Archive version sung twice) · Jingle Bells verse ·
   The Blue Danube bars 18-34 · Goin' Home bars 5-12 of the score (one source, but it is the orchestral score itself).
 - Still cut short anywhere: Morning (waiting for its place), Für Elise (first section only), Canon, K. 545.
+
+## 4 Dec 21:05, her "let us make it and see": Book 4 begun
+mbook4.py, ids mh0..mh3, 12 pages: Unit 1 Seventh chords. 1 Brahms's Lullaby again (G7 in the Waltz style, left hand in notes) ·
+2 Schubert, Heidenröslein D 257 (the voice part complete; Schubert's bass and chords in the left hand; D7 and A7) ·
+3 Schumann, Melody Op. 68 No. 1 (20 bars, both hands as written; the inner voice of bars 8 and 16 left out).
+Renderer: chords on one stem in either hand (seconds split to both sides of the stem, flags, ledger lines); 'lhrow': 1 sends
+left-hand chords through the same drawing as single notes; a sign before the second of two quick notes is set closer.
+One source each for songs 2 and 3 (an edition of the score): her-ear list. No independent review of Book 4 yet.
+Next: Unit 2 Wide arpeggio and pedal (Canon again · Bach, Prelude in C · Satie, Gymnopédie No. 1 · Moonlight opening),
+Unit 3 Minor colours (Greensleeves again · Tchaikovsky, Old French Song · Für Elise longer), front pages, pattern card.

@@ -547,7 +547,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         insong = any(bars is ln for ln in G_['song_grid'])
         staff = stage in ('staff', 'bare', 'plain', 'grand', 'lead'); S, T, H = (14, 30, 122) if staff else (0, 0, 60)
         if staff:   # the staff is as tall as this song's highest and lowest notes need
-            sts = [ptok(x.lstrip('~'))[2] for ln in G_['song_grid'] for b in ln for t in b.get('r', '').split() for x in t.split('.') if ptok(x.lstrip('~')) and not ptok(x.lstrip('~'))[3]]
+            sts = [ptok(x.lstrip('~'))[2] for ln in G_['song_grid'] for b in ln for t in b.get('r', '').split() for y in t.split('.') for x in y.split('+') if ptok(x.lstrip('~')) and not ptok(x.lstrip('~'))[3]]
             T = max(8, max(sts) * 7 - 42); H = max(T + 72, T + 56 - min(sts) * 7 + 13)
             if G_.get('_w'): T = max(T, 21); H = max(H, T + 81)   # her 27 Nov 17:33: an example has no finger row above it and no room below, so the staff itself keeps room for the whole clef
         stfpos = f'background-position:0 {T}px,0 {T + S}px,0 {T + 2 * S}px,0 {T + 3 * S}px,0 {T + 4 * S}px,0 0'
@@ -565,7 +565,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         yof = lambda st: (T + 4 * S - st * S / 2) if staff else 40
         OFF = [0]; ptk = lambda x: (lambda p: p and (p[0], p[1], p[2] + OFF[0], p[3]))(ptok(x))   # OFF 5 while the bass staff is drawn: its bottom line is the G an octave and a sixth below the treble's E
         seen = set()
-        def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0):
+        def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0, hd=False, far=None):   # hd: a head inside a chord, its stem belongs to another note
             L, acc, st, _ = p; y = yof(st); rx, ry = (9.5 * k, 6.9 * k) if staff else (13.5 * k, 9.8 * k); g = ''
             if staff and stem and flags and beam_y is None and (up if up is not None else st < 4):   # a flagged note in a narrow box moves left as far as it can, so its flag keeps a shape and stays inside (her 27 Nov 17:33)
                 cx -= max(0, min(cx - rx - 1.2, cx + rx - .9 + 9.6 * .6 + 2.6 - cw))
@@ -583,12 +583,13 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             a0 = acc; acc = dacc(L, acc) if staff else acc
             if staff and not acc and baracc.get((L, st), a0) != a0: acc = a0 or 'n'   # the same note earlier in this bar was changed: cancel it
             baracc[(L, st)] = a0
-            tight = staff and cx - rx - 5 < 5.4   # her 27 Nov 17:33: in a narrow box the sign is set smaller and closer, so it stays inside the box
+            tight = staff and (cx - rx - 5 < 5.4 or k < 1)   # (4 Dec: also for the second of two quick notes, whose sign would touch the first head)
+            # her 27 Nov 17:33: in a narrow box the sign is set smaller and closer, so it stays inside the box
             if acc and tight and cx - rx - 3.4 < 3.4 and insong: print('SIGN OUT OF BOX', SONG['title'], L, round(cx, 1), round(cw, 1), file=sys.stderr)
             if acc: g += f'<text x="{cx - (rx + 3.4 if tight else rx + 5 if staff else 24)}" y="{y + (4.5 if tight else 5)}" text-anchor="middle" font-size="{13 if tight else 15 if staff else 19}" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[acc]}</text>'
             ln = 39 if staff else 34; fk = 1 if staff else min(1, k + .1) if k > .6 else .42
-            if stem:
-                sx = cx + (rx - 0.9) * (1 if up else -1); y1 = beam_y if beam_y is not None else (y - ln if up else y + ln)
+            if stem and not hd:
+                sx = cx + (rx - 0.9) * (1 if up else -1); yf = y if far is None else far; y1 = beam_y if beam_y is not None else (yf - ln if up else yf + ln)   # far: the stem of a chord runs on past its last head
                 if staff: fk = max(.3, min(1, (cw - sx - 2.6) / 9.6))   # in a narrow box the flag stays inside the box (her 27 Nov 17:33)
                 g += f'<path d="M{sx} {y - 1.5 if up else y + 1.5}V{y1}" stroke="{N}" stroke-width="1.7"/>'
                 if beam_y is None:
@@ -655,6 +656,16 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                             g = f'<path d="M{cw / 2} 2V{H - 2}" stroke="rgba(38,41,107,.4)" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M0 40H{cw / 2 - 4}" stroke="rgba(38,41,107,.45)" stroke-width="2.4"/>' + note(xq, pz, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pz), kq)
                         elif pz: g = note(xz, pz, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pz), k)
                         elif pa: g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k)
+                    elif '+' in t and staff:   # 4 Dec, Music Box 4: two or three notes at once in the right hand (or in a left-hand line), on one stem
+                        ps = sorted([q for q in map(ptk, t.split('+')) if q], key=lambda q: q[2])
+                        n, dot = dur(R, i); f, stem, fl, d = shape(n, dot); up = sum(q[2] for q in ps) / len(ps) < 4
+                        main, far = (ps[0], ps[-1]) if up else (ps[-1], ps[0])
+                        seq = ps if up else ps[::-1]; dx = 0
+                        if any(abs(q[2] - a2[2]) == 1 for a2, q in zip(seq, seq[1:])): cx += -8.6 if up else 8.6   # with a second in it, the chord is centred on its stem
+                        g = note(cx, main, f, stem, fl, d, up, None, False, 1.0, False, yof(far[2]))   # two notes a step apart cannot share one side of the stem: the second one sits on the other side
+                        for a2, q in zip(seq, seq[1:]):
+                            dx = (17.2 if up else -17.2) if abs(q[2] - a2[2]) == 1 and not dx else 0
+                            g += note(cx + dx, q, f, stem, 0, d, up, None, False, 1.0, True)
                     else:
                         p = ptk(t)
                         if p and p[3]: g = f'<text x="{cx}" y="{(yof(4) + 4) if staff else 44}" text-anchor="middle" font-size="10" font-weight="700" font-family="AH,Inter,sans-serif" fill="#6d6f9c">L.H.</text>'
@@ -697,7 +708,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         if stage == 'grand':
             lps = [t for ln in G_['song_grid'] for b in ln for t in b.get('lp', '').split()]
             LO = 0 if G_.get('lclef') == 'treble' else 5; bst = lambda x: ptok(x)[2] + LO   # 'lclef': 'treble' = a left hand written high, with a treble clef of its own (K. 545); a left-hand letter sits an octave below the right hand's; the bass staff's bottom line is G
-            ls = [bst(x.lstrip('~')) for t in lps for y in t.split('+') for x in y.split('.') if ptok(x.lstrip('~'))]; T2 = max(8, max(ls) * 7 - 42); H2 = max(T2 + 72, T2 + 56 - min(ls) * 7 + 13); yb = lambda st: T2 + 4 * S - st * S / 2
+            ls = [bst(x.lstrip('~')) for t in lps for y in t.split('+') for x in y.split('.') if ptok(x.lstrip('~'))]; T2 = max(8, max(ls) * 7 - 42); H2 = max(T2 + 72, T2 + 56 - min(ls) * 7 + 13, (T2 + 90) if G_.get('lhrow') else 0); yb = lambda st: T2 + 4 * S - st * S / 2
             pos2 = f'background-position:0 {T2}px,0 {T2 + S}px,0 {T2 + 2 * S}px,0 {T2 + 3 * S}px,0 {T2 + 4 * S}px'
             def lcell2(b, i):
                 L = toks(b.get('lp', '')); t = L[i]; g = ''; cx = cw / 2
@@ -725,7 +736,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                 nonlocal T, H, stfpos
                 out = ''; keep = (T, H, stfpos)
                 for b in bars:
-                    if '+' in b.get('lp', ''): cur[0] = b; out += ''.join(lcell2(b, i) for i in idx(b))
+                    if '+' in b.get('lp', '') and not G_.get('lhrow'): cur[0] = b; out += ''.join(lcell2(b, i) for i in idx(b))   # 'lhrow': 1 = chords too go through rhrow (Music Box 4 on), so they can sit among beamed notes
                     else:
                         T, H, stfpos = T2, H2, pos2 + ',0 0'; OFF[0] = LO
                         try: out += rhrow([b], 'lp')

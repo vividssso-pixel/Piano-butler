@@ -86,7 +86,7 @@
         <div id="teacher-note" class="ok-box" style="display:none">Ask your teacher for your student link. Nothing else to do here.</div>
       </div>
       <form id="own" style="display:none" autocomplete="on">
-        <p class="gift">Free with an account: <b>Level 0 and Level ½, every room</b>, your practice record and your cards.</p>
+        <p class="gift" id="gift">Free with an account: <b>Level 0 and Level ½, every room</b>, your practice record and your cards.</p>
         <label for="name">Your first name</label>
         <input id="name" name="given-name" autocomplete="given-name" placeholder="e.g. Clara" required>
         <label for="email">Email</label>
@@ -95,6 +95,7 @@
         <div id="ok" class="ok-box" style="display:none"></div>
         <button class="submit-btn" id="go" type="submit">Email me a sign-in link</button>
         <p class="footer-note">No password. The link signs you in on this device.</p>
+        <p class="footer-note" id="kids" style="display:none">Under 13? Please ask a parent to sign up with their email.</p>
       </form>
       <div id="already" class="ok-box" style="display:none"></div>
     </div>
@@ -107,8 +108,15 @@
     const drills = window.location.origin + window.location.pathname.replace(/[^/]*$/, "") + "drills.html?teacher=0&view=today";
     _supabase.auth.getSession().then(({ data }) => {
       const u = data && data.session && data.session.user;
-      if (u && u.user_metadata && u.user_metadata.role === "learner") { $("already").style.display = "block"; $("already").innerHTML = 'You are signed in. <a href="' + drills + '">Go to your practice ›</a>'; $("step1").style.display = "none"; }
+      if (u && u.user_metadata && u.user_metadata.role === "learner") { $("already").style.display = "block"; $("already").innerHTML = 'You are signed in. <a href="' + drills + '">Go to your practice ›</a>' + (/[?&]from=learn\b/.test(location.search) ? ' · <a href="/learn/">Back to Learn ›</a>' : ''); $("step1").style.display = "none"; $("own").style.display = "none"; }
     });
+    // From the Learn deck (join.html?from=learn): straight to the form, with Learn's own words. Nothing changes for other visitors.
+    const FROM_LEARN = /[?&]from=learn\b/.test(location.search);
+    if (FROM_LEARN) {
+      $("step1").style.display = "none"; $("own").style.display = "block"; $("kids").style.display = "block";
+      $("gift").innerHTML = "Keep your record: <b>your Learn cards, stars and drill scores</b>, saved to your account and ready on any device. Learn stays free.";
+      try { gtag("event", "signup_page_open", { from: "learn" }); } catch (e) {}
+    }
     $("c-teacher").onclick = () => { $("c-teacher").classList.add("on"); $("c-own").classList.remove("on"); $("teacher-note").style.display = "block"; $("own").style.display = "none"; };
     $("c-own").onclick = () => { $("c-own").classList.add("on"); $("c-teacher").classList.remove("on"); $("teacher-note").style.display = "none"; $("own").style.display = "block"; $("name").focus(); };
     $("own").onsubmit = async (e) => {
@@ -119,7 +127,9 @@
       const { error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { role: "learner", name }, emailRedirectTo: drills } });
       $("go").disabled = false; $("go").textContent = "Email me a sign-in link";
       if (error) { $("err").textContent = "Couldn't send the link: " + error.message; $("err").style.display = "block"; return; }
-      $("ok").textContent = "Check your email for the link, then open it on this device."; $("ok").style.display = "block";
+      if (FROM_LEARN) { $("ok").innerHTML = 'Check your email for the link, and open it in this same browser. It opens your practice page; your cards are waiting at <a href="/learn/">Learn</a>.'; try { localStorage.setItem("pb_learn_join_v1", String(Date.now())); gtag("event", "signup_link_sent", { from: "learn" }); } catch (e) {} }
+      else $("ok").textContent = "Check your email for the link, then open it on this device.";
+      $("ok").style.display = "block";
     };
   </script>
 </body>
