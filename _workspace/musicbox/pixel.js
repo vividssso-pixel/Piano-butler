@@ -58,7 +58,9 @@ const { PNG } = require('pngjs');
     const lines = [];
     for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) if (navy(x, y)) n++; if (n > 0.6 * W) lines.push(y); }
     const groups = []; for (const y of lines) { if (groups.length && y - groups[groups.length - 1].at(-1) <= 1) groups[groups.length - 1].push(y); else groups.push([y]); }
+    const ys = [...meta.st.matchAll(/0 ([\d.]+)px/g)].slice(0, 5).map(m => +m[1]);   // 4 Dec: only the five staff lines count; a long beam is not a staff line
     for (const g of groups) {
+      if (ys.length === 5 && !ys.some(v => Math.abs(g[Math.floor(g.length / 2)] / D - v) <= 2.5)) continue;
       const y = g[Math.floor(g.length / 2)]; let run = 0, x0 = -1;
       for (let x = 2; x < W - 2; x++) {
         const ok = navy(x, y) || g.some(yy => navy(x, yy)) || masked(x, y);

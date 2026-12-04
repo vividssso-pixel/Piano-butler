@@ -538,7 +538,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                                    f'<path d="M{cx - 6.5} {cy - 2.5}L{cx + 6.5} {cy - 6.5}M{cx - 6.5} {cy + 6.5}L{cx + 6.5} {cy + 2.5}" stroke="{N}" stroke-width="3.6" stroke-linecap="butt"/>')
                 else: g += f'<text x="{cx}" y="{cy + 5.5}" text-anchor="middle" font-size="22" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">♭</text>'
             if first_line:
-                top, bot = {'q': (meter, 4), 'e': (meter, 8), 's': (meter // 2, 8)}[unit]
+                top, bot = G_.get('time') or {'q': (meter, 4), 'e': (meter, 8), 's': (meter // 2, 8)}[unit]
                 for d, y in ((top, Tn + 25.5), (bot, Tn + 53.5)): g += f'<text x="{THW - 11}" y="{y}" text-anchor="middle" font-size="27" font-weight="800" font-family="AH,Inter,sans-serif" fill="{N}">{d}</text>'
             return g
         idx = lambda b: list(range(meter - b['pick'], meter)) if b.get('pick') else list(range(b['head'])) if b.get('head') else list(range(meter))   # a pick-up bar shows only its last boxes
@@ -563,6 +563,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             if unit == 'e': return {1: (1, 1, 1, dot), 2: (1, 1, 0, dot), 3: (1, 1, 0, 1), 4: (0, 1, 0, dot), 6: (0, 1, 0, 1)}.get(n, (0, 1, 0, 0))
             return {1: (1, 1, 2, 0), 2: (1, 1, 1, dot), 3: (1, 1, 1, 1), 4: (1, 1, 0, dot), 6: (1, 1, 0, 1)}.get(n, (1, 1, 0, 0))
         yof = lambda st: (T + 4 * S - st * S / 2) if staff else 40
+        OFF = [0]; ptk = lambda x: (lambda p: p and (p[0], p[1], p[2] + OFF[0], p[3]))(ptok(x))   # OFF 5 while the bass staff is drawn: its bottom line is the G an octave and a sixth below the treble's E
         seen = set()
         def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0):
             L, acc, st, _ = p; y = yof(st); rx, ry = (9.5 * k, 6.9 * k) if staff else (13.5 * k, 9.8 * k); g = ''
@@ -601,20 +602,20 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             flag = f'<circle cx="{cx - 3}" cy="{y - 5}" r="2.4" fill="{N}"/><path d="M{cx - 2} {y - 4}q5 0 6 -3" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
             if q >= .5: return flag + f'<path d="M{cx + 4} {y - 7}l-5 14" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>' + (dot(8) if q == .75 else '')
             return flag + f'<circle cx="{cx - 5}" cy="{y + 2}" r="2.4" fill="{N}"/><path d="M{cx - 4} {y + 3}q5 0 6 -3" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/><path d="M{cx + 4} {y - 7}l-7 21" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
-        def rhrow(bars):
+        def rhrow(bars, key='r'):   # key='lp': the same drawing for a left-hand line on the bass staff (4 Dec: quick pairs, beams, ties and rests there too)
             out = ''
             for b in bars:
-                R = toks(b.get('r', '')); beams = {}; R0 = R; R = [x.lstrip('~') for x in R]; cur[0] = b; baracc.clear()
+                R = toks(b.get(key, '')); beams = {}; R0 = R; R = [x.lstrip('~') for x in R]; cur[0] = b; baracc.clear()
                 if unit in ('e', 's') and staff:   # beam runs of single boxes inside each beat group
                     gsz = G_.get('beam') or (3 if unit == 'e' else meter)
                     for g0 in range(0, meter, gsz):
                         run = []
                         for i in list(range(g0, min(meter, g0 + gsz))) + [None]:
-                            ok = i is not None and ptok(R[i]) and not ptok(R[i])[3] and dur(R, i) == (1, False)
+                            ok = i is not None and ptk(R[i]) and not ptk(R[i])[3] and dur(R, i) == (1, False)
                             if ok: run.append(i)
                             else:
                                 if len(run) > 1:
-                                    sts = [ptok(R[j])[2] for j in run]; up = sum(sts) / len(sts) < 4
+                                    sts = [ptk(R[j])[2] for j in run]; up = sum(sts) / len(sts) < 4
                                     by = max(4, min(yof(s) for s in sts) - 37) if up else min(H - 4, max(yof(s) for s in sts) + 37)
                                     for j in run: beams[j] = (up, by, 'first' if j == run[0] else 'last' if j == run[-1] else 'mid')
                                 run = []
@@ -632,7 +633,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                         while unit != 'q' and i + L < len(R) and R[i + L] == 'r': L += 1
                         g = rest(cx, L) if (unit == 'q' or i == 0 or R[i - 1] != 'r') else ''
                     elif '.' in t:
-                        a, z = t.split('.')[:2]; pa, pz = ptok(a), ptok(z); xa, xz = cw * .27, cw * .73; k = min(.86, (cw * .27 - 1.6) / 9.5) if staff else .62
+                        a, z = t.split('.')[:2]; pa, pz = ptk(a), ptk(z); xa, xz = cw * .27, cw * .73; k = min(.86, (cw * .27 - 1.6) / 9.5) if staff else .62
                         if staff and pa and (pa[1] or baracc.get((pa[0], pa[2]), pa[1]) != pa[1]) and xa - 9.5 * k - 3.4 < 5: xa += 5 - (xa - 9.5 * k - 3.4)   # a sign before the first of two quick notes needs room inside the box (her 27 Nov 17:33)
                         if pa and pz and i + 1 < meter and R[i + 1] == '-':
                             n2 = 1; j = i + 1
@@ -650,7 +651,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                         elif pz: g = note(xz, pz, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pz), k)
                         elif pa: g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k)
                     else:
-                        p = ptok(t)
+                        p = ptk(t)
                         if p and p[3]: g = f'<text x="{cx}" y="{(yof(4) + 4) if staff else 44}" text-anchor="middle" font-size="10" font-weight="700" font-family="AH,Inter,sans-serif" fill="#6d6f9c">L.H.</text>'
                         elif p:
                             n, dot = dur(R, i); f, stem, fl, d = shape(n, dot)
@@ -659,7 +660,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                                 x0, x1 = (sx, cw + 1.5) if pos == 'first' else (-1.5, sx) if pos == 'last' else (-1.5, cw + 1.5)   # her 1 Dec: the beam runs on into the next box, no white gap
                                 for q in range(1 if unit == 'e' else 2): g += f'<path d="M{x0} {by + (5.5 * q if up else -5.5 * q)}H{x1}" stroke="{N}" stroke-width="3.6"/>'
                             else: g = note(cx, p, f, stem, fl, d, None, None, show(p))
-                    if tie and ptok(t): yy = yof(ptok(t)[2]) + (11 if staff else 14); g += f'<path d="M-4 {yy}Q{cx / 2 - 4} {yy + 9} {cx - 10} {yy}" fill="none" stroke="{N}" stroke-width="1.8"/>'
+                    if tie and ptk(t): yy = yof(ptk(t)[2]) + (11 if staff else 14); g += f'<path d="M-4 {yy}Q{cx / 2 - 4} {yy + 9} {cx - 10} {yy}" fill="none" stroke="{N}" stroke-width="1.8"/>'
                     out += f'<td class="rl n2{" stf" if staff else ""}{b0(i)}" style="{stfpos if staff else ""}"><svg viewBox="0 0 {cw:.2f} {H}" preserveAspectRatio="none" style="height:{H}px">{g}</svg></td>'
             return out
         row = lambda f: ''.join(''.join((cur.__setitem__(0, b) or f(b, i)) for i in idx(b)) for b in bars)
@@ -690,8 +691,8 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         if any(b.get('ch') for b in bars): r += '<tr class="chn"><th></th>' + row(lambda b, i: f'<td class="cnm{b0(i)}">{chn(b, i)}</td>') + '</tr>'
         if stage == 'grand':
             lps = [t for ln in G_['song_grid'] for b in ln for t in b.get('lp', '').split()]
-            bst = lambda x: ptok(x)[2] + 5   # a left-hand letter sits an octave below the right hand's; the bass staff's bottom line is G
-            ls = [bst(x) for t in lps for x in t.split('+') if ptok(x)]; T2 = max(8, max(ls) * 7 - 42); H2 = max(T2 + 72, T2 + 56 - min(ls) * 7 + 13); yb = lambda st: T2 + 4 * S - st * S / 2
+            LO = 0 if G_.get('lclef') == 'treble' else 5; bst = lambda x: ptok(x)[2] + LO   # 'lclef': 'treble' = a left hand written high, with a treble clef of its own (K. 545); a left-hand letter sits an octave below the right hand's; the bass staff's bottom line is G
+            ls = [bst(x.lstrip('~')) for t in lps for y in t.split('+') for x in y.split('.') if ptok(x.lstrip('~'))]; T2 = max(8, max(ls) * 7 - 42); H2 = max(T2 + 72, T2 + 56 - min(ls) * 7 + 13); yb = lambda st: T2 + 4 * S - st * S / 2
             pos2 = f'background-position:0 {T2}px,0 {T2 + S}px,0 {T2 + 2 * S}px,0 {T2 + 3 * S}px,0 {T2 + 4 * S}px'
             def lcell2(b, i):
                 L = toks(b.get('lp', '')); t = L[i]; g = ''; cx = cw / 2
@@ -714,8 +715,18 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                         g += f'<path d="M{sx} {y0}V{y1}" stroke="{N}" stroke-width="1.7"/>'
                         for q in range(fl): yy = y1 + (7 * q if up else -7 * q); kf = max(.2, min(1, (cw - sx - 2.6) / 9.6)); g += f'<path d="M{sx} {yy}c{2 * kf:.2f} {8 if up else -8} {12 * kf:.2f} {9 if up else -9} {8 * kf:.2f} {21 if up else -21}" fill="none" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>'   # in a narrow box the flag stays inside the box (her 27 Nov 17:33)
                 return f'<td class="rl n2 stf{b0(i)}" style="{pos2}"><svg viewBox="0 0 {cw:.2f} {H2}" preserveAspectRatio="none" style="height:{H2}px">{g}</svg></td>'
-            fclef = f'<svg class="clef" viewBox="0 0 {THW} {H2}" style="height:{H2}px;width:{THW}px"><g transform="translate(2 {T2 + S}) scale({S * 4 / 1000})"><path transform="scale(1,-1)" d="{FCLEF}" fill="{N}"/></g>{sig(T2, True)}</svg>'
-            r += f'<tr class="rh lhs"><th class="stf" style="{pos2}">{fclef}</th>' + row(lcell2) + '</tr>'
+            fclef = f'<svg class="clef" viewBox="0 0 {THW} {H2}" style="height:{H2}px;width:{THW}px"><g transform="translate(2 {T2 + (S if LO else 3 * S)}) scale({S * 4 / 1000})"><path transform="scale(1,-1)" d="{FCLEF if LO else GCLEF}" fill="{N}"/></g>{sig(T2, bool(LO))}</svg>'
+            def lhrow():
+                nonlocal T, H, stfpos
+                out = ''; keep = (T, H, stfpos)
+                for b in bars:
+                    if '+' in b.get('lp', ''): cur[0] = b; out += ''.join(lcell2(b, i) for i in idx(b))
+                    else:
+                        T, H, stfpos = T2, H2, pos2 + ',0 0'; OFF[0] = LO
+                        try: out += rhrow([b], 'lp')
+                        finally: T, H, stfpos = keep; OFF[0] = 0
+                return out
+            r += f'<tr class="rh lhs"><th class="stf" style="{pos2}">{fclef}</th>' + lhrow() + '</tr>'
         elif stage != 'lead': r += '<tr class="lh"><th>L.H.</th>' + row(lambda b, i: f'<td class="ll{b0(i)}">{lcell(b, i)}</td>') + '</tr>'
         if not any('+' in (b.get('l', '') + b.get('lp', '')) for ln in G_['song_grid'] for b in ln): cls += ' slim'
         if stage == 'lead': cls += ' lead'
@@ -792,7 +803,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         P1 = ''.join(page(h, LESSON) for h in G['front'])
     elif G.get('mb2'):   # Music Box 2: a spread per song -- left page gets you ready, right page is the song
         def EX(e):   # one bar of a song in a named pattern: the same tune, another left hand
-            keep = {k: G.get(k) for k in ('mb2', 'unit', 'key', 'song_grid', '_w', 'counts')}; G.update(mb2=e['stage'], unit=e['unit'], key=e.get('key', 0), song_grid=[[e['bar']]], _w=306)
+            keep = {k: G.get(k) for k in ('mb2', 'unit', 'key', 'song_grid', '_w', 'counts', 'time', 'beam', 'lclef')}; G.update(mb2=e['stage'], unit=e['unit'], key=e.get('key', 0), song_grid=[[e['bar']]], _w=306, time=e.get('time'), beam=e.get('beam'), lclef=None)
             if e.get('counts'): G['counts'] = e['counts']
             else: G.pop('counts', None)   # review 1 Dec: an example from another song counts in that song's way, not this page's
             h = GRID([[e['bar']]], e['beats'], cls='big ex')
