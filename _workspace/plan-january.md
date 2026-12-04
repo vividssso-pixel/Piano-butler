@@ -54,7 +54,7 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 - [x] (4 Dec; three whole books with covers under the Note Writer shelf; the shelf's lead now says seven days) Put the Rhythm Writer books on the phone shelf page next to Note Writer (artifact c53002de-c748-4d16-87ea-3d353d174799).
 
 ## Week 4 (22 Dec - 5 Jan): finish
-- [ ] One-page January start guide (`Claude outputs/Print - January/start-guide.pdf`, EN and KO): placement test -> level -> what to print -> drills link -> dashboard.
+- [x] (4 Dec, first draft; recheck in the final week) One-page January start guide (`Claude outputs/Print - January/start-guide.pdf`, EN and KO): placement test -> level -> what to print -> drills link -> dashboard.
 - [ ] Final check of all four bundles and the test; update the Decision board and CLAUDE.md Current Status.
 
 ## Waiting on Sohyun (the daily message reminds her on these days)
