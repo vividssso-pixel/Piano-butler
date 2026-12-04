@@ -125,10 +125,15 @@ morning = new('mb11.json', 'Morning', 'Edvard Grieg, 1875',
     'Thumb on middle C. Leave F out: C D E G A, fingers 1 2 3 4 5. At the end of line 4 the thumb moves to E for B G♯ F♯ E: black keys.', rfing=FA, rmap={'c': 1, 'd': 2, 'e': 3, 'g': 4, 'a': 5}, beats=6)
 morning['gig']['shapes'] = 0   # the faint note shapes count a box as a crotchet; in 6/8 a box is a quaver, so they would mislead
 morning['gig']['split'] = 4   # lines 1-4 (low, high) on the first page, the rest on the next
-ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, morning, ode, old(14), old(15), hbsong(True)]
+ALL = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, morning, ode, old(14), old(15), hbsong(True)]
+# Her 4 Dec 16:56: 'Book 1 has too many'. Fifteen songs stay; the eight below rest here (their data is kept, nothing is deleted):
+# Go Tell Aunt Rhody opens Music Box 2 on the staff; Canon is in Music Box 3; Morning waits for Music Box 2 or 3.
+SPARE = ('Lightly Row', 'London Bridge', 'Are You Sleeping?', 'Old MacDonald Had a Farm', 'Canon', 'Go Tell Aunt Rhody', 'Morning', 'Yankee Doodle')
+assert all(any(x['title'] == t for x in ALL) for t in SPARE)
+ORDER = [x for x in ALL if x['title'] not in SPARE]
 # ---- 4 Dec: fixes from the independent review of this book (texts that contradicted the page; one clash)
 def fix(title, **kw):
-    d = next(x for x in ORDER if x['title'] == title); g = d['gig']
+    d = next(x for x in ALL if x['title'] == title); g = d['gig']
     for k, (old_, new_) in kw.items():
         if old_ is not None: assert g[k] == old_, (title, k, g[k])
         g[k] = new_
@@ -165,7 +170,11 @@ assert sg[1][2]['f'] == '1 1 3 2' and sg[3][2]['r'] == 'D D E D' and sg[2][0]['r
 sg[3][2]['f'] = '1 1 3 2'; sg[1][3]['f'] = '1'; sg[3][3]['f'] = '1'
 for bb, f in zip(sg[2], ('1 -.1 2 3', '5', '3 -.3 5 3', '2')): bb['f'] = f
 g['r_cap'] = 'Thumb on D. In line 3 the thumb moves to C and finger 5 reaches the high C, marked C↑.'
-UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 21: 'Unit 3 · The left hand joins the tune', 23: 'The last song: the same tune, a bigger left hand'}
+num = {x['title']: i for i, x in enumerate(ORDER, 1)}
+UNIT = {1: 'Unit 1 · Roots: one key for every chord', num['Happy Birthday']: 'The end of Unit 1', num['All My Little Ducklings']: 'Unit 2 · Block chord: two keys together',
+        num['Amazing Grace']: 'Unit 3 · The left hand joins the tune', num['Happy Birthday, Again']: 'The last song: the same tune, a bigger left hand'}
+_o = next(x for x in ORDER if x['title'] == 'Ode to Joy, Again')['gig']   # 'Song 5' was Ode to Joy's old number
+for k in ('job', 'song_how'): assert 'Song 5' in _o[k]; _o[k] = _o[k].replace('Song 5', f"Song {num['Ode to Joy']}")
 P = 1; n = len(ORDER)
 for i, d in enumerate(ORDER, 1):
     d.update(id=f'me{i}', lesson=i, label=f'Song {i}', page0=P)
@@ -175,7 +184,7 @@ rows = ''
 for i, d in enumerate(ORDER, 1):
     if i in UNIT: rows += f'<tr class="u"><td colspan="3">{UNIT[i]}</td></tr>'
     rows += f'<tr><td class="n">{i}</td><td><b>{d["title"]}</b></td><td>{d["gig"].get("today") or ""}</td></tr>'
-p1 = f'''<div class="kick">Start here</div><h1>Music Box 1</h1><p class="byl">Twenty-three songs, from one key to two</p>
+p1 = f'''<div class="kick">Start here</div><h1>Music Box 1</h1><p class="byl">{['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen'][len(ORDER)]} songs, from one key to two</p>
 {ST.about(1)}<table class="ftb sm"><tr><th style="width:5%"></th><th style="width:60%">Song</th><th style="width:35%">Left-hand pattern</th></tr>{rows}</table>'''
 ST.save('me1.json', 'me0', 'Music Box 1', 'Start here', [p1], 0)
 def said(ns):   # [1,2,3,5,6] -> 'Songs 1 to 3, 5 and 6'

@@ -240,3 +240,40 @@ Long, Long Ago line 1 change chord on beat 3 of their last bar (the tune note cl
 (Roots, one key a bar) passing notes over the held key stay, because one key a bar is that unit's whole rule; Yankee Doodle has no
 pattern tag because its left hand is not one of the named patterns. Still open: half-box syllables are small; dotted boxes in Book 1.
 All of Books 1, 2 and 3 (new) rebuilt: every page passes overflow, clash, layout, alignment and pixel checks; page numbers run on.
+
+## Books 4-6: candidate song lists (4 Dec, for her to choose; nothing built yet)
+Rule kept: a new pattern leads three songs (easy / chords change more often / a real piece that uses it as written); growing songs
+return in richer clothes. "M" = an open score is already on disk (Mutopia clone, scratchpad/src/mut); others need a source first.
+### Book 4 · Seventh chords -> wide arpeggio and pedal -> Minor colours (normal notation)
+Unit 1 Seventh chords: Brahms's Lullaby again, with G7 (M) · Schubert, Heidenröslein D 257 (M) · Schumann, Melody Op. 68 No. 1, as written (M).
+Unit 2 Wide arpeggio and pedal: Canon again, bass spread wide (M) · Bach, Prelude in C BWV 846, opening as written (M) ·
+  Satie, Gymnopédie No. 1, opening (M) · Beethoven, Moonlight Sonata, opening (M; C sharp minor as written, or moved to A minor: her call).
+Unit 3 Minor colours: Greensleeves again (needs a second source) · Tchaikovsky, Old French Song Op. 39 No. 16, as written (M) ·
+  Für Elise again, longer (M) · Chopin, Prelude in E minor Op. 28 No. 4 as a stretch piece (M). End of book: Twinkle in a minor colour.
+### Book 5 · inversions and Walking bass -> right-hand fills -> Secondary dominants (normal notation)
+Unit 1 Inversions and Walking bass: Ode to Joy again, the bass walking · Bach, Air BWV 1068, opening (M) · Joplin, The Entertainer, first strain (M).
+Unit 2 Right-hand fills: Amazing Grace again, with fills · Schubert, Wiegenlied D 498 (M) or An die Musik D 547 (M) ·
+  Dvořák, Songs My Mother Taught Me Op. 55 No. 4 (M).
+Unit 3 Secondary dominants: Brahms, Waltz in A flat Op. 39 No. 15 (M; usually played in A) · Chopin, Prelude in A Op. 28 No. 7, complete as written (M) ·
+  Schumann, Träumerei Op. 15 No. 7 (M) as the stretch piece.
+### Book 6 · Borrowed chords -> arranging on your own (lead sheets)
+Unit 1 Borrowed chords: Gounod, Ave Maria over the Prelude in C from Book 4 (M) · Chopin, Nocturne Op. 9 No. 2, first phrase (M) ·
+  Debussy, Clair de lune or Arabesque No. 1, opening (M) · Fauré, Après un rêve (M).
+Unit 2 Arranging on your own (lead sheets only): Londonderry Air · Auld Lang Syne · Scarborough Fair · Shenandoah (all traditional; each needs two sources).
+End: Twinkle with one easy variation from Mozart's K. 265 (needs a piano source; Mutopia has only a guitar version), then a blank page:
+a new melody, arranged by you.
+All composers died before 1955; traditional tunes only where no arrangement is copied.
+
+## 4 Dec 16:56, her direction: Book 1 is too long; the staff from Book 2 on; from Book 2 songs longer, closer to the original
+Done the same day:
+- Book 1 is now 15 songs (21 pages): Hot Cross Buns, Mary Had a Little Lamb, Au Clair de la Lune, Ode to Joy, Jingle Bells, Twinkle,
+  When the Saints, Happy Birthday | All My Little Ducklings, Camptown Races, Oh! Susanna, Long Long Ago, Ode to Joy Again |
+  Amazing Grace, Happy Birthday Again. Resting (mbook1.py SPARE, data kept): Lightly Row, London Bridge, Are You Sleeping,
+  Old MacDonald, Canon (in Book 3), Go Tell Aunt Rhody (now Book 2 Song 1), Morning (waits for Book 2 or 3), Yankee Doodle.
+  The 23-song version is in git (commit 6bbe333) and mbook1.pre-trim.py.
+- Book 2 is now 12 songs (36 pages), every one on five lines. Song 1 is Go Tell Aunt Rhody with Music Box 1's Block chord, so only
+  the staff is new; the Waltz style starts with Song 2. (Before: Songs 1-3 were note heads without lines.) mbook2.pre-staff.py is the old order.
+Next, songs to lengthen toward the original (each from a checked score, never from memory):
+  Book 2: The Blue Danube (16 bars -> the whole first waltz) · Für Elise (first section -> with the middle section) ·
+  Book 3: Goin' Home (8 bars -> the whole theme) · Mountain King (12 bars -> longer) · K. 545 (4 bars -> about 12) · Canon (more rounds).
+  Books 4-6: whole pieces or whole sections as the default.

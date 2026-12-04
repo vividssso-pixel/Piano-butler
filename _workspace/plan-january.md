@@ -49,12 +49,12 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 
 ## Week 3 (15-21 Dec): mock lesson
 - [x] (4 Dec; every page of the four teacher bundles measured: nothing within 7 mm of an edge (home printers cut 3-5 mm); body text 7 pt and up, only the picture tags 5-6 pt; `Claude outputs/Print - January/Print test page.pdf` made: 10 cm ruler, 2 cm squares, 7 mm edge frame, colour and grey bars, text sizes, EN and KO) Print proof without a printer (she cannot print before her January holiday): render every bundle page at A4 actual size and in greyscale; check margins (no content within 10 mm of the edge), smallest text (no body text under 10 pt), staff and box sizes, page order and double-sided pairs; make one 'print test' page with a ruler and sample sizes for her first print after the holiday.
-- [ ] Two fresh reviewers walk the Beginner bundle end to end, one as a child starting from nothing, one as the teacher; fix what blocks either.
+- [x] (4 Dec; child and teacher reviewers. Their main finding: the Workbook pages face Handbook pages the bundle did not hold. Bundles rebuilt (`bundle2.py`): Level book, then 'Learn and use', room by room the Handbook page(s) and the Workbook page(s) that name them, with a contents table; teacher copy adds an answers note. Fixed: the wrong answer 'p. 5 Q2: C' (it is B), the Level books' plates numbered in page order, 'SEE ALSO' lines off the inserted Handbook pages, '1 and 2 and' written 1 + 2 +. Workbook-side findings sent to feedback-inbox) Two fresh reviewers walk the Beginner bundle end to end, one as a child starting from nothing, one as the teacher; fix what blocks either.
 - [ ] Same for Prelim (short pass).
-- [ ] Put the Rhythm Writer books on the phone shelf page next to Note Writer (artifact c53002de-c748-4d16-87ea-3d353d174799).
+- [x] (4 Dec; three whole books with covers under the Note Writer shelf; the shelf's lead now says seven days) Put the Rhythm Writer books on the phone shelf page next to Note Writer (artifact c53002de-c748-4d16-87ea-3d353d174799).
 
 ## Week 4 (22 Dec - 5 Jan): finish
-- [ ] One-page January start guide (`Claude outputs/Print - January/start-guide.pdf`, EN and KO): placement test -> level -> what to print -> drills link -> dashboard.
+- [x] (4 Dec, first draft; recheck in the final week) One-page January start guide (`Claude outputs/Print - January/start-guide.pdf`, EN and KO): placement test -> level -> what to print -> drills link -> dashboard.
 - [ ] Final check of all four bundles and the test; update the Decision board and CLAUDE.md Current Status.
 
 ## Waiting on Sohyun (the daily message reminds her on these days)
@@ -69,6 +69,7 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 - Grade 3-5 question drills for the Handbook chapters that have none, then extend the placement test to Grade 5.
 
 ## Log
+- 2026-12-04 (later): bundles rebuilt with the Handbook pages (Learn and use); Rhythm Writer on the phone shelf.
 - 2026-12-04: print proof by measurement and the print test page.
 - 2026-12-04: all four January bundles built on the Level books (assembled from the drafts' pages in the current room order; a fresh reviewer's 17 findings fixed or listed). Note Writer shelf refreshed to the 17 books (7-day weeks). Ahead of the 14 Dec checkpoint.
 - 2026-12-04: her call: Level books rebuilt, checkpoint 14 Dec, fallback = Handbook + Workbook pages per print-list.md.
