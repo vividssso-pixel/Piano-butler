@@ -11,7 +11,7 @@ for roman, pname, suit, ink, ks in parts:
     nav += f'<a href="#{pid}">Part {roman} · {e(pname)}</a>'
     rows += f'<section class="part" id="{pid}"><h2><span class="suit {ink}">{suit}</span> Part {roman} · {e(pname)} <small>{len(ks)} cards</small></h2>'
     for n, k in enumerate(ks, 1):
-        lines = ''.join(f'<p class="{"b" if w == "The Butler" else "c"}"><span>{w}</span>{e(t)}</p>' for w, t in DIALOG[k])
+        lines = ''.join(f'<p class="{"b" if w == "The Butler" else "c"}"><span>{w}</span>{re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', e(t))}</p>' for w, t in DIALOG[k])
         rows += (f'<article class="ch" data-k="{k}" data-name="{e(names[k])}" data-part="{roman}" data-num="{n}">'
                  f'<div class="mini {ink}" aria-hidden="true"><span class="ix"><b>{n}</b><i>{suit}</i></span><span class="big">{n}</span></div>'
                  f'<div class="body"><div class="kick">Part {roman} · {n} · {e(names[k])}</div><h3>{e(HEAD_LINES.get(k, names[k]))}</h3><div class="dlg">{lines}</div>'

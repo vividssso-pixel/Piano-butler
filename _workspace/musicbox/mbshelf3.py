@@ -1,0 +1,44 @@
+# The Music Box on the books shelf (her 4 Dec 13:53: 'the Music Box does not show here'): three books, a part each, one PDF per song.
+# Writes shelfout/4 Music Box/*.pdf, shelfout/_thumbs/mbN-NN.jpg, shelfout/mb-fragment.html (the whole s-mb section) and shelf.json (Book 1, old format).
+import json, os, subprocess, re, shutil, html
+from pypdf import PdfReader
+O = 'shelfout/'; shutil.rmtree(O, ignore_errors=True); os.makedirs(O + '4 Music Box'); os.makedirs(O + '_thumbs')
+slug = lambda x: re.sub('-+', '-', ''.join(c if c.isalnum() else '-' for c in x.lower().replace('’', '').replace("'", ''))).strip('-')
+plain = lambda t: html.unescape(re.sub('<[^>]+>', '', t))
+def short(t, n=150):
+    t = plain(t); out = ''
+    for s in re.split(r'(?<=[.!?])\s+', t):
+        if out and len(out) + len(s) > n: break
+        out += (' ' if out else '') + s
+    return out
+BOOKS = [(1, 'me', 25, 'Roots · Block chord', 'Letters in beat boxes. Left hand: one key, then two keys together.'),
+         (2, 'mf', 13, 'Waltz style · Broken chord', 'Letters move into notes, then onto five lines. Left hand: the waltz and the broken chord.'),
+         (3, 'mg', 12, 'Zigzag · Alberti bass', 'Plain notes, the bass staff, then a lead sheet. Left hand: Zigzag, Alberti bass, and your own choice.')]
+btn = ''; panels = ''; cards1 = []
+for n, p, cnt, pats, about in BOOKS:
+    cards = ''; songs = 0
+    for i in range(cnt):
+        d = json.load(open(f'{p}{i}.json')); g = d['gig']; front = bool(g.get('front'))
+        title = d['title']; lab = d.get('label', '')
+        if front and i == 0: topic, desc = 'Start here', 'What is in the book, how to use it, and where the tunes come from.' if len(g['front']) > 1 else 'What is in the book.'
+        elif front: topic, desc = 'The last page', 'Every left-hand pattern of this book on one page, to play again and tick.'
+        else: topic, desc = lab + ((' · ' + g['today']) if g.get('today') else ''), short(g['job']); songs += 1
+        f = f'4 Music Box/music-box-{n}-{i:02d}-{slug(title)}.pdf'; th = f'_thumbs/mb{n}-{i:02d}.jpg'
+        shutil.copy(f'lesson-{p}{i}.pdf', O + f)
+        subprocess.run(['pdftoppm', '-jpeg', '-jpegopt', 'quality=82', '-r', '60', '-f', '1', '-l', '1', '-singlefile', f'lesson-{p}{i}.pdf', O + th[:-4]], check=True)
+        pg = len(PdfReader(f'lesson-{p}{i}.pdf').pages); meta = f'{pg} page' + ('s' if pg > 1 else '')
+        e = html.escape
+        cards += (f'<div class="card"><a class="sheet" href="{f}" target="_blank"><img src="{th}" alt="" loading="lazy"></a><div class="txt"><div class="topic">{e(topic)}</div><h3>{e(title)}</h3><p>{e(desc)}</p>\n'
+                  f'<div class="foot"><span class="meta">{meta}</span><a class="btn" href="{f}" target="_blank">Open</a></div></div></div>')
+        if n == 1: cards1.append([topic, title, desc, f, th, '', pg])
+    btn += (f'<button type="button" class="book" data-book="mb{n}" aria-expanded="false"><span class="cv nwx"><span class="fr"><span class="se">The Piano Butler</span><span class="ki" style="color:#e4572e">Songbook</span>'
+            f'<span class="ti">Music Box {n}</span><span class="dv" style="border-color:#26296b"></span><span class="bl">{pats}</span></span></span><span class="cap"><b>Music Box {n}</b><span>{songs} songs · tap to open</span></span></button>')
+    panels += (f'<section class="panel" id="p-mb{n}" hidden><div class="ph"><h2>The Piano Butler · Music Box {n}</h2><a class="whole" href="Whole books (later)/music-box-{n}-draft.pdf" target="_blank">The whole draft as one PDF</a></div>'
+               f'<p class="lead" style="margin:10px 0 0">{about}</p>\n<div class="grid">{cards}</div></section>')
+frag = ('<section class="series" id="s-mb" hidden><div class="ph"><h2>The Music Box</h2><span class="whole">3 books so far, of 6 · tap one to see its songs</span></div>'
+        '<p class="lead" style="margin:10px 0 0">Famous tunes with a left hand that grows: from one key a bar to choosing your own accompaniment. Drafts; Books 4 to 6 come next.</p>'
+        f'<div class="shelf">{btn}</div>{panels}</section>')
+open(O + 'mb-fragment.html', 'w').write(frag)
+json.dump({'book': ['mbS', 'mb', 'Songs', 'The Piano Butler', 'Songbook', 'Music Box 1', 'Both hands in beat boxes, one song a page', 'Whole books (later)/music-box-1-draft.pdf'], 'cards': cards1},
+          open(O + '4 Music Box/shelf.json', 'w'), ensure_ascii=False, indent=1)
+print(len(os.listdir(O + '4 Music Box')) - 1, 'pdfs', len(os.listdir(O + '_thumbs')), 'thumbs', len(frag), 'chars')
