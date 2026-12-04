@@ -12,6 +12,13 @@ bar lines, rests, key and time signatures, scales, chords, terms); sound matches
 coral #e4572e; green only for correct or practised; pink only for Clara); no overlapping or clipped text; spelling;
 public-domain melodies only. Report only clear problems: file, what is wrong, the fix. Taste questions go under 'Her call'.
 
+**Viewer's eye (her 27 Nov: "이런 아이디어를 너가 검토하면서 잡아줬어야지").** Correct is not enough. Also watch it the way
+a child or parent would, at real speed, on a laptop and on a phone, and report anything that feels clumsy even when nothing
+is wrong: blank or text-only screens, flashes, jumps, waiting with nothing moving, a picture held too long or changed too
+fast, buttons that are hard to find or hit, words that appear and vanish too quickly, the moment between parts and chapters.
+Propose the better way, not only the problem. Example that was missed: title cards between lines instead of holding the
+picture and fading to the next one (fixed 27 Nov, 77b8189).
+
 ## Open
 
 ### Note Writer Books 4 to 9 (keys spread over the series), self-audit of 26 Nov night (two fresh reviewers)
@@ -25,9 +32,9 @@ Fixed in this build (`_workspace/note-writer/`, not committed)
 - [x] Name boxes sat nearer the next staff than their own: room under each row of boxes.
 
 Her call (do not change until she answers)
-- [ ] Book 4 weeks 1 to 4: tunes titled "in D" (with accidentals) before D major is taught in Book 5.
-- [ ] Au clair de la lune is the "both staves" tune in many weeks (5 of 9 in Book 9). Vary it?
-- [ ] Hot Cross Buns quaver boxes: one row of 10 mm boxes with small gaps, or two staggered rows (both appear).
+- [x] Book 4 weeks 1 to 4: tunes titled "in D" (with accidentals) before D major is taught in Book 5. → Her 26 Nov 22:04: as recommended (key names dropped; both-staves tunes rotate Hot Cross Buns, Mary, Ode to Joy, Au clair; staggered rows whenever boxes would sit closer than 3 mm).
+- [x] Au clair de la lune is the "both staves" tune in many weeks (5 of 9 in Book 9). Vary it? → Her 26 Nov 22:04: as recommended (key names dropped; both-staves tunes rotate Hot Cross Buns, Mary, Ode to Joy, Au clair; staggered rows whenever boxes would sit closer than 3 mm).
+- [x] Hot Cross Buns quaver boxes: one row of 10 mm boxes with small gaps, or two staggered rows (both appear). → Her 26 Nov 22:04: as recommended (key names dropped; both-staves tunes rotate Hot Cross Buns, Mary, Ode to Joy, Au clair; staggered rows whenever boxes would sit closer than 3 mm).
 
 ### Note Writer Books 2, 3, 4 (65 pages each), self-audit of 26 Nov (two fresh reviewers)
 
@@ -136,3 +143,76 @@ Her call (do not change until she answers)
 ## Done
 
 (none yet)
+
+## Note Writer Books 10-15 (minor keys), audit 2026-11-27
+Fresh reviewer audited Books 10-15; fixed in the build:
+- [x] G minor's raised 7th was F natural; now F sharp (minors.py).
+- [x] Book 10 W9 (A minor again) now on the bass staff for variety.
+- [x] Natural sign shown in names (B♮ etc.) in answers and boxes; write-it hint says to draw a sign the key signature does not give.
+- [x] Quaver bars get more width; grand-staff tune stems keep room; accidental shift up to 3 mm.
+- [x] Write pool and two-octave clef icons decided by name, not letter.
+- [x] Cover says "Term N" (no "of 4").
+All 15 books rebuilt in both editions: 0 pages over, 0 things sticking out. Shelf (6 Note Writer) and the phone page carry all 15.
+Her call (optional): Book 12 p6 has a little free space under "Name them again"; staggered quaver boxes kept.
+
+## Note Writer Books 16-17 (further ledger lines), audit 2026-11-27
+Fresh reviewer: music facts all correct (ledger positions, key signatures, tunes, fingerings, answer keys). Fixed in the build:
+- [x] Write it: in Books 16+ a red ▲/▼ and a number under a name says where the note goes (above/below, how many ledger lines); the answers show it too.
+- [x] Answer-key clefs now follow the staff the note is written on, not its pitch (all books).
+- [x] Neighbouring ledger lines keep a gap (compact staves and tunes, all books).
+- [x] Stems of notes far off the staff reach the middle line (all books).
+- [x] Rests under the other staff's notes in grand-staff bars (Frère Jacques bars 7-8).
+- [x] Book 16 rebalanced: two new notes a week (low side four weeks), week 9 G major tune uses F♯; F major low week dropped.
+- [x] Do Re Mi edition: key names converted too (Sol major, in Ti♭), all books.
+- [x] Odd one out always pairs a note with its octave twin when one exists; "Tick its circle" wording; REMEMBER counting finished ("until you reach C").
+Left as is: day-5 pages of 16-17 keep ~50 mm free at the foot (the copy row does not fit with 4-5 ledger lines); grand-staff warm-up pages in Books 3, 6, 7 keep ~45-55 mm free (pre-existing).
+Her call: ▲/▼ cue is a new mark (only in Books 16+).
+- [x] (27 Nov, her OK) Order changed: the ledger-line books stay together: 3 Ledger lines, 4 Between the staves, 5 Higher and lower; majors 6-11, minors 12-17. Books 4-5's key-signature weeks became C-major reviews (keys come in Book 6). Do Re Mi blurbs: key names converted. All 17 rebuilt, 0 over, 0 sticking out.
+
+## Rhythm Writer Book 1 (new), audit 2026-11-27
+Fresh reviewer: every bar sums correctly, counts and answers match, tune rhythms right, topics in order. Fixed:
+- [x] Answer boxes under semibreves; semibreve at the start of its bar.
+- [x] Crotchet rests no longer touch boxes or neighbours; boxes lower under rows with rests.
+- [x] Day-6 ring inside its bar lines; every bar the same width so the wrong bar must be counted; the wrong bar's place varies.
+- [x] Fill-the-gap boxes all one size (even spacing), tall enough for the stem; the done note centred.
+- [x] Bars written as theory books write them: minim rest only on beat 1 (or 3 in 4/4), no bar of rests only, no two rests side by side.
+- [x] Weeks 1-2: counting tasks instead of all-1 'how many beats'; week 5 fewer whole-bar semibreves; week 9 claps a mixed rhythm.
+- [x] How-lines mention only what is on the page; answers readable ("(1 2)", "after note 4").
+- [x] Bigger time-signature box; rests to trace easier to see.
+Her call: 'walk' kept for the crotchet; no word given for the minim (counted 1 2).
+
+## Rhythm Writer Books 1-2, audits 2026-11-27 (three passes)
+- [x] Book 1 reordered (her calls): 3/4 in week 2, quavers in week 3, dotted minim in week 4; Book 2 built (ties, dotted crotchet, single quaver/quaver rest, semiquavers, 6/8).
+- [x] Spacing engine: every note or group gets its drawn width; crowded rows lose a bar; tunes split into lines by what fits.
+- [x] Rhythm detective: exactly one wrong bar per row, checked by an assertion in the build; ring clear of the notes.
+- [x] Complete the bar: never a whole-bar gap; every bar checked full by an assertion.
+- [x] Notation: no minim rest in 3/4; minim rest only on beat 1 or 3 of 4/4; dotted crotchet on beat 1 or 3 of 4/4.
+- [x] Book 2 ties in reviews and check-up; 6/8 hint in the time-signature question; Full bar hunt in the week's own time.
+Left: some day-5 and Well-done pages keep ~40 mm free; Hot Cross Buns lines are the tightest (readable).
+Her call: 6/8 counted in quavers 1-6; the two tunes (Jingle Bells chorus, Row Row Row) checked by the reviewer.
+
+## Rhythm Writer Book 3, audit 2026-11-28
+- [x] 2/2 counts restarted at 1 in every bar (the key had run on across bars).
+- [x] 2/2 Complete the bar: its own wording (crotchet = half a beat, minim = one beat).
+- [x] Full bar hunt groups kept inside their boxes; check-up hint about groups of three fixed for 9/8/12/8; bar-line text names the quavers in compound time.
+- [x] Week 9 reviews 2/2 and 6/8 too; no ties in Book 3's check-up; long value lists shortened; answer separators.
+Her call: counting words '1 a' (dotted quaver + semiquaver), '1 trip let' (triplet), 2/2 in minim beats with + between.
+
+## 2026-11-28 · From the Note Writer window (paper placement test review): drill bugs seen, not fixed here
+- [ ] rhythm-3 level 5 ('3/8 and 9/8'): the question can say "3/8 has how many quaver beats" while the staff shows 9/8.
+- [ ] dynamics level 10 ('Touch marks'): the slur example sits over four notes of the same pitch (reads as a tie or portato); give it different pitches.
+- [ ] melody level 7 (KO): '올라가는 동형 진행' / '내려가는 동형 진행' overflow their boxes and overlap.
+- [ ] rhythm-2 level 3 ('Triplets and duplets'): a duplet-in-6/8 question showed a triplets-in-2/4 picture.
+- [ ] harmony-4 level 4: the answer label reads "ii / V" when only V is among the choices.
+
+## 2026-12-01 · From the January-plan window
+- [ ] _workspace/book-v3/house-gen.py wb(): it computes Workbook pages by a formula (2i-1, 2i) that no longer matches the whole Workbook. Commit cf780d6 set every room's pages from the printed Workbook's own headers; re-running house-gen would undo that. Read the pages from the Workbook PDF instead.
+- [ ] 샵 -> 샤프 was replaced across drills.src.html (377 places, with particles). Other files (books, Read & listen, Workbook sources) may still say 샵.
+
+## 2026-12-04 · January-plan window
+- [ ] Her call (delete permission): `_workspace/note-writer/shelf-upload/` holds the 10 transfer parts, the joined shelf.tar and its extracted copy (about 430 MB) used to refresh the Note Writer shelf. Safe to delete.
+- [ ] Workbook (book-v3 window) · WRONG ANSWER: answers p. 27, row 'p. 5', Q2 'Which hand is round?' says '2 C'; it is **B** (forearm level with the keys, knuckle bridge, curved finger, as Handbook p. 18 draws it; A is flat, C has the wrist raised). The January bundles carry a corrected copy; fix the source.
+- [ ] Workbook · 'Remember the story?' boxes ask about stories that are not printed anywhere in the Handbook or the Level books (p. 29 'good news... hand on her heart', p. 30 'Chef Pepe... pinch of', p. 33 'a silent what?', p. 10 'what do the King's dots look like?', speech lines 'Start in the kitchen. Cook is cross', 'It is a library'). If they come from Read & listen, say so in the box ('Read & listen, story 2'); otherwise rewrite them from the Handbook page.
+- [ ] Workbook · terms: answers give mezzo-forte 'half loud'; the Level book says 'quite loud'. Pick one (Handbook p. 59's word).
+- [ ] Workbook p. 6 · the six warm-ups (Rag doll, Elbow wings, ...) are named but never shown on paper; a child at home cannot do them. One line each, or a pointer to the Handbook page that shows them.
+- [ ] Workbook p. 58 (Crescendo and accents) asks about sfz, fp, subito p; the room's title says accents but no accent sign (>) is drawn anywhere at Beginner. Either show > on Handbook p. 60 / Workbook p. 58 or drop 'accents' from the title (her call if the title changes).
