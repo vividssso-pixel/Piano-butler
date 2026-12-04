@@ -572,8 +572,9 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             if cx - rx < 1 or cx + rx > cw - 1 or y - ry < 1 or y + ry > H - 1 or (beam_y is not None and not 2 <= beam_y <= H - 2):
                 if insong: print('NOTE OUT OF BOX', SONG['title'], L, st, round(cx, 1), round(cw, 1), beam_y, H, file=sys.stderr)
             if staff:
-                for s2 in range(-2, st - 1, -2): g += f'<path d="M{cx - 14.5} {yof(s2)}H{cx + 14.5}" stroke="{N}" stroke-width="1.2"/>'
-                for s2 in range(10, st + 1, 2): g += f'<path d="M{cx - 14.5} {yof(s2)}H{cx + 14.5}" stroke="{N}" stroke-width="1.2"/>'
+                lw = 14.5 if k == 1.0 else max(rx + 2, min(14.5, cw * .23 - 1.5))   # 4 Dec review: two quick notes in one box keep separate ledger lines; joined, they read as a sixth staff line
+                for s2 in range(-2, st - 1, -2): g += f'<path d="M{cx - lw} {yof(s2)}H{cx + lw}" stroke="{N}" stroke-width="1.2"/>'
+                for s2 in range(10, st + 1, 2): g += f'<path d="M{cx - lw} {yof(s2)}H{cx + lw}" stroke="{N}" stroke-width="1.2"/>'
             if up is None: up = (st < 4) if staff else True
             if not stem: rx *= 1.12
             g += f'<ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate({-18 if stem else 0} {cx} {y})" fill="{N if filled else "#fff"}" stroke="{N}" stroke-width="{1.7 if staff else 2.2}"/>'
@@ -619,12 +620,16 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                                     by = max(4, min(yof(s) for s in sts) - 37) if up else min(H - 4, max(yof(s) for s in sts) + 37)
                                     for j in run: beams[j] = (up, by, 'first' if j == run[0] else 'last' if j == run[-1] else 'mid')
                                 run = []
+                shown1 = set()
                 for i in idx(b):
                     t = R0[i]; g = ''; cx = cw / 2
                     def show(p):
                         if stage in ('plain', 'grand', 'lead'): return False
                         if stage != 'bare': return True
                         s = (not first_done[0]) or (p[0] + p[1]) in (b.get('show') or '').split(); first_done[0] = True
+                        if s and G_.get('show_once'):   # 4 Dec: Music Box 3 Song 1 says one letter a bar; a note that comes back in the bar has none
+                            if (p[0] + p[1]) in shown1: return False
+                            shown1.add(p[0] + p[1])
                         return s
                     tie = t.startswith('~'); t = t.lstrip('~')
                     if t in ('', '-'): g = '' if staff or t == '' else f'<path d="M{cw * .2} 40H{cw * .8}" stroke="rgba(38,41,107,.3)" stroke-width="2"/>'
@@ -772,7 +777,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             r = re.sub(r">([A-G])'<", r'>\1<small class="lo">↑</small><', r)
             r = re.sub(r">([A-G])#'<", r'>\1<small class="shp">♯</small><small class="lo">↑</small><', r)   # a sharp one C higher
             r = re.sub(r'>([A-G])#<', r'>\1<small class="shp">♯</small><', r)   # her 28 Nov (Morning): a sharp sits small beside its letter, so the letter keeps its size and box   # and C' is the C above: C with a small arrow up   # Music Box 1: 'B,' is the B below middle C; show it as B with a small arrow
-            out += f'<table class="bgt {cls}{" fin" if lines is SONG["gig"].get("song_grid") and li == len(lines) - 1 else ""}">{r}</table>'
+            out += f'<table class="bgt {cls}{" fin" if li == len(lines) - 1 and bars is (SONG["gig"].get("song_grid") or [None])[-1] else ""}">{r}</table>'
         return out
     half = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x}</span>' for x in t.split('.')) + '</span>') if '.' in t.rstrip('.') else t
     FIFTH = {'C': 'G', 'F': 'C', 'G': 'D'}
@@ -863,7 +868,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
 .tool{{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:4px}} .toolm .mus{{margin-left:0!important}}
 .lsheet{{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px 24px;margin:2px 0 0 42px}} .lsheet>div{{display:grid;gap:2px}} .lsl{{display:flex;flex-wrap:wrap;align-items:flex-end;font-size:17.5px;line-height:1.12}} .cw{{position:relative;padding-top:21px;white-space:pre}} .ch{{position:absolute;left:0;top:0;text-transform:none;letter-spacing:0;font:700 14px 'AH';color:{N};border:1.5px solid {N};border-radius:4px;padding:0 6px;line-height:1.3}} .ch.e{{visibility:hidden}}
 .nxt{{margin-left:42px;color:{MUTE}}} .lmore{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-left:42px}} .lm{{border:1px solid rgba(38,41,107,.2);border-radius:8px;padding:8px 10px}} .lm .lsl{{font-size:14.5px;row-gap:2px}} .lm .cw{{padding-top:20px}} .lm .cw{{white-space:normal}} .toolm .cap2{{margin-top:6px}} .lm .ch{{font-size:13px}} .lmt{{font-family:'PF',serif;font-weight:700;font-size:16px;margin-bottom:2px}}
-.bgt{{border-collapse:collapse;table-layout:fixed;width:100%}} .bgt th{{width:40px;font:700 11px 'AH';letter-spacing:.08em;color:{MUTE};text-align:left;padding:0}} .bgt td{{text-align:center;padding:0;border-left:1px solid rgba(38,41,107,.14)}} .bgt td.b0{{border-left:2px solid {N}}} .bgt tr td:last-child{{border-right:2px solid {N}}}
+.bgt{{border-collapse:collapse;table-layout:fixed;width:100%}} .bgt.grand{{margin-left:16px!important;width:calc(100% - 16px)!important}} .bgt th{{width:40px;font:700 11px 'AH';letter-spacing:.08em;color:{MUTE};text-align:left;padding:0}} .bgt td{{text-align:center;padding:0;border-left:1px solid rgba(38,41,107,.14)}} .bgt td.b0{{border-left:2px solid {N}}} .bgt tr td:last-child{{border-right:2px solid {N}}}
 .bgt .cn{{font-size:11px;color:{MUTE};height:16px;vertical-align:bottom}} .bgt .rl{{font:700 21px 'AH';height:31px;border-top:1px solid rgba(38,41,107,.14)}} .bgt .w{{font-size:11.5px;letter-spacing:-.01em;color:{MUTE};height:17px;vertical-align:top}} .bgt .ll{{height:36px;border-top:1px solid rgba(38,41,107,.14);border-bottom:1px solid rgba(38,41,107,.14)}}
 .ch2.three{{font-size:13.5px!important;line-height:.95!important;padding:2px 6px!important}} .bgt .sh{{height:26px;vertical-align:top;padding:0}} .bgt.big:not(.mid):not(.tri):has(.shp) .rl{{height:46px;vertical-align:bottom;padding-bottom:4px}} .bgt.big:not(.mid):not(.tri):has(.shp)+.bgt.big{{margin-top:20px}} .bgt.big:not(.mid):not(.tri):has(.shp) .rl:has(.hold){{vertical-align:middle;padding-bottom:0}} .bgt.big:not(.mid):not(.tri):has(.shp) .ll{{height:62px}} .rl.shc,.shw{{position:relative;z-index:0}} .shw{{display:inline-block}} .shd{{z-index:-1;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}} .shd svg{{position:absolute;left:-20px;top:-34px;opacity:.14;display:block}} .bgt.big:not(.mid):not(.tri) .shd svg{{width:52px;height:auto;left:-21.7px;top:-36.8px}} .bgt .rl.nhc{{padding:6px 0;line-height:0;vertical-align:middle}} .bgt .nh{{display:block;margin:0 auto}} .bgt.big:has(.nhc) .rl{{height:58px}} .shi{{display:inline-block;margin-left:1px;vertical-align:-2px;line-height:0}} .shi svg{{height:15px;width:auto;display:block}} .bgt.tri .shi svg{{height:15px}} .bgt.big.tri:has(.shi) .rl{{font-size:22px}} .bgt .sh svg{{display:block;margin:0 auto}} .ch2{{display:inline-block;font:700 17px 'AH';border:1.5px solid {N};border-radius:4px;padding:0 5px;line-height:1.35}} .hold{{display:block;margin:0 auto;width:60%;border-top:2px solid rgba(38,41,107,.3)}}
 .gsong{{display:grid;gap:8px;margin-left:42px}} .tg{{width:auto}} .tg td{{width:44px}} .gmore{{display:grid;gap:8px;margin-left:42px}} .gm{{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px}} .gm .lmt{{font-size:15px;margin:0}} .bgt.sm .rl{{font-size:17px;height:28px}} .bgt.sm .ll{{height:32px}} .bgt.sm .ch2{{font-size:14px;padding:0 6px}} .gmore{{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}} .gm{{display:block!important;border:1px solid rgba(38,41,107,.2);border-radius:8px;padding:6px 10px 8px}} .gm .lmt{{margin-bottom:2px!important}} .bgt.sm th{{display:none}} .bgt.sm .hold{{width:45%}} .bgt.sm .ch2{{font-size:14px!important;padding:0 5px!important}} .bgt .span{{text-align:left;padding-left:6px;white-space:nowrap}} .bgt .span .hold{{display:inline-block;vertical-align:middle;width:calc(100% - 34px);margin-left:5px}} .gm{{padding:6px 5px 8px!important}} .gmore{{gap:7px!important}} .pg:has(.gsong) .sp{{min-height:6px!important}} .bgt.sm+.bgt.sm{{margin-top:6px}}
@@ -878,8 +883,15 @@ function fitcells(){   // her 27 Nov 17:33: nothing may run out of its box. When
   for (const td of document.querySelectorAll('.bgt td')) { if (!td.textContent.trim() || td.matches('.cnm')) continue; const q = td.getBoundingClientRect(); if (!spills(td, q)) continue;
     const els = [td, ...td.querySelectorAll('*')].filter(t => !t.closest('svg') && [...t.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())), fs0 = els.map(t => parseFloat(getComputedStyle(t).fontSize));
     for (let f = 0.96; f >= 0.7; f -= 0.04) { els.forEach((t, k) => t.style.setProperty('font-size', (fs0[k] * f).toFixed(2) + 'px', 'important')); if (!spills(td, q)) break; } } }
+function brace(){   // 4 Dec: a brace joins the two staves of a grand staff, from the top line of the right hand to the bottom line of the left
+  for (const t of document.querySelectorAll('.bgt.grand')) {
+    const a = t.querySelector('tr.rh:not(.lhs) th.stf'), b = t.querySelector('tr.lhs th.stf'); if (!a || !b || a.querySelector('svg.brace')) continue;
+    const y = el => parseFloat((el.getAttribute('style').match(/background-position:0 ([\d.]+)px/) || [0, 0])[1]);
+    const top = y(a), h = b.getBoundingClientRect().top + y(b) + 56 - a.getBoundingClientRect().top - top;
+    a.style.position = 'relative';
+    a.insertAdjacentHTML('beforeend', `<svg class="brace" viewBox="0 0 13 100" preserveAspectRatio="none" style="position:absolute;left:-15px;top:${top}px;width:13px;height:${h}px;overflow:visible"><path d="M12 0C3 7 9 30 6.5 43C5.6 47.5 3.5 49.4 1 50C3.5 50.6 5.6 52.5 6.5 57C9 70 3 93 12 100" fill="none" stroke="#26296b" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`); } }
 function paginate(){
-  fitcells();
+  fitcells(); brace();
   const fits = b => b.scrollHeight <= b.clientHeight + 0.5;
   const starts = k => k.matches('.ph, .sub, .kick');
   // a tune a little too tall for a page alone: its lines a little smaller (never below 85%) rather than cut

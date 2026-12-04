@@ -222,3 +222,21 @@ Open for her (her-ear list): Book 3 song list as a whole · This Old Man has one
 K. 545 is four bars (stop there, or add bars 5-8 later) · Kuhlau Sonatina Op. 20 No. 1 (Mutopia, real Alberti, 8 bars) as a possible extra ·
 Bach's Prelude in C moved to Book 4 (wide broken chord and pedal) · Scotland the Brave's table has Gm, Dm and A.
 Not done yet: a brace joining the two staves, finger numbers for the left hand on the staff, independent page-by-page review of Book 3.
+
+## 4 Dec, afternoon: Book 3 reviewed, Book 1 leftovers settled
+Independent page-by-page review of the rebuilt Book 3 (reviewer had not seen the work). Fixed from it:
+Minuet left hand bars 25-26 were an octave wrong (taken from a trumpet arrangement): now B D' B, C' E' C' as in the piano score ·
+Zigzag is now the bottom and top of the chord as the hand holds it (F: C A, G: B G), so "low, high" is true in every bar and the
+hand stays · Scotland the Brave's last bar had four beats in a three-beat bar · Mountain King: fingers and hand place for lines 3-4,
+the natural sign explained, "from higher up" corrected (the answer is printed an octave below Grieg's) · Song 1 shows one letter a
+bar (new 'show_once') · menu and pattern card agree (Waltz style on both) · Canon text and source note corrected · page 2's promises
+about finger numbers and page counts corrected · two quick notes in one box keep separate ledger lines.
+Reviewer points left as they are, for her: Mountain King is a full page of new things (A minor, signs, a hand jump) · Scotland the Brave
+bar 7 has C over Gm (as in the source) · Canon's last high C is held over G · Minuet lines 5-8 and Songs 8-9 leave fingering to the student.
+New in the renderer: a brace joins the two staves of every grand staff (Book 3 new and old); the last line of every Book 1 song
+ends with a final barline.
+Book 1 leftovers: Camptown fingering (same numbers in lines 2 and 4, the high C has finger 5) · Ode to Joy, Again lines 2 and 4 and
+Long, Long Ago line 1 change chord on beat 3 of their last bar (the tune note clashed) · final barline. Decided to leave: in Unit 1
+(Roots, one key a bar) passing notes over the held key stay, because one key a bar is that unit's whole rule; Yankee Doodle has no
+pattern tag because its left hand is not one of the named patterns. Still open: half-box syllables are small; dotted boxes in Book 1.
+All of Books 1, 2 and 3 (new) rebuilt: every page passes overflow, clash, layout, alignment and pixel checks; page numbers run on.

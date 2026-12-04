@@ -62,7 +62,8 @@ const { chromium } = require('playwright');
     });
     document.querySelectorAll('.pg').forEach((pg, pi) => { const P = 'p' + (pi + 1), seen = {};
       for (const e of pg.querySelectorAll('svg path, svg ellipse, svg circle, svg line, svg rect, svg text, svg polygon, svg polyline')) {
-        if (!shown(e) || e.closest('defs, clipPath') || e.closest('[clip-path]')) continue; const er = R(e); if (er.width < 0.5 && er.height < 0.5) continue;
+        if (!shown(e) || e.closest('defs, clipPath') || e.closest('[clip-path]') || e.closest('svg.brace')) continue; const er = R(e);   // the brace sits in the margin on purpose
+         if (er.width < 0.5 && er.height < 0.5) continue;
         for (let a = e.parentElement; a && a !== pg.parentElement; a = a.parentElement) { const st = cs(a); const svgRoot = a.tagName.toLowerCase() === 'svg';
           const tbl = a.classList && a.classList.contains('bgt');   // a clef may reach outside its own picture, never outside its table
           if (!(st.overflowX !== 'visible' || st.overflowY !== 'visible' || a === pg || tbl)) continue; if (a.classList && a.classList.contains('body')) continue;

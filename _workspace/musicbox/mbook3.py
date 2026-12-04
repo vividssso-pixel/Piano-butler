@@ -54,23 +54,23 @@ def song(title, stage, today, job, hands, how, ready, lines, beats, ways, compos
                    unit=unit, key=key, split=split, group=group, steps=steps, ticks=ticks or TICKS, note=note, extra=extra, g=g))
 
 # ---------------------------------------------------------------- UNIT 1 · ZIGZAG
-Z = {'C': 'C G C G', 'F': 'F C F C', 'G': 'G D G D'}
+Z = {'C': 'C G C G', 'F': 'C A C A', 'G': 'B G B G'}   # review 4 Dec: bottom and top of the chord as the hand holds it (C F A, B D G), so 'low, high' is true in every bar
 om = [[B('G E G -', 'C', Z['C'], '5 3 5', 'G'), B('G E G -', 'C', Z['C'], '', 'G'), B('A G F E', 'F', Z['F'], '5 4 3 2', 'A'), B('D E F E.F', 'G', Z['G'], '1 2 3 2.3', 'D')],
       [B('G C C.C C', 'C', Z['C'], '4 1 1.1 1', 'G'), B('C.D E.F G -', 'C', Z['C'], '1.2 3.4 5', 'C'), B('G D D F', 'G', Z['G'], '5 2 2 4', 'G'), B('E D C -', 'C', 'C - - -', '3 2 1', 'E')]]
 song('This Old Man', 'bare', 'Zigzag',
  'Welcome to Music Box 3. A new left hand to begin with: the <b>Zigzag</b>. Only two keys of each chord, the bottom one and the top one, rocking: low, high, low, high. No middle key at all, and it still sounds complete.',
- ('C: C then G, fingers 5 and 1. F: F, then the C below it, fingers 2 and 5. G: G, then the D below it, fingers 1 and 4. The hand stays where it is; only the fingers change.',
+ ('C chord (C E G): C then G. F chord (C F A): C then A. G chord (B D G): B then G. Fingers 5 and 1 every time; each moves one key between chords, and the hand stays where it is.',
   'Thumb on middle C, finger 5 on G. In bar 3 the hand moves up one key for A, and by bar 5 the thumb is back on C. The numbers show every move.'),
  'As at the end of Music Box 2: only the <b>first note of each bar</b> has its letter. Read the others by their shape, step or skip, up or down. Two notes joined by a beam share one box.',
- 'the left hand keeps rocking, low, high, low, high, while you sing the words.',
+ 'the left hand keeps rocking, low, high, low, high, while you count out loud.',
  om, 4, ['Sing it with the numbers: one is <i>thumb</i>, two is <i>shoe</i>, three is <i>knee</i>, four is <i>door</i>.', 'Right hand eight keys higher, like a music box.'],
- 'Traditional, England', 'A traditional counting song; one open transcription (folktunefinder), as in Music Box 1')
+ 'Traditional, England', 'A traditional counting song; one open transcription (folktunefinder), as in Music Box 1', show_once=1)
 
-gh = [[B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D -.E G -.E', 'G', 'G - D -', '2 -.3 5 -.3'), B('D - - -', 'G', 'G - D -', '2')],
-      [B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D E D -.C', 'G', 'G - D -', '2 3 2 -.1'), B('C - - -', 'C', 'C - - -', '1')]]
+gh = [[B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D -.E G -.E', 'G', 'B - G -', '2 -.3 5 -.3'), B('D - - -', 'G', 'B - G -', '2')],
+      [B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D E D -.C', 'G', 'B - G -', '2 3 2 -.1'), B('C - - -', 'C', 'C - - -', '1')]]
 song('Goin’ Home', 'plain', 'Zigzag',
  'From this page on, <b>no letters in the notes</b>. You read them the way every pianist does: by where they sit on the five lines. The left hand is the Zigzag again, twice as slow, so your eyes have time: low on beat 1, high on beat 3.',
- ('C: C on beat 1, G on beat 3 (5, 1). G: G on beat 1, the D below it on beat 3 (1, 4).',
+ ('C: C on beat 1, G on beat 3. G: B on beat 1, G on beat 3. Fingers 5 and 1; finger 5 steps down one key for B.',
   'Thumb on middle C, one finger for each key: C D E F G. The hand never moves.'),
  'Two landmarks. The curl of the clef wraps round the <b>G</b> line. Middle <b>C</b> sits on a short line of its own, under the five lines. This tune uses only C, D, E and G: find them once, then read by shape. A note with a <b>dot</b> lasts half as long again, and the short note after it comes late.',
  'you can point at any note of line 2 and name it before you play it.',
@@ -78,10 +78,13 @@ song('Goin’ Home', 'plain', 'Zigzag',
  'Antonín Dvořák, 1893 (the Largo of the New World Symphony)', 'The Largo theme, checked against two open transcriptions; moved to C')
 
 mk = copy.deepcopy(OLDS['In the Hall of the Mountain King'])
+for ln in mk['lines'][2:4]:   # review 4 Dec: the answer had no finger numbers
+    assert ln[0]['r'] == 'E.F# G#.A B.G# B' and ln[1]['r'].startswith("C'.G# C' B"); ln[0]['f'] = '1.2 3.4 5.3 5'; ln[1]['f'] = '5.2 5 4.2 4' if ln[1]['r'].endswith('B.G# B') else '5.2 5 4'
+mk['src'] = mk['src'].replace('its answer a fifth higher', 'its answer (Grieg’s is an octave higher than printed here)'); assert 'octave higher than printed' in mk['src']
 song('In the Hall of the Mountain King', 'plain', 'Zigzag',
- 'A troll tune that tiptoes, in a darker home: <b>A minor</b>. The Zigzag is how Grieg himself wrote the bass: two keys rocking, A E A E. The right hand has quick pairs, and a few black keys with a sign in front of them.',
- (mk['lcap'], 'Thumb on A. In bar 2 two notes turn black: D♯ (finger 4) and B♭ (finger 2). A <b>♯</b> is the black key just to the right, a <b>♭</b> the black key just to the left. A sign lasts to the end of its bar.'),
- 'Short and light, like footsteps. Lines 1 and 2 are the troll theme. Lines 3 and 4 answer it from higher up, with two new black keys, F♯ and G♯. Then the theme comes back. Grieg plays each pair of lines twice: start as quiet as you can and grow a little louder and faster each time.',
+ 'A troll tune that tiptoes, in a darker home: <b>A minor</b>. The Zigzag is how Grieg himself wrote the bass: two keys rocking, A E A E.',
+ (mk['lcap'], 'Lines 1 and 2: thumb on A; in bar 2 D♯ (finger 4) and B♭ (finger 2) are black. Lines 3 and 4: thumb on E, with F♯ and G♯ under fingers 2 and 3. A <b>♯</b> is the black key just to the right, a <b>♭</b> the one just to the left; a <b>♮</b> means the white key again.'),
+ 'Short and light, like footsteps. Lines 1 and 2 are the troll theme. Lines 3 and 4 answer it from a new place, starting on E, with two new black keys, F♯ and G♯. Then the theme comes back. Start as quiet as you can and grow a little louder and faster each time.',
  'bar 2 comes out with the right black keys three times in a row.',
  [[{k: v for k, v in b.items() if k != 'show' and v is not None} for b in ln] for ln in mk['lines']], 4,
  ['Start so slowly that you could count the troll’s steps. Each time through, a little faster.', 'Left hand alone, eyes closed.'],
@@ -89,7 +92,7 @@ song('In the Hall of the Mountain King', 'plain', 'Zigzag',
 
 # 4 Minuet in G: the same notes as Music Box 2, with the left hand on its own five lines
 MLH = ["G+B+D' - A", 'B - -', "C' - -", 'B - -', 'A - -', 'G - -', "D' B G", "D' D.C' B.A", 'B - A', 'G B G', "C' - -", "B C'.B A.G", 'A - F#', 'G - B', "C' D' D", 'G - G,',
-       'G - -', 'F# - -', 'E G E', 'A - A,', 'A - -', "B D' C#'", "D' F# A", "D' D C'", 'B D B', "C' E C'", 'B A G', "D' - r", 'D - F#', 'E G F#', 'G B, D', 'G D G,']
+       'G - -', 'F# - -', 'E G E', 'A - A,', 'A - -', "B D' C#'", "D' F# A", "D' D C'", "B D' B", "C' E' C'", 'B A G', "D' - r", 'D - F#', 'E G F#', 'G B, D', 'G D G,']
 # the left hand as notes: G A B sit below middle C, C' and D' above it; written out from the Mutopia score, because Music Box 2's letters do not say which D is meant
 mn = copy.deepcopy(OLDS['Minuet in G']); ml = []; k = 0
 for ln in mn['lines']:
@@ -100,7 +103,7 @@ for ln in mn['lines']:
     ml.append(row)
 song('Minuet in G', 'grand', 'A bass line',
  'You know this piece from Music Box 2. Today the left hand gets <b>its own five lines</b>. The sign at the front is the <b>bass clef</b>, the King: its two dots sit either side of the <b>F</b> line. The notes are the ones your left hand already knows.',
- ('Fingers 5 4 3 2 1 on G A B C D, as before. The first note is the G chord, three notes stacked. Middle C sits on a short line of its own <i>above</i> the left-hand lines; the D next to it floats just over that line.',
+ ('Fingers 5 4 3 2 1 on G A B C D, as before. The first note is the G chord, three notes stacked. Middle C sits on a short line of its own <i>above</i> the left-hand lines; the D next to it floats just over that line. In lines 5 to 8 pencil in your own fingers, in both hands, as in Music Box 2.',
   'Start with finger 5 on high D, thumb on G. In bar 3 the thumb moves up to C; in bar 4 it reaches back down to G.'),
  'Play the left hand of line 1 from memory while you watch the page: see how each note you play looks. Up on the page is up on the keys, in both hands. The two sets of lines meet at <b>middle C</b>.',
  'you can play the left hand of lines 1 and 2 from the notes, without the help of your memory.',
@@ -149,13 +152,13 @@ song('Sonata in C, K. 545', 'grand', 'Alberti bass',
 
 # ---------------------------------------------------------------- UNIT 3 · CHOOSING A PATTERN
 MENU = ('<ol class="stp"><li><b>Roots</b>: one key, the letter in the chord’s name, held.</li><li><b>Block chord</b>: all three keys together.</li><li><b>Broken chord</b>: bottom, middle, top, middle.</li>'
-        '<li><b>Zigzag</b>: bottom and top, rocking.</li><li><b>Alberti bass</b>: bottom, top, middle, top.</li><li><b>Waltz style</b>, for a song in three: bottom, then the top two together.</li></ol>')
+        '<li><b>Zigzag</b>: bottom and top, rocking.</li><li><b>Alberti bass</b>: bottom, top, middle, top.</li><li><b>Waltz style</b>: bottom, then the top two together.</li></ol>')
 def table(used):
     return '<table class="ftb"><tr><th>Chord</th><th>Keys, bottom to top</th></tr>' + ''.join(f'<tr><td class="n" style="width:60px">{c}</td><td>{VL[c]}</td></tr>' for c in used) + '</table>'
 def menu(tb): return ['Your left hand: the chords, and six ways to play them', '<div style="display:grid;grid-template-columns:1fr 1.25fr;gap:26px;align-items:start"><div>' + tb + '</div><div>' + MENU + '</div></div>']
 LSTEPS = ['Play the tune alone until you can hum it.', 'Find each chord in the table. Play them as <b>Block chords</b>, one for each name, saying the names out loud.', 'Tune and Block chords together, slowly.',
           'Choose a pattern from the menu and play the song through.', 'Choose a second pattern. Which one fits this song?']
-sb = json.load(open('md7.json')); g7 = sb['gig']; tb7 = re.search(r'<table class="ftb">.*?</table>', g7['extra'][1], re.S)[0]
+sb = json.load(open('md7.json')); g7 = sb['gig']; _b = g7['song_grid'][-1][-1]; assert _b['r'] == 'F - F -' and _b['head'] == 3; _b['r'] = 'F - F'; _b['ch'] = 'F - -'; tb7 = re.search(r'<table class="ftb">.*?</table>', g7['extra'][1], re.S)[0]
 song('Scotland the Brave', 'lead', '',
  '<b>No left hand at all</b>: only the tune and the names of the chords. This is a <b>lead sheet</b>, the way most songs are written down. You know six left-hand patterns now. The left hand is yours to choose.',
  None, 'Each coral name lasts until the next one. Find its three keys in the table; choose how to play them from the menu. Home is F: the ♭ at the start of every line means every B is B♭, the black key.',
@@ -165,7 +168,7 @@ song('Scotland the Brave', 'lead', '',
 cn = copy.deepcopy(OLDS['Canon'])
 song('Canon', 'lead', '',
  'Eight chords that go <b>round and round</b>: C G Am Em, F C F G. Pachelbel built the whole piece on them, and so have hundreds of songs since. Here they change on every beat, so each chord gets one beat of your pattern.',
- None, 'One chord to a beat. Start with <b>Roots</b>: C G A E, F C F G, the bass Pachelbel wrote. Then try Block chords. For a Zigzag, play bottom and top quickly inside one beat. Line 1 has finger numbers; in lines 3 and 4 the quick notes are yours to finger, in pencil.',
+ None, 'One chord to a beat. Start with <b>Roots</b>: C G A E, F C F G, the bass Pachelbel wrote. Then try Block chords. For a Zigzag, play bottom and top quickly inside one beat. Lines 1 and 2 have finger numbers, and so has the first bar of line 3; after that the quick notes are yours to finger, in pencil.',
  'the left hand can go round the eight chords while you talk.',
  [[B(b['r'], b['ch'], '', b.get('f') or '') for b in ln] for ln in cn['lines']], 4,
  ['Lines 1 and 2 with Roots, lines 3 and 4 with Block chords: the piece grows, as Pachelbel’s does.', 'Make up a third tune of your own over the same eight chords.'],
@@ -235,15 +238,16 @@ p1 = f'''<div class="kick">Start here</div><h1>Music Box 3</h1><p class="byl">Te
 <p class="ab">{ABOUT3}</p><table class="ftb"><tr><th style="width:4%"></th><th style="width:34%">Song</th><th style="width:31%">What the eyes learn</th><th style="width:31%">What the left hand learns</th></tr>{rows}</table>'''
 p2 = json.load(open('md0.json'))['gig']['front'][1]
 for a, b in (('<p>This book prints no finger numbers. Choose your own and <b>write them in pencil</b>. Three rules cover almost everything:',
-              '<p>Finger numbers are printed where the hand has to move. Everywhere else, choose your own and <b>write them in pencil</b>. Three rules cover almost everything:'),
+              '<p>Finger numbers are printed in the first songs and where a new hand place is hard to find. Everywhere else, choose your own and <b>write them in pencil</b>. Three rules cover almost everything:'),
              ('the one new thing, the chords in the song with their keys, and five steps', 'the one new thing, where your hands go, and five steps'),
              ('<li>In Unit 2, write the chord name over any left-hand shape you cannot read yet. Rub it out next week.</li>', '<li>Write the letter over any note you cannot read yet. Rub it out next week.</li>'),
+             ('Long songs run over two or three pages;', 'Long songs run over two or more pages;'), ('<div class="ah">Two or three pages for every song</div>', '<div class="ah">Two pages or more for every song</div>'),
              ('The patterns are the ones taught, one at a time, across Music Box 1 and 2.', 'The patterns are the ones taught, one at a time, across Music Box 1, 2 and 3.')):
     assert p2.count(a) == 1, a; p2 = p2.replace(a, b)
 NOTE = {'This Old Man': 'As in Music Box 1.', 'Goin’ Home': 'The first eight bars of the theme.', 'In the Hall of the Mountain King': 'The theme, its answer a fifth higher, and the theme again.',
         'Minuet in G': 'Complete. Three left-hand bars with two voices are written as one line.', 'Ode to Joy': 'The low G in line 3 is played by the left hand.',
         'Twinkle, Twinkle, Little Star': 'The tune as it is sung. The left hand is in the manner of Mozart’s variations, K. 265, not copied from them.',
-        'Sonata in C, K. 545': 'Bars 1 to 4. The trill in bar 4 is left out.', 'Scotland the Brave': 'As in the source.', 'Canon': 'The first two rounds of the tune. The quick notes of lines 3 and 4 follow the first violin.',
+        'Sonata in C, K. 545': 'Bars 1 to 4. The trill in bar 4 is left out.', 'Scotland the Brave': 'As in the source.', 'Canon': 'The first four rounds of the tune. The quick notes of lines 3 and 4 follow the first violin.',
         'Twinkle, Yours': 'As in Music Box 1.'}
 srcrows = ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{s["src"]}</td><td>{NOTE[s["title"]]}</td></tr>' for i, s in enumerate(S3, 1))
 p3 = f'''<div class="kick">Start here</div><h1>Where the tunes come from</h1><p class="byl">Every melody in this book was checked note by note against an open score</p>
@@ -256,6 +260,7 @@ json.dump(d, open('mg0.json', 'w'), ensure_ascii=False)
 c3 = ST.card(3, ST.INTRO, [('Zigzag', 'C G C G', 'Bottom and top of the chord, rocking. No middle key.', 'Songs 1, 2 and 3'),
                            ('Alberti bass', 'C G E G', 'Bottom, top, middle, top.', 'Songs 5, 6 and 7'),
                            ('A bass line', 'G - A', 'A tune of its own in the left hand, now read from notes.', 'Song 4'),
+                           ('Waltz style', 'C E+G C E+G', 'Bottom key, then the top two together.', 'Music Box 2; on the menu in Songs 8, 9 and 10'),
                            ('Broken chord', 'C E G E', 'One key at a time: bottom, middle, top, middle.', 'Music Box 2; on the menu in Songs 8, 9 and 10'),
                            ('Block chord', 'C+E+G - - -', 'All the keys of the chord together, held.', 'Music Box 1 and 2; on the menu'),
                            ('Roots', 'C - - -', 'One key: the letter in the chord’s name, held.', 'Music Box 1; on the menu')])
