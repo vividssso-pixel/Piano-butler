@@ -3,7 +3,7 @@
 # Run from the site folder:   python3 _workspace/learn-open-1204.py        (dry run: prints what it would do)
 #                             python3 _workspace/learn-open-1204.py --go   (does it)
 # What it does:
-#   1. Copies learn-preview/ to learn/ (pages and print/; not cover/, which no page uses).
+#   1. Copies learn-preview/ to learn/ (the 74 pages, print/ and the font pf.woff2; not cover/ or the old drafts, which no page uses).
 #   2. In learn/: the hub and the open chapters lose the search block (noindex) and get a canonical link.
 #      Locked chapters keep "noindex, follow" until their part opens.
 #   3. learn-preview/ pages become short redirects to the same page in learn/ (still noindex).
@@ -15,7 +15,7 @@ GO = '--go' in sys.argv
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if '_workspace' in os.path.abspath(__file__) else os.getcwd()
 SRC, DST, SITE = R + '/learn-preview/', R + '/learn/', 'https://thepianobutler.com/learn/'
 NOIDX = '<meta name="robots" content="noindex, nofollow">'
-pages = sorted(f for f in os.listdir(SRC) if f.endswith('.html'))
+pages = sorted(f for f in os.listdir(SRC) if re.fullmatch(r'(index|[a-z]\d+)\.html', f))   # not the old drafts (index.v2.html, post-p1.html)
 assert 'index.html' in pages and len(pages) > 20, 'learn-preview looks wrong'
 if os.path.exists(DST): sys.exit('learn/ already exists: stop (already opened?)')
 out = {}; opened = []
@@ -40,7 +40,7 @@ home2 = home.replace(a, a + '<a href="/learn/">Learn piano theory</a> | ')
 print(f'{"DOING" if GO else "DRY RUN"}: {len(pages)} pages -> learn/ ; open (indexable): {len(opened)} ; locked (noindex): {len(pages) - len(opened)}')
 print(f'sitemap: +{len(opened)} urls ; home: +1 link ; learn-preview: {len(pages)} redirects')
 if GO:
-    os.makedirs(DST); shutil.copytree(SRC + 'print', DST + 'print')
+    os.makedirs(DST); shutil.copytree(SRC + 'print', DST + 'print'); shutil.copy(SRC + 'pf.woff2', DST + 'pf.woff2')   # the pages' font
     for f, h in out.items(): open(DST + f, 'w', encoding='utf-8').write(h)
     for f in pages: open(SRC + f, 'w', encoding='utf-8').write(stub(f))
     open(R + '/sitemap.xml', 'w', encoding='utf-8').write(sm2); open(R + '/index.html', 'w', encoding='utf-8').write(home2)
