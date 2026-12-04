@@ -36,7 +36,7 @@ DIALOG = {
         (C, "How do I read them?"),
         (B, "Just like the staff: line, space, line, one white key at a time. Middle C sits on a ledger line, just below the treble staff and just above the bass staff.")],
  'P7': [(C, "What is the smallest step on the piano?"),
-        (B, "A semitone: from any key to the very next key, black or white, with nothing in between. A tone is two semitones, so one key is skipped."),
+        (B, "A semitone: from any key to the very next key, black or white, with nothing in between. A tone is two semitones, so one key is skipped. Some books call them a half step and a whole step."),
         (C, "But E and F have no black key between them."),
         (B, "Exactly. So E to F is already a semitone, and so is B to C. Every other pair of white neighbours is a tone apart.")],
  'P8': [(C, "What do the little signs in front of the notes do?"),
