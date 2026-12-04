@@ -7,6 +7,7 @@ Checks books/read/index.html against the files beside it:
   - every clip's captions fit inside its recording (none past the end; no long silent tail)
   - lines in time order; no empty lines; highlight marks inside their line; word spans cover the text end to end
   - every cue page belongs to the chapter; the clip opens on its first cue's page (no flick, see e9cd557)
+  - index-preview.html (the Learn preview's copy) carries the same chapter and clip data
   - caption text: straight apostrophes or quotes, double spaces, missing end stops, 'bench' (the books say 'stool')
 --orphans also lists recordings in books/read/audio that no page uses (report only; deleting is Sohyun's call).
 Exit code 1 if any problem is found. Needs ffprobe.
@@ -72,11 +73,20 @@ for c in CH:
         if cps and k.get('p') is not None and k['p'] != cps[0]:
             bad(f'{tag}: opens on p. {k["p"]} but its first line shows p. {cps[0]} (the page flicks)')
 
+# 2b. the Learn preview's copy (index-preview.html) must carry the same chapters and clips (added 4 Dec)
+if os.path.exists('index-preview.html'):
+    ps = open('index-preview.html', encoding='utf-8').read(); pi = ps.index('const CH = ') + len('const CH = ')
+    PCH, _ = json.JSONDecoder().raw_decode(ps[pi:]); pd = {c['k']: c for c in PCH}
+    for c in CH:
+        if pd.get(c['k']) != c: bad(f'{c["k"]}: index-preview.html differs from index.html (copy the chapter data across)')
+    for k in pd:
+        if k not in {c['k'] for c in CH}: bad(f'{k}: only in index-preview.html')
+
 # 3. orphans (report only)
 orph = []
 if '--orphans' in sys.argv:
     used = set(refs)
-    for name in ('lesson.html', 'rhythm-lesson.html', 'demo-pictures.html'):
+    for name in ('index-preview.html', 'lesson.html', 'rhythm-lesson.html', 'demo-pictures.html'):
         if os.path.exists(name):
             used |= set(m.split('?')[0] for m in re.findall(r'audio/[A-Za-z0-9_./-]+\.mp3', open(name, encoding='utf-8').read()))
     for dp, _, fs in os.walk('audio'):
