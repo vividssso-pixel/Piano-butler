@@ -727,4 +727,16 @@ go(start >= 0 ? start : 0);
   });
   audio.addEventListener('playing', () => note.classList.remove('show'));
 })();
-</script></body></html>
+</script><script>// 4 Dec: on a phone the floating play button sat on the last line of a long caption (10 lines in the book). Nudge the page up just enough.
+(function () {
+  const sub = document.getElementById('sub'), mp = document.getElementById('mplay'); if (!sub || !mp || !window.MutationObserver) return;
+  let busy = 0;
+  new MutationObserver(() => {
+    if (innerWidth > 880 || !mp.classList.contains('show') || !sub.textContent || Date.now() - busy < 600) return;
+    const rg = document.createRange(); rg.selectNodeContents(sub); const rs = [...rg.getClientRects()]; if (!rs.length) return;
+    const over = Math.max(...rs.map(r => r.bottom)) - (mp.getBoundingClientRect().top - 8);
+    if (over > 0 && over < 120) { busy = Date.now(); scrollBy({ top: over, behavior: 'smooth' }); }
+  }).observe(sub, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+</body></html>
