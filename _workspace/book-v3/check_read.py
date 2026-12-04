@@ -62,6 +62,8 @@ for c in CH:
                 if len(sp) >= 3 and (sp[2] > len(t) or sp[1] > sp[2]): bad(f'{lt}: word span {sp} outside the text')
             if sps and (sps[0][1] != 0 or any(b[1] != a[2] for a, b in zip(sps, sps[1:])) or sps[-1][2] != len(t)):
                 bad(f'{lt}: word spans leave a gap (the highlight starts late or stops short)')
+            for m in l.get('mk', []):   # a mark with no rectangle stops the player's follow code (E7 'Many more', found 4 Dec)
+                if not m.get('r') or any(not (isinstance(q, list) and len(q) == 4) for q in m['r']): bad(f'{lt}: a mark has no rectangle')
             cue = l.get('cue')
             if isinstance(cue, dict) and cue.get('p') is not None:
                 if cue['p'] not in pages: bad(f'{lt}: cue page {cue["p"]} is not in the chapter ({pages})')
@@ -81,6 +83,12 @@ if os.path.exists('index-preview.html'):
         if pd.get(c['k']) != c: bad(f'{c["k"]}: index-preview.html differs from index.html (copy the chapter data across)')
     for k in pd:
         if k not in {c['k'] for c in CH}: bad(f'{k}: only in index-preview.html')
+
+# 2c. page regions: each must be {"b": [x, y, w, h], ...}; a bare list breaks the player's follow code (T9, p. 54, found 4 Dec)
+ri = src.index('const REG = ') + len('const REG = '); REG, _ = json.JSONDecoder().raw_decode(src[ri:])
+for pg, d in REG.items():
+    for r, v in d.items():
+        if not (isinstance(v, dict) and isinstance(v.get('b'), list) and len(v['b']) == 4): bad(f'p. {pg} region "{r}": not in the {{"b": [x, y, w, h]}} shape')
 
 # 3. orphans (report only)
 orph = []
