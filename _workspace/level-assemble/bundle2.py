@@ -29,7 +29,7 @@ def build(level, name, ans):
                        f"<td>{('p. ' + (str(w[0]) if len(w) == 1 else f'{w[0]}–{w[-1]}')) if w else 'online'}</td></tr>" for n, en, h, w in plan)
         html_page(out, f"<div class='k'>{name.upper()} · PART 2</div><h1>Learn and use</h1>"
                   "<p>Room by room, in the order of the Level book: first the room's Handbook page (<b>Learn</b>), then its Workbook page (<b>Use</b>). "
-                  "The pages in this part keep their own numbers, so a Workbook page that says <i>Handbook p. 22</i> faces Handbook page 22.</p>"
+                  "The pages in this part keep their own numbers, so a Workbook page that says <i>Handbook p. 22</i> comes after Handbook page 22 (and the pages after it, when a room has two).</p>"
                   "<p>Read the story page at home; learn the room in the lesson; do its Workbook page during the week.</p>"
                   f"<table><tr><th>ROOM</th><th>NAME</th><th>LEARN · HANDBOOK</th><th>USE · WORKBOOK</th></tr>{rows}</table>")
         for n, en, h, w in plan:
