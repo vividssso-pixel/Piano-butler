@@ -277,3 +277,13 @@ Next, songs to lengthen toward the original (each from a checked score, never fr
   Book 2: The Blue Danube (16 bars -> the whole first waltz) · Für Elise (first section -> with the middle section) ·
   Book 3: Goin' Home (8 bars -> the whole theme) · Mountain King (12 bars -> longer) · K. 545 (4 bars -> about 12) · Canon (more rounds).
   Books 4-6: whole pieces or whole sections as the default.
+
+## 4 Dec 17:12-17:16, her direction: whole melodies in Book 2 (too long ones to Book 3); everything visible on the shelf
+- The Blue Danube is complete now (the whole main theme, 34 bars, from the Mutopia score incl. its chords) and sits at the end of
+  Book 2's Waltz unit as Song 6; The First Noel is the first Waltz style song. Book 2: 12 songs, 37 pages. The second half of the
+  Danube has ONE source (the first half was checked earlier): her-ear list.
+- Of the tunes that were in Book 1, still cut short: Jingle Bells (chorus only), Long, Long Ago (first half), Goin' Home, Canon, Morning.
+  Plan: Jingle Bells and Long, Long Ago complete in Book 2 (need two sources each); Goin' Home whole theme (Mutopia, Dvořák Op. 95),
+  Canon with more rounds, Mountain King longer, K. 545 about 12 bars in Book 3.
+- Shelf (mbshelf3.py): Songbook opens to Music Box 1, 2, 3 and a fourth door, "Resting songs, older drafts": the eight songs taken
+  out of Book 1 as pages of their own (ms1..ms8) and the three older whole drafts. Run mbshelf3.py after every book change.

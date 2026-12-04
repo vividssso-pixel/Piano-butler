@@ -76,19 +76,28 @@ DAN = json.load(open('mb18.json'))['gig']['song_grid']
 F1 = [['- - 1', '1 3 5', '5 - 5', '5 - 3', '3 - 1'], ['1 3 5', '5 - 5', '5 - 4', '4 - 1'], ['1 1 5', '5 - 5', '5 - 3', '3 - 1'], ['1 1 5', '5 - 5', '5 - 2', '2']]
 dan = [[B(b['r'], ch=b['l'] or '', f=F1[li][bi], **({'pick': 1} if li == 0 and bi == 0 else {})) for bi, b in enumerate(ln)] for li, ln in enumerate(DAN)]
 dan[0][0]['r'] = 'r r C'
+# Her 4 Dec 17:12: whole melodies, not cut in the middle. The main theme complete (Mutopia bars 18-34), same convention as the first half:
+# the answering chords as their top note, an octave lower. Chords from the score's own left hand (C, D minor, G, F).
+assert dan[3][3]['r'] == 'E - -'; dan[3][3]['r'] = 'E - C'; dan[3][3]['f'] = '2 - 1'
+W = lambda r, c, f: B(r, ch=c, f=f)
+dan += [[W('C E G', 'C', '1 2 3'), W("C' - C'", 'C', '5 - 5'), W("C' - G", 'C', '5 - 3'), W('G - C', 'C', '3 - 1')],
+        [W('C E G', 'C', '1 2 3'), W("C' - C'", 'Dm', '5 - 5'), W("C' - A", 'Dm', '5 - 4'), W('A - D', 'Dm', '4 - 1')],
+        [W('D F A', 'Dm', '1 3 5'), W('A - -', 'G', '5'), W('~A F# G', 'G', '- 3 4'), W("E' - -", 'C', '5')],
+        [W("~E' C' E", 'C', '- 3 1'), W('E - D', 'F', '2 - 1'), W('A - G', 'G', '5 - 4'), W("C -.C' C'", 'C', '1 -.5 5'), W("C' r r", 'C', '5')]]
 song('The Blue Danube', 'staff',
- 'Strauss’s most famous waltz, from 1867. A waltz goes in threes, <b>ONE two three</b>, and so does its left hand: the <b>Waltz style</b>. The bottom key on ONE, the top two keys together on two and three.',
- 'C chord: C, then E and G together, twice (5, then 3 and 1). G chord: B, then D and G together (5, then 3 and 1).',
+ 'Strauss’s most famous waltz, from 1867, and this is <b>its whole first tune</b>, from the first note to the last chord. The left hand is the Waltz style you know well by now. After each long note the orchestra answers twice: those are the two notes that follow it.',
+ 'C: C, then E and G (5, then 3 and 1). G: B, then D and G. D minor: D, then F and A. F: C, then F and A (5, then 2 and 1).',
  'Thumb on middle C. B↓ is the key just below it: the thumb steps down to it, then up to D, and finger 5 lands on A.',
- 'Say <b>ONE two three</b> and play the left hand alone first: low, high, high. The tune starts on beat 3 with one note.',
+ 'The tune starts on beat 3 with one note. It comes four times, each time a little higher: find the four starts before you play. In line 7 a curved line ties two notes: play once and hold. The F♯ after it is a black key.',
  'the left hand keeps low, high, high going while the right hand holds a long note.',
  LKB_C, ['b', 8, '1 2 3 4 5 x x x'], relh(dict(lines=dan, beats=3, unit='q'), 'Waltz style', 'C'), 3, 'Waltz style',
- src='Mutopia Project (Strauss, Op. 314), first sixteen bars, as in Music Box 1', composer='Johann Strauss II, 1867', split=2)
+ src='Mutopia Project (Strauss, Op. 314, arranged for piano): the main theme, complete', composer='Johann Strauss II, 1867', split=3)
 
 # 2 The First Noel: already in Waltz style
 fn = OLDS['The First Noel']
 old('The First Noel', stage='staff', today='Waltz style', home='C',
- job='A carol in three, with the Waltz style you learnt in The Blue Danube. New for the right hand: <b>the C scale fingering</b>, so the hand can climb eight keys without running out of fingers.',
+ how='Say <b>ONE two three</b> and play the left hand alone first: low, high, high. The song starts on beat 3 with two quick notes. Lean a little on beat 1; keep beats 2 and 3 light.',
+ job='A carol in three, ONE two three, and a new left hand to go with it: the <b>Waltz style</b>. The bottom key on ONE, the top two keys together on two and three. The right hand climbs a whole scale; the finger numbers show where the thumb goes under.',
  lcap='C: C, then E and G (5, 3 1). F: C, then F and A (5, 2 1). G: B, then D and G (5, 3 1). The bottom key on beat 1, the top two together on 2 and 3.')
 
 # 3 Brahms's Lullaby: NEW, from the original (Op. 49 No. 4), moved from E flat to C. Chords are this book's own.
@@ -198,6 +207,14 @@ _sh = lambda D: {k + 1: v for k, v in D.items()}
 WAYS = {1: ['Left hand: only the bottom key of each chord, as at the start of Music Box 1.', 'Right hand eight keys higher, like a music box.'], **_sh(WAYS)}
 OLDWAY = {1: 'Roots', **_sh(OLDWAY)}
 BACK = {k + 1: (j + 1, nm) for k, (j, nm) in BACK.items()}
+# 4 Dec 17:12: The Blue Danube, now complete, moves to the end of the Waltz unit; the tables follow the songs by title
+_t = [s['title'] for s in S2]
+_W, _O, _B = {_t[k - 1]: v for k, v in WAYS.items()}, {_t[k - 1]: v for k, v in OLDWAY.items()}, {_t[k - 1]: (_t[j - 1], nm) for k, (j, nm) in BACK.items()}
+_d = next(i for i, s in enumerate(S2) if s['title'] == 'The Blue Danube'); _to = next(i for i, s in enumerate(S2) if s['title'] == 'Daisy Bell')
+S2.insert(_to, S2.pop(_d)); _n = {s['title']: i for i, s in enumerate(S2, 1)}
+del _B['The First Noel']   # its older song was The Blue Danube, which now comes later
+WAYS = {_n[t]: v for t, v in _W.items()}; OLDWAY = {_n[t]: v for t, v in _O.items()}; BACK = {_n[t]: (_n[j], nm) for t, (j, nm) in _B.items()}
+assert all(j < k for k, (j, nm) in BACK.items())
 def exbar(k, name):
     s = S2[k - 1]; home = s['home']
     for strict in (True, False):
@@ -237,6 +254,10 @@ LH = {1: 'Waltz style: low, high, high', 2: 'Waltz style with the F chord', 3: '
       6: 'Broken chord: bottom, middle, top, middle', 7: 'Broken chord in G', 8: 'A bass line of its own', 9: 'Broken chord in A minor', 10: 'Hands pass the music to each other', 11: 'Broken chord in three'}
 RH = {1: 'Five lines, letters inside the notes', **_sh(RH)}; LH = {1: 'Block chord, as in Music Box 1', **_sh(LH)}
 RH[2] = 'Three beats in a bar'; RH[5] = 'Long notes over a moving left hand'; RH[7] = 'Back home in C'
+_r, _l = {_t[k - 1]: v for k, v in RH.items()}, {_t[k - 1]: v for k, v in LH.items()}
+_r['The First Noel'] = 'Three beats in a bar; the C scale fingering'; _l['The First Noel'] = 'Waltz style: low, high, high'
+_r['The Blue Danube'] = 'A whole piece, three pages; a tie; F♯'; _l['The Blue Danube'] = 'Waltz style with all four chords'
+RH = {_n[t]: v for t, v in _r.items()}; LH = {_n[t]: v for t, v in _l.items()}
 U = {1: 'Unit 1 · Five lines, and the Waltz style', 7: 'Unit 2 · Broken chord, and a bass line', 12: 'The last song'}
 rows = ''
 for i, s in enumerate(S2, 1):
@@ -261,7 +282,7 @@ assert p2.count(a) == 1; p2 = p2.replace(a, 'The left-hand patterns are the stan
 NOTE = {'Good King Wenceslas': 'As in the sources. Line 1 is printed twice, as it is sung.', 'The First Noel': 'Verse once, then the refrain.',
         'Silent Night': 'As in the Mutopia score.', 'Daisy Bell': 'The whole chorus. One lead-in note that is not sung is left out.',
         'Minuet in G': 'Complete. Three left-hand bars with two voices are written as one line.', 'Little Brown Jug': 'Two lead-in notes that fiddlers add between the halves are left out.',
-        'Greensleeves': 'Verse and chorus. The source prints one F in the chorus without its ♯; here it has it.', 'The Blue Danube': 'The first sixteen bars. The two answering chords are written as their top note, an octave lower.',
+        'Greensleeves': 'Verse and chorus. The source prints one F in the chorus without its ♯; here it has it.', 'The Blue Danube': 'The whole main theme. The orchestra’s answering chords are written as their top note, an octave lower.',
         'Brahms’s Lullaby': 'As in Brahms’s song, moved from E flat to C. The ornament in the last bar is left out.',
         'Happy Birthday': 'Two even quick notes at the start, where it is often sung long-short.'}
 srcrows = ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{s["src"]}</td><td>{NOTE.get(s["title"], "As in the source.")}</td></tr>' for i, s in enumerate(S2, 1))
