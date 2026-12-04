@@ -4,7 +4,7 @@
 #  - 4 Dec: she chose the step-by-step form, then "1. a": each Butler answer is at most two sentences, and the one rule
 #    sentence is bold, so a skimmer who skips the audio still takes the rule away. The dialogue stays above the audio.
 # Facts: merged with the other window's review (commit 4099fa8) and checked against each chapter's own words in Read & listen.
-# 4 Dec, her review of all 25 (18 Good, 7 Change): P3 no ladder (the ladder belongs to ledger lines) and, her second note, told with the chapter's King and Queen, P4 low/high direction first,
+# 4 Dec, her review of all 25 (18 Good, 7 Change): P3 no ladder (the ladder belongs to ledger lines) and, her second note, told with the chapter's King and Queen: each staff is a kingdom (her A; the audio has 'the border between our kingdoms'), P4 low/high direction first,
 # P6 the magic ladder that appears only off the staff, P7 watch E-F and B-C, T7 the quaver is the count so values double,
 # T9 bundles as well as friends, T10 the early beats are borrowed from the last bar.
 # **...** marks the rule; the generator turns it into <b>.
@@ -18,10 +18,10 @@ DIALOG = {
         (B, "**Middle C: the C nearest the middle of the piano**, usually just by the maker's name. That one is your home."),
         (C, "And the other Cs?"),
         (B, "Walk up the white keys from any C to the next C. **That distance is an octave: eight white keys, counting both Cs.**")],
- 'P3': [(C, "Five lines and a curly sign at the front. Is it a secret code?"),
-        (B, "A royal one. **The staff is five lines and four spaces, and a note higher on the staff sounds higher.**"),
-        (C, "And the curly sign? It looks rather grand."),
-        (B, "It should: it is a clef, and Their Majesties each have one. **The Queen's treble clef curls round G, for the high notes; the King's bass clef hugs F with two dots, for the low notes.**")],
+ 'P3': [(C, "Five lines, and a curly sign at the gate. Whose are they?"),
+        (B, "Their Majesties'. **Each staff is a kingdom of five lines and four spaces, and higher in the kingdom sounds higher.**"),
+        (C, "And the curly sign?"),
+        (B, "A clef: the royal sign that says whose kingdom you are in. **The Queen's treble clef curls round G, for the high notes; the King's bass clef hugs F with two dots, for the low notes.**")],
  'P4': [(C, "Which key is this note?"),
         (B, "First, the direction. **Low notes sit low on the staff and to the left on the piano; high notes sit high and to the right.**"),
         (C, "And the notes in between?"),
