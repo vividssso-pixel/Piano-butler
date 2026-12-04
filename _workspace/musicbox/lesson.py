@@ -563,9 +563,9 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             if unit == 'e': return {1: (1, 1, 1, dot), 2: (1, 1, 0, dot), 3: (1, 1, 0, 1), 4: (0, 1, 0, dot), 6: (0, 1, 0, 1)}.get(n, (0, 1, 0, 0))
             return {1: (1, 1, 2, 0), 2: (1, 1, 1, dot), 3: (1, 1, 1, 1), 4: (1, 1, 0, dot), 6: (1, 1, 0, 1)}.get(n, (1, 1, 0, 0))
         yof = lambda st: (T + 4 * S - st * S / 2) if staff else 40
-        OFF = [0]; ptk = lambda x: (lambda p: p and (p[0], p[1], p[2] + OFF[0], p[3]))(ptok(x))   # OFF 5 while the bass staff is drawn: its bottom line is the G an octave and a sixth below the treble's E
+        BAR0 = [False]; OFF = [0]; ptk = lambda x: (lambda p: p and (p[0], p[1], p[2] + OFF[0], p[3]))(ptok(x))   # OFF 5 while the bass staff is drawn: its bottom line is the G an octave and a sixth below the treble's E
         seen = set()
-        def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0, hd=False, far=None):   # hd: a head inside a chord, its stem belongs to another note
+        def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0, hd=False, far=None, asc=1.0):   # hd: a head inside a chord, its stem belongs to another note
             L, acc, st, _ = p; y = yof(st); rx, ry = (9.5 * k, 6.9 * k) if staff else (13.5 * k, 9.8 * k); g = ''
             if staff and stem and flags and beam_y is None and (up if up is not None else st < 4):   # a flagged note in a narrow box moves left as far as it can, so its flag keeps a shape and stays inside (her 27 Nov 17:33)
                 cx -= max(0, min(cx - rx - 1.2, cx + rx - .9 + 9.6 * .6 + 2.6 - cw))
@@ -583,10 +583,19 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             a0 = acc; acc = dacc(L, acc) if staff else acc
             if staff and not acc and baracc.get((L, st), a0) != a0: acc = a0 or 'n'   # the same note earlier in this bar was changed: cancel it
             baracc[(L, st)] = a0
-            tight = staff and (cx - rx - 5 < 5.4 or k < 1)   # (4 Dec: also for the second of two quick notes, whose sign would touch the first head)
-            # her 27 Nov 17:33: in a narrow box the sign is set smaller and closer, so it stays inside the box
-            if acc and tight and cx - rx - 3.4 < 3.4 and insong: print('SIGN OUT OF BOX', SONG['title'], L, round(cx, 1), round(cw, 1), file=sys.stderr)
-            if acc: g += f'<text x="{cx - (rx + 3.4 if tight else rx + 5 if staff else 24)}" y="{y + (4.5 if tight else 5)}" text-anchor="middle" font-size="{13 if tight else 15 if staff else 19}" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[acc]}</text>'
+            if acc and staff:   # her 4 Dec 21:20: 'the sharp is too small'. Drawn at its real size: about two staff spaces tall, like the key signature's.
+                sc = min(asc, .85 if k < 1 else 1.0); room = cx - rx - 2.2
+                lim = 1.0 if BAR0[0] or k < 1 else -max(0, min(4, cw / 2 - 13))   # in a bar's first box the sign stays right of the barline; elsewhere a single note's sign may use the free edge of the box before
+                if room - 10.4 * sc < lim: sc = max(.62, min(sc, (room - lim) / 10.4))
+                if room - 10.4 * sc < lim - .6 and insong: print('SIGN OUT OF BOX', SONG['title'], L, round(cx, 1), round(cw, 1), file=sys.stderr)
+                xs = room - 5.2 * sc; a = lambda v: round(v * sc, 2)
+                if acc == '#': sg = (f'<path d="M{xs - a(2.3)} {y - a(12.5)}V{y + a(13.5)}M{xs + a(2.3)} {y - a(14)}V{y + a(12)}" stroke="{N}" stroke-width="{a(1.6)}" stroke-linecap="round"/>'
+                                     f'<path d="M{xs - a(5.2)} {y - a(2.6)}L{xs + a(5.2)} {y - a(6)}M{xs - a(5.2)} {y + a(6)}L{xs + a(5.2)} {y + a(2.6)}" stroke="{N}" stroke-width="{a(3.4)}" stroke-linecap="butt"/>')
+                elif acc == 'n': sg = (f'<path d="M{xs - a(2.9)} {y - a(14)}V{y + a(6.2)}M{xs + a(2.9)} {y - a(6.2)}V{y + a(14)}" stroke="{N}" stroke-width="{a(1.6)}" stroke-linecap="round"/>'
+                                       f'<path d="M{xs - a(2.9)} {y - a(3.6)}L{xs + a(2.9)} {y - a(6.2)}M{xs - a(2.9)} {y + a(6.2)}L{xs + a(2.9)} {y + a(3.6)}" stroke="{N}" stroke-width="{a(3.2)}" stroke-linecap="butt"/>')
+                else: sg = f'<text x="{xs}" y="{y + a(5.5)}" text-anchor="middle" font-size="{a(23)}" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">♭</text>'
+                g += f'<g class="acc">{sg}</g>'
+            elif acc: g += f'<text x="{cx - 24}" y="{y + 5}" text-anchor="middle" font-size="19" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[acc]}</text>'
             ln = 39 if staff else 34; fk = 1 if staff else min(1, k + .1) if k > .6 else .42
             if stem and not hd:
                 sx = cx + (rx - 0.9) * (1 if up else -1); yf = y if far is None else far; y1 = beam_y if beam_y is not None else (yf - ln if up else yf + ln)   # far: the stem of a chord runs on past its last head
@@ -623,6 +632,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                                 run = []
                 shown1 = set()
                 for i in idx(b):
+                    BAR0[0] = i == idx(b)[0]
                     t = R0[i]; g = ''; cx = cw / 2
                     def show(p):
                         if stage in ('plain', 'grand', 'lead'): return False
@@ -640,15 +650,22 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                         g = rest(cx, L) if (unit == 'q' or i == 0 or R[i - 1] != 'r') else ''
                     elif '.' in t:
                         a, z = t.split('.')[:2]; pa, pz = ptk(a), ptk(z); xa, xz = cw * .27, cw * .73; k = min(.86, (cw * .27 - 1.6) / 9.5) if staff else .62
-                        if staff and pa and (pa[1] or baracc.get((pa[0], pa[2]), pa[1]) != pa[1]) and xa - 9.5 * k - 3.4 < 5: xa += 5 - (xa - 9.5 * k - 3.4)   # a sign before the first of two quick notes needs room inside the box (her 27 Nov 17:33)
+                        sgn = lambda p: bool(staff and p and (dacc(p[0], p[1]) or (not p[1] and baracc.get((p[0], p[2]), p[1]) != p[1])))   # will this note carry a sign?
+                        if sgn(pa) or sgn(pz): k = min(k, .72)   # her 4 Dec 21:20 ('or make the heads smaller'): two quick notes with a sign are set a little smaller, so the sign keeps its size
+                        rk = 9.5 * k; asc2 = 1.0
+                        if sgn(pz):   # a sign before the second quick note: the two notes move apart as far as the box allows, and the sign takes the room between them
+                            xz = cw - rk - 1.5
+                            if not sgn(pa): xa = rk + 1.5
+                        if sgn(pa): xa = max(xa, min(1.0 + 2.2 + 10.4 * .85 + rk, xz - 2 * rk - (12 if sgn(pz) else 1)))   # a sign before the first one needs room on its left (her 27 Nov 17:33)
+                        if sgn(pz): asc2 = max(.5, min(1.0, (xz - xa - 2 * rk - 3.2) / 10.4))
                         if pa and pz and i + 1 < meter and R[i + 1] == '-':
                             n2 = 1; j = i + 1
                             while j < meter and R[j] == '-': n2 += 1; j += 1
                             f2, stem2, fl2, d2 = shape(n2 - 1, True) if n2 > 1 else (1, 1, 1, 0)
-                            g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k) + note(xz, pz, f2, stem2, fl2, d2, None, None, show(pz), k)
+                            g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k) + note(xz, pz, f2, stem2, fl2, d2, None, None, show(pz), k, False, None, asc2)
                         elif pa and pz:
                             up = ((pa[2] + pz[2]) / 2 < 4) if staff else True; by = max(4, min(yof(pa[2]), yof(pz[2])) - (34 if staff else 28)) if up else min(H - 4, max(yof(pa[2]), yof(pz[2])) + (34 if staff else 28))
-                            g = note(xa, pa, 1, 1, 0, 0, up, by, show(pa), k) + note(xz, pz, 1, 1, 0, 0, up, by, show(pz), k)
+                            g = note(xa, pa, 1, 1, 0, 0, up, by, show(pa), k) + note(xz, pz, 1, 1, 0, 0, up, by, show(pz), k, False, None, asc2)
                             rx = ((9.5 if staff else 13.5) * k - 0.9) * (1 if up else -1)
                             for q in range(1 if unit == 'q' else 2): g += f'<path d="M{xa + rx} {by + (5.5 * q if up else -5.5 * q)}H{xz + rx}" stroke="{N}" stroke-width="3.6"/>'
                         elif pz and not staff:   # the short note after a dotted one: the dotted note's line runs on into this box, so its one and a half boxes show; the tail stays inside the box
@@ -879,7 +896,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
 .tool{{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:4px}} .toolm .mus{{margin-left:0!important}}
 .lsheet{{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px 24px;margin:2px 0 0 42px}} .lsheet>div{{display:grid;gap:2px}} .lsl{{display:flex;flex-wrap:wrap;align-items:flex-end;font-size:17.5px;line-height:1.12}} .cw{{position:relative;padding-top:21px;white-space:pre}} .ch{{position:absolute;left:0;top:0;text-transform:none;letter-spacing:0;font:700 14px 'AH';color:{N};border:1.5px solid {N};border-radius:4px;padding:0 6px;line-height:1.3}} .ch.e{{visibility:hidden}}
 .nxt{{margin-left:42px;color:{MUTE}}} .lmore{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-left:42px}} .lm{{border:1px solid rgba(38,41,107,.2);border-radius:8px;padding:8px 10px}} .lm .lsl{{font-size:14.5px;row-gap:2px}} .lm .cw{{padding-top:20px}} .lm .cw{{white-space:normal}} .toolm .cap2{{margin-top:6px}} .lm .ch{{font-size:13px}} .lmt{{font-family:'PF',serif;font-weight:700;font-size:16px;margin-bottom:2px}}
-.bgt{{border-collapse:collapse;table-layout:fixed;width:100%}} .bgt.grand{{margin-left:16px!important;width:calc(100% - 16px)!important}} .bgt th{{width:40px;font:700 11px 'AH';letter-spacing:.08em;color:{MUTE};text-align:left;padding:0}} .bgt td{{text-align:center;padding:0;border-left:1px solid rgba(38,41,107,.14)}} .bgt td.b0{{border-left:2px solid {N}}} .bgt tr td:last-child{{border-right:2px solid {N}}}
+.bgt{{border-collapse:collapse;table-layout:fixed;width:100%}} .bgt.g2 td svg{{overflow:visible}} .bgt.grand{{margin-left:16px!important;width:calc(100% - 16px)!important}} .bgt th{{width:40px;font:700 11px 'AH';letter-spacing:.08em;color:{MUTE};text-align:left;padding:0}} .bgt td{{text-align:center;padding:0;border-left:1px solid rgba(38,41,107,.14)}} .bgt td.b0{{border-left:2px solid {N}}} .bgt tr td:last-child{{border-right:2px solid {N}}}
 .bgt .cn{{font-size:11px;color:{MUTE};height:16px;vertical-align:bottom}} .bgt .rl{{font:700 21px 'AH';height:31px;border-top:1px solid rgba(38,41,107,.14)}} .bgt .w{{font-size:11.5px;letter-spacing:-.01em;color:{MUTE};height:17px;vertical-align:top}} .bgt .ll{{height:36px;border-top:1px solid rgba(38,41,107,.14);border-bottom:1px solid rgba(38,41,107,.14)}}
 .ch2.three{{font-size:13.5px!important;line-height:.95!important;padding:2px 6px!important}} .bgt .sh{{height:26px;vertical-align:top;padding:0}} .bgt.big:not(.mid):not(.tri):has(.shp) .rl{{height:46px;vertical-align:bottom;padding-bottom:4px}} .bgt.big:not(.mid):not(.tri):has(.shp)+.bgt.big{{margin-top:20px}} .bgt.big:not(.mid):not(.tri):has(.shp) .rl:has(.hold){{vertical-align:middle;padding-bottom:0}} .bgt.big:not(.mid):not(.tri):has(.shp) .ll{{height:62px}} .rl.shc,.shw{{position:relative;z-index:0}} .shw{{display:inline-block}} .shd{{z-index:-1;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}} .shd svg{{position:absolute;left:-20px;top:-34px;opacity:.14;display:block}} .bgt.big:not(.mid):not(.tri) .shd svg{{width:52px;height:auto;left:-21.7px;top:-36.8px}} .bgt .rl.nhc{{padding:6px 0;line-height:0;vertical-align:middle}} .bgt .nh{{display:block;margin:0 auto}} .bgt.big:has(.nhc) .rl{{height:58px}} .shi{{display:inline-block;margin-left:1px;vertical-align:-2px;line-height:0}} .shi svg{{height:15px;width:auto;display:block}} .bgt.tri .shi svg{{height:15px}} .bgt.big.tri:has(.shi) .rl{{font-size:22px}} .bgt .sh svg{{display:block;margin:0 auto}} .ch2{{display:inline-block;font:700 17px 'AH';border:1.5px solid {N};border-radius:4px;padding:0 5px;line-height:1.35}} .hold{{display:block;margin:0 auto;width:60%;border-top:2px solid rgba(38,41,107,.3)}}
 .gsong{{display:grid;gap:8px;margin-left:42px}} .tg{{width:auto}} .tg td{{width:44px}} .gmore{{display:grid;gap:8px;margin-left:42px}} .gm{{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px}} .gm .lmt{{font-size:15px;margin:0}} .bgt.sm .rl{{font-size:17px;height:28px}} .bgt.sm .ll{{height:32px}} .bgt.sm .ch2{{font-size:14px;padding:0 6px}} .gmore{{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}} .gm{{display:block!important;border:1px solid rgba(38,41,107,.2);border-radius:8px;padding:6px 10px 8px}} .gm .lmt{{margin-bottom:2px!important}} .bgt.sm th{{display:none}} .bgt.sm .hold{{width:45%}} .bgt.sm .ch2{{font-size:14px!important;padding:0 5px!important}} .bgt .span{{text-align:left;padding-left:6px;white-space:nowrap}} .bgt .span .hold{{display:inline-block;vertical-align:middle;width:calc(100% - 34px);margin-left:5px}} .gm{{padding:6px 5px 8px!important}} .gmore{{gap:7px!important}} .pg:has(.gsong) .sp{{min-height:6px!important}} .bgt.sm+.bgt.sm{{margin-top:6px}}

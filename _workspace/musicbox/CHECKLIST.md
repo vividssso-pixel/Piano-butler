@@ -22,6 +22,8 @@ builder and then by a separate reviewer who has not seen the work.
 - * Nothing cut off: clefs, notes, stems, flags, keys, signs. [27 Nov 17:33]
 - * No text runs out of its box or its half box. [27 Nov]
 - * No sharp or flat without room. [27 Nov]
+- Signs (sharp, flat, natural) at real size: about two staff spaces tall, like the key signature's. Two quick notes with a sign are
+  set a little smaller so the sign keeps its size. [4 Dec 21:20: "the sharp is too small; or make the heads smaller"]
 - Quaver tails inside the box; dotted notes show 1.5 boxes with a dashed divider (wait half, play half).
 - Every line runs to the right edge; final barline; key signature; time signature.
 - * overflow 0, clashes 0, alignment 0, layout 0.
