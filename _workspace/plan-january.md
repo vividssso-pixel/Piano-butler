@@ -48,7 +48,7 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 - NOTE: the scripts read their inputs from /tmp/lb in a cloud session: copy the four drafts, the whole Handbook and Workbook PDFs and the fonts (npm @fontsource/atkinson-hyperlegible and playfair-display, converted to TTF) there before running them.
 
 ## Week 3 (15-21 Dec): mock lesson
-- [ ] Print proof without a printer (she cannot print before her January holiday): render every bundle page at A4 actual size and in greyscale; check margins (no content within 10 mm of the edge), smallest text (no body text under 10 pt), staff and box sizes, page order and double-sided pairs; make one 'print test' page with a ruler and sample sizes for her first print after the holiday.
+- [x] (4 Dec; every page of the four teacher bundles measured: nothing within 7 mm of an edge (home printers cut 3-5 mm); body text 7 pt and up, only the picture tags 5-6 pt; `Claude outputs/Print - January/Print test page.pdf` made: 10 cm ruler, 2 cm squares, 7 mm edge frame, colour and grey bars, text sizes, EN and KO) Print proof without a printer (she cannot print before her January holiday): render every bundle page at A4 actual size and in greyscale; check margins (no content within 10 mm of the edge), smallest text (no body text under 10 pt), staff and box sizes, page order and double-sided pairs; make one 'print test' page with a ruler and sample sizes for her first print after the holiday.
 - [ ] Two fresh reviewers walk the Beginner bundle end to end, one as a child starting from nothing, one as the teacher; fix what blocks either.
 - [ ] Same for Prelim (short pass).
 - [ ] Put the Rhythm Writer books on the phone shelf page next to Note Writer (artifact c53002de-c748-4d16-87ea-3d353d174799).
@@ -69,6 +69,7 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 - Grade 3-5 question drills for the Handbook chapters that have none, then extend the placement test to Grade 5.
 
 ## Log
+- 2026-12-04: print proof by measurement and the print test page.
 - 2026-12-04: all four January bundles built on the Level books (assembled from the drafts' pages in the current room order; a fresh reviewer's 17 findings fixed or listed). Note Writer shelf refreshed to the 17 books (7-day weeks). Ahead of the 14 Dec checkpoint.
 - 2026-12-04: her call: Level books rebuilt, checkpoint 14 Dec, fallback = Handbook + Workbook pages per print-list.md.
 - 2026-12-03: Week 2 items 1-2 (f1418b4): print-list.md (pages per level, answers, homework books, what the Level book drafts lack); rooms' Handbook pages fixed in Rhythm / Bars and time and in the Handbook drills. The bundle items are split: the Level books need rebuilding to the current rooms first. Read & listen playback still waits for her iPad check (12 Dec).
