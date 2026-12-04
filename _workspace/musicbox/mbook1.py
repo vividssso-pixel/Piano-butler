@@ -198,4 +198,8 @@ blk = [i for i, d in enumerate(ORDER, 1) if d['gig'].get('today') == 'Block chor
 c1 = ST.card(1, ST.INTRO, [('Roots', 'C - - -', 'One key: the letter in the chord’s name. Hold it.', said([i for i, d in enumerate(ORDER, 1) if d['gig'].get('today') == 'Roots'])),
                            ('Block chord', 'C+G - - -', 'The keys of the chord together. In this book, two: bottom and top. Hold them.', said(blk))])
 ST.save('me1.json', f'me{n + 1}', 'Pattern card', 'End of Music Box 1', [c1], P)
+# the resting songs as pages of their own (ms1..), so she can see them on the shelf and call any of them back
+for k, t in enumerate(SPARE, 1):
+    d = copy.deepcopy(next(x for x in ALL if x['title'] == t)); d.update(id=f'ms{k}', lesson=k, label='Resting song', page0=0)
+    json.dump(d, open(f'ms{k}.json', 'w'), ensure_ascii=False)
 print('book 1 re-paced:', n, 'songs; card on page', P + 1)
