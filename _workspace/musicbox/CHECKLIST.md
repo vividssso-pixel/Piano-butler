@@ -25,6 +25,10 @@ builder and then by a separate reviewer who has not seen the work.
 - Quaver tails inside the box; dotted notes show 1.5 boxes with a dashed divider (wait half, play half).
 - Every line runs to the right edge; final barline; key signature; time signature.
 - * overflow 0, clashes 0, alignment 0, layout 0.
+- * Pixel check (pixel.js): no break in any staff line, no sign under a note head. Added 4 Dec, after white gaps and a hidden
+  key signature got past every other check. Look at staff, beams and key signatures enlarged, not only at whole pages.
+- * Music check (content.py): every left-hand note is in the chord named above it; jumps with no time to move the hand are listed.
+- Each book gets a page-by-page review by a reviewer who has not seen the work, before it is called done.
 
 ## Words and look
 - English on the page, British terms (crotchet, minim, semitone, keynote). No exam board, no grade or exam wording.

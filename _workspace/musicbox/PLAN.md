@@ -190,3 +190,17 @@ is in its chord (Minuet excepted: Bach's bass). Two independent reviews of every
 - Daisy Bell: only the chorus is printed. Add the verse (needs a source), or keep the chorus only?
 - Daisy Bell line 4 now A minor where the source has A7 (no new black key). Right?
 - Font: Atkinson Hyperlegible prints zero with a slash (10, 1500s). Keep, or change? (all books, her brand decision)
+
+## 4 Dec: full audit in stages (her 11:35 'check everything in detail, in stages, and report'; 12:08 'keep going, stop asking')
+From now on decisions are made and reported, not asked, except the 'never without her' list in CHECKLIST.md.
+- The re-paced Book 2 (mbook2.py, ids mf*) is now THE Book 2: music-box-2-draft.pdf. The old order is music-box-2-old-order-draft.pdf
+  (mc*.json; superseded; its Song 10 still has one sharp close to a note head, left as it is).
+  music-box-1-repaced-draft.pdf and music-box-2-repaced-draft.pdf are older copies of the current books (not deleted: needs her yes).
+- Stage 1 automatic checks: all 86 page files pass. Stage 2 pixel check (new pixel.js): found pale nicks in every staff line at
+  every beat (beat lines painted over the staff) and sharps under note heads (Greensleeves chorus, We Three Kings): fixed.
+  Stage 3 music check (new content.py): 0 left-hand notes outside their chord in Books 1-3; 35 jumps with no time to move the
+  hand listed in fingering-jumps.txt. Stage 4: independent review of Book 1 (first one): fixes in the history row.
+- Still open from the Book 1 review, to settle while building on: Camptown right-hand fingering (lines 2 and 4 differ; high C has
+  no finger); Morning is a big step for Book 1 (six beats, two black keys, a new chord); several Unit 1 bars where the root on
+  beat 1 does not fit the tune note (a half-bar change would fix them); half-box syllables are very small; Yankee Doodle has no
+  pattern tag; the old grid has no distinct final barline.

@@ -141,7 +141,7 @@ for ln in gs['lines']:
     for b in ln:
         if b.get('ch') == 'Am - - F - -': b['ch'] = 'Am'   # review 1 Dec: the G# passing note sounded harsh over F
         if not b.get('f') and b['r'] in GF: b['f'] = GF[b['r']]   # the chorus had no finger numbers
-old('Greensleeves', today='Broken chord', home='Am', lines=relh(gs, 'Broken chord', 'Am'), group=[3, 3, 3, 3, 3, 2], split=3,
+old('Greensleeves', today='Broken chord', home='Am', lines=relh(gs, 'Broken chord', 'Am'), group=[3, 2, 2, 2, 2, 2, 2, 2], split=4,   # 4 Dec audit: two bars a line; with three, a sharp had no room beside its note
  job='Most of the letters have gone: now only the <b>first note of each bar</b> carries one. Read the rest by its shape, step or skip, up or down. And home is a darker place: <b>A minor</b>. The left hand plays its broken chord three keys to each big beat.',
  lcap='Am: A C E (5 3 1). C: G C E. G: G B D. F: A C F. E: G♯ B E, with finger 5 on the black key. One key on each quick count, bottom to top.',
  cword='A, C, E, from the bottom up: the A minor chord spells <b>ACE</b>.',
