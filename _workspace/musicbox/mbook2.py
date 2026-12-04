@@ -56,24 +56,38 @@ def old(title, **kw):
     d.update(kw); song(title, **d)
 LKB_C = ['b', 7, 'x 5 x 3 x 1 x']
 
-# ---------------------------------------------------------------- UNIT 1 · WALTZ STYLE (3/4)
+# ---------------------------------------------------------------- UNIT 1 · THE STAFF, THEN WALTZ STYLE (3/4)
+# 1 Go Tell Aunt Rhody (her 4 Dec 16:56: 'the staff from Book 2 on'): the five lines arrive on a tune with the left hand of Music Box 1,
+#   so only the reading is new. The song rested in Music Box 1 (mbook1.py SPARE); notes and fingering are from there.
+RA = lambda: [B('E E.D C C', ch='C', lp='C+G - - -', f='3 3.2 1 1'), B('D D E.D C', ch='G - C -', lp='D+G - C+G -', f='2 2 3.2 1'),
+              B('G G.F E E', ch='C', lp='C+G - - -', f='5 5.4 3 3'), B('D.C D.E C -', ch='G - C -', lp='D+G - C+G -', f='2.1 2.3 1')]
+rh = [RA(), [B('E E.F G G', ch='C', lp='C+G - - -', f='2 2.3 4 4'), B('A A G.F E', ch='F - C -', lp='C+F - C+G -', f='5 5 4.3 2'),
+             B('E E.F G G', ch='C', lp='C+G - - -', f='2 2.3 4 4'), B('A A G -', ch='F - C -', lp='C+F - C+G -', f='5 5 4')], RA()]
+song('Go Tell Aunt Rhody', 'staff',
+ 'Welcome to Music Box 2. The boxes have turned into <b>five lines</b>. A note higher on the lines is a key further to the right. The letters are still inside the notes, so you cannot get lost. The left hand is the one you know from Music Box 1: the <b>Block chord</b>, two keys together.',
+ 'C chord: C and G (5, 1). G chord: D and G (4, 1). F chord: C and F (5, 2). Play them on beat 1 and hold; in some bars the chord changes on beat 3.',
+ 'Thumb on middle C for lines 1 and 3. For line 2 the thumb moves up to D, so finger 5 reaches A.',
+ 'A <b>black note</b> lasts one beat, a <b>white note</b> two. Notes joined by a beam are quick: two of them share one beat. Middle C sits on a short line of its own, just under the five lines. Say the letters out loud the first time through.',
+ 'you can point to any note in line 1 and say whether the next one goes up, goes down or stays.',
+ ['b', 7, 'x 5 4 x 2 1 x'], ['c', 8, '1 2 3 4 5 x x x'], rh, 4, 'Block chord',
+ src='A tune by Rousseau that became a nursery song; as in the first Music Box drafts', composer='Jean-Jacques Rousseau, 1752')
 # 1 The Blue Danube: Music Box 1's version, in note heads with letters
 DAN = json.load(open('mb18.json'))['gig']['song_grid']
 F1 = [['- - 1', '1 3 5', '5 - 5', '5 - 3', '3 - 1'], ['1 3 5', '5 - 5', '5 - 4', '4 - 1'], ['1 1 5', '5 - 5', '5 - 3', '3 - 1'], ['1 1 5', '5 - 5', '5 - 2', '2']]
 dan = [[B(b['r'], ch=b['l'] or '', f=F1[li][bi], **({'pick': 1} if li == 0 and bi == 0 else {})) for bi, b in enumerate(ln)] for li, ln in enumerate(DAN)]
 dan[0][0]['r'] = 'r r C'
-song('The Blue Danube', 'heads',
+song('The Blue Danube', 'staff',
  'Strauss’s most famous waltz, from 1867. A waltz goes in threes, <b>ONE two three</b>, and so does its left hand: the <b>Waltz style</b>. The bottom key on ONE, the top two keys together on two and three.',
  'C chord: C, then E and G together, twice (5, then 3 and 1). G chord: B, then D and G together (5, then 3 and 1).',
- 'Thumb on middle C. B↓ is the key just below it: the thumb steps down to it, then moves up to D, so finger 5 lands on A. The letters are inside the notes now: a black note lasts one beat, a white one two or three.',
+ 'Thumb on middle C. B↓ is the key just below it: the thumb steps down to it, then up to D, and finger 5 lands on A.',
  'Say <b>ONE two three</b> and play the left hand alone first: low, high, high. The tune starts on beat 3 with one note.',
  'the left hand keeps low, high, high going while the right hand holds a long note.',
  LKB_C, ['b', 8, '1 2 3 4 5 x x x'], relh(dict(lines=dan, beats=3, unit='q'), 'Waltz style', 'C'), 3, 'Waltz style',
- src='Mutopia Project (Strauss, Op. 314), first sixteen bars, as in Music Box 1', composer='Johann Strauss II, 1867')
+ src='Mutopia Project (Strauss, Op. 314), first sixteen bars, as in Music Box 1', composer='Johann Strauss II, 1867', split=2)
 
 # 2 The First Noel: already in Waltz style
 fn = OLDS['The First Noel']
-old('The First Noel', today='Waltz style', home='C',
+old('The First Noel', stage='staff', today='Waltz style', home='C',
  job='A carol in three, with the Waltz style you learnt in The Blue Danube. New for the right hand: <b>the C scale fingering</b>, so the hand can climb eight keys without running out of fingers.',
  lcap='C: C, then E and G (5, 3 1). F: C, then F and A (5, 2 1). G: B, then D and G (5, 3 1). The bottom key on beat 1, the top two together on 2 and 3.')
 
@@ -83,7 +97,7 @@ br = [[B('r r E.E', f='- - 3.3', pick=1), W3('G -.E E', 'C', '5 -.3 3'), W3('G r
       [W3('A G D.E', 'G', '2 1 1.2'), W3('F D D.E', 'G', '3 1 1.2'), W3('F r D.F', 'G', '3 - 1.3'), W3('B.A G B', 'G', '3.2 1 3')],
       [W3("C' r C.C", 'C', '4 - 1.1'), W3("C' - A.F", 'F', '5 - 3.1'), W3('G - E.C', 'C', '5 - 3.1'), W3('F G A', 'Dm - G', '1 2 3')],
       [W3('G - C.C', 'C', '2 - 1.1'), W3("C' - A.F", 'F', '5 - 3.1'), W3('G - E.C', 'C', '5 - 3.1'), W3('F E D', 'G', '4 3 2'), W3('C - -', 'C', '1')]]
-song('Brahms’s Lullaby', 'heads',
+song('Brahms’s Lullaby', 'staff',
  'The lullaby Brahms wrote for a friend’s baby in 1868, the most famous one there is. Rock it slowly: the Waltz style becomes a cradle.',
  'C, F and G as before. One new chord: <b>D minor</b>, D, then F and A (5, 3 1), in bar 3 of line 3, with D and G on beat 3.',
  'The hand moves often in this song: follow the numbers. It starts with the thumb on middle C. In bar 3 it moves up for the high C; in bar 4 it comes down again.',
@@ -97,7 +111,7 @@ song('Brahms’s Lullaby', 'heads',
 sn = OLDS['Silent Night']
 old('Silent Night', today='Waltz style', home='C', lines=relh(sn, 'Waltz style', 'C'), group=[4, 4, 4, 4, 4, 4], split=4,
  ready='you can play line 3 with your eyes on the page, not on your hands.',
- job='The boxes have turned into <b>five lines</b>. A note higher on the lines is a key further to the right. The letters are still inside, so you cannot get lost. The left hand keeps its waltz: this carol rocks in three.',
+ job='A carol from an Austrian village church, first sung on Christmas Eve 1818. Slow and rocking: the left hand keeps its waltz, and the long notes float above it.',
  lcap='C: C, then E and G. F: C, then F and A. G: B, then D and G. Fingers 5, then the top two together, on beats 2 and 3.')
 
 # 5 Daisy Bell: home moves to G; the key signature; a first minor chord
@@ -160,7 +174,7 @@ song('Happy Birthday', 'bare',
  'It starts on beat 3 with two quick notes. Only the first note of each bar has its letter: you can read the rest now.',
  'you can play it for someone on their birthday, without the book.',
  LKB_C, ['g', 8, '1 2 3 4 5 x x x'], relh(dict(lines=hb, beats=3, unit='q'), 'Broken chord', 'C'), 3, 'Broken chord',
- src='Traditional tune, as in Music Box 1 (Song 23)', composer='Mildred and Patty Hill, 1893 (Good Morning to All)')
+ src='Traditional tune, as in Music Box 1 (its last song)', composer='Mildred and Patty Hill, 1893 (Good Morning to All)')
 
 # ---------------------------------------------------------------- ways: an older pattern on this song, and this unit's pattern on an older song
 WAYS = {
@@ -179,6 +193,11 @@ WAYS = {
 OLDWAY = {1: 'Block chord', 2: 'Block chord', 3: 'Roots', 4: 'Block chord', 5: 'Roots', 6: 'Waltz style', 7: 'Waltz style', 8: 'Block chord', 9: 'Block chord', 10: 'Block chord', 11: 'Waltz style'}
 BACK = {2: (1, 'Roots'), 3: (2, 'Block chord'), 4: (3, 'Roots'), 5: (4, 'Block chord'), 6: (4, 'Broken chord'), 7: (5, 'Broken chord'), 8: (6, 'Waltz style'),
         9: (3, 'Broken chord'), 10: (2, 'Broken chord'), 11: (1, 'Broken chord')}
+# 4 Dec: Go Tell Aunt Rhody came in as Song 1; every number in the tables above moves up by one
+_sh = lambda D: {k + 1: v for k, v in D.items()}
+WAYS = {1: ['Left hand: only the bottom key of each chord, as at the start of Music Box 1.', 'Right hand eight keys higher, like a music box.'], **_sh(WAYS)}
+OLDWAY = {1: 'Roots', **_sh(OLDWAY)}
+BACK = {k + 1: (j + 1, nm) for k, (j, nm) in BACK.items()}
 def exbar(k, name):
     s = S2[k - 1]; home = s['home']
     for strict in (True, False):
@@ -216,13 +235,15 @@ RH = {1: 'Letters inside the notes; three beats', 2: 'The C scale fingering', 3:
       6: 'Five lines, back home in C', 7: 'Two hand places', 8: 'Quick beamed notes', 9: 'A letter at the start of each bar only', 10: 'Very quick notes', 11: 'One letter in each bar'}
 LH = {1: 'Waltz style: low, high, high', 2: 'Waltz style with the F chord', 3: 'A first minor chord, D minor', 4: 'Waltz style, a slow rock', 5: 'Waltz style in G; E and A minor',
       6: 'Broken chord: bottom, middle, top, middle', 7: 'Broken chord in G', 8: 'A bass line of its own', 9: 'Broken chord in A minor', 10: 'Hands pass the music to each other', 11: 'Broken chord in three'}
-U = {1: 'Unit 1 · Waltz style', 6: 'Unit 2 · Broken chord, and a bass line', 11: 'The last song'}
+RH = {1: 'Five lines, letters inside the notes', **_sh(RH)}; LH = {1: 'Block chord, as in Music Box 1', **_sh(LH)}
+RH[2] = 'Three beats in a bar'; RH[5] = 'Long notes over a moving left hand'; RH[7] = 'Back home in C'
+U = {1: 'Unit 1 · Five lines, and the Waltz style', 7: 'Unit 2 · Broken chord, and a bass line', 12: 'The last song'}
 rows = ''
 for i, s in enumerate(S2, 1):
     if i in U: rows += f'<tr class="u"><td colspan="4">{U[i]}</td></tr>'
     rows += f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b></td><td>{RH[i]}</td><td>{LH[i]}</td></tr>'
 ABOUT2 = 'Famous tunes read from real notes, with two new left hands: the <b>Waltz style</b> and the <b>Broken chord</b>.'
-p1 = f'''<div class="kick">Start here</div><h1>Music Box 2</h1><p class="byl">Eleven songs, from letters to notes</p>
+p1 = f'''<div class="kick">Start here</div><h1>Music Box 2</h1><p class="byl">Twelve songs, all on five lines</p>
 <p class="ab">{ABOUT2}</p><table class="ftb"><tr><th style="width:4%"></th><th style="width:34%">Song</th><th style="width:31%">What the eyes learn</th><th style="width:31%">What the left hand learns</th></tr>{rows}</table>'''
 front_old = json.load(open('mc0.json'))['gig']['front']
 p2 = front_old[1]
@@ -245,7 +266,7 @@ NOTE = {'Good King Wenceslas': 'As in the sources. Line 1 is printed twice, as i
         'Happy Birthday': 'Two even quick notes at the start, where it is often sung long-short.'}
 srcrows = ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{s["src"]}</td><td>{NOTE.get(s["title"], "As in the source.")}</td></tr>' for i, s in enumerate(S2, 1))
 p3 = f'''<div class="kick">Start here</div><h1>Where the tunes come from</h1><p class="byl">Every melody in this book was checked note by note against an open score</p>
-<div class="mb-intro"><p style="font-size:16px">All eleven tunes are old enough to belong to everyone. Each was compared, pitch by pitch and length by length, with a published open edition. Where this book differs, the last column says how.</p></div>
+<div class="mb-intro"><p style="font-size:16px">All twelve tunes are old enough to belong to everyone. Each was compared, pitch by pitch and length by length, with a published open edition. Where this book differs, the last column says how.</p></div>
 <div class="sp"></div><table class="ftb sm"><tr><th></th><th>Song</th><th>Checked against</th><th>What is different here</th></tr>{srcrows}</table>
 <div class="sp"></div><p class="fp" style="font-size:13px">Some tunes are moved to a key that sits under the hand; the notes keep their distances. The left-hand chords and all the fingerings are this book’s own. Open scores: Mutopia Project (mutopiaproject.org), Nottingham Music Database, Essen Folksong Collection.</p>'''
 d = copy.deepcopy(base); d.update(id='mf0', title='How this book works', lesson=0, label='Start here', page0=0); d['gig']['front'] = [p1, p2, p3]
@@ -256,7 +277,7 @@ use = lambda nm: [i for i, s in enumerate(S2, 1) if s['today'] == nm]
 c2 = ST.card(2, ST.INTRO, [('Waltz style', 'C E+G E+G', 'Bottom key, then the top two together, twice.', said(use('Waltz style'))),
                            ('Broken chord', 'C E G E', 'One key at a time: bottom, middle, top. In four beats, then the middle again.', said(use('Broken chord'))),
                            ('A bass line', 'C B A', 'A tune of its own in the left hand, as Bach wrote it. This is one example.', said(use('A bass line'))),
-                           ('Block chord', 'C+E+G - - -', 'All the keys of the chord together, held.', 'The older way on the songs’ left pages'),
+                           ('Block chord', 'C+E+G - - -', 'All the keys of the chord together, held.', 'Song 1, with two keys; the older way on the songs’ left pages'),
                            ('Roots', 'C - - -', 'One key: the letter in the chord’s name, held.', 'The oldest way, on the songs’ left pages')])
-ST.save('mf1.json', 'mf12', 'Pattern card', 'End of Music Box 2', [c2], P0)
+ST.save('mf1.json', f'mf{len(S2) + 1}', 'Pattern card', 'End of Music Box 2', [c2], P0)
 print('book 2 re-paced:', len(S2), 'songs; card on page', P0)
