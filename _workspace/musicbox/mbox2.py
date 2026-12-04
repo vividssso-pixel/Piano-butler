@@ -34,7 +34,7 @@ song('All My Little Ducklings', 4, 'heads',
 P4 = B('r r r C.D', f='- - - 1.2', pick=1)
 song('Oh! Susanna', 4, 'heads',
  'One new chord: <b>G</b>. And the song starts <b>before</b> bar 1, with two quick notes on beat 4. Count 1 2 3 out loud, then play C D on <i>four-and</i>.',
- 'New: the G chord, B D G (5 3 1). From the C chord, the two lower fingers step down one key each; the thumb stays.',
+ 'New: the G chord, B D G (5 3 1). From the C chord, the two lower fingers each step down one key. The thumb stays on G.',
  'Thumb on middle C. Reach finger 5 to A, as in Song 1.',
  'Two notes joined by a beam share one box: say <i>four-and</i>. A dot after a note makes it longer: hold it into the next box, and the small note after it comes on <i>and</i>.',
  'you can change from C to G and back without looking down.',
@@ -95,7 +95,7 @@ song('Good King Wenceslas', 4, 'staff',
  'The boxes have turned into <b>five lines</b>. A note higher on the lines is a key further to the right. The letters are still inside, so you cannot get lost. And home has moved: this song lives on <b>G</b>.',
  'G chord: G B D (5 3 1). C chord: G C E (5 2 1), the bottom key stays. D chord: F♯ A D (5 3 1), finger 5 slips down to the black key.',
  'Two places for the hand. Low place: thumb on D, and finger 3 plays the black key F♯. High place: thumb on G. The numbers show each jump.',
- '<b>Play line 1 twice</b>, then go on. Watch the shape of the tune: up, down or the same line. The <b>♯ at the start of every line</b> sits on the F line: it is the key signature, and it means every F in this song is F♯, the black key just to the right. The two numbers beside it are the time signature: four beats in a bar.',
+ '<b>Play line 1 twice</b>, then go on. Watch the shape of the tune: up, down or the same line. The ♯ before a note means the black key just to its right. In this song every F is F♯.',
  'you can point to any note and say whether the next one goes up, down or stays.',
  ['f', 7, '. 5 x 3 x 1 x', {'0': ' '}], ['d', 8, '1 2 . 4 5 x x x', {'2': '3'}],
  [[B('G G G A', l=Gg, ch='G', f='4 - - 5'), B('G G D -', l=Gg, ch='G', f='4 - 1'), B('E D E F#', lp=f'{Cg} - - {Dg}', ch='C - - D', f='2 1 2 3'), B('G - G -', l=Gg, ch='G', f='4')],
@@ -145,20 +145,16 @@ song('Daisy Bell', 3, 'staff',
 # 9
 song('Minuet in G', 3, 'staff',
  'Until now the left hand played chords. Today it plays <b>a tune of its own</b>, one long note in a bar, while the right hand dances on top. Two tunes at once: this is how Bach wrote.',
- 'Fingers 5 4 3 2 1 on G A B C D. Bar 1: the G chord, then A. Now and then finger 5 reaches below G; an arrow ↓ marks a low key.',
+ 'Fingers 5 4 3 2 1 on G A B C D. Bar 1: the G chord for two beats, then A. Now and then the little finger reaches below G: for F♯, and for a low D or G. An arrow ↓ marks the low one.',
  'Start with finger 5 on high D, thumb on G. In bar 3 the thumb moves up to C; in bar 4 it reaches back down to G.',
- 'Beamed notes are quick: two in one beat. Learn the right hand two bars at a time. Bars 1 and 2 ask a question; bars 3 and 4 answer it one step higher. Lines 3 and 4 are lines 1 and 2 with a new ending. The second half travels away from G and comes home; pencil in your own fingers there.',
+ 'Beamed notes are quick: two in one beat. Learn the right hand two bars at a time. Bars 1 and 2 ask a question; bars 3 and 4 answer it one step higher. Lines 3 and 4 are lines 1 and 2 again with a new ending.',
  'you can play the left hand of lines 1 and 2 without looking at the page.',
  ['d', 8, 'x . . 5 4 3 2 1', {'2': ' '}], ['f', 9, '. 1 2 3 4 5 x . x', {'0': ' ', '7': ' '}],
  [[B("D' G.A B.C'", lp='G+B+D - A', ch='G', f='5 1.2 3.4'), B("D' G G", lp='B - -', f='5 1 1'), B("E' C'.D' E'.F#'", lp='C - -', ch='C', f='3 1.2 3.4'), B("G' G G", lp='B - -', ch='G', f='5 1 1')],
   [B("C' D'.C' B.A", lp='A - -', f='4 5.4 3.2'), B("B C'.B A.G", lp='G - -', ch='G', f='3 4.3 2.1'), B('F# G.A B.G', lp='D B G', ch='D', f='1 2.3 4.2'), B('A - -', lp='D D↓.C B.A', ch='D', f='3')],
   [B("D' G.A B.C'", lp='B - A', ch='G', f='5 1.2 3.4'), B("D' G G", lp='G B G', f='5 1 1'), B("E' C'.D' E'.F#'", lp='C - -', ch='C', f='3 1.2 3.4'), B("G' G G", lp='B C.B A.G', ch='G', f='5 1 1')],
-  [B("C' D'.C' B.A", lp='A - F#', f='4 5.4 3.2'), B("B C'.B A.G", lp='G - B', ch='G', f='3 4.3 2.1'), B('A B.A G.F#', lp='C D D↓', ch='D', f='3 4.3 2.1'), B('G - -', lp='G - G↓', ch='G', f='2')],
-  [B("B' G'.A' B'.G'", lp='G - -', ch='G'), B("A' D'.E' F#'.D'", lp='F# - -'), B("G' E'.F#' G'.D'", lp='E G E'), B("C#' B.C#' A", lp='A - A↓', ch='A')],
-  [B("A.B C#'.D' E'.F#'", lp='A - -'), B("G' F#' E'", lp='B D C#'), B("F#' A C#'", lp='D F#↓ A'), B("D' - -", lp='D D↓ C', ch='D')],
-  [B("D' G.F# G", lp='B D B', ch='G'), B("E' G.F# G", lp='C E C', ch='C'), B("D' C' B", lp='B A G', ch='G'), B('A.G F#.G A', lp='D - r', ch='D')],
-  [B('D.E F#.G A.B', lp='D - F#'), B("C' B A", lp='E G F#'), B("B.D' G F#", lp='G B↓ D', ch='G'), B('G - -', lp='G D G↓')]],
- src='Mutopia Project (BWV Anh. 114), complete, both hands', composer='Christian Petzold, in Anna Magdalena Bach’s notebook')
+  [B("C' D'.C' B.A", lp='A - F#', f='4 5.4 3.2'), B("B C'.B A.G", lp='G - B', ch='G', f='3 4.3 2.1'), B('A B.A G.F#', lp='C D D↓', ch='D', f='3 4.3 2.1'), B('G - -', lp='G - G↓', ch='G', f='2')]],
+ src='Mutopia Project (BWV Anh. 114), bars 1 to 16, both hands', composer='Christian Petzold, in Anna Magdalena Bach’s notebook')
 
 # 10 ----------------------------------------------------------------- UNIT 3: the letters fade
 Am, C2, G2, F2, E2 = 'A+C+E', 'G+C+E', 'G+B+D', 'A+C+F', 'G#+B+E'
@@ -182,37 +178,31 @@ song('Greensleeves', 6, 'bare',
  unit='e', src='Mutopia Project (Greensleeves, soprano), verse and chorus, moved from E minor to A minor', composer='Traditional, England, 1500s')
 
 # 11
-# 27 Nov: the bass ran at half speed (two notes a bar). In the score the cello plays a crotchet on every beat, d a b fis | g d g a,
-# one bass note under each note of the violin's first phrase. Fixed: four bass notes a bar.
 song('Canon', 4, 'bare',
  'Eight bass notes that go <b>round and round</b>: C G A E, F C F G. The whole piece is built on them. Now only the first note of each line has a letter.',
- 'One key on every beat. Say the eight letters until you know them by heart; then your eyes are free for the right hand.',
+ 'One key at a time, two beats each. Say the eight letters until you know them by heart; then your eyes are free for the right hand.',
  'Line 1: finger 5 on high E, walking down. The numbers show where the hand moves. Line 2 is the same bass with quick notes on top: choose your own fingers there, and pencil them in.',
  'The coral names show the chord each bass note belongs to. Am and Em are <b>minor</b> chords: the darker cousins of C and G. You will use them in the last song.',
  'the left hand can go round the eight notes while you talk.',
  ['c', 6, '5 . 3 2 1 x'], ['c', 10, 'x x x x x x x x x x', None, 280],
- [[B("E' D' C' B", lp='C G A E', ch='C G Am Em', f='5 4 3 2'), B('A G A B', lp='F C F G', ch='F C F G', f='2 1 2 3')],
-  [B("C' B A G", lp='C G A E', ch='C G Am Em', f='4 3 2 1', show='C'), B('F E F D', lp='F C F G', ch='F C F G', f='3 2 3 1')],
-  [B('C.E G.F E.C E.D', lp='C G A E', ch='C G Am Em', f='1.3 5.4 3.1 3.2', show='C'), B('C.A, C.G F.A G.F', lp='F C F G', ch='F C F G')],
-  [B("E.C D.B C'.E' G'.G", lp='C G A E', ch='C G Am Em', show='E'), B("A.F G.E C.C' C'", lp='F C F G', ch='F C F G')],
+ [[B("E' D' C' B", lp='C - G -', ch='C - G -', f='5 4 3 2'), B('A G A B', lp='A - E -', ch='Am - Em -', f='2 1 2 3')],
+  [B("C' B A G", lp='F - C -', ch='F - C -', f='4 3 2 1', show='C'), B('F E F D', lp='F - G -', ch='F - G -', f='3 2 3 1')],
+  [B('C.E G.F E.C E.D', lp='C - G -', ch='C - G -', f='1.3 5.4 3.1 3.2', show='C'), B('C.A, C.G F.A G.F', lp='A - E -', ch='Am - Em -')],
+  [B("E.C D.B C'.E' G'.G", lp='F - C -', ch='F - C -', show='E'), B("A.F G.E C.C' C'", lp='F - G -', ch='F - G -')],
   [B('C - - -', l=Cc, ch='C', f='1', show='C')]],
  src='Mutopia Project (Canon per 3 violini e basso), bars 3 to 10, moved from D to C', composer='Johann Pachelbel, late 1600s')
 
 # 12
 song('In the Hall of the Mountain King', 4, 'bare',
  'A troll tune that tiptoes. The left hand rocks between two keys, <b>bottom and top of the chord</b>: A E A E. No middle key at all, and it still sounds complete.',
- 'Lines 1 and 2: A with finger 5, E with the thumb; in bar 4 the hand moves up to C and G. Lines 3 and 4: E and B, then C, G♯, E, B.',
+ 'Bars 1 to 3: A with finger 5, E with the thumb. Bar 4: the whole hand moves up, C with 5 and G with the thumb.',
  'Thumb on A. In bar 2 two notes turn black: D♯ (finger 4) and B♭ (finger 2). A ♭ means the black key just to the left.',
- 'Short and light, like footsteps. Lines 1 and 2 are the troll theme. Lines 3 and 4 answer it from higher up, with two new black keys, F♯ and G♯. Then the theme comes back. Grieg plays each pair of lines twice: start as quiet as you can and grow a little louder and faster each time.',
+ 'Short and light, like footsteps. Play the four bars four times: first as quiet as you can, then each time a little louder and a little faster.',
  'bar 2 comes out with the right black keys three times in a row.',
  ['a', 7, '5 . 5 . 1 . 1'], ['a', 8, '1 2 3 4 5 . x x', {'0': '2', '3': '4'}],
  [[B("A.B C'.D' E'.C' E'", lp='A E A E', ch='Am', f='1.2 3.4 5.3 5'), B("D#'.B D#' D'.Bb D'", lp='A E A E', f='4.2 4 4.2 4', show='D# Bb D')],
-  [B("A.B C'.D' E'.C' E'.A'", lp='A E A E', ch='Am', f='1.2 3.4 5.3 2.5', show='A'), B("G'.E' C'.E' G' -", lp='C G C G', ch='C', f='4.2 1.2 4')],
-  [B("E.F# G#.A B.G# B", lp='E B E B', ch='E', show='E'), B("C'.G# C' B.G# B", lp='C G♯ E B')],
-  [B("E.F# G#.A B.G# B", lp='E B E B', show='E'), B("C'.G# C' B -", lp='C G♯ E B')],
-  [B("A.B C'.D' E'.C' E'", lp='A E A E', ch='Am', f='1.2 3.4 5.3 5'), B("D#'.B D#' D'.Bb D'", lp='A E A E', f='4.2 4 4.2 4', show='A')],
-  [B("A.B C'.D' E'.C' E'.A'", lp='A E A E', ch='Am', f='1.2 3.4 5.3 2.5', show='E'), B("G'.E' C'.E' G' -", lp='C G C G', ch='C', f='4.2 1.2 4')]],
- src='Mutopia Project (Grieg, Op. 46 No. 4), the theme, its answer a fifth higher, and the theme again, moved from B minor to A minor', composer='Edvard Grieg, 1875')
+  [B("A.B C'.D' E'.C' E'.A'", lp='A E A E', ch='Am', f='1.2 3.4 5.3 2.5', show='A'), B("G'.E' C'.E' G' -", lp='C G C G', ch='C', f='4.2 1.2 4')]],
+ src='Mutopia Project (Grieg, Op. 46 No. 4), bars 2 to 5, moved from B minor to A minor', composer='Edvard Grieg, 1875')
 
 # 13
 RR = 'r r r r r r'
@@ -265,39 +255,8 @@ WAYS = {
  13: ['Keep the left hand\'s three keys held down after you play them, so the chord rings under the answer.', 'From memory, two bars at a time, eyes on the keys.'],
  14: ['Left hand as a fan, one key at a time: bottom, middle, top, middle.', 'Make it yours: in any bar, swap a minor colour back to C, F or G, and keep the ones you like.'],
 }
-GROUP = {12: [2, 2, 2, 2, 2, 2], 7: [6, 6, 6, 6], 10: [3, 3, 3, 3, 3, 2], 11: [4, 4, 1], 13: [3, 3, 3, 3, 3, 3, 3, 2]}
-SPLIT = {8: 4, 9: 3, 10: 3, 12: 4, 13: 3}; P0 = 3
-# ---- patterns: every song is also played in a pattern learnt earlier, and each new pattern goes back onto an older song
-VO = {'C': {'C': 'C E G', 'F': 'C F A', 'G': 'B D G', 'Am': 'C E A', 'Dm': 'D F A', 'Em': 'B E G', 'E': 'B E G#'},
-      'G': {'G': 'G B D', 'C': 'G C E', 'D': 'F# A D', 'Em': 'G B E'},
-      'Am': {'Am': 'A C E', 'C': 'G C E', 'G': 'G B D', 'F': 'A C F', 'E': 'G# B E'}}
-HOME = {6: 'G', 8: 'G', 9: 'G', 10: 'Am', 12: 'Am', 13: 'Am'}
-def pat(name, chord, m, home):
-    v = VO[home][chord].split(); root = chord[0]; fifth = 'CDEFGAB'[('CDEFGAB'.index(root) + 4) % 7]
-    return {'Roots': {3: f'{root} - -', 4: f'{root} - - -', 6: f'{root} - - - - -'},
-            'Block chord': {3: f'{"+".join(v)} - -', 4: f'{"+".join(v)} - - -', 6: f'{"+".join(v)} - - - - -'},
-            'Waltz style': {3: f'{v[0]} {v[1]}+{v[2]} {v[1]}+{v[2]}', 4: f'{v[0]} {v[1]}+{v[2]} {v[0]} {v[1]}+{v[2]}', 6: f'{v[0]} - - {v[1]}+{v[2]} - -'},
-            'Broken chord': {3: f'{v[0]} {v[1]} {v[2]}', 4: f'{v[0]} {v[1]} {v[2]} {v[1]}', 6: f'{v[0]} {v[1]} {v[2]} {v[0]} {v[1]} {v[2]}'},
-            'Zigzag': {3: f'{root} {fifth} {fifth}', 4: f'{root} {fifth} {root} {fifth}', 6: f'{root} - - {fifth} - -'}}[name][m]
-TODAY = {1: 'Block chord', 2: 'Block chord', 3: 'Block chord', 4: 'Block chord', 5: 'Waltz style', 6: 'Block chord', 7: 'Broken chord', 8: 'Broken chord', 9: 'A bass line', 10: 'Block chord', 11: 'Roots', 12: 'Zigzag', 13: 'Broken chord', 14: 'Waltz style'}
-OLDWAY = {1: 'Roots', 2: 'Roots', 3: 'Roots', 4: 'Roots', 5: 'Block chord', 6: 'Waltz style', 7: 'Block chord', 8: 'Waltz style', 9: 'Block chord', 10: 'Broken chord', 11: 'Block chord', 12: 'Block chord', 13: 'Block chord', 14: 'Broken chord'}
-BACK = {2: (1, 'Block chord'), 3: (1, 'Block chord'), 4: (2, 'Block chord'), 5: (3, 'Waltz style'), 6: (5, 'Block chord'), 7: (5, 'Broken chord'), 8: (6, 'Broken chord'), 9: (7, 'Waltz style'), 10: (7, 'Block chord'), 11: (8, 'Roots'), 12: (10, 'Zigzag'), 13: (11, 'Broken chord'), 14: (12, 'Waltz style')}
-HOWP = {'Roots': 'One key: the letter in the chord’s name. Hold it.', 'Block chord': 'All three keys of the chord together. Hold them.', 'Waltz style': 'Bottom key, then the top two together.', 'Broken chord': 'One key at a time: bottom, middle, top.', 'Zigzag': 'Bottom and top of the chord, rocking. No middle key.'}
-def exbar(k, name):   # the first whole bar of song k that carries a chord this pattern can use, with its left hand rewritten
-    s = S[k - 1]; home = HOME.get(k, 'C')
-    for strict in (True, False):
-      for ln in s['lines']:
-        for b in ln:
-            c = (b.get('ch') or '').split()
-            if b.get('pick') or not c or c[0] not in VO[home] or (strict and any(x != '-' for x in c[1:])): continue
-            nb = {'r': b['r'], 'w': '', 'ch': c[0], 'lp': pat(name, c[0], s['beats'], home)}
-            return {'bar': nb, 'stage': s['stage'], 'unit': s['unit'], 'beats': s['beats'], 'key': {6: 1, 8: 1, 9: 1}.get(k, 0), 'pat': name, 'how': HOWP[name]}
-    raise KeyError((k, name))
-for i, s in enumerate(S, 1):
-    ex = [dict(exbar(i, OLDWAY[i]), what='this song, bar ' + 'by an older way')]
-    if i in BACK: k, nm = BACK[i]; ex.append(dict(exbar(k, nm), what=f'Song {k}, {S[k - 1]["title"]}'))
-    ex[0]['what'] = 'this song, an older way'
-    s['ex'] = ex
+GROUP = {7: [6, 6, 6, 6], 10: [3, 3, 3, 3, 3, 2], 11: [4, 4, 1], 13: [3, 3, 3, 3, 3, 3, 3, 2]}
+SPLIT = {8: 4, 10: 3, 13: 3}; P0 = 3
 for i, s in enumerate(S, 1):
     if i in GROUP:
         flat = [b for ln in s['lines'] for b in ln]; s['lines'] = []
@@ -309,9 +268,8 @@ for i, s in enumerate(S, 1):
     g['split'] = SPLIT.get(i, 99); d['page0'] = P0; P0 += 1 + -(-len(s['lines']) // SPLIT.get(i, 99))
     for k in ('shapes', 'ways', 'ways2', 'lkb_from'): g.pop(k, None)
     g.update(mb2=s['stage'], unit=s['unit'], job=s['job'], tool_cap=s['lcap'], r_cap=s['rcap'], song_how=s['how'], ready=s['ready'], lkb=s['lkb'], rkb=s['rkb'],
-             song_grid=s['lines'], ways_txt=WAYS[i], ways_ex=s['ex'], today=TODAY[i], ticks=s['ticks'], simple=1, grid=1, song_title=s['title'], src=s['src'])
+             song_grid=s['lines'], ways_txt=WAYS[i], ticks=s['ticks'], simple=1, grid=1, song_title=s['title'], src=s['src'])
     if last: g['ready_label'] = 'You have finished Music Box 2 when'
-    g['key'] = {6: 1, 8: 1, 9: 1}.get(i, 0)
     if s['counts']: g['counts'] = s['counts']
     else: g.pop('counts', None)
     json.dump(d, open(f'mc{i}.json', 'w'), ensure_ascii=False)
