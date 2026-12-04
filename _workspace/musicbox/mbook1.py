@@ -150,6 +150,21 @@ g = fix('Ode to Joy, Again', song_how=(None, '<b>Then</b> (Song 5): one key a ba
 b = g['song_grid'][0][3]; assert b['r'] == 'E -.D D -' and b['l'] == 'D+G'; b['l'] = 'C+G'   # E over D+G clashed: C+G under E, then D+G under D
 for bb in g['song_grid'][0]: bb['lp'] = bb['l'] + ' - - -'   # only this line: a line with lp does not show left-hand tune notes, and line 3 has one
 b['lp'] = 'C+G - D+G -'
+# 4 Dec (second pass): lines 2 and 4 end D, C: D+G under D, then C+G under C (C+G under D clashed on beat 1)
+for li in (1, 3):
+    ln = g['song_grid'][li]; assert ln[3]['r'] == 'D -.C C -' and not any('<' in bb['r'] for bb in ln)
+    for bb in ln: bb['lp'] = bb['l'] + ' - - -'
+    ln[3]['lp'] = 'D+G - C+G -'; ln[3]['l'] = 'D+G'
+g['song_how'] = g['song_how'].replace('In line 1 bar 4 the chord changes on beat 3.', 'In the last bar of lines 1, 2 and 4 the chord changes on beat 3.')
+assert 'lines 1, 2 and 4' in g['song_how']
+g = fix('Long, Long Ago'); ln = g['song_grid'][0]; assert ln[3]['r'] == 'F E.D C -' and ln[3]['l'] == 'D+G' and not any('<' in bb['r'] for bb in ln)
+for bb in ln: bb['lp'] = bb['l'] + ' - - -'
+ln[3]['lp'] = 'D+G - C+G -'   # the tune comes home to C on beat 3: C+G under it
+g = fix('Camptown Races'); sg = g['song_grid']   # the same bar had numbers in line 2 only; the high C had none
+assert sg[1][2]['f'] == '1 1 3 2' and sg[3][2]['r'] == 'D D E D' and sg[2][0]['r'] == 'C -.C E G'
+sg[3][2]['f'] = '1 1 3 2'; sg[1][3]['f'] = '1'; sg[3][3]['f'] = '1'
+for bb, f in zip(sg[2], ('1 -.1 2 3', '5', '3 -.3 5 3', '2')): bb['f'] = f
+g['r_cap'] = 'Thumb on D. In line 3 the thumb moves to C and finger 5 reaches the high C, marked C↑.'
 UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 21: 'Unit 3 · The left hand joins the tune', 23: 'The last song: the same tune, a bigger left hand'}
 P = 1; n = len(ORDER)
 for i, d in enumerate(ORDER, 1):
