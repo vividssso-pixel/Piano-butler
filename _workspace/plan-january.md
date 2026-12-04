@@ -69,6 +69,7 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 - Grade 3-5 question drills for the Handbook chapters that have none, then extend the placement test to Grade 5.
 
 ## Log
+- 2026-12-04 17:15: her call: everything follows the Handbook; the Level book leaves the January bundles (bundles = contents page, then room by room Handbook page + Workbook page; teacher copy + answers). Level books moved to `Claude outputs/Level books (after January, not in the bundles)`; aligning them to the Handbook waits until after January.
 - 2026-12-04 (later): bundles rebuilt with the Handbook pages (Learn and use); Rhythm Writer on the phone shelf.
 - 2026-12-04: print proof by measurement and the print test page.
 - 2026-12-04: all four January bundles built on the Level books (assembled from the drafts' pages in the current room order; a fresh reviewer's 17 findings fixed or listed). Note Writer shelf refreshed to the 17 books (7-day weeks). Ahead of the 14 Dec checkpoint.
@@ -81,3 +82,5 @@ Target dates: Week 1 items by Sat 5 Dec; Week 2 by Sat 12 Dec; Week 3 by Sat 19 
 - 2026-11-30 night: Intervals level 10 'Major, minor or perfect?' (894148d); the Grade 2 room and the placement test use it.
 - 2026-11-30 night: drill fixes and links (c9908ed); a fresh reviewer checked the five fixes on printed worksheets, EN and KO; leftovers listed as a new item.
 - 2026-11-30: plan set. Placement test online + paper (Beginner-Grade 2) done, commit fcbe421.
+
+- [ ] After January: align the Level books to the Handbook (terms, definitions, room names), or retire them (her call then).
