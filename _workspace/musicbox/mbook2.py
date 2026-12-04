@@ -185,6 +185,41 @@ song('Happy Birthday', 'bare',
  LKB_C, ['g', 8, '1 2 3 4 5 x x x'], relh(dict(lines=hb, beats=3, unit='q'), 'Broken chord', 'C'), 3, 'Broken chord',
  src='Traditional tune, as in Music Box 1 (its last song)', composer='Mildred and Patty Hill, 1893 (Good Morning to All)')
 
+# ---------------------------------------------------------------- whole songs from Music Box 1 (her 4 Dec 17:12: 'the whole melody, not cut in the middle')
+# Both sit one octave higher than in Music Box 1, so the right hand never meets the left hand's Broken chord.
+# Long, Long Ago: A A' as in Music Box 1 (Musica Viva abc 2895 and Traditional Tune Archive agree); the middle part B from the Tune Archive's
+#   first two bars, sung twice, as the song is usually printed (the Archive's own bars 3-4 are a dance variant). ONE source for B: her-ear list.
+# Jingle Bells: verse from one open transcription (ucalgary.ca, abc; in C), chorus as in Music Box 1. ONE source for the verse: her-ear list.
+_A = lambda end: [W("C' C'.D' E' E'.F'", 'C', '1 1.2 3 1.2'), W("G' A'.G' E' -", 'C', '3 4.3 1')] + end
+_Bm = lambda: [W("G' F'.E' D' G.G", 'G', '5 4.3 2 1.1'), W("F' E'.D' C' -", 'C', '5 4.3 2')]
+lla = [_A([W("G' F'.E' D' -", 'G', '5 4.3 2'), W("F' E'.D' C' -", 'G - C -', '4 3.2 1')]), _A([W("G' F'.E' D' E'.D'", 'G', '5 4.3 2 3.2'), W("C' - - -", 'C', '1')]),
+       _Bm() + _Bm(), _A([W("G' F'.E' D' E'.D'", 'G', '5 4.3 2 3.2'), W("C' - - -", 'C', '1')])]
+song('Long, Long Ago', 'staff',
+ 'You played the first half of this song in Music Box 1. Here is <b>the whole song</b>, with a new left hand: the <b>Broken chord</b>. The same three keys you know, played one at a time: bottom, middle, top, middle.',
+ 'C: C E G E (5 3 1 3). G: B D G D (5 3 1 3). One key on each count. In the last bar of line 1 the chord changes on beat 3.',
+ 'One octave higher than in Music Box 1: thumb on the C <i>above</i> middle C. In bar 1 the thumb moves up to E, then the hand comes back. In line 3 the thumb drops to G.',
+ 'Long, short-short: a note for a whole beat, then two quick ones sharing a beat. Lines 1, 2 and 4 are almost the same; line 3 is the middle of the song, the part Music Box 1 left out.',
+ 'the left hand keeps walking bottom, middle, top, middle while the right hand plays the quick notes.',
+ LKB_C, ['c', 8, '1 2 3 4 5 x x x'], relh(dict(lines=lla, beats=4, unit='q'), 'Broken chord', 'C'), 4, 'Broken chord',
+ src='Musica Viva and the Traditional Tune Archive (open transcriptions); the middle part from one of them', composer='Thomas Haynes Bayly, 1833', split=2)
+
+_V = lambda: [W("G E' D' C'", 'C', '1 5 4 3')]
+jb = [_V() + [W('G - - G.G', 'C', '1 - - 1.1')] + _V() + [W('A - - -', 'F', '1')],
+      [W("A F' E' D'", 'F', '1 5 4 3'), W('B - - -', 'G', '1'), W("G' G' F' D'", 'G', '5 5 4 2'), W("E' - - -", 'C', '3')],
+      _V() + [W('G - - -', 'C', '1')] + _V() + [W('A - - A', 'F', '1 - - 1')],
+      [W("A F' E' D'", 'F', '1 5 4 3'), W("G' G' G' -.G'", 'G', '4 4 4 -.4'), W("A' G' F' D'", 'G', '5 4 3 1'), W("C' - G' -", 'C', '1 - 5')]]
+_C = lambda: [W("E' E' E' -", 'C', '3 3 3'), W("E' E' E' -", 'C', '3 3 3'), W("E' G' C' -.D'", 'C', '3 5 1 -.2'), W("E' - - -", 'C', '3')]
+_F = lambda: [W("F' F' F' -.F'", 'F', '4 4 4 -.4'), W("F' E' E' E'.E'", 'F - C -', '4 3 3 3.3')]
+jb += [_C(), _F() + [W("E' D' D' E'", 'G', '3 2 2 3'), W("D' - G' -", 'G', '2 - 5')], _C(), _F() + [W("G' G' F' D'", 'G', '5 5 4 2'), W("C' - - -", 'C', '1')]]
+song('Jingle Bells', 'staff',
+ 'In Music Box 1 you played the chorus. Here is <b>the whole song</b>: first the verse, the sleigh ride through the snow, then the chorus you know. The left hand is the Broken chord.',
+ 'C: C E G E. F: C F A F. G: B D G D. Fingers 5 3 1 3 on every chord.',
+ 'One octave higher than in Music Box 1. Verse, lines 1 to 4: thumb on the G above middle C; it steps up to A and to B, and back. Chorus, lines 5 to 8: thumb on the C above middle C.',
+ 'Lines 1 to 4 are the verse, lines 5 to 8 the chorus. The verse starts low and leaps up six keys, G to E. The highest note, A, sits on a short line of its own above the five lines. A dot after a note makes it half as long again; the short note after it comes late.',
+ 'you can play verse and chorus without stopping between them.',
+ LKB_C, ['c', 8, '1 2 3 4 5 x x x'], relh(dict(lines=jb, beats=4, unit='q'), 'Broken chord', 'C'), 4, 'Broken chord',
+ src='Verse: one open transcription; chorus as in Music Box 1', composer='James Lord Pierpont, 1857', split=3)
+
 # ---------------------------------------------------------------- ways: an older pattern on this song, and this unit's pattern on an older song
 WAYS = {
  1: ['Left hand: the bottom key on every beat instead of the top two. Is it still a waltz?', 'Right hand eight keys higher, like a music box.'],
@@ -209,10 +244,19 @@ OLDWAY = {1: 'Roots', **_sh(OLDWAY)}
 BACK = {k + 1: (j + 1, nm) for k, (j, nm) in BACK.items()}
 # 4 Dec 17:12: The Blue Danube, now complete, moves to the end of the Waltz unit; the tables follow the songs by title
 _t = [s['title'] for s in S2]
+_t = _t[:len(WAYS)]   # the tables were written before the two whole songs were added at the end of S2
 _W, _O, _B = {_t[k - 1]: v for k, v in WAYS.items()}, {_t[k - 1]: v for k, v in OLDWAY.items()}, {_t[k - 1]: (_t[j - 1], nm) for k, (j, nm) in BACK.items()}
-_d = next(i for i, s in enumerate(S2) if s['title'] == 'The Blue Danube'); _to = next(i for i, s in enumerate(S2) if s['title'] == 'Daisy Bell')
-S2.insert(_to, S2.pop(_d)); _n = {s['title']: i for i, s in enumerate(S2, 1)}
+# the order now; Little Brown Jug rests (its place as the first Broken chord song goes to Long, Long Ago)
+ORDER2 = ['Go Tell Aunt Rhody', 'The First Noel', 'Brahms’s Lullaby', 'Silent Night', 'Daisy Bell', 'The Blue Danube', 'Long, Long Ago', 'Jingle Bells', 'Good King Wenceslas',
+          'Minuet in G', 'Greensleeves', 'Für Elise', 'Happy Birthday']
+REST2 = [s for s in S2 if s['title'] not in ORDER2]; assert [s['title'] for s in REST2] == ['Little Brown Jug']
+S2[:] = [next(s for s in S2 if s['title'] == t) for t in ORDER2]; _n = {s['title']: i for i, s in enumerate(S2, 1)}
 del _B['The First Noel']   # its older song was The Blue Danube, which now comes later
+for t in ('Little Brown Jug',): _W.pop(t); _O.pop(t); _B.pop(t)
+_W['Long, Long Ago'] = ['Play it once the Music Box 1 way: two keys together, held. Then the Broken chord again.', 'Play line 3 softly, like something half remembered.']
+_W['Jingle Bells'] = ['Chorus with Block chords, loud; verse with Broken chords, light.', 'Add sleigh bells: someone shakes keys on every beat.']
+_O['Long, Long Ago'] = 'Block chord'; _O['Jingle Bells'] = 'Roots'
+_B['Long, Long Ago'] = ('Silent Night', 'Broken chord'); _B['Jingle Bells'] = ('The Blue Danube', 'Broken chord'); _B['Minuet in G'] = ('Long, Long Ago', 'Waltz style')
 WAYS = {_n[t]: v for t, v in _W.items()}; OLDWAY = {_n[t]: v for t, v in _O.items()}; BACK = {_n[t]: (_n[j], nm) for t, (j, nm) in _B.items()}
 assert all(j < k for k, (j, nm) in BACK.items())
 def exbar(k, name):
@@ -257,14 +301,17 @@ RH[2] = 'Three beats in a bar'; RH[5] = 'Long notes over a moving left hand'; RH
 _r, _l = {_t[k - 1]: v for k, v in RH.items()}, {_t[k - 1]: v for k, v in LH.items()}
 _r['The First Noel'] = 'Three beats in a bar; the C scale fingering'; _l['The First Noel'] = 'Waltz style: low, high, high'
 _r['The Blue Danube'] = 'A whole piece, three pages; a tie; F♯'; _l['The Blue Danube'] = 'Waltz style with all four chords'
+_r.pop('Little Brown Jug'); _l.pop('Little Brown Jug')
+_r['Long, Long Ago'] = 'A whole song; notes above the middle line'; _l['Long, Long Ago'] = 'Broken chord: bottom, middle, top, middle'
+_r['Jingle Bells'] = 'Verse and chorus; a note above the five lines'; _l['Jingle Bells'] = 'Broken chord with C, F and G'
 RH = {_n[t]: v for t, v in _r.items()}; LH = {_n[t]: v for t, v in _l.items()}
-U = {1: 'Unit 1 · Five lines, and the Waltz style', 7: 'Unit 2 · Broken chord, and a bass line', 12: 'The last song'}
+U = {1: 'Unit 1 · Five lines, and the Waltz style', _n['Long, Long Ago']: 'Unit 2 · Broken chord, and a bass line', _n['Happy Birthday']: 'The last song'}
 rows = ''
 for i, s in enumerate(S2, 1):
     if i in U: rows += f'<tr class="u"><td colspan="4">{U[i]}</td></tr>'
     rows += f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b></td><td>{RH[i]}</td><td>{LH[i]}</td></tr>'
 ABOUT2 = 'Famous tunes read from real notes, with two new left hands: the <b>Waltz style</b> and the <b>Broken chord</b>.'
-p1 = f'''<div class="kick">Start here</div><h1>Music Box 2</h1><p class="byl">Twelve songs, all on five lines</p>
+p1 = f'''<div class="kick">Start here</div><h1>Music Box 2</h1><p class="byl">Thirteen songs, all on five lines</p>
 <p class="ab">{ABOUT2}</p><table class="ftb"><tr><th style="width:4%"></th><th style="width:34%">Song</th><th style="width:31%">What the eyes learn</th><th style="width:31%">What the left hand learns</th></tr>{rows}</table>'''
 front_old = json.load(open('mc0.json'))['gig']['front']
 p2 = front_old[1]
@@ -284,10 +331,12 @@ NOTE = {'Good King Wenceslas': 'As in the sources. Line 1 is printed twice, as i
         'Minuet in G': 'Complete. Three left-hand bars with two voices are written as one line.', 'Little Brown Jug': 'Two lead-in notes that fiddlers add between the halves are left out.',
         'Greensleeves': 'Verse and chorus. The source prints one F in the chorus without its ♯; here it has it.', 'The Blue Danube': 'The whole main theme. The orchestra’s answering chords are written as their top note, an octave lower.',
         'Brahms’s Lullaby': 'As in Brahms’s song, moved from E flat to C. The ornament in the last bar is left out.',
-        'Happy Birthday': 'Two even quick notes at the start, where it is often sung long-short.'}
+        'Happy Birthday': 'Two even quick notes at the start, where it is often sung long-short.',
+        'Long, Long Ago': 'The whole song, an octave higher than in Music Box 1.', 'Jingle Bells': 'Verse and chorus, an octave higher than in Music Box 1.',
+        'Go Tell Aunt Rhody': 'The tune with its middle part.'}
 srcrows = ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{s["src"]}</td><td>{NOTE.get(s["title"], "As in the source.")}</td></tr>' for i, s in enumerate(S2, 1))
 p3 = f'''<div class="kick">Start here</div><h1>Where the tunes come from</h1><p class="byl">Every melody in this book was checked note by note against an open score</p>
-<div class="mb-intro"><p style="font-size:16px">All twelve tunes are old enough to belong to everyone. Each was compared, pitch by pitch and length by length, with a published open edition. Where this book differs, the last column says how.</p></div>
+<div class="mb-intro"><p style="font-size:16px">All thirteen tunes are old enough to belong to everyone. Each was compared, pitch by pitch and length by length, with a published open edition. Where this book differs, the last column says how.</p></div>
 <div class="sp"></div><table class="ftb sm"><tr><th></th><th>Song</th><th>Checked against</th><th>What is different here</th></tr>{srcrows}</table>
 <div class="sp"></div><p class="fp" style="font-size:13px">Some tunes are moved to a key that sits under the hand; the notes keep their distances. The left-hand chords and all the fingerings are this book’s own. Open scores: Mutopia Project (mutopiaproject.org), Nottingham Music Database, Essen Folksong Collection.</p>'''
 d = copy.deepcopy(base); d.update(id='mf0', title='How this book works', lesson=0, label='Start here', page0=0); d['gig']['front'] = [p1, p2, p3]

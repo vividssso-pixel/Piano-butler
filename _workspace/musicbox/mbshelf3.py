@@ -12,7 +12,7 @@ def short(t, n=150):
         out += (' ' if out else '') + s
     return out
 BOOKS = [(1, 'me', 17, 'Roots · Block chord', 'Fifteen songs in letters and beat boxes. Left hand: one key, then two keys together.'),
-         (2, 'mf', 14, 'Waltz style · Broken chord', 'Every song on five lines, the letters still inside the notes at first. Left hand: the waltz and the broken chord.'),
+         (2, 'mf', 15, 'Waltz style · Broken chord', 'Every song on five lines, the letters still inside the notes at first. Left hand: the waltz and the broken chord.'),
          (3, 'mg', 12, 'Zigzag · Alberti bass', 'Plain notes, the bass staff, then a lead sheet. Left hand: Zigzag, Alberti bass, and your own choice.')]
 btn = ''; panels = ''; cards1 = []
 for n, p, cnt, pats, about in BOOKS:

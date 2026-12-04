@@ -287,3 +287,17 @@ Next, songs to lengthen toward the original (each from a checked score, never fr
   Canon with more rounds, Mountain King longer, K. 545 about 12 bars in Book 3.
 - Shelf (mbshelf3.py): Songbook opens to Music Box 1, 2, 3 and a fourth door, "Resting songs, older drafts": the eight songs taken
   out of Book 1 as pages of their own (ms1..ms8) and the three older whole drafts. Run mbshelf3.py after every book change.
+
+## 4 Dec evening: whole melodies, second batch
+- Book 2 (13 songs, 42 pages). Unit 2 now opens with two songs from Book 1, complete and an octave higher (so the right hand
+  never meets the Broken chord): Song 7 Long, Long Ago (A A' B A', 16 bars; Broken chord is new here) and Song 8 Jingle Bells
+  (verse and chorus, 32 bars). Little Brown Jug rests (mbook2.py REST2; it is still in the old-order Book 2 draft).
+  Order: Rhody · First Noel · Brahms's Lullaby · Silent Night · Daisy Bell · Blue Danube | Long, Long Ago · Jingle Bells ·
+  Good King Wenceslas · Minuet in G · Greensleeves · Für Elise | Happy Birthday.
+- Book 3 (31 pages): Goin' Home is the whole cor anglais theme now (12 bars of the score = 24 here), from the Mutopia full score
+  (woods.notesL.ily); lines 3-4 use A minor (C then A in the Zigzag).
+- Decided not to lengthen in Book 3: K. 545 (bars 5-12 are semiquaver scales and a left hand that changes clef: it returns, longer,
+  in Book 4 or 5); Canon (after four rounds the violin goes into semiquavers); Mountain King (the piece is that theme again and again).
+- HER EAR, one source only: Long, Long Ago line 3 (the middle part; the Tune Archive version sung twice) · Jingle Bells verse ·
+  The Blue Danube bars 18-34 · Goin' Home bars 5-12 of the score (one source, but it is the orchestral score itself).
+- Still cut short anywhere: Morning (waiting for its place), Für Elise (first section only), Canon, K. 545.

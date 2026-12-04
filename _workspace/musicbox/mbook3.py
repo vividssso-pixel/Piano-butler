@@ -67,15 +67,22 @@ song('This Old Man', 'bare', 'Zigzag',
  'Traditional, England', 'A traditional counting song; one open transcription (folktunefinder), as in Music Box 1', show_once=1)
 
 gh = [[B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D -.E G -.E', 'G', 'B - G -', '2 -.3 5 -.3'), B('D - - -', 'G', 'B - G -', '2')],
-      [B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D E D -.C', 'G', 'B - G -', '2 3 2 -.1'), B('C - - -', 'C', 'C - - -', '1')]]
+      [B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E -.D C -', 'C', 'C - G -', '3 -.2 1'), B('D E D -.C', 'G', 'B - G -', '2 3 2 -.1'), B('C - - -', 'C', 'C - G -', '1')]]
+# Her 4 Dec 17:12: whole melodies. The cor anglais theme complete: twelve bars of the score (Mutopia, Dvořák Op. 95, Mvt2_Largo, woods.notesL.ily,
+# written in D flat for the instrument), each written here as two bars, moved to C. Bars 1-8 here are the score's 1-4, as before.
+_G = lambda r, c, lp, f='': B(r, c, lp, f)
+_mid = lambda: [_G("A -.C' C' -", 'Am', 'C - A -', '2 -.4 4'), _G('B G A -', 'G - Am -', 'B - C -', '3 1 2'), _G("A C' B G", 'Am - G -', 'C - B -', '2 4 3 1'), _G('A - - -', 'Am', 'C - A -', '2')]
+gh += [_mid(), _mid(),
+       [B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B('E D C -', 'C', 'C - G -', '3 2 1'), B('D -.E G -.E', 'G', 'B - G -', '2 -.3 5 -.3'), B('D - - -', 'G', 'B - G -', '2')],
+       [B('E -.G G -', 'C', 'C - G -', '3 -.5 5'), B("C' -.D' E' -", 'C', 'C - G -', '2 -.3 4'), B("D' -.C' D' A", 'G', 'B - G -', '3 -.2 3 1'), B("C' - - -", 'C', 'C - - -', '2')]]
 song('Goin’ Home', 'plain', 'Zigzag',
  'From this page on, <b>no letters in the notes</b>. You read them the way every pianist does: by where they sit on the five lines. The left hand is the Zigzag again, twice as slow, so your eyes have time: low on beat 1, high on beat 3.',
- ('C: C on beat 1, G on beat 3. G: B on beat 1, G on beat 3. Fingers 5 and 1; finger 5 steps down one key for B.',
-  'Thumb on middle C, one finger for each key: C D E F G. The hand never moves.'),
- 'Two landmarks. The curl of the clef wraps round the <b>G</b> line. Middle <b>C</b> sits on a short line of its own, under the five lines. This tune uses only C, D, E and G: find them once, then read by shape. A note with a <b>dot</b> lasts half as long again, and the short note after it comes late.',
+ ('C: C on beat 1, G on beat 3. G: B, then G. A minor (lines 3 and 4): C, then A. Fingers 5 and 1; each moves one key between chords.',
+  'Lines 1, 2 and 5: thumb on middle C, one finger for each key. Lines 3 and 4: thumb on G, so finger 4 reaches the C above. In the last line the hand climbs: follow the numbers.'),
+ 'Two landmarks. The curl of the clef wraps round the <b>G</b> line. Middle <b>C</b> sits on a short line of its own, under the five lines. Lines 1 and 2 use only C, D, E and G: find them once, then read by shape. The last line climbs to the top space, E. A note with a <b>dot</b> lasts half as long again, and the short note after it comes late.',
  'you can point at any note of line 2 and name it before you play it.',
  gh, 4, ['Play it very softly, as if from far away.', 'Play the left hand and hum the tune.'],
- 'Antonín Dvořák, 1893 (the Largo of the New World Symphony)', 'The Largo theme, checked against two open transcriptions; moved to C')
+ 'Antonín Dvořák, 1893 (the Largo of the New World Symphony)', 'Mutopia Project (Dvořák, Op. 95, second movement, the cor anglais part): the whole theme, moved to C', split=3)
 
 mk = copy.deepcopy(OLDS['In the Hall of the Mountain King'])
 for ln in mk['lines'][2:4]:   # review 4 Dec: the answer had no finger numbers
@@ -244,7 +251,7 @@ for a, b in (('<p>This book prints no finger numbers. Choose your own and <b>wri
              ('Long songs run over two or three pages;', 'Long songs run over two or more pages;'), ('<div class="ah">Two or three pages for every song</div>', '<div class="ah">Two pages or more for every song</div>'),
              ('The patterns are the ones taught, one at a time, across Music Box 1 and 2.', 'The patterns are the ones taught, one at a time, across Music Box 1, 2 and 3.')):
     assert p2.count(a) == 1, a; p2 = p2.replace(a, b)
-NOTE = {'This Old Man': 'As in Music Box 1.', 'Goin’ Home': 'The first eight bars of the theme.', 'In the Hall of the Mountain King': 'The theme, its answer a fifth higher, and the theme again.',
+NOTE = {'This Old Man': 'As in Music Box 1.', 'Goin’ Home': 'The whole theme. Each bar of the score is written as two bars here, so the quick notes become slow ones.', 'In the Hall of the Mountain King': 'The theme, its answer a fifth higher, and the theme again.',
         'Minuet in G': 'Complete. Three left-hand bars with two voices are written as one line.', 'Ode to Joy': 'The low G in line 3 is played by the left hand.',
         'Twinkle, Twinkle, Little Star': 'The tune as it is sung. The left hand is in the manner of Mozart’s variations, K. 265, not copied from them.',
         'Sonata in C, K. 545': 'Bars 1 to 4. The trill in bar 4 is left out.', 'Scotland the Brave': 'As in the source.', 'Canon': 'The first four rounds of the tune. The quick notes of lines 3 and 4 follow the first violin.',
