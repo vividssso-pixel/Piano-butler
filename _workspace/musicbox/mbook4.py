@@ -71,6 +71,74 @@ song('Melody', 'Seventh chords',
  note='Lines 1 and 2 are played twice. In bars 8 and 16 Schumann adds a short inner voice under the long note; it is left out here.',
  unit='e', split=3, time=[4, 4], beam=4, counts=['1', '&', '2', '&', '3', '&', '4', '&'], lclef='treble')
 
+# ---------------------------------------------------------------- UNIT 2 · WIDE ARPEGGIO AND PEDAL (5 Dec)
+# Notes read from the scores by compiling them with LilyPond to MIDI (scratchpad ly2notes.py), not by eye.
+# 4 Canon again: the Music Box 3 tune at half speed (each crotchet a minim), so every chord gets a whole spread-out bar half.
+WD = {'C': "C.G C'.G", 'G': 'G,.D G.D', 'Am': 'A,.E A.E', 'Em': 'E,.B, E.B,', 'F': 'F,.C F.C'}
+def slow(t): return ' '.join({'-': '- -'}.get(x, (x.replace('.', ' ') if '.' in x else x + ' -')) for x in t.split())
+cn = []
+for ln in json.load(open('mg9.json'))['gig']['song_grid']:
+    row = []
+    for b in ln:
+        c = b.get('ch', '').split()
+        if len(c) == 1: row.append(B(b['r'], "C+G+C' - - -", c[0])); continue
+        R = slow(b['r']).split()
+        for h in (0, 1):
+            cc = c[2 * h:2 * h + 2]
+            row.append(B(' '.join(R[4 * h:4 * h + 4]), ' '.join(WD[x] for x in cc), f'{cc[0]} - {cc[1]} -'))
+    cn.append(row)
+cn = [cn[0], cn[1], cn[2], cn[3][:2], cn[3][2:]]
+cn[0][0]['f'] = '5 - 4 -'; cn[0][1]['f'] = '3 - 2 -'
+song('Canon', 'Wide arpeggio and pedal',
+ 'Pachelbel’s eight chords again, this time slowly, so each chord fills half a bar. The left hand <b>opens wide</b>: bottom, fifth, the octave above, fifth. And a new partner for it: the <b>sustaining pedal</b>, the right-hand pedal under the piano, which keeps every note ringing after your fingers leave.',
+ ('C: C G C G, fingers 5 2 1 2, the hand stretched to an octave. The other chords keep the same shape, moved: G (G D G D), A minor (A E A E), E minor (E B E B), F (F C F C).',
+  'Start with finger 5 on the E in the top space and walk down. Choose your own fingers after that and write them in.'),
+ 'The line under the left hand is the <b>pedal</b>. Press it with the right foot where the line starts. At each notch, <b>lift and press again</b>, quickly, just after the new chord sounds: the old chord goes, the new one rings. Two notes on one beam are quick: two to a beat.',
+ 'the pedal changes cleanly at every chord, with no blur and no gap.',
+ cn, 4, ['Play it with Block chords and pedal, then with the wide arpeggio: which sounds bigger?', 'Play the left hand alone, eyes closed, and listen to the pedal.'],
+ 'Johann Pachelbel, about 1680', 'As in Music Box 3 (Mutopia Project), at half speed; the wide left hand is this book’s own', split=2, ped='chord')
+
+# 5 Bach, Prelude in C, BWV 846, bars 1-19 (Mutopia wtk1-prelude1.ly, read via MIDI)
+PR = [('G', "C'", "E'", "C'", "E'"), ('A', "D'", "F'", "C'", "D'"), ('G', "D'", "F'", 'B', "D'"), ('G', "C'", "E'", "C'", "E'"), ('A', "E'", "A'", "C'", "E'"),
+      ('F#', 'A', "D'", "C'", "D'"), ('G', "D'", "G'", 'B', "D'"), ('E', 'G', "C'", 'B', "C'"), ('E', 'G', "C'", 'A', "C'"), ('D', 'F#', "C'", 'D', 'A'),
+      ('D', 'G', 'B', 'G', 'B'), ('E', 'G', "C#'", 'G', 'Bb'), ('D', 'A', "D'", 'F', 'A'), ('D', 'F', 'B', 'F', 'Ab'), ('C', 'G', "C'", 'E', 'G'),
+      ('A,', 'C', 'F', 'E', 'F'), ('A,', 'C', 'F', 'D', 'F'), ('G,', 'B,', 'F', 'G,', 'D'), ('G,', 'C', 'E', 'C', 'E')]
+pb = [B(f'r {a}.{b} {c}.{a} {b}.{c} r {a}.{b} {c}.{a} {b}.{c}', f'{x}+{y} - - - {x}+{y} - - -') for a, b, c, x, y in PR]
+pb[0]['f'] = '- 1.2 5.1 2.5 - 1.2 5.1 2.5'
+song('Prelude in C', 'Wide arpeggio and pedal',
+ 'The first piece of Bach’s <i>Well-Tempered Clavier</i>, from 1722, <b>exactly as he wrote it</b> for its first nineteen bars. Every bar is one chord, spread out wide from the bottom to the top and played twice. Nothing else happens, and it is one of the most beautiful pieces ever written.',
+ ('Two notes, held for half a bar each time: the low one with finger 5, the next with finger 3 or 2. They move one step at a time from bar to bar.',
+  'Three notes, then the same three again: fingers 1, 2 and 5 most of the time; the hand changes shape with every bar, never position by much.'),
+ 'Eight boxes to a bar: each box is half a beat, and holds two very quick notes. The pattern is always the same: a rest, then the three right-hand notes, then the first one again. Read each bar as <b>one chord</b>: find its shape, then play it twice. Bach plays the second left-hand note just after the first; here they start together.',
+ 'you can play the nineteen bars at an even, slow speed, changing the pedal at every barline.',
+ [pb[i:i + 2] for i in range(0, 18, 2)] + [pb[18:]], 8, ['Play each bar as a Block chord first, all five notes together: it is a chord progression of 19 chords.', 'Gounod wrote a famous tune over this prelude, the Ave Maria: you will meet it in Music Box 6.'],
+ 'Johann Sebastian Bach, 1722 (BWV 846)', 'Mutopia Project (BWV 846, Prelude 1): bars 1 to 19 as written; checked by reading the score into MIDI',
+ note='The prelude goes on for sixteen more bars. In Bach’s score the second left-hand note starts a semiquaver after the first and is held.',
+ unit='e', split=2, time=[4, 4], beam=4, counts=['1', '&', '2', '&', '3', '&', '4', '&'], ped='bar')
+
+# 6 Satie, Gymnopédie No. 1 (Mutopia gymnopedie_1.ly, read via MIDI): bars 1-31 and the second ending, printed once without the repeat
+GM = ['r - -'] * 4 + ["r F#' A'", "G' F#' C#'", "B C#' D'", 'A - -', 'F# - -', '~F# - -', '~F# - -', '~F# - -',
+      "r F#' A'", "G' F#' C#'", "B C#' D'", 'A - -', "C#' - -", "F#' - -", 'E - -', '~E - -', '~E - -',
+      "A B C'", "E' D' B", "D' C' B", "D' - -", "~D' - D'", "E' F' G'", "A' C' D'", "E' D' B", "D' - -", "~D' - D'",
+      "G' - -", "F' - -", "B C' F'", "E' D' C'", "E' D' C'", 'F - -', "C+E+A+C' - -", "D+F+A+D' - -"]
+X1, X2 = "B+D'+F#' -", "A+C#'+F#' -"
+GL = [f'G, {X1}', f'D, {X2}'] * 8 + [f'F#, {X2}', f'B,, {X1}', 'E, G+B -', "E, B+D'+G' -", "D, F+A+D' -", "A,, A+C'+E' -", "D, G+B+E' -",
+      "D, D+G+B+E' -", "D, C+E+A+D' -", "D, C+F#+A+D' -", "D, A+C'+F' -", "D, A+C'+E' -", "D, D+G+B+E' -", "D, C+E+A+D' -", "D, C+F#+A+D' -",
+      "E, B+E'+G' -", "E, A+D'+F'+A' -", "E, A+C'+F' -", "E, C'+E'+A' -", "E, A+C'+F'+A' -", 'E, B, E', 'A,+G - -', 'D,+A,+D - -']
+assert len(GM) == len(GL) == 39
+gb = [B(r, l) for r, l in zip(GM, GL)]
+gb[4]['f'] = '- 3 5'; gb[5]['f'] = '4 3 1'; gb[6]['f'] = '1 2 3'; gb[7]['f'] = '1'
+song('Gymnopédie No. 1', 'Wide arpeggio and pedal',
+ 'Erik Satie, Paris, 1888: slow, cool and strange, and one of the most played piano pieces in the world. The left hand <b>leaps</b>: a low note on beat 1, then a chord far above it on beat 2. Only the pedal joins them. Satie’s marking: <i>Lent et douloureux</i>, slow and sorrowful.',
+ ('Beat 1: the low note, finger 5. Beat 2: jump up to the chord, fingers 5 3 1, and hold it. The pedal holds the low note while your hand is away. Some low notes sit far below the lines: count the short lines, three below means A.',
+  'Melody alone first, very slowly. The sharps at the start are F♯ and C♯; a ♮ in bars 22, 27 and 33 makes one of them white again.'),
+ 'Three beats in a bar. The first four bars are the left hand alone: count them. A rest across a whole bar is a small block hanging from the fourth line. Change the pedal on every beat 1, just after the low note sounds.',
+ 'the left hand can leap without looking down, and the melody floats above it, never hurried.',
+ [gb[i:i + 4] for i in range(0, 36, 4)] + [gb[36:]], 3, ['Play the left hand alone for the whole piece, with the pedal: it is a piece on its own.', 'Listen to a recording and notice how slowly it really goes.'],
+ 'Erik Satie, 1888', 'Mutopia Project (Satie, Gymnopédie No. 1): bars 1 to 31 and the second ending, read into MIDI and compared bar by bar',
+ note='Satie repeats the piece with a different ending; it is printed here once, with the final ending. In the low note of each bar the score holds it through the bar: the pedal does that here. In the third-last bar the inner chords are left out. Where a chord stretches nine keys (lines 7 and 8), leave out its lowest note if your hand cannot reach.',
+ unit='q', key=2, split=2, ped='bar')
+
 P0 = 1
 pages = lambda i: len(PdfReader(f'lesson-mh{i}.pdf').pages) if os.path.exists(f'lesson-mh{i}.pdf') else None
 for i, s in enumerate(S4, 1):
@@ -85,11 +153,13 @@ for i, s in enumerate(S4, 1):
     if s['note']: g['song_note'] = s['note']
     g.update(s['g'])
     json.dump(d, open(f'mh{i}.json', 'w'), ensure_ascii=False)
-rows = '<tr class="u"><td colspan="4">Unit 1 · Seventh chords</td></tr>' + ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{a}</td><td>{b}</td></tr>' for i, (s, a, b) in enumerate(zip(S4,
+rows = '<tr class="u"><td colspan="4">Unit 1 · Seventh chords</td></tr>' + ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{a}</td><td>{b}</td></tr>' for i, (s, a, b) in enumerate(zip(S4[:3],
     ('Both hands in plain notes', 'Two beats in a bar; very quick notes; sharps on the way', 'A whole piece as the composer wrote it'), ('Waltz style with G7', 'Bass and chord, with D7 and A7', 'A left hand that sings: G7 spread out')), 1))
-rows += '<tr class="u"><td colspan="4">Unit 2 · Wide arpeggio and pedal (to come)</td></tr><tr class="u"><td colspan="4">Unit 3 · Minor colours (to come)</td></tr>'
-p1 = f'''<div class="kick">Start here</div><h1>Music Box 4</h1><p class="byl">A first draft: Unit 1 of three</p>
-<p class="ab">Normal notation in both hands, and chords with a fourth note: the <b>seventh chords</b>.</p>
+rows += '<tr class="u"><td colspan="4">Unit 2 · Wide arpeggio and pedal</td></tr>' + ''.join(f'<tr><td class="n">{i}</td><td><b>{s["title"]}</b><br>{s["composer"]}</td><td>{a}</td><td>{b}</td></tr>' for i, (s, a, b) in enumerate(zip(S4[3:6],
+    ('The pedal line', 'Eight quick notes in every bar', 'Notes far below the lines'), ('Wide: bottom, fifth, octave, fifth', 'One chord a bar, as Bach wrote it', 'A leap: low note, then the chord far above')), 4))
+rows += '<tr class="u"><td colspan="4">Unit 3 · Minor colours (to come)</td></tr>'
+p1 = f'''<div class="kick">Start here</div><h1>Music Box 4</h1><p class="byl">A first draft: Units 1 and 2 of three</p>
+<p class="ab">Normal notation in both hands, and chords with a fourth note, the <b>seventh chords</b>; then the left hand opens wide and the <b>pedal</b> joins in.</p>
 <table class="ftb"><tr><th style="width:4%"></th><th style="width:36%">Song</th><th style="width:30%">What the eyes learn</th><th style="width:30%">What the left hand learns</th></tr>{rows}</table>'''
 d = copy.deepcopy(base); d.update(id='mh0', title='Music Box 4', lesson=0, label='Start here', page0=0, book="THE PIANO BUTLER'S MUSIC BOX 4"); d['gig']['front'] = [p1]
 for k in ('cword', 'split'): d['gig'].pop(k, None)
