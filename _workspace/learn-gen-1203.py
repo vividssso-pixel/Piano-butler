@@ -40,6 +40,10 @@ QUIP = {'P1':('The Butler','Counting keys is for people with no imagination.'),
  'B3':('Clara','Dad drives round the roundabout twice when he misses the turning.')}
 NEW_QUIP = {'P2', 'P4', 'T3'}
 exec(open('/tmp/claude-0/gen/dialog.py').read())  # DIALOG (key dialogue per chapter)   # written for the page; not in the audio
+# Learn-only drill choices where the book's own next step asks for things not taught yet (4 Dec):
+#  P7 Tones and semitones: the book sends you to 'minor-scales' level 5 (harmonic minor scales, with sharps and flats, before
+#  chapter 8 and long before scales). The 'tones' drill, level 1, asks exactly this chapter's question on a plain keyboard.
+DRILL_OVERRIDE = {'P7': ['tones', 'Half step or whole step?', 1]}
 OPEN_PARTS = {'Pitch', 'Rhythm', 'Bars and time'}
 chs = []
 for c in CH:
@@ -47,6 +51,7 @@ for c in CH:
     part = c['part'].split('·', 1)[1].strip(); roman = c['part'].split('·')[0].replace('Part', '').strip()
     num = re.match(r'(\d+)', c['t']).group(1); title = re.sub(r'^\d+ · ', '', c['t'])
     dr = (c.get('nx', {}).get('dr') or [None])[0]
+    dr = DRILL_OVERRIDE.get(c['k'], dr)
     chs.append(dict(k=c['k'], part=part, roman=roman, num=num, title=title, page=c['pages'][0], dr=dr, open=part in OPEN_PARTS))
 for i, c in enumerate(chs):
     c['prev'] = chs[i - 1] if i else None; c['next'] = chs[i + 1] if i + 1 < len(chs) else None
@@ -128,6 +133,7 @@ for c in chs:
     if c['open']:
         js += "document.querySelectorAll('.prt a').forEach(function(a){a.addEventListener('click',function(){pbEv('print_click',{chapter:CHK,book:/hb-/.test(a.href)?'handbook':'workbook'})})});"
     md = f'<meta name="description" content="{html.escape(lead(c) or c["title"], quote=True)}">'
+    md += f'<meta property="og:title" content="{hl} | Piano Butler"><meta property="og:description" content="{html.escape(lead(c) or c["title"], quote=True)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">'
     page = HEAD.replace('</head>', md + GA + STYLE_EXTRA + '</head>').replace('<title>Find any C on the piano in two seconds | Piano Butler</title>', f'<title>{hl} | Piano Butler</title>')
     page += f'<main>{body}</main><script>{js}</script></body></html>'
     open(OUT + c['k'].lower() + '.html', 'w').write(fixnav(page))
