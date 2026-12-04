@@ -204,3 +204,21 @@ From now on decisions are made and reported, not asked, except the 'never withou
   no finger); Morning is a big step for Book 1 (six beats, two black keys, a new chord); several Unit 1 bars where the root on
   beat 1 does not fit the tune note (a half-bar change would fix them); half-box syllables are very small; Yankee Doodle has no
   pattern tag; the old grid has no distinct final barline.
+
+## Book 3 rebuilt on the plan (4 Dec, her "move on to the staff and keep developing")
+New generator mbook3.py, ids mg0..mg11, 30 pages, beside the old Book 3 (md*, folk songs on the old plan, kept).
+Unit 1 Zigzag and the bass staff: 1 This Old Man (one letter a bar) · 2 Goin' Home (plain notes) · 3 In the Hall of the Mountain King
+(A minor) · 4 Minuet in G again, left hand on the bass staff.
+Unit 2 Alberti bass: 5 Ode to Joy (one key a beat, left hand in notes) · 6 Twinkle (two keys a beat, quaver boxes) ·
+7 Mozart, Sonata in C K. 545, bars 1-4 exactly as written, both hands in the treble clef.
+Unit 3 Choosing a pattern (lead sheets): 8 Scotland the Brave · 9 Canon · 10 Twinkle, Yours. Then the pattern card.
+Renderer (lesson.py): the left hand on a staff now draws quick pairs, beams, ties and rests like the right hand (rhrow with key='lp');
+'lclef': 'treble' gives the left hand a treble clef; 'time' sets a time signature of its own (4/4 in quaver boxes); examples carry
+their own time and beam. pixel.js: a long beam is no longer taken for a staff line.
+K. 545 checked against two editions (Mutopia K545-1.ly; Humdrum, craigsapp/mozart-piano-sonatas sonata15-1.krn): same notes in both hands.
+Minuet left hand written out from the Mutopia score (Music Box 2's letters do not say which D is meant).
+All 12 files: overflow 0, clashes 0, layout 0, alignment 0, pixel 0; content.py: 0 left-hand notes outside their chord.
+Open for her (her-ear list): Book 3 song list as a whole · This Old Man has one source · Goin' Home is only eight bars ·
+K. 545 is four bars (stop there, or add bars 5-8 later) · Kuhlau Sonatina Op. 20 No. 1 (Mutopia, real Alberti, 8 bars) as a possible extra ·
+Bach's Prelude in C moved to Book 4 (wide broken chord and pedal) · Scotland the Brave's table has Gm, Dm and A.
+Not done yet: a brace joining the two staves, finger numbers for the left hand on the staff, independent page-by-page review of Book 3.
