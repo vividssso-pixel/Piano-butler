@@ -16,12 +16,12 @@ const { PNG } = require('pngjs');
     const o = [], R = e => e.getBoundingClientRect();
     const pages = [...document.querySelectorAll('.pg')];
     pages.forEach((pg, pi) => {
-      for (const t of pg.querySelectorAll('.bgt svg text')) {
-        if (!/[♯♭♮]/.test(t.textContent) || t.closest('svg.clef')) continue;
+      for (const t of [...pg.querySelectorAll('.bgt svg text'), ...pg.querySelectorAll('.bgt svg g.acc')]) {   // 4 Dec: signs are drawn shapes now (g.acc)
+        if (!(t.matches('g.acc') || /[♯♭♮]/.test(t.textContent)) || t.closest('svg.clef') || t.closest('g.acc') && !t.matches('g.acc')) continue;
         const a = R(t);
         for (const el of t.closest('svg').querySelectorAll('ellipse')) {
           const c = R(el), w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
-          if (w > 0 && h > 0 && w * h > 0.3 * a.width * a.height) o.push(`p${pi + 1} hide: a ${t.textContent} sits under a note head`);
+          if (w > 0 && h > 0 && w * h > 0.12 * a.width * a.height) o.push(`p${pi + 1} hide: a ${t.matches('g.acc') ? 'sign' : t.textContent} sits under a note head`);
         }
       }
       for (const s of pg.querySelectorAll('svg.clef')) {
