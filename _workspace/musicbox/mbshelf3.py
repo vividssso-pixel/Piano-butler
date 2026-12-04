@@ -35,6 +35,25 @@ for n, p, cnt, pats, about in BOOKS:
             f'<span class="ti">Music Box {n}</span><span class="dv" style="border-color:#26296b"></span><span class="bl">{pats}</span></span></span><span class="cap"><b>Music Box {n}</b><span>{songs} songs · tap to open</span></span></button>')
     panels += (f'<section class="panel" id="p-mb{n}" hidden><div class="ph"><h2>The Piano Butler · Music Box {n}</h2><a class="whole" href="Whole books (later)/music-box-{n}-draft.pdf" target="_blank">The whole draft as one PDF</a></div>'
                f'<p class="lead" style="margin:10px 0 0">{about}</p>\n<div class="grid">{cards}</div></section>')
+# a fourth door (her 4 Dec 17:16: 'let me see everything here'): the songs resting outside Book 1, and the older whole drafts
+cards = ''; k = 0
+while os.path.exists(f'ms{k + 1}.json'):
+    k += 1; d = json.load(open(f'ms{k}.json')); g = d['gig']; title = d['title']
+    f = f'4 Music Box/music-box-resting-{k:02d}-{slug(title)}.pdf'; th = f'_thumbs/mbr-{k:02d}.jpg'
+    shutil.copy(f'lesson-ms{k}.pdf', O + f)
+    subprocess.run(['pdftoppm', '-jpeg', '-jpegopt', 'quality=82', '-r', '60', '-f', '1', '-l', '1', '-singlefile', f'lesson-ms{k}.pdf', O + th[:-4]], check=True)
+    pg = len(PdfReader(f'lesson-ms{k}.pdf').pages); e = html.escape
+    cards += (f'<div class="card"><a class="sheet" href="{f}" target="_blank"><img src="{th}" alt="" loading="lazy"></a><div class="txt"><div class="topic">Resting · was in Music Box 1</div><h3>{e(title)}</h3><p>{e(short(g["job"]))}</p>\n'
+              f'<div class="foot"><span class="meta">{pg} page{"s" if pg > 1 else ""}</span><a class="btn" href="{f}" target="_blank">Open</a></div></div></div>')
+btn += ('<button type="button" class="book" data-book="mbr" aria-expanded="false"><span class="cv nwx"><span class="fr"><span class="se">The Piano Butler</span><span class="ki" style="color:#e4572e">Songbook</span>'
+        '<span class="ti">Resting</span><span class="dv" style="border-color:#26296b"></span><span class="bl">Songs taken out of Book 1 · older drafts</span></span></span>'
+        f'<span class="cap"><b>Resting songs, older drafts</b><span>{k} songs · tap to open</span></span></button>')
+panels += ('<section class="panel" id="p-mbr" hidden><div class="ph"><h2>Music Box · resting songs and older drafts</h2><span class="whole">Nothing here is deleted</span></div>'
+           '<p class="lead" style="margin:10px 0 0">These songs were in Music Box 1 before it was cut to fifteen. Any of them can come back, or move to a later book.</p>'
+           '<div class="nwl"><a href="Whole books (later)/music-box-1-old-order-draft.pdf" target="_blank">Music Box 1 · the first order (whole draft)</a>'
+           '<a href="Whole books (later)/music-box-2-old-order-draft.pdf" target="_blank">Music Box 2 · the first order (whole draft)</a>'
+           '<a href="Whole books (later)/music-box-3-old-plan-draft.pdf" target="_blank">Music Box 3 · the first plan, folk songs (whole draft)</a></div>'
+           f'\n<div class="grid">{cards}</div></section>')
 frag = ('<section class="series" id="s-mb" hidden><div class="ph"><h2>The Music Box</h2><span class="whole">3 books so far, of 6 · tap one to see its songs</span></div>'
         '<p class="lead" style="margin:10px 0 0">Famous tunes with a left hand that grows: from one key a bar to choosing your own accompaniment. Drafts; Books 4 to 6 come next.</p>'
         f'<div class="shelf">{btn}</div>{panels}</section>')
