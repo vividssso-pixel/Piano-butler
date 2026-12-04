@@ -322,3 +322,11 @@ New: ly2notes.py compiles a Mutopia .ly with LilyPond to MIDI and lists the note
 a whole-bar rest; chords with a second keep clear of the barline; a sign leans into the box before only when that box has at most one head.
 For her: Gymnopédie in Book 4 or later (the left-hand leap and the ninths) · Moonlight is not in yet.
 Next: Unit 3 Minor colours (Greensleeves again · Tchaikovsky, Old French Song · Für Elise longer), the pattern card, an independent review of Book 4.
+
+## 5 Dec, 10:00: Book 4 complete as a first draft (Unit 3 Minor colours, pattern card)
+mh7 Greensleeves again (Book 2 tune; broken chords in notes, the middle note decides major or minor; pedal) ·
+mh8 Tchaikovsky, Old French Song Op. 39 No. 16 (the tune complete, A A B A, read via MIDI; left hand = his bass and inner voice
+on one stave) · mh9 Twinkle in C minor (the book's own; Alberti bass in minor; G major as V) · mh10 pattern card. Book 4: 9 songs, 40 pages.
+A second Greensleeves edition (Mutopia GreensleevesAcc) agrees with ours except line 2 (B, G sharp, E): her ear.
+Chopin's E minor Prelude and Für Elise's middle section need triplets / demisemiquavers the renderer cannot draw yet: Book 5.
+An independent review of Book 4 is running.

@@ -523,34 +523,16 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
         m = re.match(r"^(<)?([A-G])([#b]?)([',]*)$", t)
         if not m: return None
         return m[2], m[3], LIDX[m[2]] + 7 * m[4].count("'") - 7 * m[4].count(',') - 2, bool(m[1])
-    ACC = {'#': '♯', 'b': '♭', '': '', 'n': '♮'}
+    ACC = {'#': '♯', 'b': '♭', '': ''}
     def GRID2(bars, meter, cls, maxnb, first_done):
-        G_ = SONG['gig']; stage = G_['mb2']; unit = G_.get('unit', 'q'); cur = [bars[0]]
-        KEYN = G_.get('key', 0) if stage != 'heads' else 0; THW = 44 if stage == 'heads' else 68 + (24 if KEYN else 0) + 13 * max(0, abs(KEYN) - 1); WT = G_.get('_w', 677); cw = (WT - THW) / maxnb   # room after the clef for a key signature and a time signature
-        kacc = {L: '#' for L in 'FCGDAEB'[:KEYN]} if KEYN > 0 else {L: 'b' for L in 'BEADGCF'[:-KEYN]} if KEYN < 0 else {}
-        dacc = lambda L, a: '' if kacc.get(L, '') == a else 'n' if a == '' and L in kacc else a   # what to print before a note: nothing when the key signature already says it
-        baracc = {}; first_line = bars is G_['song_grid'][0]; last_line = bars is G_['song_grid'][-1]
-        def sig(Tn, bass):   # key signature on every line, time signature on the first
-            g = ''; sts = ([8, 5, 9, 6] if KEYN > 0 else [4, 7, 3, 6])[:abs(KEYN)]
-            for i, st in enumerate(sts):   # her 1 Dec: the key signature's sharp was hardly visible; drawn as a real sharp, as tall as two staff spaces, clear of the clef
-                cx, cy = (52 if bass else 50) + 13 * i, Tn + 56 - (st - (2 if bass else 0)) * 7
-                if KEYN > 0: g += (f'<path d="M{cx - 2.6} {cy - 13}V{cy + 14}M{cx + 2.6} {cy - 15}V{cy + 12}" stroke="{N}" stroke-width="1.7" stroke-linecap="round"/>'
-                                   f'<path d="M{cx - 6.5} {cy - 2.5}L{cx + 6.5} {cy - 6.5}M{cx - 6.5} {cy + 6.5}L{cx + 6.5} {cy + 2.5}" stroke="{N}" stroke-width="3.6" stroke-linecap="butt"/>')
-                else: g += f'<text x="{cx}" y="{cy + 5.5}" text-anchor="middle" font-size="22" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">♭</text>'
-            if first_line:
-                top, bot = G_.get('time') or {'q': (meter, 4), 'e': (meter, 8), 's': (meter // 2, 8)}[unit]
-                for d, y in ((top, Tn + 25.5), (bot, Tn + 53.5)): g += f'<text x="{THW - 11}" y="{y}" text-anchor="middle" font-size="27" font-weight="800" font-family="AH,Inter,sans-serif" fill="{N}">{d}</text>'
-            return g
+        G_ = SONG['gig']; stage = G_['mb2']; unit = G_.get('unit', 'q'); cw = 633 / maxnb; cur = [bars[0]]
         idx = lambda b: list(range(meter - b['pick'], meter)) if b.get('pick') else list(range(b['head'])) if b.get('head') else list(range(meter))   # a pick-up bar shows only its last boxes
-        nb = sum(len(idx(b)) for b in bars)
-        if nb >= .7 * maxnb: maxnb = nb; cw = (WT - THW) / nb   # her 26 Nov 17:21: every line runs to the right edge; only a much shorter last line stays short
-        insong = any(bars is ln for ln in G_['song_grid'])
+        nb = sum(len(idx(b)) for b in bars); insong = any(bars is ln for ln in G_['song_grid'])
         staff = stage in ('staff', 'bare', 'plain', 'grand', 'lead'); S, T, H = (14, 30, 122) if staff else (0, 0, 60)
         if staff:   # the staff is as tall as this song's highest and lowest notes need
-            sts = [ptok(x.lstrip('~'))[2] for ln in G_['song_grid'] for b in ln for t in b.get('r', '').split() for y in t.split('.') for x in y.split('+') if ptok(x.lstrip('~')) and not ptok(x.lstrip('~'))[3]]
+            sts = [ptok(x.lstrip('~'))[2] for ln in G_['song_grid'] for b in ln for t in b.get('r', '').split() for x in t.split('.') if ptok(x.lstrip('~')) and not ptok(x.lstrip('~'))[3]]
             T = max(8, max(sts) * 7 - 42); H = max(T + 72, T + 56 - min(sts) * 7 + 13)
-            if G_.get('_w'): T = max(T, 21); H = max(H, T + 81)   # her 27 Nov 17:33: an example has no finger row above it and no room below, so the staff itself keeps room for the whole clef
-        stfpos = f'background-position:0 {T}px,0 {T + S}px,0 {T + 2 * S}px,0 {T + 3 * S}px,0 {T + 4 * S}px,0 0'
+        stfpos = f'background-position:0 {T}px,0 {T + S}px,0 {T + 2 * S}px,0 {T + 3 * S}px,0 {T + 4 * S}px'
         labels = G_.get('counts') or [str(i + 1) for i in range(meter)]
         toks = lambda s: (s.split() + ['-'] * meter)[:meter] if s else [''] * meter
         b0 = lambda i: ' b0' if i == idx(cur[0])[0] else ''
@@ -563,155 +545,93 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             if unit == 'e': return {1: (1, 1, 1, dot), 2: (1, 1, 0, dot), 3: (1, 1, 0, 1), 4: (0, 1, 0, dot), 6: (0, 1, 0, 1)}.get(n, (0, 1, 0, 0))
             return {1: (1, 1, 2, 0), 2: (1, 1, 1, dot), 3: (1, 1, 1, 1), 4: (1, 1, 0, dot), 6: (1, 1, 0, 1)}.get(n, (1, 1, 0, 0))
         yof = lambda st: (T + 4 * S - st * S / 2) if staff else 40
-        BAR0 = [False, False]; OFF = [0]; ptk = lambda x: (lambda p: p and (p[0], p[1], p[2] + OFF[0], p[3]))(ptok(x))   # OFF 5 while the bass staff is drawn: its bottom line is the G an octave and a sixth below the treble's E
         seen = set()
-        def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0, hd=False, far=None, asc=1.0, wide=False):   # wide: the next box is empty, so a head may reach a little into it   # hd: a head inside a chord, its stem belongs to another note
+        def note(cx, p, filled, stem, flags, dot, up=None, beam_y=None, show=True, k=1.0):
             L, acc, st, _ = p; y = yof(st); rx, ry = (9.5 * k, 6.9 * k) if staff else (13.5 * k, 9.8 * k); g = ''
-            if staff and stem and flags and beam_y is None and (up if up is not None else st < 4):   # a flagged note in a narrow box moves left as far as it can, so its flag keeps a shape and stays inside (her 27 Nov 17:33)
-                cx -= max(0, min(cx - rx - 1.2, cx + rx - .9 + 9.6 * .6 + 2.6 - cw))
-            if cx - rx < 1 or cx + rx > cw - 1 + (9 if wide else 0) or y - ry < 1 or y + ry > H - 1 or (beam_y is not None and not 2 <= beam_y <= H - 2):
+            if cx - rx < 1 or cx + rx > cw - 1 or y - ry < 1 or y + ry > H - 1 or (beam_y is not None and not 2 <= beam_y <= H - 2):
                 if insong: print('NOTE OUT OF BOX', SONG['title'], L, st, round(cx, 1), round(cw, 1), beam_y, H, file=sys.stderr)
             if staff:
-                lw = 14.5 if k == 1.0 else max(rx + 2, min(14.5, cw * .23 - 1.5))   # 4 Dec review: two quick notes in one box keep separate ledger lines; joined, they read as a sixth staff line
-                for s2 in range(-2, st - 1, -2): g += f'<path d="M{cx - lw} {yof(s2)}H{cx + lw}" stroke="{N}" stroke-width="1.2"/>'
-                for s2 in range(10, st + 1, 2): g += f'<path d="M{cx - lw} {yof(s2)}H{cx + lw}" stroke="{N}" stroke-width="1.2"/>'
+                for s2 in range(-2, st - 1, -2): g += f'<path d="M{cx - 14.5} {yof(s2)}H{cx + 14.5}" stroke="{N}" stroke-width="1.2"/>'
+                for s2 in range(10, st + 1, 2): g += f'<path d="M{cx - 14.5} {yof(s2)}H{cx + 14.5}" stroke="{N}" stroke-width="1.2"/>'
             if up is None: up = (st < 4) if staff else True
             if not stem: rx *= 1.12
             g += f'<ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate({-18 if stem else 0} {cx} {y})" fill="{N if filled else "#fff"}" stroke="{N}" stroke-width="{1.7 if staff else 2.2}"/>'
             if show: g += f'<text x="{cx}" y="{y + (3.9 if staff else 5.6) * k}" text-anchor="middle" font-size="{(11 if staff else 16) * k}" font-weight="800" font-family="AH,Inter,sans-serif" fill="{"#fff" if filled else N}">{L}</text>'
             if not staff and (st >= 5 or st <= -3): g += f'<text x="{cx - rx - 1}" y="{y - ry + 3}" text-anchor="middle" font-size="{13 * max(k, .8)}" font-weight="800" font-family="AH,Inter,sans-serif" fill="{C}">{"↑" if st >= 5 else "↓"}</text>'   # no staff yet: an arrow tells the high C from the low one
-            a0 = acc; acc = dacc(L, acc) if staff else acc
-            if staff and not acc and baracc.get((L, st), a0) != a0: acc = a0 or 'n'   # the same note earlier in this bar was changed: cancel it
-            baracc[(L, st)] = a0
-            if acc and staff:   # her 4 Dec 21:20: 'the sharp is too small'. Drawn at its real size: about two staff spaces tall, like the key signature's.
-                sc = min(asc, .85 if k < 1 else 1.0); room = cx - rx - 2.2
-                lim = 1.0 if BAR0[0] or k < 1 or not BAR0[1] else -max(0, min(4, cw / 2 - 13))   # in a bar's first box the sign stays right of the barline; elsewhere a single note's sign may use the free edge of the box before
-                if room - 10.4 * sc < lim: sc = max(.62, min(sc, (room - lim) / 10.4))
-                if room - 10.4 * sc < lim - .6 and insong: print('SIGN OUT OF BOX', SONG['title'], L, round(cx, 1), round(cw, 1), file=sys.stderr)
-                xs = room - 5.2 * sc; a = lambda v: round(v * sc, 2)
-                if acc == '#': sg = (f'<path d="M{xs - a(2.3)} {y - a(12.5)}V{y + a(13.5)}M{xs + a(2.3)} {y - a(14)}V{y + a(12)}" stroke="{N}" stroke-width="{a(1.6)}" stroke-linecap="round"/>'
-                                     f'<path d="M{xs - a(5.2)} {y - a(2.6)}L{xs + a(5.2)} {y - a(6)}M{xs - a(5.2)} {y + a(6)}L{xs + a(5.2)} {y + a(2.6)}" stroke="{N}" stroke-width="{a(3.4)}" stroke-linecap="butt"/>')
-                elif acc == 'n': sg = (f'<path d="M{xs - a(2.9)} {y - a(14)}V{y + a(6.2)}M{xs + a(2.9)} {y - a(6.2)}V{y + a(14)}" stroke="{N}" stroke-width="{a(1.6)}" stroke-linecap="round"/>'
-                                       f'<path d="M{xs - a(2.9)} {y - a(3.6)}L{xs + a(2.9)} {y - a(6.2)}M{xs - a(2.9)} {y + a(6.2)}L{xs + a(2.9)} {y + a(3.6)}" stroke="{N}" stroke-width="{a(3.2)}" stroke-linecap="butt"/>')
-                else: sg = f'<text x="{xs}" y="{y + a(5.5)}" text-anchor="middle" font-size="{a(23)}" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">♭</text>'
-                g += f'<g class="acc">{sg}</g>'
-            elif acc: g += f'<text x="{cx - 24}" y="{y + 5}" text-anchor="middle" font-size="19" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[acc]}</text>'
-            ln = 39 if staff else 34; fk = 1 if staff else min(1, k + .1) if k > .6 else .42
-            if stem and not hd:
-                sx = cx + (rx - 0.9) * (1 if up else -1); yf = y if far is None else far; y1 = beam_y if beam_y is not None else (yf - ln if up else yf + ln)   # far: the stem of a chord runs on past its last head
-                if staff: fk = max(.3, min(1, (cw - sx - 2.6) / 9.6))   # in a narrow box the flag stays inside the box (her 27 Nov 17:33)
+            if acc: g += f'<text x="{cx - (rx + 5 if staff else 24)}" y="{y + 5}" text-anchor="middle" font-size="{15 if staff else 19}" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[acc]}</text>'
+            ln = 39 if staff else 34
+            if stem:
+                sx = cx + (rx - 0.9) * (1 if up else -1); y1 = beam_y if beam_y is not None else (y - ln if up else y + ln)
                 g += f'<path d="M{sx} {y - 1.5 if up else y + 1.5}V{y1}" stroke="{N}" stroke-width="1.7"/>'
                 if beam_y is None:
-                    for f in range(flags): yy = y1 + (7 * f if up else -7 * f); g += f'<path d="M{sx} {yy}c{2 * fk} {8 if up else -8} {12 * fk} {9 if up else -9} {8 * fk} {21 if up else -21}" fill="none" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>'
-            if dot and not staff and k == 1.0 and cx + rx + 9 < cw: g += f'<path d="M{cx + rx + 9} 40H{cw}" stroke="rgba(38,41,107,.45)" stroke-width="2.4"/>'
+                    for f in range(flags): yy = y1 + (7 * f if up else -7 * f); g += f'<path d="M{sx} {yy}c2 {8 if up else -8} 12 {9 if up else -9} 8 {21 if up else -21}" fill="none" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>'
             if dot: g += f'<circle cx="{cx + rx + 5}" cy="{y - (S / 2 if staff and st % 2 == 0 else 0)}" r="2.2" fill="{N}"/>'
             return g
-        def rest(cx, L=1):   # review 1 Dec: the sign shows how long the silence is (L boxes), not only that there is one
-            y = yof(4) if staff else 34; q = L * {'q': 1, 'e': .5, 's': .25}.get(unit, 1)
-            dot = lambda dx: f'<circle cx="{cx + dx}" cy="{y - 4}" r="2" fill="{N}"/>'
-            if q >= 1: return f'<path d="M{cx - 3} {y - 12}l6 7l-5 6q7 -1 5 7q-7 -4 -5 5" fill="none" stroke="{N}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' + (dot(8) if q == 1.5 else '')
-            flag = f'<circle cx="{cx - 3}" cy="{y - 5}" r="2.4" fill="{N}"/><path d="M{cx - 2} {y - 4}q5 0 6 -3" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
-            if q >= .5: return flag + f'<path d="M{cx + 4} {y - 7}l-5 14" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>' + (dot(8) if q == .75 else '')
-            return flag + f'<circle cx="{cx - 5}" cy="{y + 2}" r="2.4" fill="{N}"/><path d="M{cx - 4} {y + 3}q5 0 6 -3" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/><path d="M{cx + 4} {y - 7}l-7 21" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
-        def rhrow(bars, key='r'):   # key='lp': the same drawing for a left-hand line on the bass staff (4 Dec: quick pairs, beams, ties and rests there too)
+        def rest(cx):
+            y = yof(4) if staff else 34
+            if unit == 'q': return f'<path d="M{cx - 3} {y - 12}l6 7l-5 6q7 -1 5 7q-7 -4 -5 5" fill="none" stroke="{N}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            return f'<circle cx="{cx - 3}" cy="{y - 5}" r="2.4" fill="{N}"/><path d="M{cx - 2} {y - 4}q5 0 6 -3l-5 14" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
+        def rhrow(bars):
             out = ''
             for b in bars:
-                R = toks(b.get(key, '')); beams = {}; R0 = R; R = [x.lstrip('~') for x in R]; cur[0] = b; baracc.clear()
+                R = toks(b.get('r', '')); beams = {}; R0 = R; R = [x.lstrip('~') for x in R]; cur[0] = b
                 if unit in ('e', 's') and staff:   # beam runs of single boxes inside each beat group
                     gsz = G_.get('beam') or (3 if unit == 'e' else meter)
                     for g0 in range(0, meter, gsz):
                         run = []
                         for i in list(range(g0, min(meter, g0 + gsz))) + [None]:
-                            ok = i is not None and ptk(R[i]) and not ptk(R[i])[3] and dur(R, i) == (1, False)
+                            ok = i is not None and ptok(R[i]) and not ptok(R[i])[3] and dur(R, i) == (1, False)
                             if ok: run.append(i)
                             else:
                                 if len(run) > 1:
-                                    sts = [ptk(R[j])[2] for j in run]; up = sum(sts) / len(sts) < 4
+                                    sts = [ptok(R[j])[2] for j in run]; up = sum(sts) / len(sts) < 4
                                     by = max(4, min(yof(s) for s in sts) - 37) if up else min(H - 4, max(yof(s) for s in sts) + 37)
                                     for j in run: beams[j] = (up, by, 'first' if j == run[0] else 'last' if j == run[-1] else 'mid')
                                 run = []
-                shown1 = set()
                 for i in idx(b):
-                    BAR0[0] = i == idx(b)[0]; BAR0[1] = i > 0 and '.' not in R0[i - 1] and '+' not in R0[i - 1]   # [1]: the box before holds at most one head, in its middle, so a sign may lean into its free edge
                     t = R0[i]; g = ''; cx = cw / 2
                     def show(p):
                         if stage in ('plain', 'grand', 'lead'): return False
                         if stage != 'bare': return True
                         s = (not first_done[0]) or (p[0] + p[1]) in (b.get('show') or '').split(); first_done[0] = True
-                        if s and G_.get('show_once'):   # 4 Dec: Music Box 3 Song 1 says one letter a bar; a note that comes back in the bar has none
-                            if (p[0] + p[1]) in shown1: return False
-                            shown1.add(p[0] + p[1])
                         return s
                     tie = t.startswith('~'); t = t.lstrip('~')
-                    if t == '-' and staff and R[0] == 'r' and all(x == '-' for x in R[1:]) and i == len(R) // 2:
-                        x0 = cx if len(R) % 2 else 0
-                        g = f'<rect x="{x0 - 7}" y="{yof(6)}" width="14" height="6.5" fill="{N}"/>'
-                    elif t in ('', '-'): g = '' if staff or t == '' else f'<path d="M{cw * .2} 40H{cw * .8}" stroke="rgba(38,41,107,.3)" stroke-width="2"/>'
-                    elif t == 'r' and staff and R[0] == 'r' and all(x == '-' for x in R[1:]) and len(R) > 1:   # 5 Dec: a bar of silence, one whole-bar rest in its middle
-                        g = ''
-                    elif t == 'r':
-                        L = 1
-                        while unit != 'q' and i + L < len(R) and R[i + L] == 'r': L += 1
-                        g = rest(cx, L) if (unit == 'q' or i == 0 or R[i - 1] != 'r') else ''
+                    if t in ('', '-'): g = '' if staff or t == '' else f'<path d="M{cw * .2} 40H{cw * .8}" stroke="rgba(38,41,107,.3)" stroke-width="2"/>'
+                    elif t == 'r': g = rest(cx) if (unit == 'q' or i == 0 or R[i - 1] != 'r') else ''
                     elif '.' in t:
-                        a, z = t.split('.')[:2]; pa, pz = ptk(a), ptk(z); xa, xz = cw * .27, cw * .73; k = min(.86, (cw * .27 - 1.6) / 9.5) if staff else .62
-                        sgn = lambda p: bool(staff and p and (dacc(p[0], p[1]) or (not p[1] and baracc.get((p[0], p[2]), p[1]) != p[1])))   # will this note carry a sign?
-                        if sgn(pa) or sgn(pz): k = min(k, .72 if cw >= 45 else .62)   # her 4 Dec 21:20 ('or make the heads smaller'): two quick notes with a sign are set a little smaller, so the sign keeps its size
-                        rk = 9.5 * k; asc2 = 1.0
-                        if sgn(pa) and not sgn(pz): xz = max(xz, cw - rk - 1.5)
-                        if sgn(pz):   # a sign before the second quick note: the two notes move apart as far as the box allows, and the sign takes the room between them
-                            xz = cw - rk - 1.5
-                            if not sgn(pa): xa = rk + 1.5
-                        if sgn(pa): xa = max(xa, min(1.0 + 2.2 + 10.4 * .85 + rk, xz - 2 * rk - (12 if sgn(pz) else 1)))   # a sign before the first one needs room on its left (her 27 Nov 17:33)
-                        if sgn(pz): asc2 = max(.5, min(1.0, (xz - xa - 2 * rk - 3.2) / 10.4))
+                        a, z = t.split('.')[:2]; pa, pz = ptok(a), ptok(z); xa, xz = cw * .27, cw * .73; k = min(.86, (cw * .27 - 1.6) / 9.5) if staff else .62
                         if pa and pz and i + 1 < meter and R[i + 1] == '-':
                             n2 = 1; j = i + 1
                             while j < meter and R[j] == '-': n2 += 1; j += 1
                             f2, stem2, fl2, d2 = shape(n2 - 1, True) if n2 > 1 else (1, 1, 1, 0)
-                            g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k) + note(xz, pz, f2, stem2, fl2, d2, None, None, show(pz), k, False, None, asc2)
+                            g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k) + note(xz, pz, f2, stem2, fl2, d2, None, None, show(pz), k)
                         elif pa and pz:
                             up = ((pa[2] + pz[2]) / 2 < 4) if staff else True; by = max(4, min(yof(pa[2]), yof(pz[2])) - (34 if staff else 28)) if up else min(H - 4, max(yof(pa[2]), yof(pz[2])) + (34 if staff else 28))
-                            g = note(xa, pa, 1, 1, 0, 0, up, by, show(pa), k) + note(xz, pz, 1, 1, 0, 0, up, by, show(pz), k, False, None, asc2)
+                            g = note(xa, pa, 1, 1, 0, 0, up, by, show(pa), k) + note(xz, pz, 1, 1, 0, 0, up, by, show(pz), k)
                             rx = ((9.5 if staff else 13.5) * k - 0.9) * (1 if up else -1)
                             for q in range(1 if unit == 'q' else 2): g += f'<path d="M{xa + rx} {by + (5.5 * q if up else -5.5 * q)}H{xz + rx}" stroke="{N}" stroke-width="3.6"/>'
-                        elif pz and not staff:   # the short note after a dotted one: the dotted note's line runs on into this box, so its one and a half boxes show; the tail stays inside the box
-                            kq = min(.6, (cw / 2 - 3.6) / 27); xq = max(cw / 2 + 13.5 * kq - 1.5, min(cw * .75, cw - 5.6 - 13.5 * kq))   # the box is split in two: wait for the first half, play in the second (her 26 Nov 17:22)
-                            g = f'<path d="M{cw / 2} 2V{H - 2}" stroke="rgba(38,41,107,.4)" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M0 40H{cw / 2 - 4}" stroke="rgba(38,41,107,.45)" stroke-width="2.4"/>' + note(xq, pz, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pz), kq)
                         elif pz: g = note(xz, pz, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pz), k)
                         elif pa: g = note(xa, pa, 1, 1, 1 if unit == 'q' else 2, 0, None, None, show(pa), k)
-                    elif '+' in t and staff:   # 4 Dec, Music Box 4: two or three notes at once in the right hand (or in a left-hand line), on one stem
-                        ps = sorted([q for q in map(ptk, t.split('+')) if q], key=lambda q: q[2])
-                        n, dot = dur(R, i); f, stem, fl, d = shape(n, dot); up = sum(q[2] for q in ps) / len(ps) < 4
-                        main, far = (ps[0], ps[-1]) if up else (ps[-1], ps[0])
-                        seq = ps if up else ps[::-1]; dx = 0
-                        wd = i + 1 < len(R) and R[i + 1] == '-'
-                        if any(abs(q[2] - a2[2]) == 1 for a2, q in zip(seq, seq[1:])):   # with a second in it, the chord is centred on its stem; in a narrow box it keeps clear of the barline
-                            cx += -8.6 if up else 8.6
-                            cx = max(cx, 9.5 + 2.5) if up else max(cx, 17.2 + 9.5 + 2.5)
-                        g = note(cx, main, f, stem, fl, d, up, None, False, 1.0, False, yof(far[2]), 1.0, wd)   # two notes a step apart cannot share one side of the stem: the second one sits on the other side
-                        for a2, q in zip(seq, seq[1:]):
-                            dx = (17.2 if up else -17.2) if abs(q[2] - a2[2]) == 1 and not dx else 0
-                            g += note(cx + dx, q, f, stem, 0, d, up, None, False, 1.0, True, None, 1.0, wd)
                     else:
-                        p = ptk(t)
+                        p = ptok(t)
                         if p and p[3]: g = f'<text x="{cx}" y="{(yof(4) + 4) if staff else 44}" text-anchor="middle" font-size="10" font-weight="700" font-family="AH,Inter,sans-serif" fill="#6d6f9c">L.H.</text>'
                         elif p:
                             n, dot = dur(R, i); f, stem, fl, d = shape(n, dot)
                             if i in beams:
                                 up, by, pos = beams[i]; g = note(cx, p, f, stem, fl, d, up, by, show(p)); sx = cx + 8.6 * (1 if up else -1)
-                                x0, x1 = (sx, cw + 1.5) if pos == 'first' else (-1.5, sx) if pos == 'last' else (-1.5, cw + 1.5)   # her 1 Dec: the beam runs on into the next box, no white gap
+                                x0, x1 = (sx, cw) if pos == 'first' else (0, sx) if pos == 'last' else (0, cw)
                                 for q in range(1 if unit == 'e' else 2): g += f'<path d="M{x0} {by + (5.5 * q if up else -5.5 * q)}H{x1}" stroke="{N}" stroke-width="3.6"/>'
                             else: g = note(cx, p, f, stem, fl, d, None, None, show(p))
-                    if tie and ptk(t): yy = yof(ptk(t)[2]) + (11 if staff else 14); g += f'<path d="M-4 {yy}Q{cx / 2 - 4} {yy + 9} {cx - 10} {yy}" fill="none" stroke="{N}" stroke-width="1.8"/>'
+                    if tie and ptok(t): yy = yof(ptok(t)[2]) + (11 if staff else 14); g += f'<path d="M-4 {yy}Q{cx / 2 - 4} {yy + 9} {cx - 10} {yy}" fill="none" stroke="{N}" stroke-width="1.8"/>'
                     out += f'<td class="rl n2{" stf" if staff else ""}{b0(i)}" style="{stfpos if staff else ""}"><svg viewBox="0 0 {cw:.2f} {H}" preserveAspectRatio="none" style="height:{H}px">{g}</svg></td>'
             return out
         row = lambda f: ''.join(''.join((cur.__setitem__(0, b) or f(b, i)) for i in idx(b)) for b in bars)
-        halfs = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x if x != "-" else ""}</span>' for x in t.split('.')) + '</span>') if '.' in t.rstrip('.') else ('' if t == '-' else t)   # 'moo.' is a word with a full stop, not a split box
-        r = f'<tr class="mbfr"><th style="width:{THW}px"></th>' + row(lambda b, i: f'<td class="mbfn{b0(i)}">{halfs(toks(b.get("f", ""))[i])}</td>') + '</tr>'
-        clef = f'<svg class="clef" viewBox="0 0 {THW} {H}" style="height:{H}px;width:{THW}px"><g transform="translate(2 {T + 3 * S}) scale({S * 4 / 1000})"><path transform="scale(1,-1)" d="{GCLEF}" fill="{N}"/></g>{sig(T, False)}</svg>' if staff else 'R.H.'
-        r += f'<tr class="rh"><th class="{"stf" if staff else ""}" style="width:{THW}px;{stfpos if staff else ""}">{clef}</th>' + rhrow(bars) + '</tr>'
+        halfs = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x if x != "-" else ""}</span>' for x in t.split('.')) + '</span>') if '.' in t else ('' if t == '-' else t)
+        r = '<tr class="mbfr"><th></th>' + row(lambda b, i: f'<td class="mbfn{b0(i)}">{halfs(toks(b.get("f", ""))[i])}</td>') + '</tr>'
+        clef = f'<svg class="clef" viewBox="0 0 38 {H}" style="height:{H}px;width:38px"><g transform="translate(4 {T + 3 * S}) scale({S * 4 / 1000})"><path transform="scale(1,-1)" d="{GCLEF}" fill="{N}"/></g></svg>' if staff else 'R.H.'
+        r += f'<tr class="rh"><th class="{"stf" if staff else ""}" style="{stfpos if staff else ""}">{clef}</th>' + rhrow(bars) + '</tr>'
         r += '<tr class="cnt"><th></th>' + row(lambda b, i: f'<td class="cn mbcm{b0(i)}">' + (halfs(f'{labels[i]}.&') if '.' in toks(b.get('r', ''))[i] and unit == 'q' else labels[i]) + '</td>') + '</tr>'
-        if any(b.get('w') for b in bars): r += '<tr class="wd"><th></th>' + row(lambda b, i: f'<td class="w{b0(i)}">{halfs(toks(b.get("w", ""))[i]).replace("_", "&nbsp;")}</td>') + '</tr>'
+        if any(b.get('w') for b in bars): r += '<tr class="wd"><th></th>' + row(lambda b, i: f'<td class="w{b0(i)}">{halfs(toks(b.get("w", ""))[i])}</td>') + '</tr>'
         lastc = ['']
         def chn(b, i):
             t = toks(b.get('ch', ''))[i].replace('-', '')
@@ -727,27 +647,23 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                 if t == '=': return chord(b['l'])
                 if '+' in t: return chord(t)
                 if '.' in t: return '<span class="hbx">' + ''.join(f'<span><b class="hk2">{x}</b></span>' for x in t.split('.')) + '</span>'
-                t = t.replace('#', '<small class="shp">♯</small>')   # review 1 Dec: a sharp beside a left-hand letter is small, as in Music Box 1, so narrow boxes keep room
+                t = t.replace('#', '♯')
                 return ('<b class="hk2">' + re.sub('([↑↓]+)', r'<small>\1</small>', t) + '</b>') if t else ''
             return (chord(b['l']) if b.get('l') else '') if i == 0 else ('<i class="hold"></i>' if b.get('l') else '')
         if any(b.get('ch') for b in bars): r += '<tr class="chn"><th></th>' + row(lambda b, i: f'<td class="cnm{b0(i)}">{chn(b, i)}</td>') + '</tr>'
         if stage == 'grand':
             lps = [t for ln in G_['song_grid'] for b in ln for t in b.get('lp', '').split()]
-            LO = 0 if G_.get('lclef') == 'treble' else 5; bst = lambda x: ptok(x)[2] + LO   # 'lclef': 'treble' = a left hand written high, with a treble clef of its own (K. 545); a left-hand letter sits an octave below the right hand's; the bass staff's bottom line is G
-            ls = [bst(x.lstrip('~')) for t in lps for y in t.split('+') for x in y.split('.') if ptok(x.lstrip('~'))]; T2 = max(8, max(ls) * 7 - 42); H2 = max(T2 + 72, T2 + 56 - min(ls) * 7 + 13, (T2 + 90) if G_.get('lhrow') else 0); yb = lambda st: T2 + 4 * S - st * S / 2
+            bst = lambda x: ptok(x)[2] + 5   # a left-hand letter sits an octave below the right hand's; the bass staff's bottom line is G
+            ls = [bst(x) for t in lps for x in t.split('+') if ptok(x)]; T2 = max(8, max(ls) * 7 - 42); H2 = max(T2 + 72, T2 + 56 - min(ls) * 7 + 13); yb = lambda st: T2 + 4 * S - st * S / 2
             pos2 = f'background-position:0 {T2}px,0 {T2 + S}px,0 {T2 + 2 * S}px,0 {T2 + 3 * S}px,0 {T2 + 4 * S}px'
             def lcell2(b, i):
                 L = toks(b.get('lp', '')); t = L[i]; g = ''; cx = cw / 2
                 if t == 'r': g = f'<path d="M{cx - 3} {yb(4) - 12}l6 7l-5 6q7 -1 5 7q-7 -4 -5 5" fill="none" stroke="{N}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' if unit == 'q' else f'<circle cx="{cx - 3}" cy="{yb(4) - 5}" r="2.4" fill="{N}"/><path d="M{cx - 2} {yb(4) - 4}q5 0 6 -3l-5 14" fill="none" stroke="{N}" stroke-width="1.8" stroke-linecap="round"/>'
                 elif t not in ('', '-'):
-                    pa2 = sorted((bst(x), dacc(ptok(x)[0], ptok(x)[1])) for x in t.split('+') if ptok(x)); ps = [p[0] for p in pa2]; n, dot = dur(L, i); na = 0; f, stem, fl, d = shape(n, dot); up = sum(ps) / len(ps) < 4; rx = 9.5 * (1 if stem else 1.12)
-                    nac = sum(1 for _, a in pa2 if a)   # a chord with a sharp or flat moves right in a narrow box, so the sign is not hidden or cut (her 27 Nov 17:33)
-                    if nac: cx = max(cx, min(rx + 10.6 + (8 if nac > 1 else 0), cw - rx - (1.5 if i + 1 < len(L) and L[i + 1] == '-' or not d else 12)))   # the dot may sit in the next box when that box only holds
+                    pa2 = sorted((bst(x), ptok(x)[1]) for x in t.split('+') if ptok(x)); ps = [p[0] for p in pa2]; n, dot = dur(L, i); na = 0; f, stem, fl, d = shape(n, dot); up = sum(ps) / len(ps) < 4; rx = 9.5 * (1 if stem else 1.12)
                     for st, ac in pa2:
                         y = yb(st)
-                        tight = cx - rx - 5 - 9 * (na % 2) < 5.4; ax = cx - rx - (3.4 + 8 * (na % 2) if tight else 5 + 9 * (na % 2))
-                        if ac and ax < 2.5: print('SIGN OUT OF BOX', SONG['title'], 'LH', round(cx, 1), round(cw, 1), file=sys.stderr)
-                        if ac: g += f'<text x="{ax}" y="{y + (4.5 if tight else 5)}" text-anchor="middle" font-size="{13 if tight else 15}" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[ac]}</text>'; na += 1
+                        if ac: g += f'<text x="{cx - rx - 5 - 9 * (na % 2)}" y="{y + 5}" text-anchor="middle" font-size="15" font-weight="700" font-family="AH,Inter,sans-serif" fill="{N}">{ACC[ac]}</text>'; na += 1
                         for s2 in list(range(-2, st - 1, -2)) + list(range(10, st + 1, 2)): g += f'<path d="M{cx - 14.5} {yb(s2)}H{cx + 14.5}" stroke="{N}" stroke-width="1.2"/>'
                         g += f'<ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="6.9" transform="rotate({-18 if stem else 0} {cx} {y})" fill="{N if f else "#fff"}" stroke="{N}" stroke-width="1.7"/>'
                         if d: g += f'<circle cx="{cx + rx + 5}" cy="{y - (S / 2 if st % 2 == 0 else 0)}" r="2.2" fill="{N}"/>'
@@ -755,42 +671,15 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                     if stem:
                         sx = cx + (rx - 0.9) * (1 if up else -1); y0, y1 = (yb(ps[0]), yb(ps[-1]) - 39) if up else (yb(ps[-1]), yb(ps[0]) + 39); y1 = max(3, min(H2 - 3, y1))
                         g += f'<path d="M{sx} {y0}V{y1}" stroke="{N}" stroke-width="1.7"/>'
-                        for q in range(fl): yy = y1 + (7 * q if up else -7 * q); kf = max(.2, min(1, (cw - sx - 2.6) / 9.6)); g += f'<path d="M{sx} {yy}c{2 * kf:.2f} {8 if up else -8} {12 * kf:.2f} {9 if up else -9} {8 * kf:.2f} {21 if up else -21}" fill="none" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>'   # in a narrow box the flag stays inside the box (her 27 Nov 17:33)
+                        for q in range(fl): yy = y1 + (7 * q if up else -7 * q); g += f'<path d="M{sx} {yy}c2 {8 if up else -8} 12 {9 if up else -9} 8 {21 if up else -21}" fill="none" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>'
                 return f'<td class="rl n2 stf{b0(i)}" style="{pos2}"><svg viewBox="0 0 {cw:.2f} {H2}" preserveAspectRatio="none" style="height:{H2}px">{g}</svg></td>'
-            fclef = f'<svg class="clef" viewBox="0 0 {THW} {H2}" style="height:{H2}px;width:{THW}px"><g transform="translate(2 {T2 + (S if LO else 3 * S)}) scale({S * 4 / 1000})"><path transform="scale(1,-1)" d="{FCLEF if LO else GCLEF}" fill="{N}"/></g>{sig(T2, bool(LO))}</svg>'
-            def lhrow():
-                nonlocal T, H, stfpos
-                out = ''; keep = (T, H, stfpos)
-                for b in bars:
-                    if '+' in b.get('lp', '') and not G_.get('lhrow'): cur[0] = b; out += ''.join(lcell2(b, i) for i in idx(b))   # 'lhrow': 1 = chords too go through rhrow (Music Box 4 on), so they can sit among beamed notes
-                    else:
-                        T, H, stfpos = T2, H2, pos2 + ',0 0'; OFF[0] = LO
-                        try: out += rhrow([b], 'lp')
-                        finally: T, H, stfpos = keep; OFF[0] = 0
-                return out
-            r += f'<tr class="rh lhs"><th class="stf" style="{pos2}">{fclef}</th>' + lhrow() + '</tr>'
-            if G_.get('ped'):   # 5 Dec, Music Box 4: the sustaining pedal, a line under the left hand; a notch where it is lifted and pressed again
-                last = bars is (SONG['gig'].get('song_grid') or [None])[-1]
-                def pcell(b, i):
-                    ks = b.get('pd') or ''
-                    if not ks:
-                        if G_['ped'] == 'chord' and b.get('ch'):
-                            c = b['ch'].split(); ks = ' '.join(c + ['-'] * (len(idx(b)) - len(c))) if len(c) > 1 else 'P'
-                        else: ks = 'P'
-                    K = ks.split(); K += ['-'] * (meter - len(K)); on = i < len(K) and K[i] != '-'
-                    end = last and b is bars[-1] and i == idx(b)[-1]
-                    p = f'<path d="M0 17H{cw - (3 if end else 0)}" stroke="{N}" stroke-width="1.6"/>'
-                    if on: p += f'<path d="M{1.5 if not (b is bars[0] and i == idx(b)[0]) else 3} 5V17" stroke="{N}" stroke-width="1.6"/>'
-                    if end: p += f'<path d="M{cw - 3} 7V17" stroke="{N}" stroke-width="1.6"/>'
-                    return f'<td class="pd"><svg viewBox="0 0 {cw} 22" width="100%" height="22" preserveAspectRatio="none">{p}</svg></td>'
-                r += '<tr class="ped"><th class="pdh">Ped.</th>' + row(pcell) + '</tr>'
+            fclef = f'<svg class="clef" viewBox="0 0 38 {H2}" style="height:{H2}px;width:38px"><g transform="translate(4 {T2 + S}) scale({S * 4 / 1000})"><path transform="scale(1,-1)" d="{FCLEF}" fill="{N}"/></g></svg>'
+            r += f'<tr class="rh lhs"><th class="stf" style="{pos2}">{fclef}</th>' + row(lcell2) + '</tr>'
         elif stage != 'lead': r += '<tr class="lh"><th>L.H.</th>' + row(lambda b, i: f'<td class="ll{b0(i)}">{lcell(b, i)}</td>') + '</tr>'
         if not any('+' in (b.get('l', '') + b.get('lp', '')) for ln in G_['song_grid'] for b in ln): cls += ' slim'
         if stage == 'lead': cls += ' lead'
-        if stage == 'grand': cls += ' grand'
-        if last_line and insong and not G_.get('_w'): cls += ' fin'
         if stage in ('bare', 'plain', 'grand', 'lead'): cls += ' nobox'
-        return f'<table class="bgt g2 {cls}" style="width:calc({THW}px + (100% - {THW}px) * {nb / maxnb:.4f})">{r}</table>'
+        return f'<table class="bgt g2 {cls}" style="width:calc(44px + (100% - 44px) * {nb / maxnb:.4f})">{r}</table>'
     def GRID(lines, meter, words=True, rh=True, cls=''):   # her 10 Nov 22:19: both hands as letters in beat boxes, so the count is visible
         out = ''; meter_now[0] = meter
         for li, bars in enumerate(lines):
@@ -798,11 +687,9 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                 if li == 0: fd2 = [False]
                 out += GRID2(bars, meter, cls, max(sum(b.get('pick') or b.get('head') or meter for b in x) for x in lines), fd2); continue
             row = lambda f: ''.join(''.join(f(b, i) for i in range(meter)) for b in bars)
-            STK = lambda x: f'<span class="ch2 {"two" if x.count("+") == 1 else "three"}">{"<br>".join(reversed(x.split("+")))}</span>' if '+' in x else f'<span class="ch2">{x}</span>'   # a chord box: keys stacked, top key on top
             tok = lambda s, i: (s.split() + ['-'] * meter)[i] if s else ''
             c = lambda b, i: ' b0' if i == 0 else ''
-            half = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x}</span>' for x in t.split('.')) + '</span>') if '.' in t.rstrip('.') else t
-            halfw = lambda t, quick: ('<span class="hbx">' + ''.join(f'<span>{x}</span>' for x in t.split('.')) + '</span>') if ('.' in t.rstrip('.') or (quick and '.' in t)) else t   # 4 Dec review: a word ending in '.' under two quick notes is a split box (a. = 'a' on the first note)
+            half = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x}</span>' for x in t.split('.')) + '</span>') if '.' in t else t
             cell = lambda t, k, b0: f'<td class="{k}{b0}">' + ('<span class="lhn">L.H.</span>' if t.startswith('<') else '<i class="hold"></i>' if t == '-' else '<i class="rst"></i>' if t == 'r' else half(t)) + '</td>'   # r: a rest, an empty box with a quiet dot
             cnt = '<tr class="cnt"><th></th>' + row(lambda b, i: f'<td class="cn{c(b, i)}">{i + 1}</td>') + '</tr>'
             FM = SONG.get('gig', {}).get('rfing', {'C': 1, 'D': 2, 'E': 3, 'F': 4, 'G': 5})   # her 22:37: finger numbers on top, the count between letters and words
@@ -817,21 +704,17 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             else:
                 r = '' if ('sm' in cls or (li and ('big' not in cls or 'mid' in cls))) else cnt
                 if rh: r += '<tr class="rh"><th>R.H.</th>' + row(lambda b, i: cell(tok(b.get('r', ''), i), 'rl', c(b, i))) + '</tr>'
-            if rh and words: r += '<tr class="wd"><th></th>' + row(lambda b, i: f'<td class="w{c(b, i)}">{halfw(tok(b.get("w", ""), i), "." in tok(b.get("r", ""), i)).replace("_", "&nbsp;") if tok(b.get("w", ""), i) != "-" else ""}</td>') + '</tr>'
+            if rh and words: r += '<tr class="wd"><th></th>' + row(lambda b, i: f'<td class="w{c(b, i)}">{half(tok(b.get("w", ""), i)) if tok(b.get("w", ""), i) != "-" else ""}</td>') + '</tr>'
             if 'sm' in cls: r += '<tr class="lh"><th></th>' + ''.join(f'<td class="ll b0 span" colspan="{meter}"><span class="ch2">{b["l"]}</span><i class="hold"></i></td>' for b in bars) + '</tr>'   # a small card: the chord holds the whole bar
             elif any(b.get('lp') for b in bars):   # a left-hand pattern in the song (her 11 Nov 00:40): the chord's name on beat 1, then the keys it plays
-                r += '<tr class="lh"><th>L.H.</th>' + row(lambda b, i: f'<td class="ll{c(b, i)}">' + ((STK(b['l']) if b.get('l') else '<i class="hold"></i>' if tok(b.get('lp', ''), 0) == '-' else '') if i == 0 else '<i class="hold"></i>' if tok(b.get('lp', ''), i) == '-' else STK(tok(b.get('lp', ''), i)) if '+' in tok(b.get('lp', ''), i) else f'<b class="hk2">{tok(b.get("lp", ""), i)}</b>') + '</td>') + '</tr>'
-            else: r += '<tr class="lh"><th>L.H.</th>' + row(lambda b, i: f'<td class="ll{c(b, i)}">' + ((f'<span class="ch2 {"two" if b["l"].count("+") == 1 else "three"}">{"<br>".join(reversed(b["l"].split("+")))}</span>' if '+' in b['l'] else f'<span class="ch2">{b["l"]}</span>') if i == 0 and b.get('l') else (f'<span class="shw"><span class="shd">{SHADOW(b, i, True)}</span><b class="hk2">{half(tok(b.get("r", ""), i).replace("<", ""))}</b></span>' if SONG['gig'].get('shapes') and '.' not in tok(b.get('r', ''), i) else ('<span class="hbx">' + ''.join(f'<span><b class="hk2">{x}</b></span>' for x in tok(b.get("r", ""), i).replace("<", "").split('.')) + '</span>' if '.' in tok(b.get('r', ''), i) else f'<b class="hk2">{tok(b.get("r", ""), i).replace("<", "")}</b>')) if tok(b.get('r', ''), i).startswith('<') else '<i class="hold"></i>' if (lhheld(b, i) or (b.get('l') and not any(tok(b.get('r', ''), j).startswith('<') for j in range(i)))) else '') + '</td>') + '</tr>'
+                r += '<tr class="lh"><th>L.H.</th>' + row(lambda b, i: f'<td class="ll{c(b, i)}">' + ((f'<span class="ch2">{b["l"]}</span>' if b.get('l') else '') if i == 0 else '<i class="hold"></i>' if tok(b.get('lp', ''), i) == '-' else f'<b class="hk2">{tok(b.get("lp", ""), i)}</b>') + '</td>') + '</tr>'
+            else: r += '<tr class="lh"><th>L.H.</th>' + row(lambda b, i: f'<td class="ll{c(b, i)}">' + ((f'<span class="ch2 {"two" if b["l"].count("+") == 1 else "three"}">{"<br>".join(reversed(b["l"].split("+")))}</span>' if '+' in b['l'] else f'<span class="ch2">{b["l"]}</span>') if i == 0 and b.get('l') else (f'<span class="shw"><span class="shd">{SHADOW(b, i, True)}</span><b class="hk2">{half(tok(b.get("r", ""), i)[1:])}</b></span>' if SONG['gig'].get('shapes') and '.' not in tok(b.get('r', ''), i) else ('<span class="hbx">' + ''.join(f'<span><b class="hk2">{x}</b></span>' for x in tok(b.get("r", ""), i)[1:].split('.')) + '</span>' if '.' in tok(b.get('r', ''), i) else f'<b class="hk2">{tok(b.get("r", ""), i)[1:]}</b>')) if tok(b.get('r', ''), i).startswith('<') else '<i class="hold"></i>' if (lhheld(b, i) or (b.get('l') and not any(tok(b.get('r', ''), j).startswith('<') for j in range(i)))) else '') + '</td>') + '</tr>'
             if any(tok(b.get('r', ''), i).startswith('<') for b in bars for i in range(meter)):
-                lfn = lambda b, i: '.'.join((tok(b['lf'], i).split('.')[k] if b.get('lf') else str(SONG['gig']['fmap'].get(x.lower(), ''))) for k, x in enumerate(tok(b.get('r', ''), i).replace('<', '').split('.'))) if tok(b.get('r', ''), i).startswith('<') else ''
+                lfn = lambda b, i: '.'.join((tok(b['lf'], i).split('.')[k] if b.get('lf') else str(SONG['gig']['fmap'].get(x.lower(), ''))) for k, x in enumerate(tok(b.get('r', ''), i)[1:].split('.'))) if tok(b.get('r', ''), i).startswith('<') else ''
                 r += '<tr class="mbfr lfr"><th></th>' + row(lambda b, i: f'<td class="mbfn lfn{c(b, i)}">{half(lfn(b, i))}</td>') + '</tr>'
-            r = re.sub(r'>([A-G]),<', r'>\1<small class="lo">↓</small><', r)
-            r = re.sub(r">([A-G])'<", r'>\1<small class="lo">↑</small><', r)
-            r = re.sub(r">([A-G])#'<", r'>\1<small class="shp">♯</small><small class="lo">↑</small><', r)   # a sharp one C higher
-            r = re.sub(r'>([A-G])#<', r'>\1<small class="shp">♯</small><', r)   # her 28 Nov (Morning): a sharp sits small beside its letter, so the letter keeps its size and box   # and C' is the C above: C with a small arrow up   # Music Box 1: 'B,' is the B below middle C; show it as B with a small arrow
-            out += f'<table class="bgt {cls}{" fin" if li == len(lines) - 1 and bars is (SONG["gig"].get("song_grid") or [None])[-1] else ""}">{r}</table>'
+            out += f'<table class="bgt {cls}">{r}</table>'
         return out
-    half = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x}</span>' for x in t.split('.')) + '</span>') if '.' in t.rstrip('.') else t
+    half = lambda t: ('<span class="hbx">' + ''.join(f'<span>{x}</span>' for x in t.split('.')) + '</span>') if '.' in t else t
     FIFTH = {'C': 'G', 'F': 'C', 'G': 'D'}
     SHAPE = {'C': 'CG', 'F': 'CF', 'G': 'DG'} if SONG['gig'].get('near', True) else {r: r + FIFTH[r] for r in FIFTH}   # her 23:51: shapes that stay put first (C-G, C-F, D-G); the jumping root position later
     def WAYS(ways, how, roots=('C', 'G')):   # her 10 Nov 23:13: the root alone, in new rhythms, before the fifth joins -- one song, several left hands
@@ -859,38 +742,24 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
     if G.get('front'):   # the opening pages of a Music Box: the map, how to use it, where the tunes come from
         P1 = ''.join(page(h, LESSON) for h in G['front'])
     elif G.get('mb2'):   # Music Box 2: a spread per song -- left page gets you ready, right page is the song
-        def EX(e):   # one bar of a song in a named pattern: the same tune, another left hand
-            keep = {k: G.get(k) for k in ('mb2', 'unit', 'key', 'song_grid', '_w', 'counts', 'time', 'beam', 'lclef')}; G.update(mb2=e['stage'], unit=e['unit'], key=e.get('key', 0), song_grid=[[e['bar']]], _w=306, time=e.get('time'), beam=e.get('beam'), lclef=None)
-            if e.get('counts'): G['counts'] = e['counts']
-            else: G.pop('counts', None)   # review 1 Dec: an example from another song counts in that song's way, not this page's
-            h = GRID([[e['bar']]], e['beats'], cls='big ex')
-            for k, v in keep.items():
-                if v is None: G.pop(k, None)
-                else: G[k] = v
-            return f'<div class="exb"><p class="ext"><b>{e["pat"]}</b> · {e["what"]}</p>{h}<p class="exn">{e["how"]}</p></div>'
-        WAYSBOX = ('<div class="sp"></div><div class="say"><div class="ah">Same tune, another left hand</div><div class="exg">' + ''.join(EX(e) for e in G['ways_ex']) + '</div></div>') if G.get('ways_ex') else '<div class="sp"></div><div class="say"><div class="ah">When you can play it, try it another way</div><ol class="stp alt">' + ''.join(f'<li>{x}</li>' for x in G.get('ways_txt', [])) + '</ol></div>'
         steps = G.get('steps') or ['Point at each note of line 1 and <b>say its letter</b> in time.', '<b>Left hand alone</b>, counting out loud.', '<b>Right hand alone</b>, with the finger numbers.', '<b>Hands together</b>, one line at a time, so slowly that you never have to stop.', 'All the way through. A wrong note is fine. Stopping is not.']
-        P1 = page(f"""<div class="kick">{SONG['label']}</div><h1>{SONG['title']}</h1><p class="byl">{SONG['composer']['name']}{(' <span class="pat">Left-hand pattern: <b>' + G['today'] + '</b></span>') if G.get('today') else ''}</p>
+        P1 = page(f"""<div class="kick">{SONG['label']}</div><h1>{SONG['title']}</h1><p class="byl">{SONG['composer']['name']}</p>
 <div class="mb-intro"><p>{G['job']}</p></div>
 {'' if G.get('nokb') else f'<div class="mb-hands"><div><div class="ah">Left hand</div>{kb2(*G["lkb"])}<p class="cap2">{G["tool_cap"]}</p></div><div><div class="ah">Right hand</div>{kb2(*G["rkb"])}<p class="cap2">{G["r_cap"]}</p></div></div>'}
-{('<p class="cw">' + G['cword'] + '</p>') if G.get('cword') else ''}
 <div class="sp"></div><div class="say"><div class="ah">How to read it</div><p>{G['song_how']}</p></div>{('<div class="sp"></div><div class="say"><div class="ah">' + G['extra'][0] + '</div>' + G['extra'][1] + '</div>') if G.get('extra') else ''}
 <div class="sp"></div><div class="say"><div class="ah">Practise in this order</div><ol class="stp">{''.join(f'<li>{x}</li>' for x in steps)}</ol></div>
-{WAYSBOX}""", LESSON)
+<div class="sp"></div><div class="say"><div class="ah">When you can play it, try it another way</div><ol class="stp alt">{''.join(f'<li>{x}</li>' for x in G['ways_txt'])}</ol></div>""", LESSON)
         sg = G['song_grid']; k = G.get('split', 99); chunks = [sg[i:i + k] for i in range(0, len(sg), k)]
         for ci, ch in enumerate(chunks):   # a long song runs on to a second song page
             inner = f'<div class="kick kb">{SONG["label"]} · {SONG["title"]}{", page " + str(ci + 1) if ci else ""}</div>' + (f'<p class="how" style="margin:0 0 8px">{G["song_note"]}</p>' if G.get('song_note') and not ci else '') + f'<div class="mb-song">{GRID(ch, SONG["beats"], cls="big")}</div>'
             if ci == len(chunks) - 1: inner += f'<div class="sp"></div><div class="end"><p class="rdy"><b>{G.get("ready_label", "Ready for the next song when")}</b> {G["ready"]}</p>{ticks(G["ticks"], True)}</div>'
             P1 += page(inner, LESSON)
     elif G.get('simple'):   # her 10 Nov 22:29: the Music Box opens here -- no numbers, no extra songs, the whole song big: 'oh, I can do this'
-        _k = G.get('split', 99); SG1 = G['song_grid'][:_k]; MORE = [G['song_grid'][i:i + 6] for i in range(_k, len(G['song_grid']), 6)]
-        P1 = page(f"""<div class="kick">{SONG['label']}{(' <span class="pat">Left-hand pattern: <b>' + G['today'] + '</b></span>') if G.get('today') else ''}</div><h1>{SONG['title']}</h1>
+        P1 = page(f"""<div class="kick">{SONG['label']}</div><h1>{SONG['title']}</h1>
 <div class="mb-intro"><p>{G['job']}</p><div class="jobq">{qr(URL, 48)}<span>Hear it first</span></div></div>
-<div class="mb-hands"><div><div class="ah">Left hand</div>{kb2(*G['lkb']) if (G.get('mb2') or G.get('lkb')) else kbL(G['fmap'])}<p class="cap2">{G['tool_cap']}</p></div><div><div class="ah">Right hand</div>{kb2(*G['rkb']) if (G.get('mb2') or G.get('rkb')) else kbR(G['rmap'])}<p class="cap2">{G['r_cap']}</p></div></div>
-<div class="sp"></div><div class="mb-song"><div class="ah">The song</div><p class="how">{G['song_how']}</p>{GRID(SG1, SONG['beats'], cls='big' + (' mid' if len(SG1) > 3 else ' tri' if len(SG1) == 3 else ''))}</div>
-{'' if MORE else '<div class="sp"></div><div class="end">' + (f'<p class="rdy"><b>Ready for the next song when</b> {G["ready"]}</p>' if G.get('ready') else '') + ticks(G['ticks'], True) + '</div>'}""", LESSON)
-        for ci, ch in enumerate(MORE):   # her 28 Nov: a long song (Morning) runs on to the next page, the same size boxes
-            P1 += page(f'<div class="kick kb">{SONG["label"]} · {SONG["title"]}, page {ci + 2}</div><div class="mb-song">{GRID(ch, SONG["beats"], cls="big mid")}</div>' + ('<div class="sp"></div><div class="end">' + ticks(G['ticks'], True) + '</div>' if ci == len(MORE) - 1 else ''), LESSON)
+<div class="mb-hands"><div><div class="ah">Left hand</div>{kb2(*G['lkb']) if G.get('mb2') else kbL(G['fmap'])}<p class="cap2">{G['tool_cap']}</p></div><div><div class="ah">Right hand</div>{kb2(*G['rkb']) if G.get('mb2') else kbR(G['rmap'])}<p class="cap2">{G['r_cap']}</p></div></div>
+<div class="sp"></div><div class="mb-song"><div class="ah">The song</div><p class="how">{G['song_how']}</p>{GRID(G['song_grid'], SONG['beats'], cls='big' + (' mid' if len(G['song_grid']) > 3 else ' tri' if len(G['song_grid']) == 3 else ''))}</div>
+<div class="sp"></div><div class="end">{f'<p class="rdy"><b>Ready for the next song when</b> {G["ready"]}</p>' if G.get('ready') else ''}{ticks(G['ticks'], True)}</div>""", LESSON)
         if G.get('ways2'):
             P1 += page(f"""<div class="kick">{SONG['label']} · The left hand, again</div><h1>{G['ways2']['title']}</h1>
 <div class="mb-intro"><p>{G['ways2']['job']}</p></div>
@@ -912,7 +781,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
 .bgt.g2 .stf{background-image:linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b);background-repeat:no-repeat;background-size:100% 1.2px;background-position:0 30px,0 44px,0 58px,0 72px,0 86px}
 .bgt.g2 .rl{border-top:1px solid rgba(38,41,107,.14)} .bgt.g2 .ll{height:50px!important} .bgt.g2 .ch2.three{font-size:12.5px!important;line-height:.95!important;padding:2px 6px!important} .bgt.g2 .hk2{font-size:19px!important} .bgt.g2 .mbfn{height:16px!important} .bgt.g2 .w{height:16px!important}
 .bgt.g2+.bgt.g2{margin-top:12px!important} .bgt.g2.wy2 .mbfr{display:none} .bgt.g2.wy2 tr.rh{display:none} .bgt.g2.wy2 th{display:none}
- .lt{display:grid;grid-template-columns:164px 1fr;gap:22px;align-items:center} .lt svg{width:164px;height:auto;display:block} .lt p{font-size:17px;line-height:1.5;margin:0} .pg:has(.lt) .ftb{margin-top:10px} .cw{font-size:14.5px;margin:8px 0 0} .ab{font-size:17px;line-height:1.5;margin:0 0 12px;max-width:62ch} .pg:has(.cw) .sp{min-height:20px} .pct{width:100%;border-collapse:collapse} .pct td{padding:13px 8px;border-top:1px solid rgba(38,41,107,.22);vertical-align:middle;font-size:14.5px;line-height:1.4} .pct tr:last-child td{border-bottom:1px solid rgba(38,41,107,.22)} .pct .rt{font:italic 400 19px 'PF',Georgia,serif;white-space:nowrap} .pct .rt b{font-style:normal;font-weight:700} .pct .wh{color:#26296b;opacity:.75;font-size:13px} .pcb{display:inline-grid;grid-auto-flow:column;grid-auto-columns:40px;height:52px} .pcb span{display:grid;place-items:center;font:800 14px/1 'AH',Arial;border:1.5px solid #26296b;border-left-width:0} .pcb span:first-child{border-left-width:1.5px;border-radius:5px 0 0 5px} .pcb span:last-child{border-radius:0 5px 5px 0} .pcb i{display:block;width:22px;height:2px;background:#26296b;opacity:.45} .pct .bx{display:inline-block;width:20px;height:20px;border:1.5px solid #26296b;border-radius:4px} .bgt.big.tri .ll .ch2.two{font-size:12.5px!important;line-height:.9!important;padding:0 4px!important} .bgt.g2 svg.clef{overflow:visible} .bgt small.shp{font-size:.58em;position:relative;top:-.25em;margin-left:0;font-weight:800;line-height:0} .hbx>span{min-width:0;flex-basis:0!important} .g2.ex .ll{height:44px!important} .pg:has(.exg) .mb-hands svg{max-height:84px!important} .pg:has(.exg):has(.cw) .sp{min-height:0;height:4px!important} .pg:has(.exg) .cw{margin-top:4px;font-size:13.5px} .bgt .cnm{font:700 12.5px 'AH';color:#e4572e;height:17px;text-align:left;padding-left:5px;vertical-align:bottom;border:0!important} .bgt.g2 .ll{height:56px!important} .bgt.g2.slim .ll{height:36px!important} .bgt.g2 .ch2.three{font-size:11.5px!important;line-height:.95!important;padding:1px 3px!important;letter-spacing:0!important} .bgt.g2+.bgt.g2{margin-top:9px!important} .bgt.g2 .ch2.two{font-size:14px!important;line-height:1!important;padding:2px 5px!important} .bgt.g2 .ll .hbx .hk2{font-size:15px!important} .kick.kb{margin-bottom:10px} .pg .mb-song:has(.bgt.g2 ~ .bgt.g2 ~ .bgt.g2 ~ .bgt.g2) .bgt.g2 ~ .bgt.g2{margin-top:8px!important} .bgt.g2.nobox td:not(.b0){border-left-color:transparent} .nobox td.rl:not(.b0){border-left-width:0} .bgt.g2 td.stf:not(.b0){border-left-width:0;background-image:linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(#26296b,#26296b),linear-gradient(rgba(38,41,107,.14),rgba(38,41,107,.14));background-size:100% 1.2px,100% 1.2px,100% 1.2px,100% 1.2px,100% 1.2px,1px 100%} .bgt.g2.nobox td.stf:not(.b0){background-size:100% 1.2px,100% 1.2px,100% 1.2px,100% 1.2px,100% 1.2px,0 0} .bgt.g2.nobox .rl{border-top-color:transparent} .bgt.g2.nobox .ll{border-top:0;border-bottom:0} .bgt.g2 .hk2 small{font-size:.58em;vertical-align:.25em;letter-spacing:-.1em} .bgt.fin tr.rh td:last-child,.bgt.fin tr.lh td:last-child{position:relative;border-right:4.5px solid #26296b} .bgt.fin tr.rh td:last-child::after,.bgt.fin tr.lh td:last-child::after{content:'';position:absolute;right:3.5px;top:0;bottom:0;width:1.6px;background:#26296b} .bgt.g2.grand tr:not(.mbfr) th{border-left:2px solid #26296b} .pg:has(.exg) .mb-hands svg{max-height:96px;width:auto!important} .pg:has(.exg) .mb-intro p{font-size:15.5px;line-height:1.45} .pg:has(.exg) .say>p{font-size:14.5px;line-height:1.42} .pg:has(.exg) ol.stp{font-size:14px;gap:2px} .pg:has(.exg) .sp{height:7px!important} .pg:has(.exg) .cap2{font-size:12.5px;line-height:1.38} .pg:has(.exg) h1{font-size:34px;margin-bottom:6px} .kick .pat{float:right;color:#e4572e;font:700 11px 'AH';letter-spacing:.1em;text-transform:uppercase} .kick .pat b{color:#26296b} .byl .pat{float:right;color:#e4572e;font:700 11px 'AH';letter-spacing:.1em;text-transform:uppercase} .byl .pat b{color:#26296b} .bgt small.lo{font-size:.5em;vertical-align:.1em;color:#e4572e;margin-left:1px} .pg:has(.bgt:not(.g2) .ch2.two) .mb-hands svg{max-height:70px;width:auto!important} .pg:not(:has(.exg)) .mb-hands svg[viewBox^="-2 -2"]{width:auto!important;height:86px!important;max-height:none!important} .pg:not(:has(.exg)):has(.bgt.mid .ch2.two) .mb-hands svg[viewBox^="-2 -2"]{height:70px!important} .exg{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start} .exb{min-width:0} .ext{margin:2px 0 4px;font-size:13.5px;line-height:1.3} .exn{margin:5px 0 0;font-size:12.5px;line-height:1.35;color:#4b4e85} .bgt.g2.ex{width:306px!important} .bgt.g2.ex .mbfr{display:none} .bgt.g2 tr.lhs .rl{border-top:0} .bgt.g2 .rl.n2 svg{overflow:visible} .bgt.g2.lead .cnm{font-size:17px;height:24px} table.ftb{width:100%;border-collapse:collapse;font-size:13px;line-height:1.3} table.ftb th{font:700 10.5px 'AH';letter-spacing:.12em;text-transform:uppercase;color:#e4572e;text-align:left;padding:5px 8px 5px 0;border-bottom:1.5px solid #26296b} table.ftb td{padding:5px 8px 5px 0;border-bottom:1px solid rgba(38,41,107,.14);vertical-align:top} table.ftb td.n{font-weight:700;width:22px} table.ftb tr.u td{font:700 11px 'AH';letter-spacing:.12em;text-transform:uppercase;padding-top:11px;border-bottom:1px solid rgba(38,41,107,.4)} table.ftb.sm{font-size:11.5px;line-height:1.3} table.ftb.sm td{padding:3.5px 8px 3.5px 0} .ftb.sm tr.u td{padding-top:7px} .pg:has(.fl) .say p{font-size:15px} .pg:has(.fl) ol.stp{font-size:14.5px;gap:3px} .pg:has(.fl) .fl{font-size:13.5px;gap:4px 28px} .fl{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;font-size:14.5px;line-height:1.4;margin:0;padding:0;list-style:none} .fl b{color:#26296b} .fp{font-size:15.5px;line-height:1.5;margin:0 0 8px} .byl{margin:-6px 0 8px;font-size:13.5px;color:#6d6f9c} .h1b{font-size:30px!important;margin-bottom:10px!important} ol.stp{margin:4px 0 0;padding-left:22px;display:grid;gap:5px;font-size:15.5px;line-height:1.4} ol.stp li::marker{color:#e4572e;font-weight:700} ol.stp.alt{list-style:lower-alpha} .rdy{font-size:14.5px;margin:0 0 8px} .pg:has(.g2:not(.ex)) .mb-hands svg{max-height:104px;width:auto!important} .pg:has(.g2:not(.ex)) .mb-hands>div{gap:5px} .pg:has(.g2:not(.ex)) .mb-hands .cap2{font-size:13.5px} .pg:has(.g2:not(.ex)) .mb-intro p{font-size:16.5px} .pg:has(.g2:not(.ex)) .mb-intro{padding:5px 0!important} .pg:has(.g2:not(.ex)) .sp{min-height:4px!important} .pg:has(.g2:not(.ex)) .mb-song{gap:5px}
+.bgt .cnm{font:700 12.5px 'AH';color:#e4572e;height:17px;text-align:left;padding-left:5px;vertical-align:bottom;border:0!important} .bgt.g2 .ll{height:56px!important} .bgt.g2.slim .ll{height:36px!important} .bgt.g2 .ch2.three{font-size:11.5px!important;line-height:.95!important;padding:1px 3px!important;letter-spacing:0!important} .bgt.g2+.bgt.g2{margin-top:9px!important} .bgt.g2 .ch2.two{font-size:14px!important;line-height:1!important;padding:2px 5px!important} .bgt.g2 .ll .hbx .hk2{font-size:15px!important} .kick.kb{margin-bottom:10px} .bgt.g2.nobox td:not(.b0){border-left-color:transparent} .bgt.g2.nobox .rl{border-top-color:transparent} .bgt.g2.nobox .ll{border-top:0;border-bottom:0} .bgt.g2 .hk2 small{font-size:.58em;vertical-align:.25em;letter-spacing:-.1em} .bgt.g2 tr.lhs .rl{border-top:0} .bgt.g2 .rl.n2 svg{overflow:visible} .bgt.g2.lead .cnm{font-size:17px;height:24px} table.ftb{width:100%;border-collapse:collapse;font-size:13px;line-height:1.3} table.ftb th{font:700 10.5px 'AH';letter-spacing:.12em;text-transform:uppercase;color:#e4572e;text-align:left;padding:5px 8px 5px 0;border-bottom:1.5px solid #26296b} table.ftb td{padding:5px 8px 5px 0;border-bottom:1px solid rgba(38,41,107,.14);vertical-align:top} table.ftb td.n{font-weight:700;width:22px} table.ftb tr.u td{font:700 11px 'AH';letter-spacing:.12em;text-transform:uppercase;padding-top:11px;border-bottom:1px solid rgba(38,41,107,.4)} table.ftb.sm{font-size:11.5px;line-height:1.3} table.ftb.sm td{padding:3.5px 8px 3.5px 0} .pg:has(.fl) .say p{font-size:15px} .pg:has(.fl) ol.stp{font-size:14.5px;gap:3px} .pg:has(.fl) .fl{font-size:13.5px;gap:4px 28px} .fl{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;font-size:14.5px;line-height:1.4;margin:0;padding:0;list-style:none} .fl b{color:#26296b} .fp{font-size:15.5px;line-height:1.5;margin:0 0 8px} .byl{margin:-6px 0 8px;font-size:13.5px;color:#6d6f9c} .h1b{font-size:30px!important;margin-bottom:10px!important} ol.stp{margin:4px 0 0;padding-left:22px;display:grid;gap:5px;font-size:15.5px;line-height:1.4} ol.stp li::marker{color:#e4572e;font-weight:700} ol.stp.alt{list-style:lower-alpha} .rdy{font-size:14.5px;margin:0 0 8px} .pg:has(.g2) .mb-hands svg{max-height:104px;width:auto!important} .pg:has(.g2) .mb-hands>div{gap:5px} .pg:has(.g2) .mb-hands .cap2{font-size:13.5px} .pg:has(.g2) .mb-intro p{font-size:16.5px} .pg:has(.g2) .mb-intro{padding:5px 0!important} .pg:has(.g2) .sp{min-height:4px!important} .pg:has(.g2) .mb-song{gap:5px}
 """
     css += f""".job{{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;border:1.5px solid {C};border-radius:12px;padding:10px 16px}} .jobt{{font-size:17px;margin:4px 0 0}} .jobq{{display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;font-size:11.5px;color:{MUTE}}}
 .ah{{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:{C}}}
@@ -920,7 +789,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
 .tool{{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:4px}} .toolm .mus{{margin-left:0!important}}
 .lsheet{{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px 24px;margin:2px 0 0 42px}} .lsheet>div{{display:grid;gap:2px}} .lsl{{display:flex;flex-wrap:wrap;align-items:flex-end;font-size:17.5px;line-height:1.12}} .cw{{position:relative;padding-top:21px;white-space:pre}} .ch{{position:absolute;left:0;top:0;text-transform:none;letter-spacing:0;font:700 14px 'AH';color:{N};border:1.5px solid {N};border-radius:4px;padding:0 6px;line-height:1.3}} .ch.e{{visibility:hidden}}
 .nxt{{margin-left:42px;color:{MUTE}}} .lmore{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-left:42px}} .lm{{border:1px solid rgba(38,41,107,.2);border-radius:8px;padding:8px 10px}} .lm .lsl{{font-size:14.5px;row-gap:2px}} .lm .cw{{padding-top:20px}} .lm .cw{{white-space:normal}} .toolm .cap2{{margin-top:6px}} .lm .ch{{font-size:13px}} .lmt{{font-family:'PF',serif;font-weight:700;font-size:16px;margin-bottom:2px}}
-.bgt{{border-collapse:collapse;table-layout:fixed;width:100%}} .bgt tr.ped td{{border:0!important;padding:0;height:24px;vertical-align:top}} .bgt tr.ped th{{font:italic 600 13px/1 'Playfair Display',Georgia,serif;color:#26296b;text-align:right;padding:0 8px 0 0;border:0!important}} .bgt.g2 td svg{{overflow:visible}} .bgt.grand{{margin-left:16px!important;width:calc(100% - 16px)!important}} .bgt th{{width:40px;font:700 11px 'AH';letter-spacing:.08em;color:{MUTE};text-align:left;padding:0}} .bgt td{{text-align:center;padding:0;border-left:1px solid rgba(38,41,107,.14)}} .bgt td.b0{{border-left:2px solid {N}}} .bgt tr td:last-child{{border-right:2px solid {N}}}
+.bgt{{border-collapse:collapse;table-layout:fixed;width:100%}} .bgt th{{width:40px;font:700 11px 'AH';letter-spacing:.08em;color:{MUTE};text-align:left;padding:0}} .bgt td{{text-align:center;padding:0;border-left:1px solid rgba(38,41,107,.14)}} .bgt td.b0{{border-left:2px solid {N}}} .bgt tr td:last-child{{border-right:2px solid {N}}}
 .bgt .cn{{font-size:11px;color:{MUTE};height:16px;vertical-align:bottom}} .bgt .rl{{font:700 21px 'AH';height:31px;border-top:1px solid rgba(38,41,107,.14)}} .bgt .w{{font-size:11.5px;letter-spacing:-.01em;color:{MUTE};height:17px;vertical-align:top}} .bgt .ll{{height:36px;border-top:1px solid rgba(38,41,107,.14);border-bottom:1px solid rgba(38,41,107,.14)}}
 .ch2.three{{font-size:13.5px!important;line-height:.95!important;padding:2px 6px!important}} .bgt .sh{{height:26px;vertical-align:top;padding:0}} .bgt.big:not(.mid):not(.tri):has(.shp) .rl{{height:46px;vertical-align:bottom;padding-bottom:4px}} .bgt.big:not(.mid):not(.tri):has(.shp)+.bgt.big{{margin-top:20px}} .bgt.big:not(.mid):not(.tri):has(.shp) .rl:has(.hold){{vertical-align:middle;padding-bottom:0}} .bgt.big:not(.mid):not(.tri):has(.shp) .ll{{height:62px}} .rl.shc,.shw{{position:relative;z-index:0}} .shw{{display:inline-block}} .shd{{z-index:-1;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}} .shd svg{{position:absolute;left:-20px;top:-34px;opacity:.14;display:block}} .bgt.big:not(.mid):not(.tri) .shd svg{{width:52px;height:auto;left:-21.7px;top:-36.8px}} .bgt .rl.nhc{{padding:6px 0;line-height:0;vertical-align:middle}} .bgt .nh{{display:block;margin:0 auto}} .bgt.big:has(.nhc) .rl{{height:58px}} .shi{{display:inline-block;margin-left:1px;vertical-align:-2px;line-height:0}} .shi svg{{height:15px;width:auto;display:block}} .bgt.tri .shi svg{{height:15px}} .bgt.big.tri:has(.shi) .rl{{font-size:22px}} .bgt .sh svg{{display:block;margin:0 auto}} .ch2{{display:inline-block;font:700 17px 'AH';border:1.5px solid {N};border-radius:4px;padding:0 5px;line-height:1.35}} .hold{{display:block;margin:0 auto;width:60%;border-top:2px solid rgba(38,41,107,.3)}}
 .gsong{{display:grid;gap:8px;margin-left:42px}} .tg{{width:auto}} .tg td{{width:44px}} .gmore{{display:grid;gap:8px;margin-left:42px}} .gm{{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px}} .gm .lmt{{font-size:15px;margin:0}} .bgt.sm .rl{{font-size:17px;height:28px}} .bgt.sm .ll{{height:32px}} .bgt.sm .ch2{{font-size:14px;padding:0 6px}} .gmore{{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}} .gm{{display:block!important;border:1px solid rgba(38,41,107,.2);border-radius:8px;padding:6px 10px 8px}} .gm .lmt{{margin-bottom:2px!important}} .bgt.sm th{{display:none}} .bgt.sm .hold{{width:45%}} .bgt.sm .ch2{{font-size:14px!important;padding:0 5px!important}} .bgt .span{{text-align:left;padding-left:6px;white-space:nowrap}} .bgt .span .hold{{display:inline-block;vertical-align:middle;width:calc(100% - 34px);margin-left:5px}} .gm{{padding:6px 5px 8px!important}} .gmore{{gap:7px!important}} .pg:has(.gsong) .sp{{min-height:6px!important}} .bgt.sm+.bgt.sm{{margin-top:6px}}
@@ -930,20 +799,7 @@ PAGINATE = r"""<script>
 // Pages grow, the music never shrinks (her 7 Nov 14:11). Each part starts on its own page (14:34: '3번이 페이지 중간에 오지 않게').
 // Inside a part, the blocks go in groups: a heading or a tune's name with its words and its lines. A group that does not fit
 // goes to the next page whole; a tune too tall for any page is cut between its lines, about half and half.
-function fitcells(){   // her 27 Nov 17:33: nothing may run out of its box. When a cell's text is wider than the cell, everything in that cell is set smaller by the same amount (never below 70%).
-  const spills = (td, q) => { for (const t of [td, ...td.querySelectorAll('*')]) { if (t.closest('svg')) continue; const h = t.closest('.hbx>span'), hq = h ? h.getBoundingClientRect() : q; for (const n of t.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.left < Math.max(q.left, hq.left) - 0.5 || r.right > Math.min(q.right, hq.right) + 0.5) return true; } } return false; };
-  for (const td of document.querySelectorAll('.bgt td')) { if (!td.textContent.trim() || td.matches('.cnm')) continue; const q = td.getBoundingClientRect(); if (!spills(td, q)) continue;
-    const els = [td, ...td.querySelectorAll('*')].filter(t => !t.closest('svg') && [...t.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())), fs0 = els.map(t => parseFloat(getComputedStyle(t).fontSize));
-    for (let f = 0.96; f >= 0.7; f -= 0.04) { els.forEach((t, k) => t.style.setProperty('font-size', (fs0[k] * f).toFixed(2) + 'px', 'important')); if (!spills(td, q)) break; } } }
-function brace(){   // 4 Dec: a brace joins the two staves of a grand staff, from the top line of the right hand to the bottom line of the left
-  for (const t of document.querySelectorAll('.bgt.grand')) {
-    const a = t.querySelector('tr.rh:not(.lhs) th.stf'), b = t.querySelector('tr.lhs th.stf'); if (!a || !b || a.querySelector('svg.brace')) continue;
-    const y = el => parseFloat((el.getAttribute('style').match(/background-position:0 ([\d.]+)px/) || [0, 0])[1]);
-    const top = y(a), h = b.getBoundingClientRect().top + y(b) + 56 - a.getBoundingClientRect().top - top;
-    a.style.position = 'relative';
-    a.insertAdjacentHTML('beforeend', `<svg class="brace" viewBox="0 0 13 100" preserveAspectRatio="none" style="position:absolute;left:-15px;top:${top}px;width:13px;height:${h}px;overflow:visible"><path d="M12 0C3 7 9 30 6.5 43C5.6 47.5 3.5 49.4 1 50C3.5 50.6 5.6 52.5 6.5 57C9 70 3 93 12 100" fill="none" stroke="#26296b" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`); } }
 function paginate(){
-  fitcells(); brace();
   const fits = b => b.scrollHeight <= b.clientHeight + 0.5;
   const starts = k => k.matches('.ph, .sub, .kick');
   // a tune a little too tall for a page alone: its lines a little smaller (never below 85%) rather than cut
