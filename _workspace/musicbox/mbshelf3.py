@@ -13,7 +13,8 @@ def short(t, n=150):
     return out
 BOOKS = [(1, 'me', 17, 'Roots · Block chord', 'Fifteen songs in letters and beat boxes. Left hand: one key, then two keys together.'),
          (2, 'mf', 15, 'Waltz style · Broken chord', 'Every song on five lines, the letters still inside the notes at first. Left hand: the waltz and the broken chord.'),
-         (3, 'mg', 12, 'Zigzag · Alberti bass', 'Plain notes, the bass staff, then a lead sheet. Left hand: Zigzag, Alberti bass, and your own choice.')]
+         (3, 'mg', 12, 'Zigzag · Alberti bass', 'Plain notes, the bass staff, then a lead sheet. Left hand: Zigzag, Alberti bass, and your own choice.'),
+         (4, 'mh', 4, 'Seventh chords', 'A first draft, Unit 1 of three: normal notation in both hands, and chords with a fourth note.')]
 btn = ''; panels = ''; cards1 = []
 for n, p, cnt, pats, about in BOOKS:
     cards = ''; songs = 0
@@ -54,7 +55,7 @@ panels += ('<section class="panel" id="p-mbr" hidden><div class="ph"><h2>Music B
            '<a href="Whole books (later)/music-box-2-old-order-draft.pdf" target="_blank">Music Box 2 · the first order (whole draft)</a>'
            '<a href="Whole books (later)/music-box-3-old-plan-draft.pdf" target="_blank">Music Box 3 · the first plan, folk songs (whole draft)</a></div>'
            f'\n<div class="grid">{cards}</div></section>')
-frag = ('<section class="series" id="s-mb" hidden><div class="ph"><h2>The Music Box</h2><span class="whole">3 books so far, of 6 · tap one to see its songs</span></div>'
+frag = ('<section class="series" id="s-mb" hidden><div class="ph"><h2>The Music Box</h2><span class="whole">3 books and the start of the fourth, of 6 · tap one to see its songs</span></div>'
         '<p class="lead" style="margin:10px 0 0">Famous tunes with a left hand that grows: from one key a bar to choosing your own accompaniment. Drafts; Books 4 to 6 come next.</p>'
         f'<div class="shelf">{btn}</div>{panels}</section>')
 open(O + 'mb-fragment.html', 'w').write(frag)
