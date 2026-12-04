@@ -126,6 +126,45 @@ morning = new('mb11.json', 'Morning', 'Edvard Grieg, 1875',
 morning['gig']['shapes'] = 0   # the faint note shapes count a box as a crotchet; in 6/8 a box is a quaver, so they would mislead
 morning['gig']['split'] = 4   # lines 1-4 (low, high) on the first page, the rest on the next
 ORDER = [old(1), old(2), old(3), old(4), old(5), old(6), old(7), old(8), old(9), old(10), old(12), canon, hbsong(False), ducks, old(11), rhody, susanna, longago, morning, ode, old(14), old(15), hbsong(True)]
+# ---- 4 Dec: fixes from the independent review of this book (texts that contradicted the page; one clash)
+def fix(title, **kw):
+    d = next(x for x in ORDER if x['title'] == title); g = d['gig']
+    for k, (old_, new_) in kw.items():
+        if old_ is not None: assert g[k] == old_, (title, k, g[k])
+        g[k] = new_
+    return g
+fix('When the Saints Go Marching In', song_how=('New: an empty box with a dot is a rest. Count it, but stay quiet.', 'A small circle in a box is a rest, as in Hot Cross Buns. Count it, but stay quiet.'))
+fix('Twinkle, Twinkle, Little Star', r_cap=('4 on G, 5 on A. Later the thumb slides up to D, then back to C.', 'Start with the thumb on C and 4 on G, so that 5 can reach A. From bar 3 the hand is in its usual place: one finger for each key, C to G.'),
+    rmap=(None, {'c': 1, 'g': 4, 'a': 5}))
+fix('Are You Sleeping?', song_how=(None, 'A tune note for the left hand again, as in Au Clair de la Lune: where the right hand says L.H., your left thumb plays G. <b>Look:</b> behind each letter is a faint note. Its shape shows how long the note is.'))
+fix('Old MacDonald Had a Farm', song_how=('When the left hand has the tune (L.H.), it plays no chord in that bar: one job at a time.', 'Where the right hand says L.H., the left hand plays that tune note. Two quick Gs in one box: “with a”, “and a”.'))
+g = fix('Camptown Races', job=('A racing song: fast, bright and full of "doo-dah". Now every chord gets two keys.', 'A racing song: fast, bright and full of “doo-dah”. Two keys in every chord, as in the Ducklings.'),
+        song_how=('The L.H. boxes now hold two keys: play the bottom and top together, once a bar.', 'Two keys in every left-hand box: play the bottom and top together, once a bar.'),
+        tool_cap=('C chord: C and G (5, 1). G chord: D and G (4, 1).', 'C chord: C and G (5, 1). G chord: D and G (4, 1). F chord: C and F (5, 2).'))
+g['fmap'] = {'c': 5, 'd': 4, 'f': 2, 'g': 1}
+g = fix('Au Clair de la Lune')
+assert [b['r'] for b in g['song_grid'][2]] == ['D D D D', '<A - <A -', 'D C <B <A', '<G - - -']
+for b, lf in zip(g['song_grid'][2][1:], ('2 - 2 -', '- - 1 2', '3 - - -')): b['lf'] = lf   # the left hand moves up for these five notes: B 1, A 2, G 3
+g['song_how'] = g['song_how'] + ' In line 3 the tune dips below middle C: where the right hand says L.H., the left hand plays the note, with the small numbers under it.'
+g = fix('Ode to Joy, Again', song_how=(None, '<b>Then</b> (Song 5): one key a bar. <b>Now</b>: two keys together on beat 1, held. In line 1 bar 4 the chord changes on beat 3.'))
+b = g['song_grid'][0][3]; assert b['r'] == 'E -.D D -' and b['l'] == 'D+G'; b['l'] = 'C+G'   # E over D+G clashed: C+G under E, then D+G under D
+for bb in g['song_grid'][0]: bb['lp'] = bb['l'] + ' - - -'   # only this line: a line with lp does not show left-hand tune notes, and line 3 has one
+b['lp'] = 'C+G - D+G -'
+# 4 Dec (second pass): lines 2 and 4 end D, C: D+G under D, then C+G under C (C+G under D clashed on beat 1)
+for li in (1, 3):
+    ln = g['song_grid'][li]; assert ln[3]['r'] == 'D -.C C -' and not any('<' in bb['r'] for bb in ln)
+    for bb in ln: bb['lp'] = bb['l'] + ' - - -'
+    ln[3]['lp'] = 'D+G - C+G -'; ln[3]['l'] = 'D+G'
+g['song_how'] = g['song_how'].replace('In line 1 bar 4 the chord changes on beat 3.', 'In the last bar of lines 1, 2 and 4 the chord changes on beat 3.')
+assert 'lines 1, 2 and 4' in g['song_how']
+g = fix('Long, Long Ago'); ln = g['song_grid'][0]; assert ln[3]['r'] == 'F E.D C -' and ln[3]['l'] == 'D+G' and not any('<' in bb['r'] for bb in ln)
+for bb in ln: bb['lp'] = bb['l'] + ' - - -'
+ln[3]['lp'] = 'D+G - C+G -'   # the tune comes home to C on beat 3: C+G under it
+g = fix('Camptown Races'); sg = g['song_grid']   # the same bar had numbers in line 2 only; the high C had none
+assert sg[1][2]['f'] == '1 1 3 2' and sg[3][2]['r'] == 'D D E D' and sg[2][0]['r'] == 'C -.C E G'
+sg[3][2]['f'] = '1 1 3 2'; sg[1][3]['f'] = '1'; sg[3][3]['f'] = '1'
+for bb, f in zip(sg[2], ('1 -.1 2 3', '5', '3 -.3 5 3', '2')): bb['f'] = f
+g['r_cap'] = 'Thumb on D. In line 3 the thumb moves to C and finger 5 reaches the high C, marked C↑.'
 UNIT = {1: 'Unit 1 · Roots: one key for every chord', 13: 'The end of Unit 1', 14: 'Unit 2 · Block chord: two keys together', 21: 'Unit 3 · The left hand joins the tune', 23: 'The last song: the same tune, a bigger left hand'}
 P = 1; n = len(ORDER)
 for i, d in enumerate(ORDER, 1):

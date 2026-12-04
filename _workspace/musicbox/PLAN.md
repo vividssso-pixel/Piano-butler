@@ -190,3 +190,53 @@ is in its chord (Minuet excepted: Bach's bass). Two independent reviews of every
 - Daisy Bell: only the chorus is printed. Add the verse (needs a source), or keep the chorus only?
 - Daisy Bell line 4 now A minor where the source has A7 (no new black key). Right?
 - Font: Atkinson Hyperlegible prints zero with a slash (10, 1500s). Keep, or change? (all books, her brand decision)
+
+## 4 Dec: full audit in stages (her 11:35 'check everything in detail, in stages, and report'; 12:08 'keep going, stop asking')
+From now on decisions are made and reported, not asked, except the 'never without her' list in CHECKLIST.md.
+- The re-paced Book 2 (mbook2.py, ids mf*) is now THE Book 2: music-box-2-draft.pdf. The old order is music-box-2-old-order-draft.pdf
+  (mc*.json; superseded; its Song 10 still has one sharp close to a note head, left as it is).
+  music-box-1-repaced-draft.pdf and music-box-2-repaced-draft.pdf are older copies of the current books (not deleted: needs her yes).
+- Stage 1 automatic checks: all 86 page files pass. Stage 2 pixel check (new pixel.js): found pale nicks in every staff line at
+  every beat (beat lines painted over the staff) and sharps under note heads (Greensleeves chorus, We Three Kings): fixed.
+  Stage 3 music check (new content.py): 0 left-hand notes outside their chord in Books 1-3; 35 jumps with no time to move the
+  hand listed in fingering-jumps.txt. Stage 4: independent review of Book 1 (first one): fixes in the history row.
+- Still open from the Book 1 review, to settle while building on: Camptown right-hand fingering (lines 2 and 4 differ; high C has
+  no finger); Morning is a big step for Book 1 (six beats, two black keys, a new chord); several Unit 1 bars where the root on
+  beat 1 does not fit the tune note (a half-bar change would fix them); half-box syllables are very small; Yankee Doodle has no
+  pattern tag; the old grid has no distinct final barline.
+
+## Book 3 rebuilt on the plan (4 Dec, her "move on to the staff and keep developing")
+New generator mbook3.py, ids mg0..mg11, 30 pages, beside the old Book 3 (md*, folk songs on the old plan, kept).
+Unit 1 Zigzag and the bass staff: 1 This Old Man (one letter a bar) · 2 Goin' Home (plain notes) · 3 In the Hall of the Mountain King
+(A minor) · 4 Minuet in G again, left hand on the bass staff.
+Unit 2 Alberti bass: 5 Ode to Joy (one key a beat, left hand in notes) · 6 Twinkle (two keys a beat, quaver boxes) ·
+7 Mozart, Sonata in C K. 545, bars 1-4 exactly as written, both hands in the treble clef.
+Unit 3 Choosing a pattern (lead sheets): 8 Scotland the Brave · 9 Canon · 10 Twinkle, Yours. Then the pattern card.
+Renderer (lesson.py): the left hand on a staff now draws quick pairs, beams, ties and rests like the right hand (rhrow with key='lp');
+'lclef': 'treble' gives the left hand a treble clef; 'time' sets a time signature of its own (4/4 in quaver boxes); examples carry
+their own time and beam. pixel.js: a long beam is no longer taken for a staff line.
+K. 545 checked against two editions (Mutopia K545-1.ly; Humdrum, craigsapp/mozart-piano-sonatas sonata15-1.krn): same notes in both hands.
+Minuet left hand written out from the Mutopia score (Music Box 2's letters do not say which D is meant).
+All 12 files: overflow 0, clashes 0, layout 0, alignment 0, pixel 0; content.py: 0 left-hand notes outside their chord.
+Open for her (her-ear list): Book 3 song list as a whole · This Old Man has one source · Goin' Home is only eight bars ·
+K. 545 is four bars (stop there, or add bars 5-8 later) · Kuhlau Sonatina Op. 20 No. 1 (Mutopia, real Alberti, 8 bars) as a possible extra ·
+Bach's Prelude in C moved to Book 4 (wide broken chord and pedal) · Scotland the Brave's table has Gm, Dm and A.
+Not done yet: a brace joining the two staves, finger numbers for the left hand on the staff, independent page-by-page review of Book 3.
+
+## 4 Dec, afternoon: Book 3 reviewed, Book 1 leftovers settled
+Independent page-by-page review of the rebuilt Book 3 (reviewer had not seen the work). Fixed from it:
+Minuet left hand bars 25-26 were an octave wrong (taken from a trumpet arrangement): now B D' B, C' E' C' as in the piano score ·
+Zigzag is now the bottom and top of the chord as the hand holds it (F: C A, G: B G), so "low, high" is true in every bar and the
+hand stays · Scotland the Brave's last bar had four beats in a three-beat bar · Mountain King: fingers and hand place for lines 3-4,
+the natural sign explained, "from higher up" corrected (the answer is printed an octave below Grieg's) · Song 1 shows one letter a
+bar (new 'show_once') · menu and pattern card agree (Waltz style on both) · Canon text and source note corrected · page 2's promises
+about finger numbers and page counts corrected · two quick notes in one box keep separate ledger lines.
+Reviewer points left as they are, for her: Mountain King is a full page of new things (A minor, signs, a hand jump) · Scotland the Brave
+bar 7 has C over Gm (as in the source) · Canon's last high C is held over G · Minuet lines 5-8 and Songs 8-9 leave fingering to the student.
+New in the renderer: a brace joins the two staves of every grand staff (Book 3 new and old); the last line of every Book 1 song
+ends with a final barline.
+Book 1 leftovers: Camptown fingering (same numbers in lines 2 and 4, the high C has finger 5) · Ode to Joy, Again lines 2 and 4 and
+Long, Long Ago line 1 change chord on beat 3 of their last bar (the tune note clashed) · final barline. Decided to leave: in Unit 1
+(Roots, one key a bar) passing notes over the held key stay, because one key a bar is that unit's whole rule; Yankee Doodle has no
+pattern tag because its left hand is not one of the named patterns. Still open: half-box syllables are small; dotted boxes in Book 1.
+All of Books 1, 2 and 3 (new) rebuilt: every page passes overflow, clash, layout, alignment and pixel checks; page numbers run on.
