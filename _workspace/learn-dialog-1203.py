@@ -8,7 +8,7 @@
 C, B = 'Clara', 'The Butler'
 DIALOG = {
  'P1': [(C, "So I don't have to count all eighty-eight?"),
-        (B, "Not one of them, Miss Clara. **The black keys sit in twos and threes, and the white key just left of every two is C.**"),
+        (B, "Not one of them. **The black keys sit in twos and threes, and the white key just left of every two is C.**"),
         (C, "And after C?"),
         (B, "D, E, F, G, A, B, then C again: **only seven names, like the days of the week.** After G comes A again, as surely as Monday follows Sunday.")],
  'P2': [(C, "Eight Cs! Which one is mine?"),
@@ -38,7 +38,7 @@ DIALOG = {
  'P8': [(C, "What do the little signs in front of the notes do?"),
         (B, "**A sharp means the very next key to the right; a flat, the very next key to the left.** A natural cancels them: back to the plain white key."),
         (C, "So E sharp is really F in disguise?"),
-        (B, "The same key under another name, Miss Clara; a fine disguise. There is no black key right of E, so the very next key is F.")],
+        (B, "The same key under another name; a fine disguise. There is no black key right of E, so the very next key is F.")],
  'P9': [(B, "**An interval is the distance from one note to another.** A riddle first: Monday to Wednesday, how many days?"),
         (C, "Two."),
         (B, "On the calendar, yes; in music **we count both ends**: Monday, Tuesday, Wednesday, three. So C to E is C, D, E, a third, and C to G is a fifth.")],
@@ -55,7 +55,7 @@ DIALOG = {
         (C, "Is there anything shorter?"),
         (B, "A quaver lasts half a beat, so two fit into one beat. **Each note is half as long as the one before it.**")],
  'T2': [(C, "Four beats of nothing. That was the hard part."),
-        (B, "Silence takes practice, Miss Clara. **A rest means silence: you play nothing, but you keep counting.**"),
+        (B, "Silence takes practice. **A rest means silence: you play nothing, but you keep counting.**"),
         (C, "How long do I stay quiet?"),
         (B, "**A rest is its note's silent twin: same name, same length.** A crotchet rest is one silent beat, a minim rest two, a semibreve rest four.")],
  'T3': [(C, "A dot that makes things longer? I want one at the end of playtime."),
