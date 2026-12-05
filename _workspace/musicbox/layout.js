@@ -76,6 +76,7 @@ const { chromium } = require('playwright');
         if (td.matches('.cnm')) { const nb = [td.previousElementSibling, td.nextElementSibling]; if (nb.every(x => !x || !x.textContent.trim())) continue; }   // a chord name may reach into an empty neighbour in its borderless row
         for (const t of [...td.querySelectorAll('*')].concat([td])) { for (const n of t.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue;
           const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); const h = t.closest('.hbx>span'), hq = h ? R(h) : q;   // in a split box, each half's text stays in its half
+          if (t.closest('g.tup')) continue;   // a triplet's 3 is centred over two boxes on purpose
           if (t.closest('g.acc')) { const pv = td.previousElementSibling; if (pv && pv.tagName === 'TD' && !pv.querySelector('ellipse') && r.right <= q.right + 1.5 && r.left >= q.left - 6) continue; }   // 5 Dec: a sign may lean into an empty box before it
           if (r.left < Math.max(q.left, hq.left) - 1.5 || r.right > Math.min(q.right, hq.right) + 1.5) out.push(`${P} spill: '${n.textContent.trim()}' runs out of its box by ${Math.max(q.left - r.left, r.right - q.right).toFixed(1)}px`); } } } });
     return [...new Set(out)];
