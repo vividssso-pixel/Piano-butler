@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Lesson changes · Piano Butler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<!-- The parents' lesson-change page (Sohyun's own studio; Studio F2, 5 Dec 2026). Opened as lesson.html#k=<student link token>.
+     Reads pb_lesson_info and writes pb_lesson_request (migrations/2026-12-04_phaseF_lesson-requests.sql).
+     The page shows the policy and works out "in time" for display; the server decides it again in Australia/Sydney time
+     and its answer is the one shown after sending. No timetable, no slot picking. lesson-preview.html is the sample-data copy. -->
+<style>
+:root{--bg:#fbfaf6;--card:#fff;--ink:#26296b;--soft:#6d6f9c;--line:#e2e1ec;--coral:#e4572e;--good:#2e8a6e;--goodbg:#e8f4ee;--warn:#b8421f;--warnbg:#fdece5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:19px}
+.top span{color:var(--coral)}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.15;margin:16px 0 4px}
+.sub{color:var(--soft);margin:0 0 18px}
+.policy{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:12px 14px;font-size:14.5px;margin-bottom:22px}
+.policy b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin-bottom:4px}
+.policy ul{margin:0;padding-left:18px}.policy li+li{margin-top:3px}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:22px 0 10px}
+.tz{font-size:12.5px;color:var(--soft);margin:-4px 0 10px}
+.lessons{display:grid;gap:10px}
+.les{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
+.les[aria-pressed="true"]{border-color:var(--ink);box-shadow:4px 4px 0 var(--coral)}
+.les .d{flex:none;width:52px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.les .d b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:26px;line-height:1}
+.les .d small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.les .t{flex:1;min-width:0}.les .t b{display:block}.les .t span{font-size:13.5px;color:var(--soft)}
+.tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px}
+.tag.ok{background:var(--goodbg);color:var(--good)}.tag.late{background:var(--warnbg);color:var(--warn)}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.opt b{display:block;font-size:16px}.opt span{font-size:13.5px;color:var(--soft)}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:#f6f6fb}
+.answer{margin-top:16px;border-radius:14px;padding:16px;font-size:15px}
+.answer.ok{background:var(--goodbg);border:1px solid #bfe0cf}.answer.late{background:var(--warnbg);border:1px solid #f4c9b6}
+.answer h3{margin:0 0 6px;font-size:17px}.answer p{margin:0 0 8px}.answer p:last-child{margin:0}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+textarea{width:100%;min-height:70px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+.send{margin-top:14px;width:100%;background:var(--coral);color:#fff;border:0;border-radius:999px;padding:13px;font:800 16px Inter,sans-serif;cursor:pointer}
+.send[disabled]{opacity:.6;cursor:default}
+.err{margin-top:10px;color:var(--warn);font-size:14px;font-weight:600}
+.done,.msg{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:18px;margin-top:18px}
+.done h3,.msg h3{font-family:"Playfair Display",Georgia,serif;font-size:22px;margin:0 0 6px}
+.done .rec{font-size:13.5px;color:var(--soft);margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.again{margin-top:12px;background:none;border:0;color:var(--ink);text-decoration:underline;font:600 14px Inter,sans-serif;cursor:pointer;padding:0}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><div class="wrap">
+
+<div class="top"><svg width="30" height="18" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2.4" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.8" fill="#e4572e"/></svg>Piano <span>Butler</span></div>
+
+<div class="msg" id="msg" hidden></div>
+
+<div id="main" hidden>
+<h1>Lesson changes for <span id="sname"></span></h1>
+<p class="sub">Tell me here instead of by text. The page applies the studio policy straight away, so you know where you stand.</p>
+
+<div class="policy"><b>Studio policy</b><ul>
+  <li>Changes and cancellations need <strong>2 days’ notice (48 hours)</strong>.</li>
+  <li>With 2 days’ notice: we arrange another time or an online lesson.</li>
+  <li>Less than 2 days: the full lesson fee applies and there is no make-up lesson. You can still have the lesson <strong>online at the usual time</strong>.</li>
+</ul></div>
+
+<div id="pickBox">
+<h2>Which lesson?</h2>
+<p class="tz" id="tz" hidden>Times are Sydney time.</p>
+<div class="lessons" id="lessons"></div>
+</div>
+
+<div id="step2" hidden>
+  <h2>What do you need?</h2>
+  <div class="opts">
+    <button type="button" class="opt" id="o-online" aria-pressed="false"><b>Have it online at the usual time</b><span>Same day and time, by video call.</span></button>
+    <button type="button" class="opt" id="o-move" aria-pressed="false"><b>Change the time</b><span>We can’t come at the usual time.</span></button>
+    <button type="button" class="opt" id="o-miss" aria-pressed="false"><b>We will miss this lesson</b><span>Illness, holiday or anything else.</span></button>
+  </div>
+  <div class="answer" id="answer" hidden></div>
+  <div id="form" hidden>
+    <label for="note" id="noteLabel">Anything I should know? (optional)</label>
+    <textarea id="note" maxlength="500"></textarea>
+    <button type="button" class="send" id="send">Send</button>
+    <div class="err" id="err" role="alert" hidden></div>
+  </div>
+</div>
+
+<div class="done" id="done" hidden></div>
+</div>
+
+</div>
+<script>
+(function(){
+  var SB_URL = 'https://icefqxaccclwasnfzgnp.supabase.co';
+  var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljZWZxeGFjY2Nsd2FzbmZ6Z25wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjgzMTgsImV4cCI6MjA5MjY0NDMxOH0.lZ8BO_L8iOtET8RtUuk9trkf9bQbLqR8K6rKEfPtmtQ';
+  var TZ = 'Australia/Sydney';
+  var DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var SHOW = 4;            // upcoming lessons listed
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var token = '', info = null, skew = 0, notice = 48, lessons = [], pick = null, choice = null, sending = false;
+
+  function serverNow(){ return new Date(Date.now() + skew); }
+
+  // Same call as drills' pbRpc: POST /rest/v1/rpc/<fn> with the anon key, 8 s timeout.
+  async function rpc(fn, args){
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e) {} }, 8000);
+    try {
+      var r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST',
+        headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args), signal: ctl ? ctl.signal : undefined });
+      if (!r.ok) return { ok: false, status: r.status };
+      return { ok: true, data: await r.json() };
+    } catch (e) { return { ok: false }; } finally { clearTimeout(tm); }
+  }
+
+  // Sydney wall-clock parts of an instant.
+  var fmtParts = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23', weekday: 'long' });
+  function syd(t){
+    var o = {}; fmtParts.formatToParts(t).forEach(function(p){ o[p.type] = p.value; });
+    return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, wd: DAY_NAMES.indexOf(o.weekday) };
+  }
+  // The instant at which Sydney's clock reads y-mo-d h:mi (handles daylight saving).
+  function sydInstant(y, mo, d, h, mi){
+    var guess = Date.UTC(y, mo - 1, d, h, mi);
+    for (var i = 0; i < 2; i++) {
+      var p = syd(new Date(guess));
+      var diff = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - Date.UTC(y, mo - 1, d, h, mi);
+      guess -= diff;
+    }
+    return new Date(guess);
+  }
+  function nextLessons(from){
+    var out = [], base = syd(from);
+    (info.lessons || []).forEach(function(l){
+      var wd = DAY_NAMES.indexOf(l.day), hm = /^(\d{1,2}):(\d{2})/.exec(l.time || '');
+      if (wd < 0 || !hm) return;
+      for (var k = 0; k < 21; k++) {
+        var cal = new Date(Date.UTC(base.y, base.mo - 1, base.d + k));
+        if (cal.getUTCDay() !== wd) continue;
+        var t = sydInstant(cal.getUTCFullYear(), cal.getUTCMonth() + 1, cal.getUTCDate(), +hm[1], +hm[2]);
+        if (t > from) out.push(t);
+      }
+    });
+    out.sort(function(a, b){ return a - b; });
+    return out.slice(0, SHOW);
+  }
+  function clock(p){ var h = p.h, m = p.mi; return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }
+  function longDate(t){ var p = syd(t); return DAYS[p.wd] + ' ' + p.d + ' ' + MONTHS[p.mo - 1] + ', ' + clock(p); }
+  function hoursLeft(t){ return (t - serverNow()) / 36e5; }
+  function deadline(t){ return new Date(t - notice * 36e5); }
+
+  function showMsg(title, body){
+    $('main').hidden = true; var m = $('msg');
+    m.innerHTML = '<h3>' + esc(title) + '</h3><p>' + body + '</p>'; m.hidden = false;
+  }
+
+  function drawLessons(){
+    var box = $('lessons'); box.innerHTML = '';
+    if (!lessons.length) { box.innerHTML = '<p class="sub">No usual lesson time is set for this link yet. Please message me directly.</p>'; return; }
+    lessons.forEach(function(t, i){
+      var ok = hoursLeft(t) >= notice, p = syd(t);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'les'; b.setAttribute('aria-pressed', String(pick === i));
+      b.innerHTML = '<span class="d"><small>' + DAYS[p.wd] + '</small><b>' + p.d + '</b><small>' + MONTHS[p.mo - 1] + '</small></span>'
+        + '<span class="t"><b>' + clock(p) + ' · ' + esc(info.minutes) + ' min</b><span>' + (ok ? 'Changes possible until ' + longDate(deadline(t)) : 'Less than 2 days away') + '</span></span>'
+        + '<span class="tag ' + (ok ? 'ok' : 'late') + '">' + (ok ? '2 days’ notice' : 'Under 2 days') + '</span>';
+      b.onclick = function(){ pick = i; choice = null; drawLessons(); $('step2').hidden = false; drawChoice(); };
+      box.appendChild(b);
+    });
+  }
+  function drawChoice(){
+    ['online','move','miss'].forEach(function(k){ $('o-' + k).setAttribute('aria-pressed', String(choice === k)); });
+    var a = $('answer'), f = $('form'); $('err').hidden = true;
+    if (pick === null || !choice) { a.hidden = true; f.hidden = true; return; }
+    var t = lessons[pick], ok = hoursLeft(t) >= notice, when = longDate(t), html;
+    if (choice === 'online') {
+      html = '<h3>Online at the usual time</h3><p>Your lesson on ' + when + ' will be online. The video link will be sent before the lesson.</p><p>The lesson fee is the same as usual.</p>';
+      a.className = 'answer ok';
+    } else if (ok) {
+      html = choice === 'move'
+        ? '<h3>That’s in time</h3><p>You are giving 2 days’ notice or more, so we can look for another time this week or next, or have it online.</p><p>Tell me the times that suit you below. I will confirm one.</p>'
+        : '<h3>That’s in time</h3><p>You are giving 2 days’ notice or more. I will offer another time or an online lesson for ' + when + '.</p>';
+      a.className = 'answer ok';
+    } else {
+      html = '<h3>This lesson is less than 2 days away</h3><p>As in the studio policy, the full lesson fee applies and there is no make-up lesson for ' + when + '.</p>'
+        + '<p><strong>The lesson can still go ahead online at the usual time.</strong> Choose “Have it online” above if that works.</p>'
+        + '<p>If you miss it, a Piano Butler home plan for the week will be sent, so practice keeps going.</p>';
+      a.className = 'answer late';
+    }
+    a.innerHTML = html; a.hidden = false; f.hidden = false;
+    var moveOk = choice === 'move' && ok;
+    $('noteLabel').textContent = moveOk ? 'Times that suit you' : 'Anything I should know? (optional)';
+    $('note').placeholder = moveOk ? 'For example: Tuesday after 4, or Wednesday 5 pm.' : 'For example: ' + info.name + ' has a cold.';
+    $('send').textContent = choice === 'online' ? 'Ask for an online lesson' : (ok ? 'Send' : (choice === 'miss' ? 'Tell the teacher we will miss it' : 'Send anyway'));
+  }
+  ['online','move','miss'].forEach(function(k){ $('o-' + k).onclick = function(){ choice = k; drawChoice(); }; });
+
+  var REASONS = {
+    date: 'That lesson has already started or is too far ahead. Please choose another one.',
+    not_a_lesson: 'That is not one of the usual lesson times any more. Please reload the page.',
+    too_many: 'Too many requests were sent today from this link. Please message me directly.',
+    note: 'The note is too long (500 characters at most).',
+    link: 'This link is no longer active. Please ask me for a new one.',
+    kind: 'Something went wrong. Please reload the page.'
+  };
+  $('send').onclick = async function(){
+    if (sending || pick === null || !choice) return;
+    var t = lessons[pick], note = $('note').value.trim();
+    sending = true; $('send').disabled = true; $('err').hidden = true;
+    var r = await rpc('pb_lesson_request', { p_token: token, p_lesson_at: t.toISOString(), p_kind: choice, p_note: note || null });
+    sending = false; $('send').disabled = false;
+    var j = r.ok ? r.data : null;
+    if (!j || !j.ok) {
+      $('err').textContent = j && REASONS[j.reason] ? REASONS[j.reason] : 'It could not be sent. Check the internet connection and try again.';
+      $('err').hidden = false; return;
+    }
+    var ok = !!j.in_time, h = Math.floor(+j.hours_before);
+    var what = choice === 'online' ? 'Online at the usual time' : choice === 'move' ? 'Change the time' : 'Will miss the lesson';
+    var result = choice === 'online' ? 'Online lesson at the usual time. Usual fee.'
+      : ok ? 'In time (2 days’ notice or more). The teacher will offer another time or an online lesson.'
+      : 'Less than 2 days’ notice. Full fee, no make-up. Online at the usual time is still possible. A home plan will be sent.';
+    $('done').innerHTML = '<h3>Sent. Thank you.</h3><p>' + result + '</p>'
+      + '<div class="rec"><b>Your record</b><br>Lesson: ' + longDate(t) + '<br>Request: ' + what + '<br>Sent: ' + longDate(serverNow()) + ' (' + h + ' hours before the lesson)'
+      + (note ? '<br>Note: ' + esc(note) : '') + '<br><small>A screenshot of this is your record.</small></div>'
+      + '<button type="button" class="again" id="again">Another change</button>';
+    $('done').hidden = false; $('step2').hidden = true; $('pickBox').hidden = true;
+    $('again').onclick = function(){ $('done').hidden = true; $('pickBox').hidden = false; $('note').value = ''; pick = null; choice = null; lessons = nextLessons(serverNow()); drawLessons(); };
+    $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  async function start(){
+    var m = /(?:^#|&)k=([A-Za-z0-9_-]{32,})/.exec(location.hash || '');
+    if (!m) { showMsg('This page needs your link', 'Open it from the lesson link I sent you, or from your page in Piano Butler.'); return; }
+    token = m[1];
+    var r = await rpc('pb_lesson_info', { p_token: token });
+    if (!r.ok) { showMsg('The page could not load', 'Check the internet connection and try again. <button type="button" class="again" onclick="location.reload()">Try again</button>'); return; }
+    info = r.data;
+    if (!info || !info.name) { showMsg('This link is not active', 'Please ask me for a new link.'); return; }
+    var st = Date.parse(info.server_time); if (!isNaN(st)) skew = st - Date.now();
+    if (+info.notice_hours > 0) notice = +info.notice_hours;
+    $('sname').textContent = info.name;
+    try { if (Intl.DateTimeFormat().resolvedOptions().timeZone !== TZ) $('tz').hidden = false; } catch (e) {}
+    lessons = nextLessons(serverNow());
+    $('main').hidden = false; drawLessons();
+  }
+  start();
+})();
+</script>
+</body></html>
