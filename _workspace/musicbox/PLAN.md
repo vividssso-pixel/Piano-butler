@@ -342,3 +342,19 @@ keys and line ends, Twinkle's flats, Gymnopédie naturals and ninths, Heidenrös
 Left for her: Heidenröslein after Schumann? (2/4, semiquavers and high ledger lines at once) · Gymnopédie in Book 4? · repacking
 half-empty pages (about 8 pages) once the content is settled · Greensleeves 6/8 right hand not beamed in groups of three.
 All four books rebuilt: 21, 42, 31 and 40 pages; every page passes the automatic checks. rebuild_all.sh rebuilds and checks everything.
+
+## Music Box 5, first draft (5 Dec)
+
+Her 'yes' (5 Dec): triplets and demisemiquavers first, then Chopin and Für Elise. Book 5 = real pieces in normal notation, both hands from open scores.
+
+How the notes get in: `ly2ev.py` runs LilyPond on the Mutopia score with a small logging engraver and writes every printed note with its spelling and length; `ev2tok.py` turns those notes into Music Box boxes. Repeats are played out with `\unfoldRepeats`, then folded back into the score's own first and second time bars. No notes typed by hand.
+
+Pieces in the draft (ids mi1..mi6; mi0 is the plan page):
+- Unit 1 · Walking bass and inversions: Bach, Air BWV 1068 (his first-violin line and continuo, complete, 19 bars, repeats); Joplin, The Entertainer (introduction, A A B B A as printed, 54 bars).
+- Unit 2 · Right-hand fills: Brahms, Waltz in A-flat, Op. 39 No. 15 (complete, 44 bars).
+- Unit 3 · Secondary dominants: Chopin, Preludes Op. 28 Nos. 7 and 4 (complete); Beethoven, Für Elise (complete, 105 bars with repeats).
+- Still to come: Ode to Joy with a walking bass, Amazing Grace with fills (her arrangements to approve), Dvořák Songs My Mother Taught Me, the pattern card, an independent review.
+
+Renderer, new for this book: semiquaver boxes (demisemiquavers as pairs); triplets of notes, chords or a rest; 8va; a left hand that changes to the treble clef for a few bars (small clef in the bar); repeat signs and first/second time bars; signs side by side in a chord; quavers and semiquavers beamed together; minims and semibreves in semiquaver boxes; ties inside a bar kept when the merged length cannot be written; each line only as tall as its notes (long pieces); lines per page set by hand where needed.
+
+For her ear: Für Elise leaves out two grace notes and one small note; the Air leaves out two grace notes and the trill; Joplin's "Repeat 8va" on the second strain is mentioned, not printed; the Entertainer stops after the first strain's return (C and D strains later?).
