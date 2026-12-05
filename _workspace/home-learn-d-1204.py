@@ -22,6 +22,7 @@ CSS = '''<style id="pb-learn-home">
 .pb-lb-d{display:block;font-size:13.5px;color:#6d6f9c;line-height:1.55}
 .pb-lb-b{display:inline-block;margin-top:12px;background:#e4572e;color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:9px 18px}
 header .pb-serif{white-space:nowrap}
+@media (max-width:380px){header .pb-serif{display:none}.pb-topnav{margin-left:0}}
 @media (max-width:640px){.pb-topnav{gap:10px;font-size:12px;margin-left:2px}.pb-topnav .pb-new{display:none}header .pb-serif{font-size:16px!important}.pb-learnband{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 16px}.pb-lb-t{font-size:21px}}
 </style>
 '''
