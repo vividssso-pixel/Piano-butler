@@ -12,6 +12,8 @@ CSS = "@font-face{font-family:A;src:url(atk-r.ttf)}@font-face{font-family:A;font
       ".k{font-size:8pt;letter-spacing:2pt;color:#e4572e;font-weight:bold;margin-bottom:6pt}table{border-collapse:collapse;width:100%;margin-top:6pt}" \
       "td,th{font-size:11pt;text-align:left;padding:4pt 6pt;border-bottom:0.5pt solid #c9cadf}th{font-size:8pt;letter-spacing:1pt;color:#e4572e}"
 ARC = fitz.Archive('/tmp/fonts')
+ANS = [27, 28, 42, 56, 72, 81, 112, 113, 129, 144]
+ROWS = {p: set(int(x) for x in re.findall(r'(?m)^p\. ?(\d+)\s*$', WB[p - 1].get_text())) for p in ANS}
 def rng(s):
     s = (s or '').replace('pp. ', '').replace('p. ', '').replace('–', '-')
     if not s: return []
@@ -40,6 +42,7 @@ def build(level, name, ans):
             html_page(out, f"<div class='k'>{name.upper()} · TEACHER</div><h1>Answers</h1>"
                       "<p>These are the Workbook's answer pages. Find a page's answers by its Workbook page number in the left column. "
                       f"The pages in this bundle: {', '.join(map(str, wbp))}. Rows for other pages belong to other levels.</p>")
+            ans = [p for p in ANS if ROWS[p] & set(wbp)]   # only the answer pages that hold rows for this bundle
             for p in ans: out.insert_pdf(WB, from_page=p - 1, to_page=p - 1)
         fn = f'/tmp/lb/out/January bundle - {name} - {who}.pdf'
         out.rewrite_images(dpi_threshold=180, dpi_target=150, quality=82)
