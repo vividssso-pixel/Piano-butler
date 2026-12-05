@@ -13,10 +13,12 @@ assert '/learn/' not in sm and sm.rstrip().endswith('</urlset>'), 'sitemap alrea
 today = datetime.date.today().isoformat()
 import re
 block = re.sub(r'<lastmod>[^<]*</lastmod>', f'<lastmod>{today}</lastmod>', block)
+# A page opened on its own first (open-page.py, e.g. the diary on 20 Dec) is already in the sitemap: keep it once.
+block = re.sub(r'(?:[ \t]*<!--[^>]*-->\n)?[ \t]*<url>\s*<loc>([^<]+)</loc>.*?</url>\n?', lambda m: '' if f'<loc>{m.group(1)}</loc>' in sm else m.group(0), block, flags=re.S)
 sm2 = sm.rstrip()[:-len('</urlset>')].rstrip() + '\n' + block.rstrip('\n') + '\n\n</urlset>\n'
 home = open(R + '/index.html', encoding='utf-8').read(); a = '<a href="/">Home</a> | '
 assert home.count(a) == 1 and '/learn/' not in home, 'home link row not found once'
-print(f'{"DOING" if GO else "DRY RUN"}: {len(pages)} pages lose the search block (expected 27: the deck, 25 chapters, the diary page); sitemap +{block.count("<loc>")} urls; home page gets the menu and the Learn band (idea D)')
+print(f'{"DOING" if GO else "DRY RUN"}: {len(pages)} pages lose the search block (27 if nothing was opened before: the deck, 25 chapters, the diary page); sitemap +{block.count("<loc>")} urls; home page gets the menu and the Learn band (idea D)')
 if GO:
     for p in pages:
         h = open(p, encoding='utf-8').read(); open(p, 'w', encoding='utf-8').write(h.replace(NO + '\n', '').replace(NO, ''))
