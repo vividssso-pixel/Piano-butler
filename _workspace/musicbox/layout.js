@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
         // a bordered box: its content at least 5px in from the border
         if (parseFloat(s.borderTopWidth) > 0.5 && parseFloat(s.borderLeftWidth) > 0.5 && e.children.length && !(e instanceof SVGElement)) {
           const kids = [...e.children].filter(shown).filter(k => !k.classList.contains('shd')); if (kids.length) { const top = Math.min(...kids.map(k => R(k).top)), bot = Math.max(...kids.map(k => R(k).bottom)), lf = Math.min(...kids.map(k => R(k).left)), rt = Math.max(...kids.map(k => R(k).right));
-            const d = Math.min(top - er.top, er.bottom - bot, lf - er.left, er.right - rt); if (d < 5) out.push(`${P} tight: ${name(e)} '${text(e)}' content ${d.toFixed(1)}px from its border`); } }
+            const d = Math.min(top - er.top, er.bottom - bot, lf - er.left, er.right - rt); const zm = (e.closest && e.closest('table') && parseFloat(cs(e.closest('table')).zoom)) || 1; if (d < 5 * Math.min(1, zm)) out.push(`${P} tight: ${name(e)} '${text(e)}' content ${d.toFixed(1)}px from its border`); } }
         // siblings: overlap, and no gap one under the other
         const kids = e instanceof SVGElement ? [] : [...e.children].filter(shown).filter(k => cs(k).position !== 'absolute' && !cs(k).display.startsWith('inline') || ['inline-block', 'inline-flex'].includes(cs(k).display));   // inline words wrap across lines: their boxes are not blocks
         for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) { const a = R(kids[i]), c = R(kids[j]);

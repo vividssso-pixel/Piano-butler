@@ -15,7 +15,7 @@ BOOKS = [(1, 'me', 17, 'Roots · Block chord', 'Fifteen songs in letters and bea
          (2, 'mf', 15, 'Waltz style · Broken chord', 'Every song on five lines, the letters still inside the notes at first. Left hand: the waltz and the broken chord.'),
          (3, 'mg', 12, 'Zigzag · Alberti bass', 'Plain notes, the bass staff, then a lead sheet. Left hand: Zigzag, Alberti bass, and your own choice.'),
          (4, 'mh', 11, 'Seventh chords · Pedal · Minor', 'A first draft: seventh chords, the wide left hand and the pedal, minor colours. Bach, Satie, Schubert, Schumann, Tchaikovsky.'),
-         (5, 'mi', 7, 'Walking bass, fills, secondary dominants', 'A first draft: Bach’s Air, The Entertainer, a Brahms waltz, two Chopin preludes and Für Elise complete. Two arrangements come next.')]
+         (5, 'mi', 6, 'Inversions, walking bass, fills, secondary dominants', 'Rebuilt as an accompaniment book: Unit 1 (inversions and a walking bass) is in; Units 2 and 3 come next.')]
 btn = ''; panels = ''; cards1 = []
 for n, p, cnt, pats, about in BOOKS:
     cards = ''; songs = 0
@@ -54,10 +54,11 @@ panels += ('<section class="panel" id="p-mbr" hidden><div class="ph"><h2>Music B
            '<p class="lead" style="margin:10px 0 0">These songs were in Music Box 1 before it was cut to fifteen. Any of them can come back, or move to a later book.</p>'
            '<div class="nwl"><a href="Whole books (later)/music-box-1-old-order-draft.pdf" target="_blank">Music Box 1 · the first order (whole draft)</a>'
            '<a href="Whole books (later)/music-box-2-old-order-draft.pdf" target="_blank">Music Box 2 · the first order (whole draft)</a>'
+           '<a href="Whole books (later)/music-box-5-first-draft.pdf" target="_blank">Music Box 5 · the first draft: six complete pieces (Air, Entertainer, Brahms waltz, two Chopin preludes, Für Elise)</a>'
            '<a href="Whole books (later)/music-box-3-old-plan-draft.pdf" target="_blank">Music Box 3 · the first plan, folk songs (whole draft)</a></div>'
            f'\n<div class="grid">{cards}</div></section>')
 frag = ('<section class="series" id="s-mb" hidden><div class="ph"><h2>The Music Box</h2><span class="whole">Books 1 to 4, and the start of 5 · tap one to see its songs</span></div>'
-        '<p class="lead" style="margin:10px 0 0">Famous tunes with a left hand that grows: from one key a bar to choosing your own accompaniment. Drafts; Books 4 to 6 come next.</p>'
+        '<p class="lead" style="margin:10px 0 0">Famous tunes with a left hand that grows: from one key a bar to choosing your own accompaniment. Drafts; Book 5 is being rebuilt as an accompaniment book, Book 6 comes next.</p>'
         f'<div class="shelf">{btn}</div>{panels}</section>')
 open(O + 'mb-fragment.html', 'w').write(frag)
 json.dump({'book': ['mbS', 'mb', 'Songs', 'The Piano Butler', 'Songbook', 'Music Box 1', 'Both hands in beat boxes, one song a page', 'Whole books (later)/music-box-1-draft.pdf'], 'cards': cards1},
