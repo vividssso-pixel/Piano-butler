@@ -90,7 +90,7 @@ for ln in mk['lines'][2:4]:   # review 4 Dec: the answer had no finger numbers
 mk['src'] = mk['src'].replace('its answer a fifth higher', 'its answer (Grieg’s is an octave higher than printed here)'); assert 'octave higher than printed' in mk['src']
 song('In the Hall of the Mountain King', 'plain', 'Zigzag',
  'A troll tune that tiptoes, in a darker home: <b>A minor</b>. The Zigzag is how Grieg himself wrote the bass: two keys rocking, A E A E.',
- (mk['lcap'], 'Lines 1 and 2: thumb on A; in bar 2 D♯ (finger 4) and B♭ (finger 2) are black. Lines 3 and 4: thumb on E, with F♯ and G♯ under fingers 2 and 3. A <b>♯</b> is the black key just to the right, a <b>♭</b> the one just to the left; a <b>♮</b> means the white key again.'),
+ (mk['lcap'], 'Lines 1 and 2: thumb on A; in bar 2 D♯ (finger 4) and B♭ (finger 2) are black. Lines 3 and 4: thumb on E, with F♯ and G♯ under fingers 2 and 3. A <b>♯</b> is the black key just to the right, a <b>♭</b> the one just to the left; a <b>♮</b> means the white key again. A sign lasts to the end of its bar.'),
  'Short and light, like footsteps. Lines 1 and 2 are the troll theme. Lines 3 and 4 answer it from a new place, starting on E, with two new black keys, F♯ and G♯. Then the theme comes back. Start as quiet as you can and grow a little louder and faster each time.',
  'bar 2 comes out with the right black keys three times in a row.',
  [[{k: v for k, v in b.items() if k != 'show' and v is not None} for b in ln] for ln in mk['lines']], 4,
