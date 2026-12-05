@@ -14,7 +14,7 @@ def short(t, n=150):
 BOOKS = [(1, 'me', 17, 'Roots · Block chord', 'Fifteen songs in letters and beat boxes. Left hand: one key, then two keys together.'),
          (2, 'mf', 15, 'Waltz style · Broken chord', 'Every song on five lines, the letters still inside the notes at first. Left hand: the waltz and the broken chord.'),
          (3, 'mg', 12, 'Zigzag · Alberti bass', 'Plain notes, the bass staff, then a lead sheet. Left hand: Zigzag, Alberti bass, and your own choice.'),
-         (4, 'mh', 7, 'Seventh chords · Pedal', 'A first draft, Units 1 and 2 of three: seventh chords, then the wide left hand and the pedal. Bach, Satie, Schubert, Schumann.')]
+         (4, 'mh', 11, 'Seventh chords · Pedal · Minor', 'A first draft: seventh chords, the wide left hand and the pedal, minor colours. Bach, Satie, Schubert, Schumann, Tchaikovsky.')]
 btn = ''; panels = ''; cards1 = []
 for n, p, cnt, pats, about in BOOKS:
     cards = ''; songs = 0

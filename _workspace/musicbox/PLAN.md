@@ -330,3 +330,15 @@ on one stave) · mh9 Twinkle in C minor (the book's own; Alberti bass in minor; 
 A second Greensleeves edition (Mutopia GreensleevesAcc) agrees with ours except line 2 (B, G sharp, E): her ear.
 Chopin's E minor Prelude and Für Elise's middle section need triplets / demisemiquavers the renderer cannot draw yet: Book 5.
 An independent review of Book 4 is running.
+
+## 5 Dec: independent review of Book 4, and fixes
+No wrong pitches (Bach, Satie and Tchaikovsky match the MIDI readings note for note). Fixed: Old French Song bars 7 and 15 rhythm
+(now a tie) · short last lines were stretched (the grand-staff margin rule overrode the line width; since 4 Dec) · ties start at the
+note they hold over · a sign is not repeated in its bar (rule added to Book 2's sign list and Book 3's Mountain King) · quick pairs
+share one size in a song ('kpair') · a chord's sign has room after the barline · pick-up bars drawn short (Lullaby, Old French Song) ·
+bar numbers at every line in Book 4 ('barno') · texts: "as he wrote it" with the change named (Schumann, Bach), Greensleeves' black
+keys and line ends, Twinkle's flats, Gymnopédie naturals and ninths, Heidenröslein bars 6-12 and A sharp, Schumann's G7 claim,
+"seventh letter", step 2 only where chord names are printed, pattern card.
+Left for her: Heidenröslein after Schumann? (2/4, semiquavers and high ledger lines at once) · Gymnopédie in Book 4? · repacking
+half-empty pages (about 8 pages) once the content is settled · Greensleeves 6/8 right hand not beamed in groups of three.
+All four books rebuilt: 21, 42, 31 and 40 pages; every page passes the automatic checks. rebuild_all.sh rebuilds and checks everything.
