@@ -24686,8 +24686,17 @@ const SYNC_STORES = {
   records: 'pb_drill_records_v1', stamps: 'pb_scale_stamps_v1', lesson_steps: 'pb_lesson_steps_v1', steps_total: 'pb_steps_total_v1',
   posture: 'pb_posture_v1', arm_ex: 'pb_arm_ex_v1', last_chapter: 'pb_last_chapter_v1',
   checks: 'pb_checks_v1', place: 'pb_place_v1',   // Build CS (needs the database step phaseD; refused quietly before it)
+  learn_done: 'pb_learn_done_v1',                  // Dollhouse 5 Dec: Learn's finished chapters, { P1: ms, ... } (needs phaseG; refused quietly before it)
 };
-const SYNC_LATE = ['checks', 'place'];   // stores added after devices already held them: sent once even if unchanged
+const SYNC_LATE = ['checks', 'place', 'learn_done'];
+// stores that pages outside the drills write (Learn's chapter pages): this page never sees those writes happen, so a store counts as
+// changed whenever this browser holds an entry the saved copy lacks
+const SYNC_OUTSIDE = ['learn_done'];
+function syAhead(store, L, remote) {
+  if (!SYNC_OUTSIDE.includes(store) || !syIsObj(L)) return false;
+  const R = remote && syIsObj(remote.value) ? remote.value : {};
+  return Object.keys(L).some(k => !(k in R));
+}   // stores added after devices already held them: sent once even if unchanged
 const SYNC_STORE_NAMES = Object.keys(SYNC_STORES);
 const SYNC_KEY_TO_STORE = {}; SYNC_STORE_NAMES.forEach(s => { SYNC_KEY_TO_STORE[SYNC_STORES[s]] = s; });
 const SYNC_OWNER_KEY = 'pb_sync_owner_v1', SYNC_REVS_KEY = 'pb_sync_revs_v1', SYNC_DIRTY_KEY = 'pb_sync_dirty_v1', SYNC_LOGQ_KEY = 'pb_sync_log_v1', SYNC_BACKUP_KEY = 'pb_sync_backup_v1';
@@ -24729,6 +24738,7 @@ function syClean(store, v) {
   if (store === 'last_chapter') return typeof v === 'string' && v ? v.slice(0, 60) : null;
   if (!syIsObj(v)) return null;
   if (store === 'posture') return { marks: syIsObj(v.marks) ? v.marks : {}, history: Array.isArray(v.history) ? v.history : [] };
+  if (store === 'learn_done') { const o = {}; Object.keys(v).forEach(k => { if (/^[A-Za-z]{1,3}\d{1,3}$/.test(k) && syNum(v[k]) > 0) o[k] = syNum(v[k]); }); return o; }
   return v;
 }
 function syWriteStore(store, v) { // does not mark the store dirty
@@ -24746,6 +24756,7 @@ function syHasProgress() {
   const po = syReadStore('posture'); if (po && ((Array.isArray(po.history) && po.history.length) || (syIsObj(po.marks) && Object.keys(po.marks).length))) return true;
   const ar = syReadStore('arm_ex'); if (ar && Object.keys(ar).some(k => syNum(ar[k]) > 0)) return true;
   const ck = syReadStore('checks'); if (ck && syIsObj(ck.rooms) && Object.keys(ck.rooms).length) return true;
+  const ld = syReadStore('learn_done'); if (ld && Object.keys(ld).length) return true;
   return false;
 }
 const syHasUnsaved = () => Object.keys(syDirty()).length > 0 || syQueue().length > 0;
@@ -24805,6 +24816,11 @@ function syMerge(store, L, R, sum) {
     return { ...R, ...L, rooms, floors };
   }
   if (store === 'place') return syNum(L.at) >= syNum(R.at) ? L : R;   // the later placement
+  if (store === 'learn_done') {                                      // union of finished chapters, each with its first time
+    const out = { ...R };
+    Object.keys(L).forEach(k => { const a = syNum(L[k]), b = syNum(R[k]); out[k] = a && b ? Math.min(a, b) : (a || b); });
+    return out;
+  }
   return L;
 }
 
@@ -24914,8 +24930,8 @@ async function syReconcile(token, d, importSum, pushOnly) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const v0 = SY.ver[store] || 0;
       const base = syNum(revs[store]);
-      const dirtyNow = !!syDirty()[store];
       let L = syReadStore(store);
+      const dirtyNow = !!syDirty()[store] || syAhead(store, L, remote);                       // Dollhouse 5 Dec: Learn's ticks are written outside this page
       if (dirtyNow && L == null && store !== 'last_chapter') L = {};                      // the student cleared it (arm exercises: Start over)
       const isDirty = dirtyNow && L != null;
       let toPush = null, pushBase = 0;
@@ -24937,7 +24953,12 @@ async function syReconcile(token, d, importSum, pushOnly) {
           }
           break;
         }
-        if (rrev === base) { toPush = L; pushBase = rrev; }
+        if (rrev === base && SYNC_OUTSIDE.includes(store)) {                                 // written outside this page: keep both copies' entries
+          const merged = syMerge(store, L, rval);
+          if (syCanon(merged) !== syCanon(L)) { syWriteStore(store, merged); changed = true; }
+          toPush = merged; pushBase = rrev;
+        }
+        else if (rrev === base) { toPush = L; pushBase = rrev; }
         else {
           const merged = syMerge(store, L, rval, importSum && attempt === 0 && base === 0);
           if (syCanon(merged) !== syCanon(syReadStore(store))) { syWriteStore(store, merged); changed = true; }
@@ -67869,9 +67890,10 @@ const IVX_LEVELS = [
   { n: 8, label: 'Above the tonic, in my keys', kind: 'tonic', time: 9, num: '4', short: ['Above the key note', '으뜸음 위'] },
   { n: 9, label: 'Extra: major or perfect?', kind: 'mp', time: 8, num: '4–5', short: ['Major or perfect?', '장? 완전?'] },
   { n: 10, label: 'Major, minor or perfect?', kind: 'mmp', time: 9, num: '4–5', short: ['Major, minor or perfect?', '장? 단? 완전?'] },   // her 30 Nov plan: the Grade 2 room 'Major, minor and perfect' asks all three
+  { n: 11, label: 'Count the keys: major, minor or perfect?', kind: 'cnt', time: 10, num: '4–5', short: ['Count the keys', '건반 세기'] },   // Dollhouse 5 Dec: Learn chapter 10 asks only what it teaches (no key, no tonic: count the keys between)
 ];
 // ('The bass staff' keeps chapter 19's Korean, 낮은음자리표 오선)
-Object.assign(LEVEL_KO, { 'Count it': '세어 보기', 'Count it: together too': '세어 보기: 함께 치는 음정도', 'In C or G position': 'C 자리나 G 자리에서', 'Write it: the note above': '써 보기: 위의 음',
+Object.assign(LEVEL_KO, { 'Count the keys: major, minor or perfect?': '건반 세기: 장음정? 단음정? 완전음정?', 'Count it': '세어 보기', 'Count it: together too': '세어 보기: 함께 치는 음정도', 'In C or G position': 'C 자리나 G 자리에서', 'Write it: the note above': '써 보기: 위의 음',
   'Melodic or harmonic?': '선율적? 화성적?', 'Listen: 2nd, 3rd, 5th or octave?': '듣기: 2도, 3도, 5도, 8도?', 'Above the tonic, in my keys': '나의 조: 으뜸음 위의 음정', 'Major, minor or perfect?': '장음정? 단음정? 완전음정?', 'Find it on the keys (exact octave)': '건반에서 찾기 (정확한 옥타브)', 'Extra: major or perfect?': '더 해 보기: 장음정? 완전음정?' });
 const ivxNear = (n, lo = 2, hi = 8) => shuffle([n, ...shuffle([n - 1, n + 1, n - 2, n + 2, n + 3, n - 3].filter(x => x >= lo && x <= hi && x !== n)).slice(0, 3)]);
 function genIvxQuestion(lv, prev) {
@@ -67916,18 +67938,24 @@ function genIvxQuestion(lv, prev) {
       const top = sc[n - 1], b = minor ? IVX_N(top.d, top.acc - 1) : top;
       return { kind: 'mmp', key, k, p: { a: sc[0], b, harm }, n, answer: minor ? 'm' : IVX_MP[n], choices: ['M', 'm', 'P'], uid };
     }
+    if (lv.kind === 'cnt') {   // any white key from C to A, a 2nd to an octave above, major, minor or perfect (no augmented or diminished): the top note may need a sharp or flat
+      const a = IVX_N(28 + Math.floor(Math.random() * 6)), n = 2 + Math.floor(Math.random() * 7), q = IVX_MP[n] === 'P' ? 'P' : pick(['M', 'm']);
+      const b = ivBuild(a, n, q), harm = Math.random() < 0.5, key = 'cnt' + a.d + n + q;
+      if (Math.abs(b.acc) > 1 || same(key)) continue;
+      return { kind: 'cnt', key, p: { a, b: IVX_N(b.d, b.acc), harm }, n, answer: q, choices: ['M', 'm', 'P'], uid };
+    }
   }
   return { kind: 'count', key: 'f', p: { a: IVX_N(28), b: IVX_N(30), harm: false }, clef: 'treble', answer: 3, choices: [2, 3, 4, 5], uid };
 }
 const ivxCheck = (q, ans) => ans != null && String(ans) === String(q.answer);
-const ivxChoiceTxt = (q, c) => q.kind === 'mh' ? ivxP5Lab(c === 'harm' ? 'harm' : 'mel') : q.kind === 'mmp' ? ivxQ(c) : q.kind === 'mp' ? ivxQ(c) + (LANG === 'ko' ? '음정' : '') : ivxShort(+c);
+const ivxChoiceTxt = (q, c) => q.kind === 'mh' ? ivxP5Lab(c === 'harm' ? 'harm' : 'mel') : q.kind === 'mmp' || q.kind === 'cnt' ? ivxQ(c) : q.kind === 'mp' ? ivxQ(c) + (LANG === 'ko' ? '음정' : '') : ivxShort(+c);
 // a string: the game shows it in capitals
 function ivxAnswerLabel(q) {
   const ar = ' → ';
   if (q.kind === 'write') return dName(q.answer) + t(': ' + ivxShortEn(q.n) + ' above ' + dName(q.a.d), ' (' + dName(q.a.d) + '에서 ' + ivxShort(q.n) + ' 위)');
   const p = q.p, lo = p.down && !p.harm ? p.b : p.a, hi = p.down && !p.harm ? p.a : p.b, pr = ' (' + ivxNoteTxt(lo) + (p.harm ? '–' : ar) + ivxNoteTxt(hi) + ')';
   if (q.kind === 'mh') return (q.answer === 'harm' ? t('harmonic', '화성적') : t('melodic', '선율적')) + ' ' + ivxShort(p.b.d - p.a.d + 1) + pr;
-  if (q.kind === 'mp' || q.kind === 'mmp') return ivxQName(q.answer, q.n) + pr;
+  if (q.kind === 'mp' || q.kind === 'mmp' || q.kind === 'cnt') return ivxQName(q.answer, q.n) + pr;
   return ivxShort(q.answer) + pr;
 }
 // level 4: write the note above. Tap the staff to place a note (it snaps to a line or space), ▲ ▼ to move it, Check. After
@@ -67971,7 +67999,8 @@ function IvxQuestion({ q, given, locked, onAnswer, pixel }) {
     write: t((paper ? 'Draw' : 'Write') + ' the note ' + above + ' above ' + (q.a ? dName(q.a.d) : '') + '.', (q.a ? dName(q.a.d) : '') + '에서 ' + above + ' 위의 음을 ' + (paper ? '그려요.' : '써요.')),
     mh: t('Melodic or harmonic?', '선율적일까요, 화성적일까요?'), ear: t('Listen: which interval?', '듣고 골라요: 몇 도?'),
     tonic: t('The interval above the tonic?', '으뜸음 위의 음정은?'), mp: t((q.n === 8 ? 'An octave' : 'A ' + ivxEn(q.n || 2)) + ' above the tonic: major or perfect?', '으뜸음 위 ' + ivxShort(q.n || 2) + ': 장음정? 완전음정?'),
-    mmp: t((q.n === 8 ? 'An octave' : 'A ' + ivxEn(q.n || 2)) + ' above the tonic: major, minor or perfect?', '으뜸음 위 ' + ivxShort(q.n || 2) + ': 장음정? 단음정? 완전음정?') }[q.kind];
+    mmp: t((q.n === 8 ? 'An octave' : 'A ' + ivxEn(q.n || 2)) + ' above the tonic: major, minor or perfect?', '으뜸음 위 ' + ivxShort(q.n || 2) + ': 장음정? 단음정? 완전음정?'),
+    cnt: t((q.n === 8 ? 'An octave' : 'A ' + ivxEn(q.n || 2)) + ': major, minor or perfect? Count the keys between.', ivxShort(q.n || 2) + ': 장음정? 단음정? 완전음정? 사이의 건반을 세어요.') }[q.kind];
   const head = (q.kind === 'tonic' || q.kind === 'mp' || q.kind === 'mmp') && <div style={{textAlign:'center',fontFamily:LB_SERIF,fontSize:pixel ? 14 : 22,fontWeight:900,color:pixel ? '#f6f6fb' : 'var(--navy)',margin:'0 0 2px'}}>{sscSx(skgKeyName(q.k))}</div>;
   let pic = null;
   if (q.kind === 'write') {
@@ -67985,7 +68014,7 @@ function IvxQuestion({ q, given, locked, onAnswer, pixel }) {
     const kk = q.kind === 'tonic' || q.kind === 'mp' || q.kind === 'mmp' ? q.k : null;
     pic = <div style={{maxWidth:260,margin:'0 auto',...box}}><IvxStaff clef={q.clef || 'treble'} pairs={[{ ...q.p, ladder: isDone && q.kind !== 'mh' && q.kind !== 'mp' }]} width={260} o={{ x0: 66, key: kk }}/></div>;
   }
-  const cols = q.kind === 'write' ? 0 : q.choices.length === 2 ? 2 : 4;
+  const cols = q.kind === 'write' ? 0 : q.choices.length === 2 ? 2 : q.choices.length === 3 ? 3 : 4;   // three answers (major, minor, perfect) fill the row
   return <div>{!paper && <BoardTrack b={board} pixel={pixel}/>}
     {head}
     <p style={{fontSize:pixel ? 11.5 : 17,fontWeight:900,textAlign:'center',margin:'0 0 8px',color:ink,textWrap:'balance',wordBreak:'keep-all'}}>{prompt}</p>
