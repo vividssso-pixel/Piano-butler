@@ -43,7 +43,10 @@ exec(open('/tmp/claude-0/gen/dialog.py').read())  # DIALOG (key dialogue per cha
 # Learn-only drill choices where the book's own next step asks for things not taught yet (4 Dec):
 #  P7 Tones and semitones: the book sends you to 'minor-scales' level 5 (harmonic minor scales, with sharps and flats, before
 #  chapter 8 and long before scales). The 'tones' drill, level 1, asks exactly this chapter's question on a plain keyboard.
-DRILL_OVERRIDE = {'P7': ['tones', 'Half step or whole step?', 1]}
+#  P10 Major, minor and perfect: intervals level 9 asks about the tonic in major keys (Part V). The Dollhouse made level 11,
+#  'Count the keys: major, minor or perfect?', for exactly this chapter (board request, 5 Dec, commit 70480b8).
+DRILL_OVERRIDE = {'P7': ['tones', 'Half step or whole step?', 1],
+                  'P10': ['intervals', 'Count the keys: major, minor or perfect?', 11]}
 OPEN_PARTS = {'Pitch', 'Rhythm', 'Bars and time'}
 chs = []
 for c in CH:
