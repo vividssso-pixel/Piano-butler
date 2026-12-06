@@ -46,7 +46,7 @@ const { PNG } = require('pngjs');
         const r = el.getBoundingClientRect(); masks.push([r.left, r.top + scrollY, r.right, r.bottom + scrollY]);
       }
       const r = tr.getBoundingClientRect(), th = tr.querySelector('th'), t0 = th ? th.getBoundingClientRect().right : r.left;
-      return { pg, masks, left: t0, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY, st };
+      return { zm: parseFloat(getComputedStyle(tr.closest('table')).zoom) || 1, pg, masks, left: t0, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY, st };
     });
     if (meta.right - meta.left < 20) continue;
     const buf = await p.screenshot({ fullPage: true, clip: { x: meta.left, y: meta.top, width: meta.right - meta.left, height: meta.bottom - meta.top } }).catch(() => null);
@@ -58,13 +58,14 @@ const { PNG } = require('pngjs');
     const lines = [];
     for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) if (navy(x, y)) n++; if (n > 0.6 * W) lines.push(y); }
     const groups = []; for (const y of lines) { if (groups.length && y - groups[groups.length - 1].at(-1) <= 1) groups[groups.length - 1].push(y); else groups.push([y]); }
-    const ys = [...meta.st.matchAll(/0 ([\d.]+)px/g)].slice(0, 5).map(m => +m[1]);   // 4 Dec: only the five staff lines count; a long beam is not a staff line
+    const ys = [...meta.st.matchAll(/0 ([\d.]+)px/g)].slice(0, 5).map(m => +m[1] * meta.zm);   // 5 Dec: a zoomed song (Music Box 5) draws its staff lines smaller   // 4 Dec: only the five staff lines count; a long beam is not a staff line
     for (const g of groups) {
       if (ys.length === 5 && !ys.some(v => g.some(yy => Math.abs(yy - v * D) <= 1.5))) continue;   // 5 Dec: the group must hold the staff line's own row; a beam just above a line is not a line
       const yv = ys.length === 5 ? ys.reduce((a, v) => Math.abs(v * D - g[Math.floor(g.length / 2)]) < Math.abs(a * D - g[Math.floor(g.length / 2)]) ? v : a) * D : null;
       const y = yv === null ? g[Math.floor(g.length / 2)] : g.reduce((a, yy) => Math.abs(yy - yv) < Math.abs(a - yv) ? yy : a); let run = 0, x0 = -1;   // 5 Dec: a beam lying on a staff line joins it into one thick group; test the row of the line itself
       for (let x = 2; x < W - 2; x++) {
-        const ok = navy(x, y) || navy(x, Math.max(0, y - 1)) || navy(x, Math.min(H - 1, y + 1)) || masked(x, y);
+        const ink = (xx, yy) => { const i = (yy * W + xx) * 4; return img.data[i] < 190 && img.data[i + 1] < 190 && img.data[i + 2] > 90; };   // a thin line drawn smaller (zoom) is lighter
+        const ok = navy(x, y) || ink(x, Math.max(0, y - 1)) || ink(x, y) || ink(x, Math.min(H - 1, y + 1)) || ink(x, Math.min(H - 1, y + 2)) || masked(x, y);
         if (!ok) { if (!run) x0 = x; run++; }
         else { if (run >= 2) out.push(`p${meta.pg} gap: staff line broken for ${(run / D).toFixed(1)}px at x=${(x0 / D + meta.left).toFixed(0)}`); run = 0; }
       }

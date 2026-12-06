@@ -526,7 +526,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
     ACC = {'#': '♯', 'b': '♭', '': '', 'n': '♮', '##': '𝄪', 'bb': '𝄫'}
     def GRID2(bars, meter, cls, maxnb, first_done):
         G_ = SONG['gig']; stage = G_['mb2']; unit = G_.get('unit', 'q'); cur = [bars[0]]
-        KEYN = G_.get('key', 0) if stage != 'heads' else 0; THW = 44 if stage == 'heads' else 68 + (24 if KEYN else 0) + 13 * max(0, abs(KEYN) - 1); WT = G_.get('_w', 677); cw = (WT - THW) / maxnb   # room after the clef for a key signature and a time signature
+        KEYN = G_.get('key', 0) if stage != 'heads' else 0; THW = 44 if stage == 'heads' else 68 + (24 if KEYN else 0) + 13 * max(0, abs(KEYN) - 1); ZM = G_.get('zoom', 1) if not G_.get('_w') else 1; WT = G_.get('_w', 677 / ZM); cw = (WT - THW) / maxnb   # 5 Dec: 'zoom' = the song drawn smaller, more bars to a line (long pieces)   # room after the clef for a key signature and a time signature
         kacc = {L: '#' for L in 'FCGDAEB'[:KEYN]} if KEYN > 0 else {L: 'b' for L in 'BEADGCF'[:-KEYN]} if KEYN < 0 else {}
         dacc = lambda L, a: '' if kacc.get(L, '') == a else 'n' if a == '' and L in kacc else a   # what to print before a note: nothing when the key signature already says it
         baracc = {}; first_line = bars is G_['song_grid'][0]; last_line = bars is G_['song_grid'][-1]
@@ -670,7 +670,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                     cmk = key == 'lp' and CLM[0] and i == idx(b)[0]
                     rps = staff and b.get('rs') and i == idx(b)[0]; rpe = staff and b.get('re') and i == idx(b)[-1]
                     if rps: cx = max(cx, min(27, cw - 10.6))   # 5 Dec, Music Box 5: a repeat sign at the start of the bar; the first note moves right of its dots
-                    if cmk: cx = max(cx, 38)   # a clef change at the start of this bar: the first note moves right of the small clef
+                    if cmk: cx = max(cx, min(38, cw - 11))   # a clef change at the start of this bar: the first note moves right of the small clef
                     if t == '-' and staff and R[0] == 'r' and all(x == '-' for x in R[1:]) and i == len(R) // 2:
                         x0 = cx if len(R) % 2 else 0
                         g = f'<rect x="{x0 - 7}" y="{yof(6)}" width="14" height="6.5" fill="{N}"/>'
@@ -761,6 +761,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
                             while any(col[id(o)] == c_ and abs(o[2] - q[2]) < 6 for o in sg_ if id(o) in col): c_ += 1
                             col[id(q)] = c_
                         ncol = max(col.values(), default=0)
+                        if ncol and not has2 and cw < 40 and G_.get('kc2'): kc = .85   # two columns of signs in a narrow box: slightly smaller heads
                         if needs: cx = max(cx, min(cw - 10.5 + (9 if wd else 0) - (17.2 * kc if has2 and up else 0), 1 + 2.2 + 10.4 * .85 + 9.5 * kc + aoff + 8.6 * ncol))   # room for the sign
                         AX = cx - aoff
                         axq = lambda q: AX - 8.6 * col.get(id(q), 0); ascq = .8 if ncol else 1.0   # side by side, the signs are a little smaller
@@ -894,6 +895,7 @@ if SONG.get('v4'):   # her 10 Nov: the accompaniment book as a book of jobs -- a
             li = next(k for k, ln in enumerate(G_['song_grid']) if ln is bars)
             n0 = sum(1 for ln in G_['song_grid'][:li] for bb in ln if not bb.get('pick')) + 1
             r = r.replace('<th class="stf" style="', f'<th class="stf" data-bno="{n0}" style="', 1)
+        if ZM != 1: return f'<table class="bgt g2 {cls}" style="zoom:{ZM};width:calc({THW}px + (100% - {THW + gm / ZM:.2f}px) * {nb / maxnb:.4f})">{r}</table>'
         return f'<table class="bgt g2 {cls}" style="width:calc({THW}px + (100% - {THW + gm}px) * {nb / maxnb:.4f})">{r}</table>'
     def GRID(lines, meter, words=True, rh=True, cls=''):   # her 10 Nov 22:19: both hands as letters in beat boxes, so the count is visible
         out = ''; meter_now[0] = meter

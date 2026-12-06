@@ -358,3 +358,22 @@ Pieces in the draft (ids mi1..mi6; mi0 is the plan page):
 Renderer, new for this book: semiquaver boxes (demisemiquavers as pairs); triplets of notes, chords or a rest; 8va; a left hand that changes to the treble clef for a few bars (small clef in the bar); repeat signs and first/second time bars; signs side by side in a chord; quavers and semiquavers beamed together; minims and semibreves in semiquaver boxes; ties inside a bar kept when the merged length cannot be written; each line only as tall as its notes (long pieces); lines per page set by hand where needed.
 
 For her ear: Für Elise leaves out two grace notes and one small note; the Air leaves out two grace notes and the trill; Joplin's "Repeat 8va" on the second strain is mentioned, not printed; the Entertainer stops after the first strain's return (C and D strains later?).
+
+## 5 Dec, 14:13-14:36: Book 5 rebuilt as an accompaniment book (her "that's right, do it")
+Her 14:13: the long pieces made the book far too long (the first draft: 61 pages). Her 14:34: the series is an accompaniment book,
+for making pretty accompaniments in many shapes, so whole pieces read from the page do not belong. Her 14:36: yes to the plan below.
+Each unit: one pattern -> put on two known tunes (melodies already checked in Books 1-4; the left hands are this book's own) ->
+"Where it lives": 2-8 bars of a real piece that uses the pattern as written -> Twinkle with the pattern at the end.
+Unit 1 Inversions and a walking bass: Ode to Joy, Inversions (C E G / B D G / B F G as minims) · When the Saints (walking bass 1-3-5-6,
+  C E G A / G B D E / F A C D) · Where it lives: Bach, Air, bars 1-2 (first violins and continuo) · Where it lives: Joplin,
+  The Entertainer, bars 5-8 (stride; E G C, F G B) · Twinkle, Walking. Built 5 Dec night (mi0-mi5).
+Unit 2 Right-hand fills: Silent Night (a third or sixth under the long notes) · Brahms's Lullaby (filling the gaps at phrase ends) ·
+  Where it lives: Brahms, Waltz Op. 39 No. 15, bars 1-8 · Twinkle, Filled. Next, after she hears Unit 1.
+Unit 3 Secondary dominants: Oh! Susanna (D7 before G) · Daisy Bell · Where it lives: Chopin, Prelude in A, bars 9-16 (F sharp 7 to B minor) ·
+  Twinkle with D7, E7 and A7 · the pattern card.
+Für Elise leaves Book 5 (no accompaniment pattern to show; it grows in Books 2 and 4): taken as the default, she may overrule.
+The first draft is kept: mbook5-draft1.py, draft1/ (its sixth song), and music-box-5-first-draft.pdf on the shelf's older drafts.
+The scores read with LilyPond for it stay in scores/ (the excerpts use them).
+Renderer since the first draft: 'zoom' (a song drawn smaller, for long lines), 'pages' / 'plast' (lines per song page), smaller heads
+for two columns of chord signs; layout.js and pixel.js measure zoomed songs at their own scale.
+Her listening list for Books 1-5, in one place: HER-EAR.md (to clear before 5 Jan).
