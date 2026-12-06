@@ -4,12 +4,12 @@ Board request (Director, 5 Dec; D2-D3). Rows follow the house floors in `_worksp
 
 Sources: house rooms `drills.src.html` HB_ROOMS; January bundle data `_workspace/level-assemble/hbrooms.json`; Read & listen `books/read/index-preview.html` (the copy Learn embeds); Learn cards `learn/*.html` and `learn/print/*.pdf`; `Claude outputs/Books - latest/2 Workbook/The Piano Butler Workbook (whole).pdf` (page headers 'HANDBOOK P. n' and titles); `Claude outputs/Books - latest/1 Handbook/The Piano Butler Handbook (whole).pdf` (page titles); `_workspace/feedback-inbox.md` (open items, matched by room name or page number, so a few may be loose matches).
 
-**Count:** 21 green, 24 amber, 1 red (ear training and review rooms are not Learn chapters and are left out).
+**Count:** 23 green, 22 amber, 1 red (ear training and review rooms are not Learn chapters and are left out).
 
 **What it means (5 Dec run):**
-- Green rooms are all open Learn cards whose Read & listen pages, Handbook pages, Workbook pages (with their 'HANDBOOK P.' headers), print PDFs and drill agree: The keyboard, Middle C and the octave, The staff and the clefs, Pulse and tempo, Notes, Rests, Bar lines, The staff and the keyboard, Reading the notes, Dotted notes, Ties, Time signatures, Road signs, Repeats, Ledger lines, Sharps, flats and naturals, Intervals, Compound time, Groups and beams, Triplets, Upbeats (anacrusis). They are ready for her check on the hidden Learn page, in this order.
+- Green rooms are all open Learn cards whose Read & listen pages, Handbook pages, Workbook pages (with their 'HANDBOOK P.' headers), print PDFs and drill agree: The keyboard, Middle C and the octave, The staff and the clefs, Pulse and tempo, Notes, Rests, Bar lines, The staff and the keyboard, Reading the notes, Dotted notes, Ties, Time signatures, Road signs, Repeats, Ledger lines, Tones and semitones, Sharps, flats and naturals, Intervals, Compound time, Major, minor and perfect, Groups and beams, Triplets, Upbeats (anacrusis). They are ready for her check on the hidden Learn page, in this order.
 - Learn print PDFs: on 5 Dec 17 of the 25 Workbook PDFs in learn/print were an older (3 Dec) cut, from before the 4 Dec Workbook rebuild; they were re-cut from the whole Workbook by `_workspace/learn-print-recut-1205.py`. Now every one has the same text as the whole Workbook.
-- Two amber rooms are open cards whose drill differs from the house room on purpose (learn-gen DRILL_OVERRIDE): Tones and semitones (Learn: tones 1; house: minor-scales 5, harmonic minor scales) and Major, minor and perfect (Learn: intervals 11; house: intervals 10 / 9). The Dollhouse can point the rooms at the same drills (board).
+- Tones and semitones and Major, minor and perfect: since 7 Dec (b01abea) the house rooms open the same drills as Learn (tones 1; intervals 11, with 10 as the extra), so both are green.
 - The other amber rooms have only a locked placeholder card. Since 7 Dec the generator opens one chapter on its own (OPEN_CHAPTERS in learn-gen-1203.py); each still needs its key dialogue and print PDFs before it is built for her check.
 - Red: Posture and hand shape has no Learn card at all (D3 lists the Posture card as unknown): a decision.
 
@@ -46,7 +46,7 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 | | Prelim | Ear training (`hbr-ear-prelim`) | | | | | | | not a Learn chapter |
 | | Prelim | Review (`hbr-review-prelim`) | | | | | | | not a Learn chapter |
 | 26 | Grade 1 | Ledger lines (`hbr-P5`) | P6 | p6.html (open) | 30–31 | pp. 16–17 | ledger-lines 3 | 1 | 🟢 green |
-| 27 | Grade 1 | Tones and semitones (`hbr-n-P8`) | P7 | p7.html (open) | 32 | p. 18 | minor-scales 5 |  | 🟠 amber |
+| 27 | Grade 1 | Tones and semitones (`hbr-n-P8`) | P7 | p7.html (open) | 32 | p. 18 | tones 1 |  | 🟢 green |
 | 28 | Grade 1 | Sharps, flats and naturals (`hbr-P6`) | P8 | p8.html (open) | 33–34 | pp. 19–20 | accidentals 1 | 2 | 🟢 green |
 | 29 | Grade 1 | Intervals (`hbr-P7`) | P9 | p9.html (open) | 35–36 | pp. 21–22 | intervals 1 | 2 | 🟢 green |
 | 30 | Grade 1 | Key signatures (`hbr-S3`) | S3 | s3.html (locked) | 78 | p. 75 | key-signatures 11 / key-signatures 12 | 1 | 🟠 amber |
@@ -58,7 +58,7 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 | 36 | Grade 1 | Sight-reading (`hbr-L3`) | L3 | l3.html (locked) | 131 | pp. 134–135 | reading-steps 3 | 1 | 🟠 amber |
 | | Grade 1 | Ear training (`hbr-ear-grade1`) | | | | | | | not a Learn chapter |
 | | Grade 1 | Review (`hbr-review-grade1`) | | | | | | | not a Learn chapter |
-| 37 | Grade 2 | Major, minor and perfect (`hbr-P8`) | P10 | p10.html (open) | 37 | pp. 23–24 | intervals 10 / intervals 9 | 2 | 🟠 amber |
+| 37 | Grade 2 | Major, minor and perfect (`hbr-P8`) | P10 | p10.html (open) | 37 | pp. 23–24 | intervals 11 / intervals 10 | 2 | 🟢 green |
 | 38 | Grade 2 | Groups and beams (`hbr-T6`) | T9 | t9.html (open) | 54 | p. 49 | rhythm 1 |  | 🟢 green |
 | 39 | Grade 2 | Triplets (`hbr-n-T11`) | T11 | t11.html (open) | 44 | p. 37 | rhythm-2 3 | 1 | 🟢 green |
 | 40 | Grade 2 | Upbeats (anacrusis) (`hbr-n-T10`) | T10 | t10.html (open) | 55 | p. 50 | rhythm 5 |  | 🟢 green |
@@ -233,10 +233,10 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 - The four parts agree by script.
 - Open inbox item (Workbook p. 17; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Empty bottoms (rule 6): pp. 17, 24, 45, 52, 61, 87, 88, 116; answer pages half empty.
 
-### Tones and semitones (`hbr-n-P8`, Grade 1) · 🟠 amber
+### Tones and semitones (`hbr-n-P8`, Grade 1) · 🟢 green
 - Handbook page titles: Tones and semitones. Workbook page titles: Tones and semitones
-- Disagrees: drill: Learn opens tones 1 on purpose (learn-gen DRILL_OVERRIDE), the house room opens minor-scales 5: the Dollhouse could point the room at the same drill
 - Checked: Learn's Workbook PDF has the same text as the whole Workbook (4 Dec)
+- The four parts agree by script.
 
 ### Sharps, flats and naturals (`hbr-P6`, Grade 1) · 🟢 green
 - Handbook page titles: Sharps, flats and naturals / THE RULE. Workbook page titles: 1 How long does it last? / Sharps, flats and naturals
@@ -290,10 +290,10 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 - Disagrees: Learn card l3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 134, 135; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Engraving: up-stems drawn on the left of the head (pp. 20, 63, 134, 135); p. 134 no final bar line; p. 22 Q2 staves of different widths, the last past the margin; p. 59 'joined' touches its box.
 
-### Major, minor and perfect (`hbr-P8`, Grade 2) · 🟠 amber
+### Major, minor and perfect (`hbr-P8`, Grade 2) · 🟢 green
 - Handbook page titles: Major, minor and perfect. Workbook page titles: 1 Perfect, major or minor? / Major, minor and perfect “Some intervals are simply flawless.”
-- Disagrees: drill: Learn opens intervals 11 on purpose (learn-gen DRILL_OVERRIDE), the house room opens intervals 10 / intervals 9: the Dollhouse could point the room at the same drill
 - Checked: Learn's Workbook PDF has the same text as the whole Workbook (4 Dec)
+- The four parts agree by script.
 - Open inbox item (Workbook p. 24; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 - Open inbox item (Workbook p. 24; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Empty bottoms (rule 6): pp. 17, 24, 45, 52, 61, 87, 88, 116; answer pages half empty.
 
