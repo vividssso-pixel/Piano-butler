@@ -139,7 +139,7 @@ for fl in ['beginner', 'prelim', 'grade1', 'grade2']:
         L = LEARN.get(ch)
         if not L: red.append('no Learn card (none in learn/)')
         elif L['locked']:
-            probs.append(f"Learn card {os.path.basename(L['file'])} is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter")
+            probs.append(f"Learn card {os.path.basename(L['file'])} is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)")
         else:
             dr0 = tuple(r['dr'][0][:2]) if r.get('dr') else None
             room_drills = [tuple(d[:2]) for d in r.get('dr') or []]
@@ -177,7 +177,7 @@ out = [f'# Learn chapter match table, in floor order (Library; generated {dateti
        f"- Green rooms are all open Learn cards whose Read & listen pages, Handbook pages, Workbook pages (with their 'HANDBOOK P.' headers), print PDFs and drill agree: {', '.join(x['name'] for x in rows if not x.get('skip') and x['status'] == 'green')}. They are ready for her check on the hidden Learn page, in this order.",
        '- Learn print PDFs: on 5 Dec 17 of the 25 Workbook PDFs in learn/print were an older (3 Dec) cut, from before the 4 Dec Workbook rebuild; they were re-cut from the whole Workbook by `_workspace/learn-print-recut-1205.py`. Now every one has the same text as the whole Workbook.',
        '- Two amber rooms are open cards whose drill differs from the house room on purpose (learn-gen DRILL_OVERRIDE): Tones and semitones (Learn: tones 1; house: minor-scales 5, harmonic minor scales) and Major, minor and perfect (Learn: intervals 11; house: intervals 10 / 9). The Dollhouse can point the rooms at the same drills (board).',
-       '- The other amber rooms have only a locked placeholder card: the generator builds a chapter only when its whole part opens (OPEN_PARTS), but D2 opens chapter by chapter. The Library needs a per-chapter switch in learn-gen-1203.py before any of them can be checked on the Learn page.',
+       '- The other amber rooms have only a locked placeholder card. Since 7 Dec the generator opens one chapter on its own (OPEN_CHAPTERS in learn-gen-1203.py); each still needs its key dialogue and print PDFs before it is built for her check.',
        '- Red: Posture and hand shape has no Learn card at all (D3 lists the Posture card as unknown): a decision.', '',
        'Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that name the room, its drill or its pages. Several 4 Dec Workbook items were fixed by the 4 Dec night rebuild (the `[x]` lines below them say which), but their own lines were never ticked; so the count shows what is written, not what is still wrong. They do not change the colour.', '', '| # | Floor | Room | R&L | Learn card | Handbook pp. | Workbook pp. | Drill (house) | Inbox | Status |', '|---|---|---|---|---|---|---|---|---|---|']
 n = 0

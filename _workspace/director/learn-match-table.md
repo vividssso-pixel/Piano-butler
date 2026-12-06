@@ -1,4 +1,4 @@
-# Learn chapter match table, in floor order (Library; generated 2026-12-05 by `_workspace/learn-match-table-1205.py`)
+# Learn chapter match table, in floor order (Library; generated 2026-12-06 by `_workspace/learn-match-table-1205.py`)
 
 Board request (Director, 5 Dec; D2-D3). Rows follow the house floors in `_workspace/level-assemble/hbfloors.json`, Beginner to Grade 2. Every comparison below is made by the script from the files named; nothing is from memory. Green = the four parts agree by script: ready for her check on the hidden Learn page (after a look at any open inbox items listed for it). Amber = the parts exist but something disagrees (the Library or the Dollhouse can fix it). Red = a part is missing (no Learn card at all, no audio, no drill): needs a decision. A locked Learn card (a placeholder page) counts as amber: the parts behind it are checked, and the page itself still has to be built.
 
@@ -10,7 +10,7 @@ Sources: house rooms `drills.src.html` HB_ROOMS; January bundle data `_workspace
 - Green rooms are all open Learn cards whose Read & listen pages, Handbook pages, Workbook pages (with their 'HANDBOOK P.' headers), print PDFs and drill agree: The keyboard, Middle C and the octave, The staff and the clefs, Pulse and tempo, Notes, Rests, Bar lines, The staff and the keyboard, Reading the notes, Dotted notes, Ties, Time signatures, Road signs, Repeats, Ledger lines, Sharps, flats and naturals, Intervals, Compound time, Groups and beams, Triplets, Upbeats (anacrusis). They are ready for her check on the hidden Learn page, in this order.
 - Learn print PDFs: on 5 Dec 17 of the 25 Workbook PDFs in learn/print were an older (3 Dec) cut, from before the 4 Dec Workbook rebuild; they were re-cut from the whole Workbook by `_workspace/learn-print-recut-1205.py`. Now every one has the same text as the whole Workbook.
 - Two amber rooms are open cards whose drill differs from the house room on purpose (learn-gen DRILL_OVERRIDE): Tones and semitones (Learn: tones 1; house: minor-scales 5, harmonic minor scales) and Major, minor and perfect (Learn: intervals 11; house: intervals 10 / 9). The Dollhouse can point the rooms at the same drills (board).
-- The other amber rooms have only a locked placeholder card: the generator builds a chapter only when its whole part opens (OPEN_PARTS), but D2 opens chapter by chapter. The Library needs a per-chapter switch in learn-gen-1203.py before any of them can be checked on the Learn page.
+- The other amber rooms have only a locked placeholder card. Since 7 Dec the generator opens one chapter on its own (OPEN_CHAPTERS in learn-gen-1203.py); each still needs its key dialogue and print PDFs before it is built for her check.
 - Red: Posture and hand shape has no Learn card at all (D3 lists the Posture card as unknown): a decision.
 
 Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that name the room, its drill or its pages. Several 4 Dec Workbook items were fixed by the 4 Dec night rebuild (the `[x]` lines below them say which), but their own lines were never ticked; so the count shows what is written, not what is still wrong. They do not change the colour.
@@ -93,7 +93,7 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Piano finger numbers and fingering (`hbr-L1`, Beginner) · 🟠 amber
 - Handbook page titles: Piano finger numbers and / Plan your fingering. Workbook page titles: 1 What do you do? / Piano finger numbers and fingering
-- Disagrees: Learn card l1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card l1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 
 ### The staff and the clefs (`hbr-P2`, Beginner) · 🟢 green
 - Handbook page titles: The staff and the clefs / The grand staff. Workbook page titles: 1 Which staff? / The staff and the clefs
@@ -135,19 +135,19 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Loud and soft (`hbr-E1`, Beginner) · 🟠 amber
 - Handbook page titles: Loud and soft. Workbook page titles: Loud and soft
-- Disagrees: Learn card e1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Checked: Read & listen also shows the glossary, p. 141 (no clip on it): fine
 - Open inbox item (Handbook p. 59; section '2026-12-04 · January-plan window'): Workbook · terms: answers give mezzo-forte 'half loud'; the Level book says 'quite loud'. Pick one (Handbook p. 59's word).
 
 ### Crescendo and accents (`hbr-n-E2`, Beginner) · 🟠 amber
 - Handbook page titles: Crescendo and accents. Workbook page titles: Crescendo and accents
-- Disagrees: Learn card e2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (room name, Workbook p. 58, Handbook p. 60; section '2026-12-04 · January-plan window'): Workbook p. 58 (Crescendo and accents) asks about sfz, fp, subito p; the room's title says accents but no accent sign (>) is drawn anywhere at Beginner. Either show > on Handbook p. 60 / Workbook p. 58 or drop 'accents' …
 - Open inbox item (Workbook p. 58; section '2026-12-04 · January-plan window'): Workbook p. 58 staff about 1.3 mm between lines: too small to read for a 6-year-old (rule 5: about 5 mm). p. 29 Q5 'Make your own' is a free task (rule 3).
 
 ### How to practise piano (`hbr-L2`, Prelim) · 🟠 amber
 - Handbook page titles: How to practise piano / Four tools. Workbook page titles: 1 Practice log / How to practise piano
-- Disagrees: Learn card l2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card l2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 132, 133; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Wrong page or speaker: p. 133 Q4 'your plan from page 130' (it is p. 132); p. 36 story question says Clara, Handbook p. 43 gives the line to the Butler; p. 65 'the big school hall' is not in Handbook p. 68; p. 86 story q…
 
 ### The staff and the keyboard (`hbr-P3`, Prelim) · 🟢 green
@@ -196,7 +196,7 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Touch: smooth, short, strong (`hbr-E2`, Prelim) · 🟠 amber
 - Handbook page titles: Touch: smooth, short, strong. Workbook page titles: 1 Touch for the job / Touch: smooth, short, strong “Short and crisp, please.”
-- Disagrees: Learn card e3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (drill dynamics 10; section '2026-11-28 · From the Note Writer window (paper placement te'): dynamics level 10 ('Touch marks'): the slur example sits over four notes of the same pitch (reads as a tie or portato); give it different pitches.
 - Open inbox item (Workbook p. 59; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 - Open inbox item (Workbook p. 60; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Wrong page or speaker: p. 133 Q4 'your plan from page 130' (it is p. 132); p. 36 story question says Clara, Handbook p. 43 gives the line to the Butler; p. 65 'the big school hall' is not in Handbook p. 68; p. 86 story q…
@@ -204,28 +204,28 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Slurs and phrases (`hbr-n-E4`, Prelim) · 🟠 amber
 - Handbook page titles: Slurs and phrases / Two-note slurs. Workbook page titles: Slurs and phrases
-- Disagrees: Learn card e4.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e4.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 61, Handbook p. 62; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Wrong page or speaker: p. 133 Q4 'your plan from page 130' (it is p. 132); p. 36 story question says Clara, Handbook p. 43 gives the line to the Butler; p. 65 'the big school hall' is not in Handbook p. 68; p. 86 story q…
 - Open inbox item (Workbook p. 61; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Empty bottoms (rule 6): pp. 17, 24, 45, 52, 61, 87, 88, 116; answer pages half empty.
 
 ### Mood words (`hbr-n-E7`, Prelim) · 🟠 amber
 - Handbook page titles: Mood words. Workbook page titles: Mood words
-- Disagrees: Learn card e7.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e7.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Checked: Read & listen also shows the glossary, p. 141 (no clip on it): fine
 - Open inbox item (Workbook p. 64; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Rule 4: p. 64 Q4 'Can someone guess...' needs a partner.
 
 ### Major scales (`hbr-S1`, Prelim) · 🟠 amber
 - Handbook page titles: Major scales. Workbook page titles: Major scales
-- Disagrees: Learn card s1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card s1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 
 ### Minor scales (`hbr-S2`, Prelim) · 🟠 amber
 - Handbook page titles: Minor scales / A minor in three forms. Workbook page titles: Minor scales
-- Disagrees: Learn card s2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card s2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 74; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 
 ### Chords and triads (`hbr-H1`, Prelim) · 🟠 amber
 - Handbook page titles: Chords and triads / All lines or all spaces. Workbook page titles: Chords and triads / R E M E M B E R T H E S TO RY ?
-- Disagrees: Learn card h1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card h1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 
 ### Ledger lines (`hbr-P5`, Grade 1) · 🟢 green
 - Handbook page titles: Ledger lines / The four first ledger lines. Workbook page titles: 1 The four first ledger lines / Ledger lines
@@ -254,12 +254,12 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Key signatures (`hbr-S3`, Grade 1) · 🟠 amber
 - Handbook page titles: Key signatures. Workbook page titles: Key signatures
-- Disagrees: Learn card s3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card s3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 75; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 
 ### Relative minor (`hbr-n-S4`, Grade 1) · 🟠 amber
 - Handbook page titles: Relative minor / Major or minor? The clue note. Workbook page titles: Relative minor
-- Disagrees: Learn card s4.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card s4.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Handbook p. 80; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 
 ### Compound time (`hbr-T5`, Grade 1) · 🟢 green
@@ -271,23 +271,23 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Speed words (`hbr-E3`, Grade 1) · 🟠 amber
 - Handbook page titles: Speed words. Workbook page titles: Speed words
-- Disagrees: Learn card e5.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e5.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Checked: Read & listen also shows the glossary, p. 141 (no clip on it): fine
 - Open inbox item (Workbook p. 62; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 
 ### Slowing down and speeding up (`hbr-n-E6`, Grade 1) · 🟠 amber
 - Handbook page titles: Slowing down and / rit.. Workbook page titles: Slowing down and speeding up
-- Disagrees: Learn card e6.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e6.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Checked: Read & listen also shows the glossary, p. 141 (no clip on it): fine
 - Open inbox item (Workbook p. 63; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Engraving: up-stems drawn on the left of the head (pp. 20, 63, 134, 135); p. 134 no final bar line; p. 22 Q2 staves of different widths, the last past the margin; p. 59 'joined' touches its box.
 
 ### Four kinds of triad (`hbr-H2`, Grade 1) · 🟠 amber
 - Handbook page titles: Four kinds of triad / The seven white-key triads, sorted. Workbook page titles: 1 Draw major and minor / Four kinds of triad
-- Disagrees: Learn card h2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card h2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 
 ### Sight-reading (`hbr-L3`, Grade 1) · 🟠 amber
 - Handbook page titles: Sight-reading. Workbook page titles: 1 Scan this too / Sight-reading
-- Disagrees: Learn card l3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card l3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 134, 135; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Engraving: up-stems drawn on the left of the head (pp. 20, 63, 134, 135); p. 134 no final bar line; p. 22 Q2 staves of different widths, the last past the margin; p. 59 'joined' touches its box.
 
 ### Major, minor and perfect (`hbr-P8`, Grade 2) · 🟠 amber
@@ -315,34 +315,34 @@ Open inbox items: `_workspace/feedback-inbox.md` lines still marked `- [ ]` that
 
 ### Finding the key (`hbr-S4`, Grade 2) · 🟠 amber
 - Handbook page titles: Finding the key. Workbook page titles: Finding the key
-- Disagrees: Learn card s5.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card s5.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 76; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 
 ### The pedals (`hbr-E4`, Grade 2) · 🟠 amber
 - Handbook page titles: The pedals / Changing the pedal. Workbook page titles: 1 Clean or muddy? / The pedals
-- Disagrees: Learn card e8.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card e8.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 65, Handbook p. 68; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Wrong page or speaker: p. 133 Q4 'your plan from page 130' (it is p. 132); p. 36 story question says Clara, Handbook p. 43 gives the line to the Butler; p. 65 'the big school hall' is not in Handbook p. 68; p. 86 story q…
 
 ### Chords in a key (`hbr-H3`, Grade 2) · 🟠 amber
 - Handbook page titles: Chords in a key. Workbook page titles: 1 V and vii° / Chords in a key
-- Disagrees: Learn card h3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card h3.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 87; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 - Open inbox item (Workbook p. 86; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Wrong page or speaker: p. 133 Q4 'your plan from page 130' (it is p. 132); p. 36 story question says Clara, Handbook p. 43 gives the line to the Butler; p. 65 'the big school hall' is not in Handbook p. 68; p. 86 story q…
 - Open inbox item (Workbook p. 87; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Empty bottoms (rule 6): pp. 17, 24, 45, 52, 61, 87, 88, 116; answer pages half empty.
 
 ### Primary chords: I, IV and V (`hbr-n-H4`, Grade 2) · 🟠 amber
 - Handbook page titles: Primary chords: I, IV and V. Workbook page titles: Primary chords: I, IV and V
-- Disagrees: Learn card h4.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card h4.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Handbook p. 90; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Beyond the level or taught nowhere at it: p. 74 (melodic minor, D and A harmonic, E natural at Prelim); p. 44 (3/2, 4/2, 4/8, 3/8 at Prelim); pp. 35-36 (dotted quaver as 3/4 beat, semiquaver tie); p. 59 (mezzo-staccato, …
 - Open inbox item (Workbook p. 88, Handbook p. 90; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Wrong page or speaker: p. 133 Q4 'your plan from page 130' (it is p. 132); p. 36 story question says Clara, Handbook p. 43 gives the line to the Butler; p. 65 'the big school hall' is not in Handbook p. 68; p. 86 story q…
 - Open inbox item (Workbook p. 88; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Empty bottoms (rule 6): pp. 17, 24, 45, 52, 61, 87, 88, 116; answer pages half empty.
 
 ### Motifs (`hbr-F1`, Grade 2) · 🟠 amber
 - Handbook page titles: Motifs. Workbook page titles: Motifs
-- Disagrees: Learn card f1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card f1.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 
 ### Phrases: question and answer (`hbr-n-F2`, Grade 2) · 🟠 amber
 - Handbook page titles: Phrases: question and answer. Workbook page titles: 1 In your music / Phrases: question and answer
-- Disagrees: Learn card f2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; learn-gen-1203.py builds a chapter only when its whole part is in OPEN_PARTS, while D2 opens chapter by chapter
+- Disagrees: Learn card f2.html is a locked placeholder ('This lesson opens soon'): no dialogue, drill or print yet; to open it on its own after her check, add its key to OPEN_CHAPTERS in learn-gen-1203.py (needs its dialogue and print PDFs)
 - Open inbox item (Workbook p. 116; section '2026-12-04 evening · January bundles, Prelim / Grade 1 / Gra'): Empty bottoms (rule 6): pp. 17, 24, 45, 52, 61, 87, 88, 116; answer pages half empty.
 
