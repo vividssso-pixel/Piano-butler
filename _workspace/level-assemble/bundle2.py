@@ -33,6 +33,7 @@ def build(level, name, ans):
                   "<p>Room by room, in the order of the drills' house: first the room's Handbook page (<b>Learn</b>), then its Workbook page (<b>Use</b>). "
                   "Every page keeps its own Handbook or Workbook number, so a Workbook page that says <i>Handbook p. 22</i> comes after Handbook page 22 (and the pages after it, when a room has two).</p>"
                   "<p>Learn the room in the lesson from its Handbook page; do its Workbook page during the week; play its drill on the drills link.</p>"
+                  "<p>Page numbers: on a Handbook page, <i>p. 59</i> means Handbook page 59; on a Workbook page, a page number means a Workbook page unless it says <i>Handbook</i>.</p>"
                   f"<table><tr><th>ROOM</th><th>NAME</th><th>LEARN · HANDBOOK</th><th>USE · WORKBOOK</th></tr>{rows}</table>")
         for n, en, h, w in plan:
             for p in h: out.insert_pdf(HB, from_page=p - 1, to_page=p - 1)
