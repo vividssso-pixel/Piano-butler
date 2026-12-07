@@ -48,6 +48,13 @@ exec(open('/tmp/claude-0/gen/dialog.py').read())  # DIALOG (key dialogue per cha
 DRILL_OVERRIDE = {'P7': ['tones', 'Half step or whole step?', 1],
                   'P10': ['intervals', 'Count the keys: major, minor or perfect?', 11]}
 OPEN_PARTS = {'Pitch', 'Rhythm', 'Bars and time'}
+# Per-chapter switch (nightly run, 7 Dec; board request from the Learn match table): D2 opens Learn chapter by chapter after her
+# check, so one chapter can open while the rest of its part stays a locked card. Put its key here (e.g. 'S1').
+# A chapter opened here needs, before the run: a DIALOG entry (learn-dialog-*.py; the run stops without one, since a page
+# without a dialogue is not treated as open by the hold/canonical step below or by learn-go-public), ideally a HEAD_LINES line,
+# its print PDFs learn/print/hb-<k>.pdf and wb-<k>.pdf (learn-print-recut-1205.py), and its <url> in
+# learn-sitemap-block-1204.xml before it goes public. The run warns about each one it cannot find.
+OPEN_CHAPTERS = set()
 chs = []
 for c in CH:
     if not c['part'].startswith('Part') or c['t'] == 'Part opener': continue
@@ -55,7 +62,12 @@ for c in CH:
     num = re.match(r'(\d+)', c['t']).group(1); title = re.sub(r'^\d+ · ', '', c['t'])
     dr = (c.get('nx', {}).get('dr') or [None])[0]
     dr = DRILL_OVERRIDE.get(c['k'], dr)
-    chs.append(dict(k=c['k'], part=part, roman=roman, num=num, title=title, page=c['pages'][0], dr=dr, open=part in OPEN_PARTS))
+    chs.append(dict(k=c['k'], part=part, roman=roman, num=num, title=title, page=c['pages'][0], dr=dr, open=part in OPEN_PARTS or c['k'] in OPEN_CHAPTERS))
+_keys = {c['k'] for c in chs}
+assert OPEN_CHAPTERS <= _keys, f'OPEN_CHAPTERS: no such chapter {sorted(OPEN_CHAPTERS - _keys)}'
+for _k in sorted(OPEN_CHAPTERS):
+    assert _k in DIALOG, f'OPEN_CHAPTERS {_k}: no DIALOG entry (learn-dialog-*.py); not built as an open page'
+    if _k not in HEAD_LINES: print(f'warning: OPEN_CHAPTERS {_k}: no HEAD_LINES line; the title is used as the headline')
 for i, c in enumerate(chs):
     c['prev'] = chs[i - 1] if i else None; c['next'] = chs[i + 1] if i + 1 < len(chs) else None
 post = open(OUT + 'post-p1.html').read()
@@ -153,7 +165,7 @@ TILE_NAME = {'Texture: monophonic, homophonic, polyphonic':'Texture', 'Non-chord
 SUIT = {'Pitch':('&#9839;','#26296b'), 'Rhythm':('&#9833;','#d9482b'), 'Bars and time':('&#9835;','#26296b')}
 g = ''
 for name, roman, cs in parts:
-    op = cs[0]['open']
+    op = any(c['open'] for c in cs)   # a part with one chapter opened on its own (OPEN_CHAPTERS) loses its 'opens soon' label
     g += f'<h2 class="part">Part {roman} · {name}' + ('' if op else ' <span class="soon">opens soon</span>') + '</h2><div class="deck">'
     su, ink = SUIT.get(name, ('&#9835;', '#26296b'))
     for c in cs:
@@ -213,3 +225,7 @@ for _f in sorted(os.listdir(OUT)):
     else: _h = _h.replace(_NOIDX, '<meta name="robots" content="noindex, follow">')
     open(LEARN_OUT + _f, 'w').write(_h); _n += 1
 print('learn/ pages written:', _n, '(held)' if HELD else '(public)')
+for _k in sorted(OPEN_CHAPTERS):
+    for _b in ('hb', 'wb'):
+        if not os.path.exists(f'{LEARN_OUT}print/{_b}-{_k.lower()}.pdf'): print(f'warning: OPEN_CHAPTERS {_k}: learn/print/{_b}-{_k.lower()}.pdf not found here (learn-print-recut-1205.py)')
+    print(f'reminder: OPEN_CHAPTERS {_k}: add learn/{_k.lower()}.html to learn-sitemap-block-1204.xml before it goes public')
