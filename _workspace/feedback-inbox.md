@@ -224,12 +224,12 @@ Her call: counting words '1 a' (dotted quaver + semiquaver), '1 trip let' (tripl
 
 ## 2026-12-07 · January-plan run, Prelim bundle pass (child and teacher reviewers)
 Fixed at the source (`wb-jan-src-1207.tgz`): p. 13 Draw it (small staves, bass row off the page), p. 83 Draw it (small staves), p. 73 staff past its frame, p. 12 story question (no Queen in the Handbook), p. 60 T/F 'lift at the end of a slur' (taught on Handbook p. 62), answers p. 45 (no minim rest on beats 2-3 of 3/4).
-- [ ] Workbook pp. 35 Q1, 36 Q2, 45 Q1: one-line rhythm strips half the size of p. 34's (heads about 2 mm, dots hard to see); there is room at the foot of each page to grow them.
-- [ ] Workbook p. 44 Q1: the six one-bar strips are at three sizes; the 3/8 quavers have flags where p. 45 says 'beam them'.
-- [ ] Handbook p. 61 ('sfz ... (p. 60)', 'Loud and soft p. 59') and p. 67 ('p. 64'): in the bundles a child turns to Workbook pages with those numbers. Write 'Handbook p. ...'.
-- [ ] Handbook p. 76: 'Eb, Ab and Bb' in the handwritten caption uses the letter b, not ♭.
-- [ ] Her call: Road signs (Handbook p. 57) now comes before Repeats (p. 56) in the Prelim bundle (97dbebf), but p. 57's trap 'on the way back, skip the repeats' assumes repeats are known. Swap back, or reword the trap?
-- [ ] Her call: Workbook p. 15 FADE starts on F below the bass staff; p. 36 (Ties) 'Clap and count' has no tie; p. 15 'Name-it race' needs a stopwatch and p. 64 'Record it' a phone; many 'Say it / Explain it' writing tasks for a 7-year-old (pp. 35, 52, 60, 64, 133).
+- [x] (7 Dec, her 'fix the leftovers') Workbook pp. 35 Q1, 36 Q2, 45 Q1: one-line rhythm strips half the size of p. 34's (heads about 2 mm, dots hard to see); there is room at the foot of each page to grow them.
+- [x] (7 Dec: one size, two a row, 3/8 beamed) Workbook p. 44 Q1: the six one-bar strips are at three sizes; the 3/8 quavers have flags where p. 45 says 'beam them'.
+- [x] (7 Dec: every bundle's contents page now says what a page number means on a Handbook page and on a Workbook page) Handbook p. 61 ('sfz ... (p. 60)', 'Loud and soft p. 59') and p. 67 ('p. 64'): in the bundles a child turns to Workbook pages with those numbers. Write 'Handbook p. ...'.
+- [x] (7 Dec: an engraved flat drawn in the PDFs; the Handbook source should use a font with ♭) Handbook p. 76: 'Eb, Ab and Bb' in the handwritten caption uses the letter b, not ♭.
+- [x] (7 Dec, her 'fix': order kept, since Workbook p. 51 (Repeats) uses the road signs; the p. 57 trap now reads 'Repeating after a D.C.: skip the repeat signs (Repeats, p. 56) unless the music says otherwise.') Her call: Road signs (Handbook p. 57) now comes before Repeats (p. 56) in the Prelim bundle (97dbebf), but p. 57's trap 'on the way back, skip the repeats' assumes repeats are known. Swap back, or reword the trap?
+- [x] (7 Dec, her 'fix': FADE starts on F line 4; Ties clap line has a tie; Name-it race counts 'in a row', p. 64 plays three ways without recording; set tasks in place of free writing on pp. 35, 52, 60, 64, 133 (Complete it, Write the road, Name the mark, Two more); answers updated) Her call: Workbook p. 15 FADE starts on F below the bass staff; p. 36 (Ties) 'Clap and count' has no tie; p. 15 'Name-it race' needs a stopwatch and p. 64 'Record it' a phone; many 'Say it / Explain it' writing tasks for a 7-year-old (pp. 35, 52, 60, 64, 133).
 
 ## 2026-12-04 evening · January bundles, Prelim / Grade 1 / Grade 2 reviewers (Workbook source, book-v3) · JANUARY BLOCKERS first
 - [ ] **WB p. 15 Q1 'Note words' is broken**: the eight staves have squashed line spacing, clefs on top of the first notes, staves past the right margin. Redraw like p. 14.
