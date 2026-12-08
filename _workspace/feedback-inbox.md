@@ -222,6 +222,16 @@ Her call: counting words '1 a' (dotted quaver + semiquaver), '1 trip let' (tripl
 - [ ] Words: 'tail' (Level book, Workbook p. 32 Q4) vs 'flag' (Handbook p. 40). Pick one.
 - [x] (defcbb7, her 4 Dec 'recommended'; done as the beat, then notes and rests, then bar lines: notes are measured in beats, so the beat stays first. Workbook pp. 29-30 (the beat) still use minims and rests: cut them to crotchets, or accept, Workbook window) Her call: Beginner room order. Pulse (6) and Bar lines (7) come before Notes (8) and Rests (9) in HB_GRADE_FLOORS, the Level book and the bundle, but their Workbook pages (29, 30, 43) already use minims, dotted minims, rests and quavers. Recommended: Notes and Rests before Pulse and Bar lines (drills house, Level book and bundle move together).
 
+## 2026-12-08 · January-plan run, Grade 1 bundle pass (child and teacher reviewers)
+Fixed at the Workbook source (`wb-jan-src-1208.tgz`, scripts in `wbj/g1208/`): p. 75 Q1 major key only + answers p. 81; p. 22 Q3 and p. 85 Q1 writing staves bigger (as p. 83), p. 22 done example draws E; p. 20 Q1 staff bigger; pp. 21 Q1, 22 Q1-Q2 inside the margin; p. 47 Q1 beamed 9/8 quavers, Q2 metronome optional; p. 46 Q1 hint; p. 62 crotchet glyph; p. 135 Q2 source of the daily piece.
+- [ ] Handbook p. 36 (Books window): 'The two smallest intervals have everyday names. A step is a 2nd...' but the unison (p. 35) is smaller. Reword: 'The two smallest moves from one note to another...'.
+- [ ] Handbook p. 9 'The levels' (Books window): Grade 1 lists 'Relative minor 79' (it is pp. 80-81; p. 79 is Finding the key, Grade 2); Grade 2 lists Finding the key as 80-81 (it is 79).
+- [ ] Library: Learn's Workbook print PDFs were re-cut from the 4 Dec Workbook (08add5f); Workbook pp. 20-22, 46-47, 62, 75, 81, 85, 135 changed on 8 Dec. Re-cut if Learn uses them.
+- [ ] Cosmetic: WB p. 22 Q2 staves 1 and 4 (wider melodic pairs) draw about 10% smaller than 2 and 3.
+- [ ] Her call: WB p. 47 Q2 uses crotchet-quaver pairs in 6/8 that Handbook pp. 51-52 never show (countable, but one example would help).
+- [ ] Her call: Handbook p. 64 tempo table: Allegretto 112-120 sits inside Moderato 108-120; the dial's 'slow'/'fast' labels are about 5 pt.
+- [ ] Her call: WB p. 16 trick item (B on the bass top line, no ledger line) on the Ledger lines page; WB p. 19 Q2 keyboard has no letter names (one 'C' label would help); Handbook pp. 34 and 66 have large empty areas.
+
 ## 2026-12-07 · January-plan run, Prelim bundle pass (child and teacher reviewers)
 Fixed at the source (`wb-jan-src-1207.tgz`): p. 13 Draw it (small staves, bass row off the page), p. 83 Draw it (small staves), p. 73 staff past its frame, p. 12 story question (no Queen in the Handbook), p. 60 T/F 'lift at the end of a slur' (taught on Handbook p. 62), answers p. 45 (no minim rest on beats 2-3 of 3/4).
 - [x] (7 Dec, her 'fix the leftovers') Workbook pp. 35 Q1, 36 Q2, 45 Q1: one-line rhythm strips half the size of p. 34's (heads about 2 mm, dots hard to see); there is room at the foot of each page to grow them.
