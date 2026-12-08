@@ -77844,6 +77844,35 @@ function sfOpenEvent() {
     if (typeof window.gtag === 'function') window.gtag('event', 'scale_finder_open', { from });
   } catch (e) {}
 }
+// Her 9 Dec (board: Scale finder <-> Scales and Chords): one quiet line under the relative key, naming the page of the scale on
+// screen in the one Scales and Chords book. Pages and numbers read from the built book (_workspace/scales-and-chords-key-pages.json,
+// source scale-chord-src-2026-12-09b, 71 pages after her 9 Dec reorder); the book's spelling is used (D# minor is E-flat minor in the book). Black-key melodic minors:
+// C# and F# are drawn on the No. 9 rule page; E-flat, G# and B-flat are asked for in words on No. 9's first page.
+// SFD_BOOK_ON stays false until the page printables/scales-and-chords.html is committed (her OK on the book); ?sfbook=1 shows it before.
+const SFD_BOOK_ON = false;
+const SFD_BOOK_PREVIEW = (() => { try { return new URLSearchParams(location.search).get('sfbook') === '1'; } catch (e) { return false; } })();   // read once: the app rewrites the address when the key changes
+const SFD_BOOK = {
+  major: { C: [7, 2], D: [7, 2], E: [7, 2], F: [8, 2], G: [8, 2], A: [8, 2], B: [8, 2], Db: [11, 3], Eb: [11, 3], Gb: [12, 3], Ab: [12, 3], Bb: [12, 3] },
+  natural: { C: [16, 5], D: [16, 5], E: [16, 5], F: [17, 5], G: [17, 5], A: [17, 5], B: [17, 5], 'C#': [28, 9], 'D#': [28, 9], 'F#': [29, 9], 'G#': [29, 9], Bb: [29, 9] },
+  harmonic: { C: [19, 6], D: [19, 6], E: [19, 6], F: [20, 6], G: [20, 6], A: [20, 6], B: [20, 6], 'C#': [25, 8], 'D#': [25, 8], 'F#': [26, 8], 'G#': [26, 8], Bb: [26, 8] },
+  melodic: { C: [22, 7], D: [22, 7], E: [22, 7], F: [23, 7], G: [23, 7], A: [23, 7], B: [23, 7], 'C#': [30, 9], 'D#': [28, 9], 'F#': [30, 9], 'G#': [28, 9], Bb: [28, 9] },
+};
+const SFD_BOOK_NAME = { 'D#': 'E♭' };
+function SfdBookLine({ k, mode, form }) {
+  const on = SFD_BOOK_ON || SFD_BOOK_PREVIEW;
+  const tab = mode === 'major' ? SFD_BOOK.major : SFD_BOOK[form], pg = tab && tab[k];
+  if (!on || !pg) return null;
+  const nm = SFD_BOOK_NAME[k] || prettyNote(k);
+  const FK = { natural: '자연', harmonic: '화성', melodic: '가락' };
+  const what = mode === 'major' ? t(nm + ' major', nm + '장조') : t(nm + ' ' + form + ' minor', nm + ' ' + FK[form] + ' 단음계');
+  const sub = t(what + ' is on page ' + pg[0] + ' (No. ' + pg[1] + ') of the book.', what + '는 책 ' + pg[0] + '쪽(No. ' + pg[1] + ')에 있어요.');
+  const go = () => { try { if (typeof window.gtag === 'function') window.gtag('event', 'scale_finder_book', { scale: nm + (mode === 'major' ? ' major' : ' ' + form + ' minor'), page: pg[0] }); } catch (e) {} };
+  return <a data-sfd-book href={'/printables/scales-and-chords.html?from=scale-finder'} onClick={go} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, textDecoration: 'none', color: NV, background: '#fbf8f0', border: '1px solid #e8e1d0', borderLeft: '3px solid #d9482b', borderRadius: 10, padding: '10px 14px', margin: '14px auto 4px', maxWidth: 560, fontSize: 14, lineHeight: 1.4, textAlign: 'left' }}>
+    <svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true" style={{ flex: 'none' }}><rect x="1" y="1" width="28" height="38" rx="2" fill="#fffaf0" stroke={NV} strokeWidth="1.5"/><rect x="6" y="9" width="18" height="2" fill={NV}/><rect x="6" y="14" width="12" height="1.5" fill="#e4572e"/><rect x="6" y="24" width="18" height="9" fill="#fff" stroke={NV} strokeWidth="1"/><rect x="10" y="24" width="2" height="5" fill={NV}/><rect x="15" y="24" width="2" height="5" fill={NV}/><rect x="20" y="24" width="2" height="5" fill={NV}/></svg>
+    <span style={{ flex: 1, minWidth: 180 }}>{t('Free printable: ', '무료 인쇄본: ')}<b>Scales and Chords</b><small style={{ display: 'block', color: '#6b6d93', fontSize: 12.5 }}>{sub}</small></span>
+    <i style={{ fontStyle: 'normal', fontWeight: 700, color: '#c0431f', whiteSpace: 'nowrap' }}>{t('Get the PDF →', 'PDF 받기 →')}</i>
+  </a>;
+}
 function ScaleFinderDial() {
   const [init] = useState(() => {
     let p = PENDING_SCALE;
@@ -77969,6 +77998,7 @@ function ScaleFinderDial() {
         <div style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: '#6d6f9c', marginTop: 4 }}>{t('Green: from the key signature. Coral: a sign written beside the note.', '초록: 조표에 있는 음. 빨간색: 음표 옆에 붙이는 표.')}</div>
       </> : <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--muted)', marginTop: 6 }}>{t('This form needs a double sharp, so the staff is left out here.', '이 형태는 겹샤프가 필요해서 오선은 보여 주지 않아요.')}</div>)}
       <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: '#5a5d8f', marginTop: 8 }}>{relLine}</div>
+      <SfdBookLine k={key} mode={mode} form={form}/>
     </div>
   </>;
   return scBox('finder', body);
