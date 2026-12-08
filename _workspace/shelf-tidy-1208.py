@@ -117,6 +117,7 @@ X=X.replace('<h2>Scales and Chords, and more</h2><span class="whole">3 books</sp
 X=X.replace('The two Scale and Chord books and the Handbook check.','The two Scales and Chords books.')
 X=X.replace('<p>Five fingers, all major scales, harmonic minors,','<p>Five fingers, the chromatic scale, all major scales, harmonic minors,')
 b2=X.find('Scales and Chords, Book 2'); X=X[:b2]+X[b2:].replace('<span class="meta">38 pages</span>','<span class="meta">35 pages</span>',1)
+X=X.replace('<span class="meta">40 pages</span>','<span class="meta">38 pages</span>',1)
 s=s[:x0]+X+s[x1:]
 hc2=hc.replace('<div class="topic">Free</div>','<div class="topic">Put away</div>').replace(
     '<p>A short check that points to the right part of the Handbook.</p>',
