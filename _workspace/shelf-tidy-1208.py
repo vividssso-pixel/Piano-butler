@@ -77,7 +77,7 @@ def set_cover(series,cls,ki=None,ti=None,bl=None,cap=None,tistyle=None):
 # the book family
 set_cover('hb','hb fam u-read')
 set_cover('wb','wb fam u-track')
-set_cover('xx','fam u-write',ki='Technique',ti='Scales &amp; Chords',bl='Books 1 and 2: scales, the chromatic scale, chords and arpeggios',cap=('Scales and Chords','2 books · tap to open'))
+set_cover('xx','fam u-write',ki='Technique',ti='Scales &amp; Chords',bl='One book, two parts: scales (with the chromatic scale and the minors), then chords',cap=('Scales and Chords','1 book · tap to open'))
 s=s.replace('<span class="ti">Scales &amp; Chords','<span class="ti" style="font-size:10cqw">Scales &amp; Chords',1)
 set_cover('pd','fam u-play')
 set_cover('nw','nwx fam u-track')
@@ -113,17 +113,23 @@ x0=s.find('id="s-xx"'); x1=s.find('<section class="series"',x0)
 X=s[x0:x1]
 hc=re.search(r'<div class="card"><a class="sheet" href="Where do I start - the Handbook check.pdf".*?</div></div></div>',X,re.S).group(0)
 X=X.replace(hc,'')
-X=X.replace('<h2>Scales and Chords, and more</h2><span class="whole">3 books</span>','<h2>Scales and Chords</h2><span class="whole">2 books</span>')
-X=X.replace('The two Scale and Chord books and the Handbook check.','The two Scales and Chords books.')
-X=X.replace('<p>Five fingers, all major scales, harmonic minors,','<p>Five fingers, the chromatic scale, all major scales, harmonic minors,')
-b2=X.find('Scales and Chords, Book 2'); X=X[:b2]+X[b2:].replace('<span class="meta">38 pages</span>','<span class="meta">35 pages</span>',1)
-X=X.replace('<span class="meta">40 pages</span>','<span class="meta">38 pages</span>',1)
+X=X.replace('<h2>Scales and Chords, and more</h2><span class="whole">3 books</span>','<h2>Scales and Chords</h2><span class="whole">1 book · 2 parts</span>')
+X=X.replace('The two Scale and Chord books and the Handbook check.','One book in two parts, Scales then Chords (her 8 Dec). On the site only, it will also be offered as Part 1 and Part 2 downloads.')
+# her change 7 (8 Dec): one book; the two-book cards go to Older versions
+cards=re.findall(r'<div class="card"><a class="sheet" href="Whole books \(later\)/scales-and-chords-book-[12]\.pdf".*?</div></div></div>',X,re.S)
+assert len(cards)==2
+one=(cards[0].replace('scales-and-chords-book-1.pdf','scales-and-chords.pdf').replace('_thumbs/xx-sc1.jpg','_thumbs/xx-sc.jpg')
+     .replace('<h3>Scales and Chords, Book 1</h3>','<h3>Scales and Chords</h3>'))
+one=re.sub(r'<p>Five fingers.*?</p>','<p>Part 1 Scales: five fingers, every major scale, the chromatic scale, natural, harmonic and melodic minors. Part 2 Chords: triads, arpeggios, diminished, augmented, sevenths, chords of the key. Both hands.</p>',one,flags=re.S)
+one=re.sub(r'<span class="meta">\d+ pages</span>','<span class="meta">72 pages · Part 1 pp. 2-31 · Part 2 pp. 32-72</span>',one)
+X=X.replace(cards[0],one).replace(cards[1],'')
+OLDSC=[c.replace('<div class="topic">Book</div>','<div class="topic">Replaced</div>').replace('</h3><p>','</h3><p>Replaced by the one book (her 8 Dec). ',1) for c in cards]
 s=s[:x0]+X+s[x1:]
 hc2=hc.replace('<div class="topic">Free</div>','<div class="topic">Put away</div>').replace(
     '<p>A short check that points to the right part of the Handbook.</p>',
     '<p>Replaced by the placement test in the January print pack (her 1 Dec): not printed or linked. File kept.</p>')
 o0=s.find('id="s-old"'); g=s.find('<div class="grid">',o0)+len('<div class="grid">')
-s=s[:g]+hc2+s[g:]
+s=s[:g]+hc2+''.join(OLDSC)+s[g:]
 o1=s.find('<section class="series"',o0+10); o1=o1 if o1>0 else s.find('</body>')
 n_old=s[o0:o1].count('<div class="card">')
 s=re.sub(r'(id="s-old"[^>]*><div class="ph"><h2>Older versions</h2><span class="whole">)\d+ items',lambda m:m.group(1)+f'{n_old} items',s,count=1)
@@ -131,3 +137,6 @@ m=tile('old'); t=re.sub(r'\d+ items · tap to open',f'{n_old} items · tap to op
 # the "Working on now" box: the pack's new name
 s=s.replace('Open <i>January print set</i> on the shelf','Open <i>January print pack</i> on the shelf',1)
 open(sys.argv[2],'w').write(s); print('ok; old items',n_old)
+s2=open(sys.argv[2]).read()
+s2=s2.replace('<li><b>Scales and Chords, Books 1 and 2:</b> drafts finished, waiting for your check.</li>','<li><b>Scales and Chords:</b> now one book in two parts (72 pages), draft waiting for your check.</li>',1)
+open(sys.argv[2],'w').write(s2)
