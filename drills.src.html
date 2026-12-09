@@ -27540,7 +27540,8 @@ function App() {
   useEffect(() => { if (st.view === 'home' && !HM) setSt(prev => ({ ...prev, view: 'path', drill: null, ret: null })); }, [st.view, HM]);
   function jumpToChapter(id) { setFindOpen(false); update({ view: (T && (st.view === 'chapters' || st.view === 'books' || st.view === 'printables')) ? st.view : 'path', tool: null, kit: null, drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }
 
-  const solo = SF_SOLO && st.tool === 'scale-finder';
+  const earSolo = SITE_EAR && !st.tool && EAR_SITE.some(e => e[0] === st.drill);
+  const solo = (SF_SOLO && st.tool === 'scale-finder') || earSolo;
   const [term, setTerm] = useState(null);   // Build DO: the dictionary card
   const termCtx = useMemo(() => ({ open: (id) => setTerm(id), room: (id) => { setTerm(null); jumpToChapter(id); } }), [st.view]);
   return (
@@ -27618,7 +27619,8 @@ function App() {
             ? <div className="fade-up"><PageIntro title={t('Books', '책')} text={t('The printed books (Lesson Book, Workbook, Teacher copy for every chapter) and the checkpoints on paper.', '인쇄용 책(챕터마다 레슨북, 워크북, 교사용)과 종이 중간점검.')}/><BooksShelf/></div>
             : <>{todayBack}{HM && !T && <div style={{display:'flex',justifyContent:'flex-end',margin:'0 0 8px'}}><button type="button" className="chip" data-map-library onClick={() => { mapSave('topics'); update({ view: 'home', lib: false, ha: null, hc: null, hs: null, drill: null }); try { window.scrollTo(0, 0); } catch (e) {} }} style={{padding:'4px 12px',fontSize:13,fontWeight:800}}>{t('The library ›', '서재 ›')}</button></div>}<MapHome onOpen={(id) => { update({ drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }}/>{T && booksUnlocked() && <WholeSetsCard/>}</>
         ) : visLocked(st.drill) ? <VisitorLock onBack={() => { update({ view: 'path', drill: null, from: null }); try { window.scrollTo(0, 0); } catch (e) {} }}/> : <>
-        {!st.lock && (() => {
+        {earSolo && <EarSitePicker cur={st.drill} onPick={(id) => { update({ drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }}/>}
+        {!st.lock && !earSolo && (() => {
           const sg = catOfChapter(active.id) ? { title: catOfChapter(active.id).name } : null, list = orderedChapterIds(), k = list.indexOf(active.id);
           const fromToday = !T && !!st.from && st.from.drill === st.drill;
           return (
@@ -27634,8 +27636,8 @@ function App() {
           );
         })()}
 
-        {!st.lock && T && booksUnlocked() && <ChapterBooksStrip id={active.id}/>}   {/* m65: the chapter's books live in the chapter */}
-        {!st.lock && !(HM && st.view === 'home') && <AfterNote id={active.id} onOpen={(id) => { update({ drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }}/>}
+        {!st.lock && !earSolo && T && booksUnlocked() && <ChapterBooksStrip id={active.id}/>}   {/* m65: the chapter's books live in the chapter */}
+        {!st.lock && !earSolo && !(HM && st.view === 'home') && <AfterNote id={active.id} onOpen={(id) => { update({ drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }}/>}
         {concept ? (
           <>
             <ConceptView concept={concept} tab={st.tab} level={level} mode={st.mode} locked={st.lock} onChange={update} drillOnly={HM && st.view === 'home'} />
@@ -77865,6 +77867,18 @@ function SfSiteHead() {
         <a href="/practise.html" style={{...L,color:'#e4572e'}}>Learn &amp; Practise</a>
         <a href="/printables.html" style={L}>Books &amp; Sheets</a>
       </nav>
+    </div>
+  );
+}
+// her 10 Dec: the ear-training rooms open on their own from the site (Learn & Practise), with a room picker instead of the app's chapter row
+const EAR_SITE = [['ear-prep','Beginner','처음'],['listen-sing','Prelim','프렐림'],['listen-write','Grade 1','1급'],['listen-23','Grade 2','2급'],['listen-3','Grade 3','3급'],['listen-4','Grade 4','4급'],['listen-5','Grade 5','5급'],['listen-6','Grade 6','6급'],['listen-7','Grade 7','7급'],['listen-8','Grade 8','8급']];
+const SITE_EAR = (() => { try { const p = new URLSearchParams(location.search); return p.get('site') === '1' && EAR_SITE.some(e => e[0] === p.get('drill')); } catch (e) { return false; } })();
+function EarSitePicker({ cur, onPick }) {
+  return (
+    <div style={{marginBottom:14}}>
+      <div style={{fontFamily:"'Playfair Display',Georgia,serif",fontWeight:900,fontSize:26,color:'var(--navy)',margin:'0 0 4px'}}>{t('Ear training', '청음')}</div>
+      <div style={{fontSize:14,color:'var(--muted)',margin:'0 0 10px'}}>{t('Listen, then answer. Pick your level.', '듣고 답해요. 단계를 고르세요.')}</div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:6}}>{EAR_SITE.map(([id, en, ko]) => <button key={id} type="button" className={'chip' + (cur === id ? ' active' : '')} onClick={() => onPick(id)} style={{padding:'5px 12px',fontSize:13,fontWeight:800}}>{t(en, ko)}</button>)}</div>
     </div>
   );
 }
