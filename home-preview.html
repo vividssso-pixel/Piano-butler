@@ -311,17 +311,17 @@ header .pb-serif{white-space:nowrap}
 .pb-card .big .gl{display:block;height:40cqw;width:40cqw;margin:0 auto}
 .pb-card .ix i .gl{display:block;height:max(10px,6.5cqw);width:max(10px,6.5cqw);margin:2px auto 0}
 .pb-surprise{display:flex;flex-direction:column;align-items:center;gap:0;margin:50px auto 0;background:none;border:0;padding:0;font-family:Inter,system-ui,sans-serif;color:#fff;cursor:pointer;text-align:center}
-.pb-surprise .back{display:block;width:76px;aspect-ratio:5/7;border-radius:8px;background:#fffdf8;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.35);transform:rotate(-6deg);transition:transform .25s;margin-bottom:16px}
-.pb-surprise .back i{display:block;height:100%;border-radius:5px;background:repeating-linear-gradient(45deg,#e4572e 0 5px,#fffdf8 5px 10px);border:1.5px solid #26296b;position:relative}
-.pb-surprise .back i:after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 30px 'Playfair Display',Georgia,serif;color:#26296b;text-shadow:0 0 6px #fffdf8,0 0 6px #fffdf8,0 0 4px #fffdf8}
-.pb-surprise:hover .back,.pb-surprise:focus-visible .back{transform:rotate(6deg) translateY(-6px)}
+.pb-surprise .die{display:block;width:64px;height:64px;margin-bottom:14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform:rotate(-10deg);animation:pbDie 5s ease-in-out 1.5s infinite}
+.pb-surprise:hover .die,.pb-surprise:focus-visible .die{animation:pbRoll .75s ease-in-out}
+@keyframes pbDie{0%,86%,100%{transform:rotate(-10deg)}89%{transform:rotate(-24deg)}92%{transform:rotate(4deg)}95%{transform:rotate(-14deg)}}
+@keyframes pbRoll{0%{transform:rotate(-10deg) translateY(0)}45%{transform:rotate(170deg) translateY(-10px) scale(1.08)}100%{transform:rotate(350deg) translateY(0)}}
 .pb-surprise:focus-visible{outline:none}
 .pb-surprise b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:24px;line-height:1.15}
 .pb-surprise small{display:block;font-size:13.5px;color:#c9c9e6;margin-top:4px}
 .pb-surprise small u{color:#f6b49f;text-decoration:none;font-weight:700}
 .pb-surprise:hover small u{text-decoration:underline}
-@media (prefers-reduced-motion:reduce){.pb-surprise .back{transition:none}}
-@media (max-width:760px){.pb-surprise{margin-top:34px;padding:0 14px}.pb-surprise .back{width:62px;margin-bottom:12px}.pb-surprise b{font-size:20px}.pb-surprise small{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.pb-surprise .die,.pb-surprise:hover .die{animation:none}}
+@media (max-width:760px){.pb-surprise{margin-top:34px;padding:0 14px}.pb-surprise .die{width:52px;height:52px;margin-bottom:10px}.pb-surprise b{font-size:20px}.pb-surprise small{font-size:12.5px}}
 @media (max-width:760px){.pb-band{padding:34px 0 46px}.pb-band h1{font-size:38px}.pb-band .pk{margin:20px 0 18px}.pb-band .kw{font-size:14px;padding:0 10px}.pb-deck{gap:8px}.pb-card{width:31%}.pb-card:before{inset:5px}.pb-card:after{inset:8px}.pb-card:nth-child(1){transform:rotate(-4deg) translateY(6px)}.pb-card:nth-child(3){transform:rotate(4deg) translateY(6px)}}
 @media (max-width:640px){.pb-topnav{gap:12px;font-size:12.5px;margin-left:4px}header .pb-serif{display:none}}
 @media (max-width:400px){.pb-topnav{gap:10px;font-size:12px;margin-left:0}}
@@ -1354,8 +1354,8 @@ function App() {
                                 </a>
                             </div>
                             <button type="button" className="pb-surprise" onClick={() => { try { gtag('event','home_card',{card:'surprise'}); } catch(e){} setShowRandomPick(true); }}>
-                                <span className="back" aria-hidden="true"><i></i></span>
-                                <b>Draw a mystery card</b>
+                                <svg className="die" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="12" fill="#fffdf8" stroke="#d9d5c7" strokeWidth="1.5"/><rect x="10" y="10" width="44" height="44" rx="9" fill="none" stroke="#26296b" strokeWidth="1.4" opacity=".55"/><g fill="#e4572e"><circle cx="21" cy="21" r="4.6"/><circle cx="43" cy="21" r="4.6"/><circle cx="32" cy="32" r="4.6"/><circle cx="21" cy="43" r="4.6"/><circle cx="43" cy="43" r="4.6"/></g></svg>
+                                <b>Roll the dice</b>
                                 <small>One surprise piece from each era, at your grade. <u>Surprise me →</u></small>
                             </button>
                         </div>
