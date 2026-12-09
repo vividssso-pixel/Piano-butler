@@ -22819,8 +22819,11 @@ const REF_STORY = { 'pitch-range': ['Instruments', '악기'], composers: ['Compo
 const hbRoomFor = (room) => { if (!HB_HOUSE || !room) return null; const base = room.replace(/-\d+$/, ''), order = HB_GRADE_FLOORS.flatMap((f, k) => f.ids.map(id => [id, k]));
   const hit = order.find(([id]) => { const r = HB_ROOMS.find(x => x.id === id); return r && r.dr && r.dr[0] && (r.dr[0][0] === room || r.dr[0][0] === base); });
   return hit ? { id: hit[0], floor: HB_GRADE_FLOORS[hit[1]].en[0] } : null; };
+// her 10 Dec: one-topic printable sheets (?print=1&book=reference&sheet=9 or 11,13): no level tags, "Free printable" in the head
+const REF_SHEET = (() => { try { const v = new URLSearchParams(location.search).get('sheet'); return v ? v.split(',').map(x => parseInt(x, 10)).filter(x => x > 0) : null; } catch (e) { return null; } })();
 function RefDoor({ room, g }) {
   const paper = React.useContext(RefPaper), go = React.useContext(RefGo);
+  if (paper && REF_SHEET) return <span/>;
   if (HB_HOUSE && room && !REF_STORY[room]) { const h = hbRoomFor(room); if (!h) return <span data-ref-extra style={{fontSize:10.5,fontWeight:800,fontStyle:'italic',color:BK.muted,whiteSpace:'nowrap',justifySelf:'end'}}>{lvlName(g) || ''}</span>;
     const hl = lvlName(h.floor); if (paper) return <span style={{fontSize:10.5,fontWeight:800,color:BK.muted,whiteSpace:'nowrap'}}>{hl}</span>;
     return <button type="button" className="chip" data-ref-door={h.id} onClick={() => go && go(h.id)} title={(CH_SHORT[h.id] || [h.id])[0]} style={{minHeight:28,padding:'2px 7px',fontSize:11,fontWeight:900,whiteSpace:'nowrap',justifySelf:'end'}}>{hl} ›</button>; }
@@ -23979,9 +23982,9 @@ function ReferenceView({ onChapter, pick }) {
 // on paper: A4 pages in the books' look; 'id:a' and 'id:b' split a long section over two pages
 const REF_PAGES = [['staff', 'notes'], ['rhythm'], ['time'], ['signs:a'], ['signs:b'], ['ornaments'], ['keys'], ['related', 'modes'], ['scales:a', 'intervals'], ['scales:b'], ['chords:a'], ['cadences', 'melody'], ['chords:b'], ['nonchord'], ['chromatic', 'transposition'], ['play:a'], ['play:b'], ['play:c'], ['terms:a'], ['terms:b'], ['form', 'texture'], ['kinds'], ['periods:a'], ['periods:b'], ['composers'], ['instruments:a'], ['instruments:b'], ['technique'], ['aural']], REF_PAGE_COLS = {};   // m26: the shelves' order, the new books in
 function RefBook() {
-  return <RefPaper.Provider value={true}>{REF_PAGES.map((ids, i) => <section key={i} className="bk-page" data-ref-page={i + 1} style={{position:'relative'}}>
-    <VicFloor no={i + 1}/>
-    <VicHead left={t('Reference', '한눈에 보기')} right={ids.map(x => { const [id, part] = x.split(':'), s = REF_SECS.find(y => y.id === id); return t(s.en, s.ko) + (part && part !== 'a' ? t(' (cont.)', ' (이어서)') : ''); }).join(' · ')} mb={10}/>
+  return <RefPaper.Provider value={true}>{REF_PAGES.map((ids, i) => (REF_SHEET && !REF_SHEET.includes(i + 1)) ? null : <section key={i} className="bk-page" data-ref-page={i + 1} style={{position:'relative'}}>
+    <VicFloor no={REF_SHEET ? REF_SHEET.indexOf(i + 1) + 1 : i + 1}/>
+    <VicHead left={REF_SHEET ? t('Free printable · thepianobutler.com', '무료 인쇄 · thepianobutler.com') : t('Reference', '한눈에 보기')} right={ids.map(x => { const [id, part] = x.split(':'), s = REF_SECS.find(y => y.id === id); return t(s.en, s.ko) + (part && part !== 'a' ? t(' (cont.)', ' (이어서)') : ''); }).join(' · ')} mb={10}/>
     <div className="bk-body" style={REF_PAGE_COLS[i] ? {flex:1,minHeight:0,overflow:'hidden',display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,alignItems:'start'} : {flex:1,minHeight:0,overflow:'hidden',display:'flex',flexDirection:'column',gap:12}}>{ids.map(x => { const [id, part] = x.split(':'), B = REF_BODY[id]; return <div key={x} style={{minWidth:0}}>{(!part || part === 'a') && <RefHead id={id}/>}<B part={part}/></div>; })}</div>
   </section>)}</RefPaper.Provider>;
 }
