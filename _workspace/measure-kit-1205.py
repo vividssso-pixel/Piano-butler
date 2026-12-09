@@ -5,7 +5,7 @@
   python3 _workspace/measure-kit-1205.py             dry run: lists the repertoire list pages that would get lib/pb-measure.js
   python3 _workspace/measure-kit-1205.py --go        ONLY on Sohyun's yes: adds the script (band + who_am_i + download events) to every list
 
---go refuses while printables/scales-and-chords.html does not exist (the band would point at a missing page).
+--go refuses while printables/scales.html does not exist (the band would point at a missing page).
 Nothing else on the pages changes; running it twice changes nothing more.
 """
 import glob, os, re, sys
@@ -29,8 +29,8 @@ if '--preview' in sys.argv:
     sys.exit()
 
 go = '--go' in sys.argv
-if go and not os.path.exists('printables/scales-and-chords.html'):
-    sys.exit('Refused: printables/scales-and-chords.html does not exist yet; the band would point at a missing page.')
+if go and not os.path.exists('printables/scales.html'):
+    sys.exit('Refused: printables/scales.html does not exist yet; the band would point at a missing page.')
 n = 0
 for p in pages:
     src = open(p, encoding='utf-8').read()
