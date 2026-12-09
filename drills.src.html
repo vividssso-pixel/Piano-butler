@@ -23995,13 +23995,13 @@ function ToolView({ id, locked, onBack, onChapter, backLabel = '← Home', backA
   function copy() { try { navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }, () => {}); } catch (e) {} }
   return (
     <div className="fade-up">
-      {(!locked || backAlways || backLabel !== '← Home') && <button className="ghost-btn" data-testid="tool-back" style={{fontSize:13,padding:'5px 12px',marginBottom:10}} onClick={onBack}>{LANG === 'ko' ? ({ '← Toolbox': '← 도구 모음', '← Home': '← 홈', '← Lesson plan': '← 계획', '← Practice': '← 연습', '← Kit': '← 키트', '← Today': '← 오늘' })[backLabel] || backLabel : backLabel}</button>}
+      {!(SF_SOLO && t.id === 'scale-finder') && (!locked || backAlways || backLabel !== '← Home') && <button className="ghost-btn" data-testid="tool-back" style={{fontSize:13,padding:'5px 12px',marginBottom:10}} onClick={onBack}>{LANG === 'ko' ? ({ '← Toolbox': '← 도구 모음', '← Home': '← 홈', '← Lesson plan': '← 계획', '← Practice': '← 연습', '← Kit': '← 키트', '← Today': '← 오늘' })[backLabel] || backLabel : backLabel}</button>}
       <div className="card" data-home-lesson={t.ch === 'concept' ? '1' : undefined}>
-        <div style={{fontSize:12,fontWeight:800,color:(TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).color || 'var(--muted)',textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:12}}>{t.kicker || (TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).name || 'Tool'}</div>
+        {!(SF_SOLO && t.id === 'scale-finder') && <div style={{fontSize:12,fontWeight:800,color:(TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).color || 'var(--muted)',textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:12}}>{t.kicker || (TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).name || 'Tool'}</div>}
         <t.C onChapter={onChapter}/>
-        {!locked && (
+        {!locked && !(SF_SOLO && t.id === 'scale-finder') && (
           <div style={{display:'flex',gap:6,flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',borderTop:'1px solid var(--border)',paddingTop:10,marginTop:4}}>
-            {ch ? <button className="ghost-btn" style={{fontSize:13,padding:'6px 12px'}} onClick={() => onChapter(t.ch)}>{LANG === 'ko' ? '챕터 전체 배우기 →' : 'Learn the whole chapter →'}</button> : <span/>}
+            {/* her 10 Dec: no chapter link under the Scale finder (Learn is not open) */}{ch && t.id !== 'scale-finder' ? <button className="ghost-btn" style={{fontSize:13,padding:'6px 12px'}} onClick={() => onChapter(t.ch)}>{LANG === 'ko' ? '챕터 전체 배우기 →' : 'Learn the whole chapter →'}</button> : <span/>}
             {UI_TEACHER ? <button className="ghost-btn" style={{fontSize:13,padding:'6px 12px'}} onClick={copy}>{copied ? (LANG === 'ko' ? '링크 복사됨 ✓' : 'Link copied ✓') : (LANG === 'ko' ? '링크 복사' : 'Copy link')}</button> : <span/>}
           </div>
         )}
@@ -27540,16 +27540,17 @@ function App() {
   useEffect(() => { if (st.view === 'home' && !HM) setSt(prev => ({ ...prev, view: 'path', drill: null, ret: null })); }, [st.view, HM]);
   function jumpToChapter(id) { setFindOpen(false); update({ view: (T && (st.view === 'chapters' || st.view === 'books' || st.view === 'printables')) ? st.view : 'path', tool: null, kit: null, drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }
 
+  const solo = SF_SOLO && st.tool === 'scale-finder';
   const [term, setTerm] = useState(null);   // Build DO: the dictionary card
   const termCtx = useMemo(() => ({ open: (id) => setTerm(id), room: (id) => { setTerm(null); jumpToChapter(id); } }), [st.view]);
   return (
     <DictCtx.Provider value={termCtx}>
     <div style={{minHeight:'100vh',background:'var(--bg)'}}>
       {term && <DictCard id={term} onClose={() => setTerm(null)}/>}
-      {T && lesson && <TLessonBar lesson={lesson}/>}
+      {T && lesson && !solo && <TLessonBar lesson={lesson}/>}
       <div style={{background:'var(--bg)',padding:'14px 16px 30px',backgroundImage:'repeating-linear-gradient(to bottom, transparent 0 3px, var(--navy) 3px 4.2px)',backgroundSize:'100% 20px',backgroundRepeat:'no-repeat',backgroundPosition:'0 100%'}}>
         <div className="pb-main" style={{maxWidth:600,margin:'0 auto',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:10}}>
-          <div style={{minWidth:0}}>
+          {solo ? <SfSiteHead/> : <div style={{minWidth:0}}>
             <a href="index.html" style={{color:'var(--muted)',fontSize:13,textDecoration:'none',display:'block',marginBottom:2}}>{t('← Piano Butler', '← 피아노 버틀러')}</a>
             <h1 style={{color:'var(--text)',fontSize:21,fontWeight:900,margin:0,letterSpacing:'-0.02em',lineHeight:1.2}}>
               {st.lock ? (st.view === 'kit' ? (st.kn || t('Your tools', '내 도구')) : st.tool ? (TOOLS.find(tl => tl.id === st.tool) || {}).title : active.label) : <button type="button" data-testid="home-title" onClick={() => { update({ view: mapPick(HM, T), lib: false, tool: null, kit: null, from: null, ret: null, drill: null, ha: null, hc: null, hs: null }); try { window.scrollTo(0, 0); } catch (e) {} }} style={{border:'none',background:'none',padding:0,margin:0,font:'inherit',color:'inherit',letterSpacing:'inherit',cursor:'pointer',textAlign:'left'}}>{t('Practice Drills', '연습 드릴')}</button>}   {/* m19: the title goes home */}
@@ -27558,10 +27559,10 @@ function App() {
             {T && (() => { const w = tTeacherWho(); return <div data-testid="signin-state" style={{fontSize:12,fontWeight:700,marginTop:3,color:w ? '#2e8a6e' : '#9a9cc0',display:'flex',alignItems:'center',gap:5}}>
               <span aria-hidden="true" style={{width:7,height:7,borderRadius:4,background:w ? '#2e8a6e' : '#c9c6d9',display:'inline-block'}}/>
               {w ? t('Signed in' + (w.email ? ' as ' + w.email : ''), (w.email ? w.email + '(으)로 ' : '') + '로그인됨') : <span>{t('Not signed in · ', '로그인 안 됨 · ')}<a href="login.html" style={{color:'#e4572e'}}>{t('Sign in', '로그인')}</a></span>}</div>; })()}
-          </div>
+          </div>}
           <div style={{display:'flex',flexWrap:'wrap',justifyContent:'flex-end',alignItems:'center',gap:8,flex:'0 1 auto',minWidth:0,marginLeft:'auto'}}>
-            {!T && <button className="chip" style={{padding:'3px 9px',fontSize:12}} onClick={toggleLang} title={t('한국어로 보기', 'View in English')}>{lang === 'ko' ? 'EN' : '한국어'}</button>}
-            {T && <div style={{display:'flex',gap:6,alignItems:'center',position:'relative'}} data-testid="teacher-head">
+            {(!T || solo) && <button className="chip" style={{padding:'3px 9px',fontSize:12}} onClick={toggleLang} title={t('한국어로 보기', 'View in English')}>{lang === 'ko' ? 'EN' : '한국어'}</button>}
+            {T && !solo && <div style={{display:'flex',gap:6,alignItems:'center',position:'relative'}} data-testid="teacher-head">
               <a className="chip" data-testid="to-dashboard" href="teacher-dashboard.html" style={{padding:'5px 12px',fontSize:13,fontWeight:800,textDecoration:'none',display:'inline-block'}}>{t('Dashboard', '대시보드')}</a>
               <button className="chip" style={{padding:'5px 12px',fontSize:13,fontWeight:800}} onClick={() => setPreview(true)}>{t('Student view', '학생 화면')}</button>
               <button className="chip" data-testid="head-settings" aria-expanded={headMenu} aria-label={t('Settings', '설정')} onClick={() => setHeadMenu(x => !x)} style={{padding:'5px 10px',fontSize:14,fontWeight:800,minWidth:34}}>⚙</button>
@@ -27577,14 +27578,14 @@ function App() {
         </div>
       </div>
 
-      {T && !findOpen && <FindButton onOpen={() => setFindOpen(true)}/>}
+      {T && !findOpen && !solo && <FindButton onOpen={() => setFindOpen(true)}/>}
       {T && findOpen && <FindOverlay onClose={() => setFindOpen(false)} onJump={(id) => { setFindOpen(false); update({ view: 'tools', tool: id, kit: null, ret: 'home' }); try { window.scrollTo(0, 0); } catch (e) {} }} onChapter={jumpToChapter}/>}
 
       <div className="pb-main" key={mk} style={{maxWidth:600,margin:'0 auto',padding:'20px 16px 92px'}}>
         <StudentBanner sl={sl}/>
-        {T && !st.lock && !lesson && <TLessonPick onStart={(s) => { const cur = tLessonGet(); if (cur && String(cur.studentId) !== String(s.id) && !window.confirm(t('A lesson with ' + cur.name + ' is still open. Start a new one?', cur.name + '의 레슨이 아직 열려 있어요. 새로 시작할까요?'))) return; setLesson({ ...tLessonStart(s) }); }}/>}
+        {T && !st.lock && !lesson && !solo && <TLessonPick onStart={(s) => { const cur = tLessonGet(); if (cur && String(cur.studentId) !== String(s.id) && !window.confirm(t('A lesson with ' + cur.name + ' is still open. Start a new one?', cur.name + '의 레슨이 아직 열려 있어요. 새로 시작할까요?'))) return; setLesson({ ...tLessonStart(s) }); }}/>}
         {preview && <div style={{background:'#26296b',color:'#fff',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:13.5,display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}}><span>{t('You’re seeing what a student sees.', '학생에게 보이는 화면이에요.')}</span><button className="chip" style={{padding:'2px 9px',fontSize:12}} onClick={() => setPreview(false)}>{t('Back to teacher view', '교사 화면으로')}</button></div>}
-        {!st.lock && (T || showToday) && (   /* m43: a linked student gets Today · Practice */
+        {!st.lock && !solo && (T || showToday) && (   /* m43: a linked student gets Today · Practice */
           <div style={{display:'flex',gap:6,borderBottom:'1.5px solid var(--navy-line)',marginBottom:16}}>
             {(T ? [['house', t('House', '집')], ['map', t('Library', '서재')], ['practice', t('Practice', '연습')], ['lib', <span style={{whiteSpace:'nowrap'}}><span style={{fontSize:'0.8em'}}>🔒</span>{t('Lessons', '레슨')}</span>]]   /* m16: the old Home categories, hers alone, at the end */ : [['today', t('Today', '오늘')], ['practice', t('Practice', '연습')]]).map(([v, l]) => { const on = v === 'map' ? (T ? !st.lib && (st.view === 'home' || (st.view === 'tools' && st.ret === 'toolbox')) : !st.lib && (st.view === 'path' || st.view === 'chapters' || st.view === 'home')) : v === 'house' ? (st.view === 'path' || st.view === 'chapters') : v === 'lib' ? !!st.lib && (st.view === 'home' || (st.view === 'tools' && st.ret === 'home')) : (!T && v === 'practice') ? ['practice', 'path', 'chapters', 'home', 'tools'].includes(st.view) : st.view === v;   // m19: Library and House, two tabs
               return (
@@ -27593,7 +27594,7 @@ function App() {
             ); })}
           </div>
         )}
-        {!(T && !st.lock) && <SoundSettings/>}
+        {(solo || !(T && !st.lock)) && <SoundSettings/>}
         {st.view === 'today' && !T && !st.lock && LEARNER && !sl.link ? (
           <SoloToday onOpenChapter={(id) => { update({ view: 'path', tool: null, kit: null, drill: id, tab: 'learn', level: 1, from: { drill: id } }); try { window.scrollTo(0, 0); } catch (e) {} }} onOpenTool={(id) => { update({ view: PRACTICE_IDS.includes(id) ? 'practice' : 'tools', tool: id, kit: null, drill: null, from: { tool: id } }); try { window.scrollTo(0, 0); } catch (e) {} }} onAll={() => { update({ view: 'path', tool: null, kit: null, drill: null }); try { window.scrollTo(0, 0); } catch (e) {} }}/>
         ) : st.view === 'today' && !T && !st.lock && sl.link ? (
@@ -77850,6 +77851,23 @@ function sfOpenEvent() {
 // all five black-key melodic minors are drawn after the white-key ones (her 9 Dec).
 // SFD_BOOK_ON stays false until the page printables/scales.html opens (her OK on the book); ?sfbook=1 shows it before.
 const SFD_BOOK_ON = true;
+// her 10 Dec: the Scale finder opened from the public site stands on its own (the site's header and menu, no app tabs or chapter links)
+const SF_SOLO = (() => { try { return new URLSearchParams(location.search).get('tool') === 'scale-finder'; } catch (e) { return false; } })();
+function SfSiteHead() {
+  const L = { color:'var(--navy)', textDecoration:'none' };
+  return (
+    <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px 18px',flexWrap:'wrap'}}>
+      <a href="/" style={{display:'flex',alignItems:'center',gap:8,textDecoration:'none',color:'var(--navy)',fontFamily:"'Playfair Display',Georgia,serif",fontWeight:900,fontSize:19,whiteSpace:'nowrap'}}>
+        <svg width="22" height="13" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" strokeWidth="2.6" strokeLinejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" strokeWidth="2.6" strokeLinejoin="round"/><circle cx="20" cy="12" r="2.8" fill="#e4572e"/></svg>
+        <span>Piano <span style={{color:'#e4572e'}}>Butler</span></span></a>
+      <nav style={{display:'flex',gap:14,fontSize:14,fontWeight:700,whiteSpace:'nowrap'}} aria-label="Sections">
+        <a href="/" style={L}>Find pieces</a>
+        <a href="/practise.html" style={{...L,color:'#e4572e'}}>Learn &amp; Practise</a>
+        <a href="/printables.html" style={L}>Books &amp; Sheets</a>
+      </nav>
+    </div>
+  );
+}
 const SFD_BOOK_PREVIEW = (() => { try { return new URLSearchParams(location.search).get('sfbook') === '1'; } catch (e) { return false; } })();   // read once: the app rewrites the address when the key changes
 const SFD_BOOK = {
   major: { C: [9, 3], D: [9, 3], E: [9, 3], F: [10, 3], G: [10, 3], A: [10, 3], B: [10, 3], Db: [12, 4], Eb: [12, 4], Gb: [13, 4], Ab: [13, 4], Bb: [13, 4] },
