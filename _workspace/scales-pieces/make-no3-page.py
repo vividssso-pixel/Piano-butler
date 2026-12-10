@@ -10,6 +10,12 @@ ROOT = sys.argv[1]; e = html.escape
 tpl = open(os.path.join(ROOT, 'printables/scale-fingering-chart.html')).read()
 CSS = tpl[tpl.index('<style>') + 7:tpl.index('</style>')]
 NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0)
+
+# D21 (her 10 Dec 23:57, Director's record claude/decisions-2026-12-10-evening.md): her name on the © line and a byline on the posts.
+AUTHOR = 'Clara Sohyun Park'
+NOTE = NOTE.replace('© 2026 Piano Butler.', '© 2026 ' + AUTHOR + ' · Piano Butler.', 1)
+BYLINE = '<p class="byline">By ' + AUTHOR + '</p>'
+BYCSS = 'p.byline{margin:-4px 0 14px;font-size:15px;font-weight:600;color:var(--navy-soft)}'
 BOW = '<svg viewBox="0 0 40 24" width="30" height="18" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>'
 PIECE = dict(no=3, slug='seven-white-keys', book_pages='7-10', name='Seven white keys, seven scales',
   h1='How to play the seven white-key major scales',
@@ -30,10 +36,11 @@ PIECE = dict(no=3, slug='seven-white-keys', book_pages='7-10', name='Seven white
          'Left hand: put finger 5 on C. Play C D E F G with fingers 5 4 3 2 1.',
          'Cross finger 3 over your thumb onto A. Play A B C with fingers 3 2 1.',
          'Play the same fingers from D, E, G and A, one hand at a time. F and B come last: F changes in the right hand, B in the left (see the next part).'],
-  # 5. What usually goes wrong: only what the book names (F: p. 7; B: p. 8; hands together: p. 8).
+  # 5. What usually goes wrong: what the book names (F: p. 7; B: p. 8) and her own lesson note (left hand coming down).
   wrong=[('F major, right hand.', 'With the usual fingers, the thumb would land on B♭, a black key.', 'Finger 4 plays B♭. The thumb tucks under one note later, onto C: 1 2 3 4 · 1 2 3 4.'),
          ('B major, left hand.', 'With the usual fingers, the thumb lands on F♯, a black key.', 'Start on finger 4: 4 3 2 1 · 4 3 2 1. The thumb lands on E and B, both white keys.'),
-         ('Hands together feels wobbly at first.', 'The thumbs do not land together. Going up, the right thumb tucks under after note 3. The left thumb plays note 5.', 'Practise the join alone: notes 3 4 5 of the scale, both hands, five times. Then the whole scale.')],
+         # her lesson note (10 Dec 23:37/23:44, claude/her-lesson-notes.md): one of the most common mistakes; replaces 'Hands together feels wobbly'.
+         ('Left hand, coming down.', 'Students often play 1 2 3 4 and then 1 2 3. It is 1 2 3, then 1 2 3 4 5: the same numbers as the right hand going up.', 'Say the numbers again, then play it again.')],
   # 6. A week: the book's own plan (p. 1) and circle line (pp. 7-8). No day-by-day split: the book has none.
   week=['The book’s plan is one number a week. This week, read the rule. Then play the seven scales on pages 9 and 10, one hand at a time.',
         'On page 7 or 8, colour a circle each time a scale is clean: slow, even, and without stopping.'],
@@ -55,7 +62,7 @@ PIECE = dict(no=3, slug='seven-white-keys', book_pages='7-10', name='Seven white
 P = PIECE; slug = 'scales-' + P['slug']; item = 'scales-no%d' % P['no']
 url = 'https://thepianobutler.com/printables/%s.html' % slug
 img = 'img/sheets/%s-page-3.jpg' % slug
-ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": P['h1'], "description": P['desc'], "learningResourceType": "Worksheet", "isAccessibleForFree": True, "inLanguage": "en", "url": url, "image": "https://thepianobutler.com/printables/" + img, "isPartOf": {"@type": "Book", "name": "Scales", "url": "https://thepianobutler.com/printables/scales.html"}, "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}
+ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": P['h1'], "description": P['desc'], "learningResourceType": "Worksheet", "isAccessibleForFree": True, "inLanguage": "en", "url": url, "image": "https://thepianobutler.com/printables/" + img, "isPartOf": {"@type": "Book", "name": "Scales", "url": "https://thepianobutler.com/printables/scales.html"}, "author": {"@type": "Person", "name": AUTHOR}, "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}
 pages = ''.join('<a class="sheet" href="pdf/sheets/%s.pdf" data-pb-item="%s" target="_blank" rel="noopener"><img src="img/sheets/%s-page-%d.jpg" alt="%s, page %d of %d" loading="lazy" width="909" height="1287"></a>' % (slug, item, slug, i, e(P['name']), i, P['npages']) for i in range(1, P['npages'] + 1))
 nums = ''.join('<tr><th scope="row">%s</th><td><b>%s</b><span>%s</span></td><td>%s</td></tr>' % (e(h), e(f), e(k), e(x)) for h, f, k, x in P['numbers'])
 wrong = ('<div class="sec"><h2>What usually goes wrong</h2><ul class="wr">%s</ul></div>' % ''.join('<li><b>%s</b> %s <span class="fix">Fix: %s</span></li>' % (e(a), e(b), e(c)) for a, b, c in P['wrong'])) if P['wrong'] else ''
@@ -64,7 +71,7 @@ PATH = ['One rule, seen on the keyboard', 'The scale in all twelve keys', 'The p
 fits = '<p class="fits"><b>Where this fits</b> <a href="scales-to-chords-path.html?from=%s">The whole path</a>: %s</p>' % (item, ' → '.join(('<mark>%s</mark>' % e(x)) if i == P['path_here'] else e(x) for i, x in enumerate(PATH)))
 why = '<div class="sec"><h2>Why I teach it this way</h2>%s</div>' % ''.join('<p class="wk">%s</p>' % e(x) for x in P['why']) if P.get('why') else ''
 crd = ''.join('<tr><th scope="row">%s <span>%s</span></th><td><b>%s</b></td><td>fingers %s</td></tr>' % (e(a), e(b), e(c), e(d)) for a, b, c, d in P['chords'])
-chords = ('<div class="sec"><h2>After the scale: the primary chords</h2><p class="wk">In %s, the left hand plays three chords (the numbers are the fingers):</p><table class="fg ch"><tbody>%s</tbody></table>%s<p class="small">%s</p></div>'
+chords = ('<div class="sec"><h2>After the scale: the primary chords</h2><p class="wk">In %s, the left hand plays three chords (the numbers are the fingers):</p><table class="fg ch"><tbody>%s</tbody></table><figure class="kb"><img src="img/sheets/scales-seven-white-keys-primary-chords.jpg" alt="Left hand in C major: C E G with fingers 5 3 1, C F A with 5 2 1, B F G with 5 2 1" width="1915" height="377" loading="lazy"><figcaption>The left hand in C, from the Chords book, No. 4. The numbers are the fingers; the pale ring is the thumb.</figcaption></figure>%s<p class="small">%s</p></div>'
           % (e(P['chords_key']), crd, ''.join('<p class="wk">%s</p>' % e(x) for x in P['chords_lines']), e(P['chords_more']))) if P.get('chords') else ''
 nxt = '<p class="fits back"><a href="scales-to-chords-path.html?from=%s">← Back to the whole path</a></p>' % item + '<div class="nx"><span>Before: No. %d · %s <i>(coming)</i></span><span>Next: No. %d · %s <i>(coming)</i></span></div>' % (P['prev'][0], e(P['prev'][1]), P['nxt'][0], e(P['nxt'][1]))
 doc = '''<!DOCTYPE html>
@@ -84,6 +91,7 @@ doc = '''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <script type="application/ld+json">%(ld)s</script>
 <style>%(css)s
+p.byline{margin:-4px 0 14px;font-size:15px;font-weight:600;color:var(--navy-soft)}
 .post{max-width:760px}
 .ans p{margin:0 0 10px;font-size:18px;line-height:1.6;color:var(--navy-soft)}
 table.fg{width:100%%;border-collapse:collapse;margin:14px 0 4px;font-size:16px} table.fg th,table.fg td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
@@ -105,6 +113,7 @@ table.fg td b,table.fg td:last-child{white-space:nowrap}
 <article class="post">
 <div class="topic">Free · No. %(no)d of the Scales book</div>
 <h1>%(h1)s</h1>
+%(byline)s
 %(fits)s
 <div class="ans">%(answer)s</div>
 <table class="fg"><tbody>%(nums)s</tbody></table>
@@ -129,7 +138,7 @@ table.fg td b,table.fg td:last-child{white-space:nowrap}
 ''' % dict(title=e(P['title']), desc=e(P['desc']), url=url, img=img, name=e(P['name']), ld=json.dumps(ld, ensure_ascii=False), css=CSS, bow=BOW, item=item, no=P['no'], h1=e(P['h1']),
            answer=''.join('<p>%s</p>' % e(x) for x in P['answer']), nums=nums, pic=P['pic'], picalt=e(P['picalt']), pw=P['picw'], ph=P['pich'], cap=e(P['caption']),
            steps=''.join('<li>%s</li>' % e(x) for x in P['steps']), wrong=wrong, week=week, fk=P['finder'][0], fl=e(P['finder'][1]),
-           take=e(P['take']), fits=fits, why=why, chords=chords, slug=slug, np=P['npages'], pages=pages, nxt=nxt, note=NOTE)
+           take=e(P['take']), fits=fits, why=why, chords=chords, slug=slug, np=P['npages'], pages=pages, nxt=nxt, note=NOTE, byline=BYLINE)
 open(os.path.join(ROOT, 'printables', slug + '.html'), 'w').write(doc)
 words = len(re.sub(r'<[^>]+>', ' ', doc[doc.index('<article'):doc.index('</article>')]).split())
 print(slug, 'title', len(P['title']), 'desc', len(P['desc']), 'words', words)
