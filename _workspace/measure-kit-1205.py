@@ -9,7 +9,7 @@
 Nothing else on the pages changes; running it twice changes nothing more.
 """
 import glob, os, re, sys
-TAG = '<script src="{up}lib/pb-measure.js?v=1210" data-band="1" data-who="1" data-sheets="1" defer></script>'
+TAG = '<script src="{up}lib/pb-measure.js?v=1210b" data-band="1" data-who="1" data-sheets="1" defer></script>'
 # 10 Dec (nightly run): data-sheets="1" adds the free sheets band (_workspace/list-bands-1210/make-bands.py); a sheet
 # shows on a public list only once its own page is open, so --go can run before or after the sheets open.
 pages = sorted(p for p in glob.glob('**/piano-repertoire*.html', recursive=True)
