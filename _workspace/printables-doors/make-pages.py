@@ -26,8 +26,14 @@ h2{font-size:26px;font-weight:900;margin:0 0 14px}
 .sheet{display:block;background:#fff;border:1px solid #d9d5c7;box-shadow:0 2px 3px rgba(38,41,107,.08),0 10px 24px rgba(38,41,107,.12)} .sheet img{display:block;width:100%;height:auto}
 .sec{margin-top:40px;padding-top:22px;border-top:1.5px solid var(--navy)}
 .pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+ul.on{margin:0;padding-left:20px} ul.on li{margin:6px 0}
+.tip,.exam{border-left:4px solid var(--coral);background:var(--paper);border-radius:0 12px 12px 0;padding:14px 18px;font-size:16px;color:var(--navy-soft);margin:0 0 12px} .exam{border-left-color:var(--navy)} .tip b,.exam b{color:var(--navy);display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+dl.qa{margin:0} dl.qa dt{font-weight:800;font-size:17px;margin-top:16px} dl.qa dt:first-child{margin-top:0} dl.qa dd{margin:4px 0 0;color:var(--navy-soft)}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px} .mini{text-decoration:none;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:14px;line-height:1.3} .mini img{width:100%;height:auto;border:1px solid #d9d5c7;background:#fff;transition:transform .2s} .mini:hover img{transform:translateY(-4px)}
+.mini.all{justify-content:center;align-items:center;text-align:center;border:1.6px dashed var(--line);border-radius:10px;padding:14px;color:#c0431f;font-weight:800}
 .note{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-@media(max-width:760px){.top{grid-template-columns:1fr;gap:26px} .top .sheet{max-width:420px} .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .btn{width:100%;justify-content:center}}'''
+@media(max-width:760px){.top,.two{grid-template-columns:1fr;gap:26px} .minis{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .top .sheet{max-width:420px} .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .btn{width:100%;justify-content:center}}'''
 made=[]
 for s in INV['singles']:
     slug,page,h1,item=s['slug'],s['page'],s['h1'],s['item']
@@ -38,11 +44,23 @@ for s in INV['singles']:
     alt='%s: the free printable page'%h1
     ld={"@context":"https://schema.org","@type":"LearningResource","name":h1,"description":desc,"learningResourceType":"Reference sheet","isAccessibleForFree":True,"inLanguage":"en","url":url,"image":img,"publisher":{"@type":"Organization","name":"Piano Butler","url":"https://thepianobutler.com/"}}
     pdf='pdf/sheets/%s.pdf'%slug
-    if s.get('book'):
+    pub={b['page'] for b in INV['books'] if b['public']}
+    if s.get('book') in pub:   # a held book is not linked from a page that may open before it
         bn,bt=INV['booklines'][s['book']]
         deeper='<p class="deeper">Want to go deeper? <a href="%s.html?from=%s">%s →</a> %s.</p>'%(s['book'],item,e(bn),e(bt[0].upper()+bt[1:]))
     else:
         deeper='<p class="deeper">More to print: <a href="/printables.html?from=%s">all the free books and single pages →</a></p>'%item
+    more=''
+    if s.get('points'):
+        use='<p class="tip"><b>Try this</b>%s</p>'%e(s['tip'])+('<p class="exam"><b>For exams</b>%s</p>'%e(s['exam']) if s.get('exam') else '')
+        more+='<div class="sec two"><div><h2>On the page</h2><ul class="on">%s</ul></div><div><h2>How to use it</h2>%s</div></div>'%(''.join('<li>%s</li>'%e(p) for p in s['points']),use)
+    if s.get('qa'):
+        more+='<div class="sec"><h2>Quick answers</h2><dl class="qa">%s</dl><p class="small">Every answer is on the sheet.</p></div>'%''.join('<dt>%s</dt><dd>%s</dd>'%(e(q),e(a_)) for q,a_ in s['qa'])
+        ld=[ld,{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a_}} for q,a_ in s['qa']]}]
+    rel=''
+    if s.get('related'):
+        by={x['slug']:x for x in INV['singles']}
+        rel='<div class="sec"><h2>More single pages</h2><div class="minis">%s<a class="mini all" href="/printables.html?from=%s">All books and sheets →</a></div></div>'%(''.join('<a class="mini" href="%s.html?from=%s"><img src="img/sheets/%s.jpg" alt="%s: the free printable page" loading="lazy" width="606" height="858"><span>%s</span></a>'%(by[r]['page'],item,r,e(by[r]['h1']),e(by[r]['card'])) for r in s['related'] if r in by and not by[r].get('hold')),item)
     pages=''
     if n>1:
         pages='<div class="sec"><h2>Every page</h2><div class="pages">'+''.join('<a class="sheet" href="%s" data-pb-item="%s" target="_blank" rel="noopener"><img src="img/sheets/%s-page-%d.jpg" alt="%s, page %d of %d" loading="lazy" width="909" height="1287"></a>'%(pdf,item,page,i,e(h1),i,n) for i in range(1,n+1))+'</div></div>'
@@ -80,7 +98,9 @@ for s in INV['singles']:
   </div>
   <a class="sheet" href="{pdf}" data-pb-item="{item}" target="_blank" rel="noopener"><img src="img/sheets/{page}-page-1.jpg" alt="{e(alt)}" width="909" height="1287"></a>
 </div>
+{more}
 {pages}
+{rel}
 <div class="note">© 2026 Piano Butler. Created by a practising piano teacher for lessons and home practice. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
 </div>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>

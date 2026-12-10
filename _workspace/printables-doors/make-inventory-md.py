@@ -15,13 +15,13 @@ L=['# Printables inventory (Library, 10 Dec 2026)','',
 '- **Grades (AMEB only):** GK = *2026 AMEB Manual of Syllabuses (Music)*, "23. General Knowledge Test Requirements", p. xii (comprehensive practical exams). TW = `data_technical_ameb.js` (Piano Syllabus 2026, Technical Work, pp. 13-61).',
 '- **ABRSM and Trinity: unknown.** Their syllabus requirements were not read for this table (only their repertoire lists are on the Mac under ABRSM/ and Trinity/, plus a Syllabus folder not yet checked), so no ABRSM or Trinity grade is claimed.',
 '- A sheet "serves" a grade only where the source names its topic. "none" = no line found in GK or TW; it is not a judgement of the sheet.','',
-'## Single pages (22)','','| Item | Address | State | download | Title | Share image | AMEB grades it serves | Source of the grades | Leads to |','|---|---|---|---|---|---|---|---|---|']
+'## Single pages (22)','','| Item | Ready? | Address | State | download | Title | Share image | AMEB grades it serves | Source of the grades | Leads to |','|---|---|---|---|---|---|---|---|---|---|']
 for s in INV['singles']:
     m=meta(s['page']); card_hidden=True
-    L.append('| %s | `/printables/%s.html` | %s | %s | %s | `%s` | %s | %s | %s |'%(s['card'],s['page'],'held' if m['held'] else 'PUBLIC','yes (`%s`)'%s['item'] if m['measure'] else 'NO',m['title'].replace(' | Piano Butler','').replace('|','/'),m['og'],gr(s),s['grades_source'],s.get('book') or 'the shelf'))
+    L.append('| %s | %s | `/printables/%s.html` | %s | %s | %s | `%s` | %s | %s | %s |'%(s['card'],('HOLD: '+s['hold']) if s.get('hold') else 'READY',s['page'],'held' if m['held'] else 'PUBLIC','yes (`%s`)'%s['item'] if m['measure'] else 'NO',m['title'].replace(' | Piano Butler','').replace('|','/'),m['og'],gr(s),s['grades_source'],s.get('book') or 'the shelf'))
 L+=['','Descriptions (meta description = the page\'s sentences):','']
 for s in INV['singles']: L.append('- **%s:** %s'%(s['card'],s['text']))
-L+=['','## Books (4 cards, 3 pages)','','| Item | Address | State | download | Title | Share image | AMEB grades | Source |','|---|---|---|---|---|---|---|---|']
+L+=['','## Books (4 cards, 3 pages)','','| Item | Ready? | Address | State | download | Title | Share image | AMEB grades | Source |','|---|---|---|---|---|---|---|---|']
 for b in INV['books']:
     m=meta(b['page'])
     L.append('| %s | `/printables/%s.html` | %s | %s | %s | `%s` | %s | %s |'%(b['card'],b['page'],'held' if m['held'] else 'PUBLIC','yes' if m['measure'] else 'NO',m['title'].replace(' | Piano Butler',''),m['og'],gr(b),b['grades_source']))
@@ -31,9 +31,8 @@ for s in INV['singles']:
 L+=['','## Which single pages serve each AMEB list (for the bands, step 6)','','| List | Single pages |','|---|---|']
 for g in ['Prelim','G1','G2','G3','G4','G5','G6','G7','G8','CertP','AMusA','LMusA']: L.append('| %s | %s |'%(g,'; '.join(by.get(g,[])) or 'none'))
 L+=['','ABRSM and Trinity lists (grades and diplomas): no band can be justified yet; their requirements have not been read.','',
-'## Found while taking the inventory','',
-'1. **The staff and notes: the page is too full.** The notes-and-rests table runs off the bottom of the page (only breve, dotted semibreve, semibreve, crotchet, dotted quaver and quaver show; the rest are cut off). It is the same in the app\'s Reference page 1, so it was already so before today. The new foot line sits on top of the cut-off row. Needs the page split in two or the table shortened (app file, Dollhouse) before this sheet opens.',
-'2. **Words about music was two pages with the first one empty** (the "Terms by grade" list prints nothing on paper; same in the app\'s Reference page 19). The sheet now prints only the second page (voices and 13 words). It is thin; opening it is her call.',
-'3. **Composers** ends with "The Periods book has the dates and the sound of each period", a line about the app. Left as it is; to change it needs the app file.',
-'4. **Instruments, technique, aural, cadences, non-chord notes, chromatic chords, words about music:** no grade is claimed, so by the rule they get no band on any list.']
+'## Checked by three fresh reviewers (10 Dec evening)','',
+'Every page of every sheet was read as a picture by a reviewer who did not make it (31 pages). Fixed the same evening: the staff sheet split in two (its table was cut off), the cut-off time signature cards, the trill example, "On G, G7", the accented passing note example (E D C), "Au mouvement" (former speed), "They share all, or all but one, of its notes", "by year of birth", "Five of the seven white-key majors" on the fingering chart, the app-only lines. "Tempo giusto: at a consistent speed" was kept: it is the AMEB Manual\'s own wording.',
+'READY = no definite or likely error left. HOLD = the reason is in the table; these stay closed until fixed and checked.',
+'Left as they are on READY sheets (taste or convention, her call): a heading printed twice on some tables; half-empty pages; pronunciation guides on only some terms; the speed list not strictly slow to fast in its third column; "Italian/French/German 6th" wording.']
 open(OUT,'w').write('\n'.join(L)+'\n'); print('written',OUT)

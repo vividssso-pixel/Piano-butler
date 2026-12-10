@@ -22833,7 +22833,9 @@ function RefSheetFoot() {
     {q && <svg viewBox={'-1 -1 ' + (n + 2) + ' ' + (n + 2)} style={{width:'11mm',height:'11mm',background:'#fff',flex:'none'}} aria-hidden="true"><path d={cells.join('')} fill={BK.ink}/></svg>}
   </a>;
 }
-const REF_SHEET = (() => { try { const v = new URLSearchParams(location.search).get('sheet'); return v ? v.split(',').map(x => parseInt(x, 10)).filter(x => x > 0) : null; } catch (e) { return null; } })();
+// ?secs=staff|notes prints a sheet from the sections themselves, one page for each group between the bars (a Reference page too full for paper is split this way; Library, 10 Dec)
+const REF_SHEET_SECS = (() => { try { const v = new URLSearchParams(location.search).get('secs') || ''; return /^[a-z:,|]{1,200}$/.test(v) ? v.split('|').map(g => g.split(',')) : null; } catch (e) { return null; } })();
+const REF_SHEET = REF_SHEET_SECS ? REF_SHEET_SECS.map((g, i) => i + 1) : (() => { try { const v = new URLSearchParams(location.search).get('sheet'); return v ? v.split(',').map(x => parseInt(x, 10)).filter(x => x > 0) : null; } catch (e) { return null; } })();
 function RefDoor({ room, g }) {
   const paper = React.useContext(RefPaper), go = React.useContext(RefGo);
   if (paper && REF_SHEET) return <span/>;
@@ -23032,7 +23034,7 @@ function refTsHear(kind, a, b, groups) {
 }
 function RefTimeTiles({ list, kind }) {
   const paper = React.useContext(RefPaper);
-  return <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(' + (paper ? 122 : 150) + 'px,1fr))',gap:6}}>{list.map(([a, b, sym, en, ko, room, groups]) => <div key={a + '/' + b} data-ref-ts={a + '/' + b}
+  return <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(' + (paper ? 168 : 150) + 'px,1fr))',gap:6}}>{list.map(([a, b, sym, en, ko, room, groups]) => <div key={a + '/' + b} data-ref-ts={a + '/' + b}
     style={{display:'grid',gridTemplateColumns:sym ? '34px 34px 1fr' : '34px 1fr',alignItems:'center',gap:6,border:'1.5px solid rgba(38,41,107,0.22)',borderRadius:10,background:'#fff',padding:'5px 8px'}}>
     <RefTime top={a} bot={b}/>{sym && <RefTime sym={sym}/>}
     <div style={{display:'flex',flexDirection:'column',gap:3,alignItems:'flex-start',minWidth:0}}><span style={{fontSize:12.5,fontWeight:800,lineHeight:1.25}}>{t(en, ko)}</span>
@@ -23237,7 +23239,7 @@ function RefChords({ part }) {
       [t('Diminished 7th of a key: it starts on the key’s leading note.', '조의 감7화음: 그 조의 이끎음에서 시작.'), <RefDoor room="arps-6"/>],
     ]}/>
     <RefLab>{t('Figured bass: the numbers under the bass', '숫자저음: 베이스 아래의 숫자')}</RefLab>
-    <RefTable k="figured" cols="54px minmax(0,1fr) 92px auto" head={[t('Figures', '숫자'), t('Means', '뜻'), t('On G7', 'G7에서'), '']} rows={[
+    <RefTable k="figured" cols="54px minmax(0,1fr) 92px auto" head={[t('Figures', '숫자'), t('Means', '뜻'), t('On G, G7', 'G, G7에서'), '']} rows={[
       [refR('5 3'), t('root position (often no figures at all)', '기본 위치 (흔히 숫자 없음)'), refR('G B D'), <RefDoor room="harmony-3"/>],
       [refR('6'), t('first inversion (6 3)', '첫째 자리바꿈 (6 3)'), refR('B D G'), <RefDoor room="harmony-3"/>],
       [refR('6 4'), t('second inversion', '둘째 자리바꿈'), refR('D G B'), <RefDoor room="harmony-5"/>],
@@ -23400,7 +23402,7 @@ const REF_MORE_WORDS = [
   ['Animando', '', 'getting more lively', '점점 활기 있게', 'change'], ['Stretto', '', 'pressing on, faster', '몰아가며 빠르게', 'change'], ['A piacere', '', 'as you please: free in time', '마음대로: 박을 자유롭게', 'change'],
   ['Liberamente', '', 'freely', '자유롭게', 'change'], ['Come prima', '', 'as at first', '처음처럼', 'change'], ['Rigoroso', '', 'in strict time', '박자를 엄격하게 지켜', 'change'],
   ['Senza misura', '', 'without strict time', '박에 매이지 않고', 'change'], ['Ralentir', '', 'slow down', '느려지게', 'change', 'fr'], ['En retenant', '', 'holding back', '조금씩 늦추며', 'change', 'fr'],
-  ['Retenu', '', 'held back', '늦추어', 'change', 'fr'], ['Au mouvement', '', 'back to the first speed (a tempo)', '원래 빠르기로(a tempo)', 'change', 'fr'],
+  ['Retenu', '', 'held back', '늦추어', 'change', 'fr'], ['Au mouvement', '', 'back to the former speed (a tempo)', '원래 빠르기로(a tempo)', 'change', 'fr'],
   ['Mezza voce', '', 'half voice: quietly', '목소리를 반쯤 줄여: 조용히', 'loud'],
   ['Affettuoso', '', 'tenderly', '다정하게', 'mood'], ['Amabile', '', 'lovingly, pleasantly', '사랑스럽게', 'mood'], ['Appassionato', '', 'with passion', '열정적으로', 'mood'], ['Con bravura', '', 'brilliantly, showing skill', '화려하게, 솜씨를 뽐내며', 'mood'],
   ['Calmato', '', 'calmed', '가라앉혀 고요하게', 'mood'], ['Capriccioso', '', 'fanciful, unpredictable', '변덕스럽게', 'mood'], ['Deciso', '', 'decisively', '단호하게', 'mood'], ['Energico', '', 'with energy', '힘차게', 'mood'],
@@ -23630,7 +23632,7 @@ function RefRelated() {
       [<span>{refB(t('relative of the dominant', '딸림조의 나란한조'))}</span>, refR('E minor'), refR('G major'), <RefDoor room={null}/>],
       [<span>{refB(t('relative of the subdominant', '버금딸림조의 나란한조'))}</span>, refR('D minor'), refR('F major'), <RefDoor room={null}/>],
     ]}/>
-    <RefNote>{t('The five closest keys to any key: its relative, dominant, subdominant and their relatives. They share all but one note with it.', '어느 조든 가장 가까운 다섯 조: 나란한조, 딸림조, 버금딸림조와 그 나란한조들. 음이 하나만 달라요.')}</RefNote>
+    <RefNote>{t('The five closest keys to any key: its relative, dominant, subdominant and their relatives. They share all, or all but one, of its notes.', '어느 조든 가장 가까운 다섯 조: 나란한조, 딸림조, 버금딸림조와 그 나란한조들. 음이 하나만 달라요.')}</RefNote>
     <RefLab>{t('Modulation: moving to a new key', '전조: 새 조로 옮겨 가기')}</RefLab>
     <RefTable k="modulation" cols="minmax(0,1fr) auto" rows={[
       [t('Look for a new accidental that keeps coming back: F♯ in C major points to G major; B♭ points to F major.', '계속 나오는 새 임시표를 찾아요: C장조에서 F♯이면 G장조, B♭이면 F장조.'), <RefDoor room="keys-4"/>],
@@ -23661,7 +23663,7 @@ function RefNonChord() {
     <RefTable k="nonchord" cols="minmax(0,1fr) 82px auto" head={[t('Note', '음'), t('Over C–E–G', 'C–E–G 위에서'), '']} rows={[
       row('passing note', '경과음', 'steps between two chord notes, in one direction', '두 화음음 사이를 한 방향으로 걸어가요', 'C D E', 'harmony-5'),
       row('auxiliary note', '보조음', 'steps away and back to the same chord note', '옆으로 갔다가 같은 화음음으로 돌아와요', 'E F E', 'harmony-5'),
-      row('accented passing note', '강박 경과음', 'a passing note on the beat', '박 위에 오는 경과음', 'D C', 'harmony-6'),
+      row('accented passing note', '강박 경과음', 'a passing note on the beat', '박 위에 오는 경과음', 'E D C', 'harmony-6'),
       row('suspension', '계류음', 'held over from the chord before, then falls by step: prepare, hold, resolve (4-3, 7-6, 9-8)', '앞 화음에서 이어 잡고 있다가 한 걸음 내려가요: 준비, 계류, 해결 (4-3, 7-6, 9-8)', 'F → E', 'harmony-6'),
       row('appoggiatura', '앞꾸밈음 (비화성)', 'leaps to a clash on the beat, then steps to the chord note', '박 위의 불협화음으로 뛰었다가 화음음으로 걸어가요', 'A → G', null),
       row('échappée', '이탈음', 'steps away, then leaps the other way to the chord note', '한 걸음 벗어났다가 반대쪽으로 뛰어 화음음으로', 'E F C', null),
@@ -23728,7 +23730,7 @@ function RefRhythm() {
 function RefOrnaments() {
   return <div>
     <RefTable k="ornaments" cols="minmax(0,1fr) 88px auto" head={[t('Ornament', '꾸밈음'), t('On C', 'C에서'), '']} rows={[
-      refRow3('trill', '트릴', 'the note and the one above, fast; in Baroque music it starts on the upper note', '그 음과 위의 음을 빠르게; 바로크 음악에서는 위의 음부터', 'D C D C…', null),
+      refRow3('trill', '트릴', 'the note and the one above, fast; in Baroque music it starts on the upper note', '그 음과 위의 음을 빠르게; 바로크 음악에서는 위의 음부터', 'C D C D… (Baroque: D C D C…)', null),
       refRow3('upper mordent', '윗 모르덴트', 'the note, the one above, the note, quickly on the beat', '음, 위의 음, 음을 박 위에서 빠르게', 'C D C', null),
       refRow3('lower mordent', '아랫 모르덴트', 'the note, the one below, the note', '음, 아래 음, 음', 'C B C', null),
       refRow3('turn', '턴', 'above, the note, below, the note', '위, 음, 아래, 음', 'D C B C', null),
@@ -23796,7 +23798,7 @@ function RefComposers() {
   return <div>
     <RefTable k="composers" cols="96px minmax(0,1fr) auto" head={[t('Period', '시대'), t('Composers', '작곡가'), '']}
       rows={REF_COMPOSERS.map(([en, ko, list]) => [refB(t(en, ko)), <span>{list.map(([n, nk, y], i) => <React.Fragment key={n}>{i ? ' · ' : ''}<span style={{whiteSpace:'nowrap'}}>{t(n, nk)} <span style={{color:BK.muted,fontSize:11.5}}>{y}</span></span></React.Fragment>)}</span>, <RefDoor room="composers"/>])}/>
-    <RefNote>{t('A few of the composers pianists meet most, in order of birth. The Periods book has the dates and the sound of each period.', '피아니스트가 가장 자주 만나는 작곡가 몇 명, 태어난 순서로. 시대마다의 연도와 소리는 Periods 책에.')}</RefNote>
+    <RefNote>{t(REF_SHEET ? 'A few of the composers pianists meet most, by year of birth. The Periods sheet has the dates and the sound of each period.' : 'A few of the composers pianists meet most, by year of birth. The Periods book has the dates and the sound of each period.', '피아니스트가 가장 자주 만나는 작곡가 몇 명, 태어난 순서로. 시대마다의 연도와 소리는 Periods 책에.')}</RefNote>
   </div>;
 }
 // m28 (her 'apply all of it'): Melody, Technique, Aural; figured bass; the Signs filled in; range and frequency
@@ -23995,7 +23997,7 @@ function ReferenceView({ onChapter, pick }) {
 // on paper: A4 pages in the books' look; 'id:a' and 'id:b' split a long section over two pages
 const REF_PAGES = [['staff', 'notes'], ['rhythm'], ['time'], ['signs:a'], ['signs:b'], ['ornaments'], ['keys'], ['related', 'modes'], ['scales:a', 'intervals'], ['scales:b'], ['chords:a'], ['cadences', 'melody'], ['chords:b'], ['nonchord'], ['chromatic', 'transposition'], ['play:a'], ['play:b'], ['play:c'], ['terms:a'], ['terms:b'], ['form', 'texture'], ['kinds'], ['periods:a'], ['periods:b'], ['composers'], ['instruments:a'], ['instruments:b'], ['technique'], ['aural']], REF_PAGE_COLS = {};   // m26: the shelves' order, the new books in
 function RefBook() {
-  return <RefPaper.Provider value={true}>{REF_PAGES.map((ids, i) => (REF_SHEET && !REF_SHEET.includes(i + 1)) ? null : <section key={i} className="bk-page" data-ref-page={i + 1} style={{position:'relative'}}>
+  return <RefPaper.Provider value={true}>{(REF_SHEET_SECS || REF_PAGES).map((ids, i) => (REF_SHEET && !REF_SHEET.includes(i + 1)) ? null : <section key={i} className="bk-page" data-ref-page={i + 1} style={{position:'relative'}}>
     <VicFloor no={REF_SHEET ? REF_SHEET.indexOf(i + 1) + 1 : i + 1}/>
     <RefSheetFoot/>
     <VicHead left={REF_SHEET ? t('Free printable · thepianobutler.com', '무료 인쇄 · thepianobutler.com') : t('Reference', '한눈에 보기')} right={ids.map(x => { const [id, part] = x.split(':'), s = REF_SECS.find(y => y.id === id); return t(s.en, s.ko) + (part && part !== 'a' ? t(' (cont.)', ' (이어서)') : ''); }).join(' · ')} mb={10}/>
