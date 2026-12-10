@@ -61,7 +61,7 @@ PIECE = dict(no=3, slug='seven-white-keys', book_pages='7-10', name='Seven white
          'Here are the seven major scales that start on a white key, C D E F G A B.'],
   story=[
     ('Fingers first, then C major', [
-      ('p', 'I give the finger numbers first, and the student plays C major, one hand at a time.'),
+      ('p', 'I give the finger numbers first, and the student plays C major, one hand at a time as the book does.'),
       ('p', 'Right hand: thumb on C, play C D E with **1 2 3**. Then the thumb tucks under onto F, and F G A B C is **1 2 3 4 5**.'),
       ('fig', 'rh'),
       ('p', 'Left hand: finger 5 on C, play C D E F G with **5 4 3 2 1**. Then finger 3 crosses over the thumb onto A, and A B C is **3 2 1**.'),
@@ -84,7 +84,7 @@ PIECE = dict(no=3, slug='seven-white-keys', book_pages='7-10', name='Seven white
     ]),
     ('After the scale: the three primary chords', [
       ('p', 'After each scale the left hand adds its three main chords. With those you can accompany almost any tune: they are the foundation of accompanying.'),
-      ('p', 'In C major the left hand plays I (C E G, fingers **5 3 1**), IV (C F A, **5 2 1**) and V7 (G7: B F G, **5 2 1**). First I, V7, I. Then I, IV, V7, I.'),
+      ('p', 'In C major the left hand plays I (C E G, fingers **5 3 1**), IV (C F A, **5 2 1**) and V7 (G7 with the D left out: B F G, **5 2 1**). First I, V7, I. Then I, IV, V7, I.'),
       ('fig3', ['i', 'iv', 'v7'], 'The left hand in C, from the Chords book, No. 4. The numbers are the fingers; the pale ring is the thumb.'),
       ('p', 'One note always stays: from I to IV, finger 5 does not move; from I to V7, the thumb does not move.'),
     ]),
