@@ -5,12 +5,13 @@ import json
 ALL=['Prelim','G1','G2','G3','G4','G5','G6','G7','G8','CertP']; DIP=['AMusA','LMusA']
 G2UP=ALL[2:]; G5UP=ALL[5:]; G7UP=ALL[7:]; TWALL=ALL[:9]
 def S(slug,page,ref,card,h1,seo,text,grades,why,book=None):
+    # ref: Reference page numbers, or a string of section ids for ?secs= (a bar starts a new page)
     return dict(kind='SINGLE',item='sheet-'+slug,slug=slug,page=page,ref_pages=ref,card=card,h1=h1,title=seo,text=text,grades=grades,grades_source=why,book=book)
 singles=[
 S('scale-fingering-chart','scale-fingering-chart',None,'All 24 scales: the fingers','Piano scale fingering chart','Piano Scale Fingering Chart: All 24 Major and Minor Scales (Free PDF)',
   'Every major and harmonic minor scale on one page, with the fingers for the right hand and the left hand. Keep it on the piano and colour a circle each time a scale comes out clean.',
   TWALL,'TW: every grade from Preliminary to Grade 8 sets scales (similar motion to Grade 6; other formats in Grades 7 and 8)','scales'),
-S('staff-and-notes','staff-clefs-and-note-values',[1],'The staff and notes','The staff, the clefs and note values','Staff, Clefs and Note Values: Free Printable Piano Chart',
+S('staff-and-notes','staff-clefs-and-note-values','staff|notes','The staff and notes','The staff, the clefs and note values','Staff, Clefs and Note Values: Free Printable Piano Chart',
   'The first page of reading music: the clefs, every white key written on the grand staff, the lines and spaces, and how long each note and rest lasts.',
   ALL,'GK item 1, every grade: "name and/or explain any notes, rests"'),
 S('rhythm','rhythm-terms',[2],'Rhythm','Rhythm words','Rhythm Terms: Dots, Ties, Triplets and Syncopation (Free Printable)',
@@ -82,5 +83,11 @@ books=[
 ]
 BOOKLINE={'scales':('Scales','the free book of every major and minor scale, drawn on the keyboard with the fingers for both hands'),
           'chords':('Chords','the free book of chords, drawn on the keyboard with their notes and fingers')}
+# extras.json: what is on each page, one way to use it, short answers taken from the sheet itself, and the AMEB line (sources as above)
+X=json.load(open('extras.json'))
+for s_ in singles: s_.update(X.get(s_['slug'],{}))
+HOLD={'signs':'gliss. printed over its line; caesura drawn through the whole staff','cadences-and-melody':'a leftover row ("a longer verse"); no cadence shown in notes','periods':'page 2 heading does not fit its list; "Today now"','composers':'Rachmaninoff is Modern here and Late Romantic on the Periods sheet','instruments':'Tuba in F; names differ between the two pages; note numbers hard to read','aural':'two rows say the same; ear training is not yet checked by her','words-about-music':'one thin page left after its empty first page was dropped'}
+for s_ in singles:
+    if s_['slug'] in HOLD: s_['hold']=HOLD[s_['slug']]
 json.dump(dict(singles=singles,books=books,booklines=BOOKLINE),open('inventory.json','w'),ensure_ascii=False,indent=1)
 print(len(singles),'singles')
