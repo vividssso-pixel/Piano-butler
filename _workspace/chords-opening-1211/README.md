@@ -30,3 +30,7 @@ the Handbook text: 20 sentences, 3 keyboards, 2 problems + 1 optional point, all
 copy to `printables/pdf/chords.pdf`, re-cut `printables/img/chords*.jpg`, and change "42 pages" on
 `printables/chords.html` to 43 (that page had a window commit, 567cd54, so this run did not touch it).
 Any page reference to the Chords book elsewhere (the No. 3 post quotes Chords pp. 11-14) moves by +1.
+
+## Update, same night (rooms run fired from the Director room, D21)
+- The cover page now ends with "Written by Clara Sohyun Park" and "© 2026 Clara Sohyun Park · Piano Butler. Free to print … not affiliated with AMEB, ABRSM or Trinity College London." Pages 2-43 identical to the first draft; 14 fonts embedded.
+- **Use `_workspace/scale-chord-src-2026-12-11b.tgz`**, not 11: the 11 tgz was packed without `letter-clean.png` (removed with the page pictures before packing). 11b has it, and build.sh now runs book2/book3/frame/clean one per line so `set -e` stops on a missing file.
