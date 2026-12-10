@@ -8,6 +8,12 @@ ROOT = sys.argv[1]; e = html.escape
 tpl = open(os.path.join(ROOT, 'printables/scale-fingering-chart.html')).read()
 CSS = tpl[tpl.index('<style>') + 7:tpl.index('</style>')]
 NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0)
+
+# D21 (her 10 Dec 23:57, Director's record claude/decisions-2026-12-10-evening.md): her name on the © line and a byline on the posts.
+AUTHOR = 'Clara Sohyun Park'
+NOTE = NOTE.replace('© 2026 Piano Butler.', '© 2026 ' + AUTHOR + ' · Piano Butler.', 1)
+BYLINE = '<p class="byline">By ' + AUTHOR + '</p>'
+BYCSS = 'p.byline{margin:-4px 0 14px;font-size:15px;font-weight:600;color:var(--navy-soft)}'
 BOW = '<svg viewBox="0 0 40 24" width="30" height="18" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>'
 item = 'scales-path'; slug = 'scales-to-chords-path'
 url = 'https://thepianobutler.com/printables/%s.html' % slug
@@ -34,7 +40,7 @@ STEPS = [
   'Then chords for their own sake, in twelve numbers: two kinds of third, the chord hidden in the scale, major and minor, three chords in one place, the chord that grows legs, the diminished and augmented chords, four chords on one note, the sevenths, and a chord on every note.',
   None, 'The free Chords book is coming.'),
 ]
-ld = {"@context": "https://schema.org", "@type": "Article", "headline": H1, "description": DESC, "inLanguage": "en", "url": url, "isAccessibleForFree": True, "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}
+ld = {"@context": "https://schema.org", "@type": "Article", "headline": H1, "description": DESC, "inLanguage": "en", "url": url, "isAccessibleForFree": True, "author": {"@type": "Person", "name": AUTHOR}, "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}
 steps = ''.join('<li><h3>%s</h3><p>%s</p>%s</li>' % (e(n), e(p), ('<p class="go"><a href="%s">%s</a></p>' % (e(l[0]), e(l[1]))) if l else '<p class="soon">%s</p>' % e(s)) for n, p, l, s in STEPS)
 doc = '''<!DOCTYPE html>
 <html lang="en">
@@ -53,6 +59,7 @@ doc = '''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <script type="application/ld+json">%(ld)s</script>
 <style>%(css)s
+p.byline{margin:-4px 0 14px;font-size:15px;font-weight:600;color:var(--navy-soft)}
 .post{max-width:760px}
 .ans p{margin:0 0 10px;font-size:18px;line-height:1.6;color:var(--navy-soft)}
 p.wk{font-size:17px;color:var(--navy-soft);margin:0 0 8px}
@@ -69,6 +76,7 @@ ol.path p.soon{font-size:14px;color:var(--navy-soft);opacity:.75} ol.path p.go a
 <article class="post">
 <div class="topic">Free · Scales and chords</div>
 <h1>%(h1)s</h1>
+%(byline)s
 <div class="ans">%(intro)s</div>
 <div class="sec"><h2>The path, step by step</h2><ol class="path">%(steps)s</ol></div>
 <div class="sec"><h2>Why I teach it this way</h2><p class="wk">%(why)s</p></div>
@@ -77,6 +85,6 @@ ol.path p.soon{font-size:14px;color:var(--navy-soft);opacity:.75} ol.path p.go a
 </div>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>
 ''' % dict(title=e(TITLE), desc=e(DESC), url=url, ld=json.dumps(ld, ensure_ascii=False), css=CSS, bow=BOW, h1=e(H1),
-           intro=''.join('<p>%s</p>' % e(x) for x in INTRO), steps=steps, why=e(WHY), note=NOTE)
+           intro=''.join('<p>%s</p>' % e(x) for x in INTRO), steps=steps, why=e(WHY), note=NOTE, byline=BYLINE)
 open(os.path.join(ROOT, 'printables', slug + '.html'), 'w').write(doc)
 print(slug, 'title', len(TITLE), 'desc', len(DESC), 'words', len(re.sub(r'<[^>]+>', ' ', doc[doc.index('<article'):doc.index('</article>')]).split()))
