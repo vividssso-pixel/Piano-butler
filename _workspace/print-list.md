@@ -7,6 +7,8 @@ the page, which are also the PDF page numbers of the whole books.*
 
 ## What a level's bundle is (her call 1 Dec 00:20: build the bundles ON the Level books)
 
+**Updated 10 Dec 2026.** Since her 4 Dec 17:15 call the bundles carry no Level book: a contents page, then room by room the Handbook page(s) and the Workbook page(s), in the order of the drills' house; the teacher copy adds the Workbook answers pages that hold rows for the level's pages. The table below is the 1 Dec definition, kept for the record. The room tables further down were regenerated on 10 Dec (the house order changed on 4 Dec: notes and rests before bar lines, road signs before repeats, tones and semitones before sharps, triplets before upbeats) and checked against the eight bundle PDFs: same pages, same order, every page identical to the shelf Handbook and Workbook.
+
 | | Student copy | Teacher copy |
 |---|---|---|
 | Lesson | The Level book for the level (`5 Level books/levelbook-<level>`), rebuilt to the current rooms (see 'Level books' below) | the same |
@@ -29,9 +31,9 @@ have no pages (they live in drills).
 | 4 | Piano finger numbers and fingering | 127-128 | 130-131 |
 | 5 | The staff and the clefs | 25-26 | 10-11 |
 | 6 | Pulse and tempo | 39 | 29-30 |
-| 7 | Bar lines | 48 | 43 |
-| 8 | Notes | 40 | 31-32 |
-| 9 | Rests | 41 | 33 |
+| 7 | Notes | 40 | 31-32 |
+| 8 | Rests | 41 | 33 |
+| 9 | Bar lines | 48 | 43 |
 | 10 | Loud and soft | 59 | 57 |
 | 11 | Crescendo and accents | 60 | 58 |
 
@@ -49,8 +51,8 @@ have no pages (they live in drills).
 | 4 | Dotted notes | 42 | 34-35 |
 | 5 | Ties | 43 | 36 |
 | 6 | Time signatures | 49-50 | 44-45 |
-| 7 | Repeats | 56 | 51-52 |
-| 8 | Road signs | 57 | 53 |
+| 7 | Road signs | 57 | 53 |
+| 8 | Repeats | 56 | 51-52 |
 | 9 | Touch: smooth, short, strong | 61 | 59-60 |
 | 10 | Slurs and phrases | 62-63 | 61 |
 | 11 | Mood words | 67 | 64 |
@@ -67,8 +69,8 @@ have no pages (they live in drills).
 | # | Room | Handbook pp. | Workbook pp. |
 |---|---|---|---|
 | 1 | Ledger lines | 30-31 | 16-17 |
-| 2 | Sharps, flats and naturals | 33-34 | 19-20 |
-| 3 | Tones and semitones | 32 | 18 |
+| 2 | Tones and semitones | 32 | 18 |
+| 3 | Sharps, flats and naturals | 33-34 | 19-20 |
 | 4 | Intervals | 35-36 | 21-22 |
 | 5 | Key signatures | 78 | 75 |
 | 6 | Relative minor | 80-81 | 77 |
@@ -88,8 +90,8 @@ have no pages (they live in drills).
 |---|---|---|---|
 | 1 | Major, minor and perfect | 37 | 23-24 |
 | 2 | Groups and beams | 54 | 49 |
-| 3 | Upbeats (anacrusis) | 55 | 50 |
-| 4 | Triplets | 44 | 37 |
+| 3 | Triplets | 44 | 37 |
+| 4 | Upbeats (anacrusis) | 55 | 50 |
 | 5 | Finding the key | 79 | 76 |
 | 6 | The pedals | 68-69 | 65-66 |
 | 7 | Chords in a key | 89 | 86-87 |
