@@ -8,10 +8,12 @@
 <title>Lesson changes · Piano Butler</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-<!-- The parents' lesson-change page (Sohyun's own studio; Studio F2, 5 Dec 2026). Opened as lesson.html#k=<student link token>.
+<!-- The parents' lesson page (Sohyun's own studio; Studio F2, 5 Dec 2026; the 2027 policy, F5, 10 Dec). Opened as lesson.html#k=<student link token>.
      Reads pb_lesson_info and writes pb_lesson_request (migrations/2026-12-04_phaseF_lesson-requests.sql).
-     The page shows the policy and works out "in time" for display; the server decides it again in Australia/Sydney time
-     and its answer is the one shown after sending. No timetable, no slot picking. lesson-preview.html is the sample-data copy. -->
+     2027 policy (her 9 Dec): a missed lesson is not made up, refunded or carried over; instead it can be online at the usual
+     time, asked by 2 hours before. So the page has two choices only: online, or we will miss it. The server records the time
+     of the request (Australia/Sydney clock); the hours shown after sending are the server's. No timetable, no slot picking.
+     lesson.html#demo shows sample data and sends nothing. -->
 <style>
 :root{--bg:#fbfaf6;--card:#fff;--ink:#26296b;--soft:#6d6f9c;--line:#e2e1ec;--coral:#e4572e;--good:#2e8a6e;--goodbg:#e8f4ee;--warn:#b8421f;--warnbg:#fdece5}
 *{box-sizing:border-box}
@@ -46,6 +48,8 @@ label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
 textarea{width:100%;min-height:70px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
 .send{margin-top:14px;width:100%;background:var(--coral);color:#fff;border:0;border-radius:999px;padding:13px;font:800 16px Inter,sans-serif;cursor:pointer}
 .send[disabled]{opacity:.6;cursor:default}
+.demo{background:#26296b;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+.full{margin-top:8px;font-size:13.5px}.full summary{cursor:pointer;font-weight:700;color:var(--ink)}.full h4{margin:10px 0 2px;font-size:13.5px}.full p{margin:0 0 4px}
 .err{margin-top:10px;color:var(--warn);font-size:14px;font-weight:600}
 .done,.msg{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:18px;margin-top:18px}
 .done h3,.msg h3{font-family:"Playfair Display",Georgia,serif;font-size:22px;margin:0 0 6px}
@@ -57,19 +61,28 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 </head>
 <body><div class="wrap">
 
+<div class="demo" id="demo" hidden><b>Preview with sample data.</b> Nothing is sent.</div>
+
 <div class="top"><svg width="30" height="18" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2.4" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.8" fill="#e4572e"/></svg>Piano <span>Butler</span></div>
 
 <div class="msg" id="msg" hidden></div>
 
 <div id="main" hidden>
 <h1>Lesson changes for <span id="sname"></span></h1>
-<p class="sub">Tell me here instead of by text. The page applies the studio policy straight away, so you know where you stand.</p>
+<p class="sub">Tell me here instead of by text. It keeps a dated record for both of us.</p>
 
 <div class="policy"><b>Studio policy</b><ul>
-  <li>Changes and cancellations need <strong>2 days’ notice (48 hours)</strong>.</li>
-  <li>With 2 days’ notice: we arrange another time or an online lesson.</li>
-  <li>Less than 2 days: the full lesson fee applies and there is no make-up lesson. You can still have the lesson <strong>online at the usual time</strong>.</li>
-</ul></div>
+  <li>Your lesson time is kept for you all term, so a missed lesson is <strong>not made up, refunded or carried over</strong>.</li>
+  <li>Instead, the lesson can be <strong>online at the usual time</strong>. Ask here by 2 hours before the lesson.</li>
+  <li>If you miss a lesson, a Piano Butler home plan for the week keeps practice going.</li>
+</ul>
+<details class="full"><summary>The full studio policy</summary>
+  <h4>The term</h4><p>Lessons follow the NSW school terms, at the same day and time each week. No lessons in the school holidays or on public holidays; those days are not charged. A place carries on from term to term. The regular day or time can change only from the start of a term, and only to a free time.</p>
+  <h4>Fees</h4><p>Fees are paid once a term, in full, before the term’s first lesson, by bank transfer or in cash in a named envelope. The invoice is sent 2 weeks before the term. Starting mid-term, it covers the lessons left. If fees are unpaid after the first lesson, lessons pause from the second week until paid; paused weeks are still charged. Unpaid by the third week, the place is released.</p>
+  <h4>When your child can’t come</h4><p>A missed lesson is not made up, refunded or carried over, whatever the reason or notice. It can be online at the usual time instead.</p>
+  <h4>When the teacher cancels</h4><p>That lesson is never charged: it comes off the next term’s invoice.</p>
+  <h4>Stopping lessons</h4><p>Tell the teacher at least 2 weeks before the next term starts. Fees paid for a term are not refunded if lessons stop during it.</p>
+</details></div>
 
 <div id="pickBox">
 <h2>Which lesson?</h2>
@@ -81,7 +94,6 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   <h2>What do you need?</h2>
   <div class="opts">
     <button type="button" class="opt" id="o-online" aria-pressed="false"><b>Have it online at the usual time</b><span>Same day and time, by video call.</span></button>
-    <button type="button" class="opt" id="o-move" aria-pressed="false"><b>Change the time</b><span>We can’t come at the usual time.</span></button>
     <button type="button" class="opt" id="o-miss" aria-pressed="false"><b>We will miss this lesson</b><span>Illness, holiday or anything else.</span></button>
   </div>
   <div class="answer" id="answer" hidden></div>
@@ -107,12 +119,16 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   var SHOW = 4;            // upcoming lessons listed
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-  var token = '', info = null, skew = 0, notice = 48, lessons = [], pick = null, choice = null, sending = false;
+  var KINDS = ['online','miss'];
+  var token = '', info = null, skew = 0, notice = 2 /* hours: online at the usual time */, demo = false, lessons = [], pick = null, choice = null, sending = false;
 
   function serverNow(){ return new Date(Date.now() + skew); }
 
   // Same call as drills' pbRpc: POST /rest/v1/rpc/<fn> with the anon key, 8 s timeout.
   async function rpc(fn, args){
+    if (demo) return fn === 'pb_lesson_info'
+      ? { ok: true, data: { name: 'Clara', lessons: [{ day: 'Monday', time: '16:00' }], minutes: 30, server_time: new Date().toISOString() } }
+      : { ok: true, data: { ok: true, hours_before: Math.round((new Date(args.p_lesson_at) - Date.now()) / 36e4) / 10 } };
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e) {} }, 8000);
     try {
@@ -172,38 +188,35 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
       var ok = hoursLeft(t) >= notice, p = syd(t);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'les'; b.setAttribute('aria-pressed', String(pick === i));
       b.innerHTML = '<span class="d"><small>' + DAYS[p.wd] + '</small><b>' + p.d + '</b><small>' + MONTHS[p.mo - 1] + '</small></span>'
-        + '<span class="t"><b>' + clock(p) + ' · ' + esc(info.minutes) + ' min</b><span>' + (ok ? 'Changes possible until ' + longDate(deadline(t)) : 'Less than 2 days away') + '</span></span>'
-        + '<span class="tag ' + (ok ? 'ok' : 'late') + '">' + (ok ? '2 days’ notice' : 'Under 2 days') + '</span>';
+        + '<span class="t"><b>' + clock(p) + ' · ' + esc(info.minutes) + ' min</b><span>' + (ok ? 'Online possible: ask by ' + longDate(deadline(t)) : 'Starts in less than 2 hours') + '</span></span>'
+        + (ok ? '' : '<span class="tag late">Under 2 hours</span>');
       b.onclick = function(){ pick = i; choice = null; drawLessons(); $('step2').hidden = false; drawChoice(); };
       box.appendChild(b);
     });
   }
   function drawChoice(){
-    ['online','move','miss'].forEach(function(k){ $('o-' + k).setAttribute('aria-pressed', String(choice === k)); });
+    KINDS.forEach(function(k){ $('o-' + k).setAttribute('aria-pressed', String(choice === k)); });
     var a = $('answer'), f = $('form'); $('err').hidden = true;
     if (pick === null || !choice) { a.hidden = true; f.hidden = true; return; }
     var t = lessons[pick], ok = hoursLeft(t) >= notice, when = longDate(t), html;
-    if (choice === 'online') {
-      html = '<h3>Online at the usual time</h3><p>Your lesson on ' + when + ' will be online. The video link will be sent before the lesson.</p><p>The lesson fee is the same as usual.</p>';
+    if (choice === 'online' && ok) {
+      html = '<h3>Online at the usual time</h3><p>Your lesson on ' + when + ' will be online. The video link will be sent before the lesson.</p><p>It is already part of the term’s fees.</p>';
       a.className = 'answer ok';
-    } else if (ok) {
-      html = choice === 'move'
-        ? '<h3>That’s in time</h3><p>You are giving 2 days’ notice or more, so we can look for another time this week or next, or have it online.</p><p>Tell me the times that suit you below. I will confirm one.</p>'
-        : '<h3>That’s in time</h3><p>You are giving 2 days’ notice or more. I will offer another time or an online lesson for ' + when + '.</p>';
-      a.className = 'answer ok';
+    } else if (choice === 'online') {
+      html = '<h3>This lesson starts in less than 2 hours</h3><p>Online lessons need 2 hours’ notice. Send the request anyway and I will message you if it can still be online.</p>';
+      a.className = 'answer late';
     } else {
-      html = '<h3>This lesson is less than 2 days away</h3><p>As in the studio policy, the full lesson fee applies and there is no make-up lesson for ' + when + '.</p>'
-        + '<p><strong>The lesson can still go ahead online at the usual time.</strong> Choose “Have it online” above if that works.</p>'
-        + '<p>If you miss it, a Piano Butler home plan for the week will be sent, so practice keeps going.</p>';
+      html = '<h3>Thank you for letting me know</h3><p>As in the studio policy, the lesson on ' + when + ' is not made up, refunded or carried over.</p>'
+        + (ok ? '<p><strong>It can still go ahead online at the usual time.</strong> Choose “Have it online” above if that works.</p>' : '')
+        + '<p>A Piano Butler home plan for the week will be sent, so practice keeps going.</p>';
       a.className = 'answer late';
     }
     a.innerHTML = html; a.hidden = false; f.hidden = false;
-    var moveOk = choice === 'move' && ok;
-    $('noteLabel').textContent = moveOk ? 'Times that suit you' : 'Anything I should know? (optional)';
-    $('note').placeholder = moveOk ? 'For example: Tuesday after 4, or Wednesday 5 pm.' : 'For example: ' + info.name + ' has a cold.';
-    $('send').textContent = choice === 'online' ? 'Ask for an online lesson' : (ok ? 'Send' : (choice === 'miss' ? 'Tell the teacher we will miss it' : 'Send anyway'));
+    $('noteLabel').textContent = 'Anything I should know? (optional)';
+    $('note').placeholder = 'For example: ' + info.name + ' has a cold.';
+    $('send').textContent = choice === 'online' ? 'Ask for an online lesson' : 'Tell the teacher we will miss it';
   }
-  ['online','move','miss'].forEach(function(k){ $('o-' + k).onclick = function(){ choice = k; drawChoice(); }; });
+  KINDS.forEach(function(k){ $('o-' + k).onclick = function(){ choice = k; drawChoice(); }; });
 
   var REASONS = {
     date: 'That lesson has already started or is too far ahead. Please choose another one.',
@@ -224,11 +237,11 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
       $('err').textContent = j && REASONS[j.reason] ? REASONS[j.reason] : 'It could not be sent. Check the internet connection and try again.';
       $('err').hidden = false; return;
     }
-    var ok = !!j.in_time, h = Math.floor(+j.hours_before);
-    var what = choice === 'online' ? 'Online at the usual time' : choice === 'move' ? 'Change the time' : 'Will miss the lesson';
-    var result = choice === 'online' ? 'Online lesson at the usual time. Usual fee.'
-      : ok ? 'In time (2 days’ notice or more). The teacher will offer another time or an online lesson.'
-      : 'Less than 2 days’ notice. Full fee, no make-up. Online at the usual time is still possible. A home plan will be sent.';
+    var h = Math.floor(+j.hours_before), ok = +j.hours_before >= notice;
+    var what = choice === 'online' ? 'Online at the usual time' : 'Will miss the lesson';
+    var result = choice === 'online'
+      ? (ok ? 'Online lesson at the usual time. The video link will be sent before the lesson.' : 'Asked with less than 2 hours’ notice. I will message you if the lesson can still be online.')
+      : 'Not made up, refunded or carried over, as in the studio policy. A home plan for the week will be sent.';
     $('done').innerHTML = '<h3>Sent. Thank you.</h3><p>' + result + '</p>'
       + '<div class="rec"><b>Your record</b><br>Lesson: ' + longDate(t) + '<br>Request: ' + what + '<br>Sent: ' + longDate(serverNow()) + ' (' + h + ' hours before the lesson)'
       + (note ? '<br>Note: ' + esc(note) : '') + '<br><small>A screenshot of this is your record.</small></div>'
@@ -240,6 +253,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 
   async function start(){
     var m = /(?:^#|&)k=([A-Za-z0-9_-]{32,})/.exec(location.hash || '');
+    if (!m && /^#demo/.test(location.hash || '')) { demo = true; m = [0, 'demo']; $('demo').hidden = false; }
     if (!m) { showMsg('This page needs your link', 'Open it from the lesson link I sent you, or from your page in Piano Butler.'); return; }
     token = m[1];
     var r = await rpc('pb_lesson_info', { p_token: token });
@@ -247,7 +261,6 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     info = r.data;
     if (!info || !info.name) { showMsg('This link is not active', 'Please ask me for a new link.'); return; }
     var st = Date.parse(info.server_time); if (!isNaN(st)) skew = st - Date.now();
-    if (+info.notice_hours > 0) notice = +info.notice_hours;
     $('sname').textContent = info.name;
     try { if (Intl.DateTimeFormat().resolvedOptions().timeZone !== TZ) $('tz').hidden = false; } catch (e) {}
     lessons = nextLessons(serverNow());
