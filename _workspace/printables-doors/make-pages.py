@@ -101,7 +101,7 @@ for s in INV['singles']:
 {more}
 {pages}
 {rel}
-<div class="note">© 2026 Piano Butler. Created by a practising piano teacher for lessons and home practice. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
+<div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
 </div>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>
 '''
