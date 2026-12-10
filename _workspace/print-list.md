@@ -106,10 +106,10 @@ have no pages (they live in drills).
 
 ## Homework books per level (proposal; matched to the rooms by each book's week titles)
 
-A book is one term (ten weeks, one page a day). Print from `_workspace/note-writer/` (built 28 Nov, 17 Note Writer books
-in the new order); **`Claude outputs/Books - latest/6 Note Writer/` still holds the 26 Nov set in the old order** (there,
-Book 4 is 'Sharps and flats'; now it is 'Between the staves'). Do not print from that folder until the Note Writer window
-refreshes it.
+A book is one term (ten weeks, one page a day). Print from `Claude outputs/Books - latest/6 Note Writer/` (the files named
+*whole*): its 17 Note Writer books were refreshed on 4 Dec to the 28 Nov set in `_workspace/note-writer/` (same files), and
+the three Rhythm Writer books (28 Nov, 73 pages each) were copied there on 10 Dec. The older 63-page
+`Claude outputs/Rhythm Writer Book 1.pdf` (27 Nov) is superseded: do not print it.
 
 | Level | Note Writer | Rhythm Writer | Why |
 |---|---|---|---|

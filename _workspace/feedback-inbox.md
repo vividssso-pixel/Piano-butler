@@ -21,6 +21,16 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 
 ## Open
 
+### Placement test (`drills.html?print=place`, the January PDFs), January final-check read, 10 Dec (fresh reviewer)
+
+All 24 answers right, one right option each, EN and KO match; the PDFs of 4 Dec are still identical in text to today's source.
+Not fixed this run: drills.src.html was changed by another window today (rule: skip). Fix in drills.src.html, recompile,
+then re-print `Claude outputs/Print - January/Placement test (EN).pdf` and `(KO).pdf`.
+- [ ] Prelim Q5 (EN): 'raises its 7th a half step' -> 'raises its 7th by a semitone' (KO 반음 is right).
+- [ ] Grade 2 Q4 (EN and KO): the treble clef's tail is cut off at the bottom of all three option boxes; give the staff room below.
+- [ ] Prelim Q4, bar 5: the crotchet C and minim C share one long ledger line and nearly touch; a ledger line each and a wider bar 5.
+- [ ] Her call: Grade 1 Q2 colours the F right after its sharp (it only tests reading the sign); a later F in the bar would test 'the sharp lasts to the bar line'. Grade 2 Q6 ends with a single bar line; staves of Prelim Q4 and Grade 2 Q3, Q6 small for a child; 'F major' heading in a serif font.
+
 ### Note Writer Books 4 to 9 (keys spread over the series), self-audit of 26 Nov night (two fresh reviewers)
 
 Fixed in this build (`_workspace/note-writer/`, not committed)
