@@ -1,0 +1,2 @@
+// node print.js <week.html> <out.pdf> : A4, one page, as diary-line.py's pages were printed (Chromium, no margins)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+require('path').resolve(process.argv[2]));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.pdf({path:process.argv[3],format:'A4',preferCSSPageSize:true});await b.close();})();
