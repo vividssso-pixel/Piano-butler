@@ -25,7 +25,10 @@ WHY = 'Most students learn scales one at a time, and exam students learn only th
 # (name, paragraph, link (href, text) or None, status)
 STEPS = [
  ('One rule, seen on the keyboard',
-  'In each hand, six of the seven white-key major scales use one set of fingers. Only F major in the right hand and B major in the left hand change, because the thumb always looks for a white key. One rule, seven scales.',
+  # Step 1 per her 11 Dec 00:09 (claude/her-lesson-notes.md): fingers first; after C major the student looks at the pattern on the keys;
+  # that pattern carries them to the next key. The pattern only in the Scales book's own words (p. 7: 1 2 3 · 1 2 3 4 5, the thumb tucks
+  # under after finger 3; "Everywhere else the thumb plays notes 1 and 4. In D major that is D and G: both white."; p. 9: one hand at a time).
+  'Fingers first. Play C major with the book’s numbers, one hand at a time: in the right hand 1 2 3 · 1 2 3 4 5, the thumb tucking under after finger 3. Then look at the keys you played. In the right hand the thumb plays notes 1 and 4, both white keys. That pattern carries you to the next key: in D major the thumb plays D and G, both white. In each hand, six of the seven white-key major scales use one set of fingers. Only F major in the right hand and B major in the left hand change, because the thumb always looks for a white key. One rule, seven scales.',
   ('scales-seven-white-keys.html?from=' + item, 'Read it: Seven white keys, seven scales →'), None),
  ('The scale in all twelve keys',
   'Then the black-key scales, and all twelve in a row. The free Scales book takes them number by number: No. 4, The black-key family, and No. 5, Twelve in a row, then the minor scales.',
