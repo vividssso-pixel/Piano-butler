@@ -14,3 +14,12 @@ Page: "On the page" line and extras.json / inventory.json say "R, L and B"; the 
 
 Opening (her word): `bash apply.sh` (robots, its card on the Single pages shelf, sitemap; one commit). Tested on a copy: shelf shows the chart + the
 four diary sheets, sitemap parses. List bands are a separate step (see apply.sh).
+
+11 Dec 2026, 21:10-21:40 Sydney (her 20:53-20:54, Director's note 21:07): **both names on the six keys where the circle of fifths overlaps**, as on My circle of fifths:
+B / C♭, C♯ / D♭, F♯ / G♭ and G♯m / A♭m, D♯m / E♭m, A♯m / B♭m (C♯m and F♯m one name). `make-chart-1211c.py <src-1211b.html> <src-1211c.html>`, then print and
+pictures as above. The second name is 9.5 pt after a thin grey slash; the key column 16 → 22 mm and the two finger columns 36 mm each on one fixed grid
+(table-layout fixed), so the major and minor tables now line up exactly (before, auto layout put the minor columns 0.75 mm to the right). Checked:
+the 48 finger strings byte-equal to src-1211b; one A4 page; same fonts as 85b8f80; QR decoded; last ink 8.6 mm above the edge (as before); widest
+key name 18.1 mm in its 22 mm column, ~4 mm clear of the right-hand numbers; looked at 300 dpi. apply.sh unchanged (it opens the page, card and
+sitemap; the file names of the PDF and pictures are the same; dry run after the rebuild: shelf = the chart + the four diary sheets).
+Pictures for her: `Claude outputs/_nightly-1211f/for-her/4-*.png` (whole page), `5-*` and `6-*` (key columns enlarged).
