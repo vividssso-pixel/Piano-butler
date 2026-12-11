@@ -13,3 +13,5 @@ Brief: claude/printables-marketing-2026-12-10.md. Everything is generated from o
 7. `python3 make-inventory-md.py <repo> _workspace/director/printables-inventory-<date>.md`.
 
 Not done here: the scale fingering chart's foot line (its own build), the books' foot lines, the bands on the lists.
+
+11 Dec 2026 (nightly run): the scale fingering chart's circles are labelled R · L · BOTH (her 11 Dec 00:06: right hand first, then left, then together) and the subtitle says "both hands going up". Source now `_workspace/scale-fingering-chart-src-1211.html` (the 1210 file kept; it reprints the 10 Dec PDF pixel for pixel): `node print-chart.js <repo>/_workspace/scale-fingering-chart-src-1211.html <repo>/printables/pdf/sheets/scale-fingering-chart.pdf` with Inter installed, then the two pictures as make-pictures.sh. The page's "On the page" line changed in extras.json and, by hand, in printables/scale-fingering-chart.html (do not re-run make-pages.py over the 22 pages: it lacks 567cd54's closing-note CSS).
