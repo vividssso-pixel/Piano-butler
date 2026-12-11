@@ -26,9 +26,9 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 All 24 answers right, one right option each, EN and KO match; the PDFs of 4 Dec are still identical in text to today's source.
 Not fixed this run: drills.src.html was changed by another window today (rule: skip). Fix in drills.src.html, recompile,
 then re-print `Claude outputs/Print - January/Placement test (EN).pdf` and `(KO).pdf`.
-- [x] (11 Dec, HASH) Prelim Q5 (EN): 'raises its 7th a half step' -> 'raises its 7th by a semitone' (KO 반음 is right).
-- [x] (11 Dec, HASH) Grade 2 Q4 (EN and KO): the treble clef's tail is cut off at the bottom of all three option boxes; give the staff room below.
-- [x] (11 Dec, HASH; fixed in sskRaw for every drill: neighbouring notes on the same ledger line each get their own line with a gap of 6, a note moves right if needed; 401 pages compared old/new, changes only in the signs drills, the Grade 2/3 scales book and the key-signature options) Prelim Q4, bar 5: the crotchet C and minim C share one long ledger line and nearly touch; a ledger line each and a wider bar 5.
+- [x] (11 Dec, bf199e4) Prelim Q5 (EN): 'raises its 7th a half step' -> 'raises its 7th by a semitone' (KO 반음 is right).
+- [x] (11 Dec, bf199e4) Grade 2 Q4 (EN and KO): the treble clef's tail is cut off at the bottom of all three option boxes; give the staff room below.
+- [x] (11 Dec, bf199e4; fixed in sskRaw for every drill: neighbouring notes on the same ledger line each get their own line with a gap of 6, a note moves right if needed; 401 pages compared old/new, changes only in the signs drills, the Grade 2/3 scales book and the key-signature options) Prelim Q4, bar 5: the crotchet C and minim C share one long ledger line and nearly touch; a ledger line each and a wider bar 5.
 - [ ] Her call (reviewer, 11 Dec): answer key Grade 1 Q1 says 'on ladder 2 under the treble staff': plain 'the 2nd ledger line below the treble staff' for a teacher? Grade 1 Q4's fourth choice sits alone on a second row (2 x 2 grid?); the Grade 2 page's Q4 boxes are tall now, with empty room under Q3.
 - [ ] Her call: Grade 1 Q2 colours the F right after its sharp (it only tests reading the sign); a later F in the bar would test 'the sharp lasts to the bar line'. Grade 2 Q6 ends with a single bar line; staves of Prelim Q4 and Grade 2 Q3, Q6 small for a child; 'F major' heading in a serif font.
 
