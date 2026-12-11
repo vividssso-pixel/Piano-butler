@@ -23,3 +23,12 @@ the 48 finger strings byte-equal to src-1211b; one A4 page; same fonts as 85b8f8
 key name 18.1 mm in its 22 mm column, ~4 mm clear of the right-hand numbers; looked at 300 dpi. apply.sh unchanged (it opens the page, card and
 sitemap; the file names of the PDF and pictures are the same; dry run after the rebuild: shelf = the chart + the four diary sheets).
 Pictures for her: `Claude outputs/_nightly-1211f/for-her/4-*.png` (whole page), `5-*` and `6-*` (key columns enlarged).
+
+11 Dec 2026, ~21:40-22:00 Sydney (her 21:35 "크기 맞춰줘", Director's note 21:36): **both names the same size**. `make-chart-1211d.py <src-1211c.html> <src-1211d.html> 24`,
+then print and pictures as above. The second name is now PF 900 12 pt like every single name (the 9.5 pt rule removed); its "m" the ordinary 7 pt Inter small
+(the 6 pt rule removed); the slash stays light (weight 400, grey); on the three major rows the empty `<small>` no longer leaves a gap before the slash
+(`small:empty{margin-left:0}`). Key column 22 → 24 mm in both tables, so the right- and left-hand columns move 2 mm right in both and still line up.
+Checked on the rendered page: widest name (D♯m / E♭m) ends 4.3 mm before the right-hand numbers (as before); right-hand numbers 6.1 mm inside their column,
+left-hand 6.1 mm before the circles; the 48 finger strings byte-equal to src-1211c (948b3a6); one A4 page; same fonts as 948b3a6; QR decoded; last ink 8.6 mm
+above the edge (as before); looked at 300 dpi. PDF and both pictures rebuilt under the same names, so apply.sh still opens the rebuilt sheet (dry run checked).
+Pictures for her: `Claude outputs/_nightly-1211h/for-her/`.
