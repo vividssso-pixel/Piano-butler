@@ -3166,12 +3166,13 @@ function StudioDetails({ studio, onSave, saved }) {
         <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> Add 10% GST to fees</label>
       </div>
       <p className={lab + " mt-4"}>Terms (first and last day)</p>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:8}}>
+      <div style={{display:"grid",gap:8}}>
         {Object.keys(d.terms).sort().map(k => (
-          <div key={k} className="flex items-center gap-2 text-sm" style={{color:"#26296b"}}>
-            <span style={{width:86,flex:"none"}}>{feeTermLabel(k)}</span>
-            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12}} value={d.terms[k].start} onChange={e=>setTerm(k, "start", e.target.value)}/>
-            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12}} value={d.terms[k].end} onChange={e=>setTerm(k, "end", e.target.value)}/>
+          <div key={k} className="flex flex-wrap items-center gap-2 text-sm" style={{color:"#26296b"}}>
+            <span style={{width:100,flex:"none",whiteSpace:"nowrap"}}>{feeTermLabel(k)}</span>
+            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12,width:150,flex:"none"}} value={d.terms[k].start} onChange={e=>setTerm(k, "start", e.target.value)} aria-label={feeTermLabel(k) + " first day"}/>
+            <span style={{color:"#9a9cc0"}}>to</span>
+            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12,width:150,flex:"none"}} value={d.terms[k].end} onChange={e=>setTerm(k, "end", e.target.value)} aria-label={feeTermLabel(k) + " last day"}/>
           </div>
         ))}
       </div>
