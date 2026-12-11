@@ -1,7 +1,11 @@
 # Two new diaries for the Practice Diary line: the one-page week sheet and the undated year diary.
+# 11 Dec 2026: a plain zero, as in the 12-week diary (its 'AH' face takes U+0030 from Figtree): Atkinson Hyperlegible's
+# slashed zero printed "2026" as "2Ø26", the "overlap" seen on the copyright line. Copy _workspace/book-v3/fonts-zero/zero-r.woff2
+# and zero-b.woff2 (Figtree's zero, cut from practice-diary-src-1211.html) to /tmp/fonts with the other fonts.
 CSS='''<style>
 @font-face{font-family:Atk;src:url(file:///tmp/fonts/atk-r.ttf)}@font-face{font-family:Atk;font-weight:800;src:url(file:///tmp/fonts/atk-b.ttf)}
 @font-face{font-family:PF;font-weight:800;src:url(file:///tmp/fonts/pf-b.ttf)}
+@font-face{font-family:Atk;unicode-range:U+0030;src:url(file:///tmp/fonts/zero-r.woff2)}@font-face{font-family:Atk;font-weight:800;unicode-range:U+0030;src:url(file:///tmp/fonts/zero-b.woff2)}
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Atk;color:#26296b}
 .pg{width:210mm;height:297mm;padding:14mm 15mm 12mm;position:relative;page-break-after:always;overflow:hidden;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;font-size:7pt;letter-spacing:.2em;color:#8a8cb0;font-weight:800}
