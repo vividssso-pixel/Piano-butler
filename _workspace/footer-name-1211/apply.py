@@ -1,3 +1,4 @@
+raise SystemExit('cancelled by D22, 11 Dec 2026: the site footer stays "© 2026 Piano Butler". Do not run.')
 #!/usr/bin/env python3
 # Her name on the site footer line (D21; her 10 Dec 23:58 "다 적용해서 바꿔줘", 11 Dec 00:00 "스케일은 이미 올라간 것도", relayed by the Director room).
 # Changes ONE string in the sheet-page template and in every tracked HTML page that carries it; nothing else.

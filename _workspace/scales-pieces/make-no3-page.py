@@ -19,7 +19,7 @@ NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0)
 
 # D21 (her 10 Dec 23:57): her name on the © line and a byline on the posts. Not doubled once the footer line carries it (239dbcf apply).
 AUTHOR = 'Clara Sohyun Park'
-NOTE = NOTE.replace('© 2026 Piano Butler.', '© 2026 ' + AUTHOR + ' · Piano Butler.', 1)
+# D22 (her 11 Dec 14:44): the byline carries her name; the © line in the footer stays '© 2026 Piano Butler'
 BYLINE = '<p class="byline">By ' + AUTHOR + '</p>'
 BOW = '<svg viewBox="0 0 40 24" width="30" height="18" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>'
 
