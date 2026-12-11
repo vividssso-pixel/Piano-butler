@@ -2,7 +2,7 @@
 # Blank manuscript paper in three sizes + one grand-staff sheet (her 11 Dec 20:44-20:45: "오선지도 추가해줘", "줄 칸이 너무 작지 않게",
 # "종류별로 만들면 더 좋긴 하겠다. 한 3가지"; Director's note 22:16). Replaces e5cd0fd's two sheets (large staff paper 5.5 mm,
 # grand staff paper 2.5 mm: too small), which are set aside under _workspace/blank-paper-sheets/set-aside-e5cd0fd/.
-# Plain staves, no clef: Large 5 mm between the lines, Medium 4 mm, Small 3.5 mm (no smaller); fewer staves rather than tighter ones.
+# Plain staves, no clef: Large 5 mm between the lines, Medium 4 mm, Small 3.5 mm (no smaller); fewer staves rather than tighter ones (the gap between staves about five line spaces, so staves never read as pairs).
 # Grand staff: treble and bass, braced, at the Medium size (4 mm). The four open sheets' head and foot (make-blank-bc.py's shell:
 # the 12-week diary's head and top bar; page address, QR to ?from=pdf, "© 2026 Piano Butler"). Staves drawn in CSS px (exact on paper).
 # python3 make-manuscript-1211.py <_workspace/book-v3/practice-diary-src-1211.html> <outdir>  -> <outdir>/<slug>.html; print with r.js
@@ -77,9 +77,9 @@ def page(label, title, lead, slug, drawing):
     return head + s + body + '</body></html>', URL, info
 
 SHEETS = {
-    'manuscript-paper-large': ('MANUSCRIPT PAPER · LARGE', 'Manuscript paper: large', 'Six staves, 5 mm between the lines, for first notes. No clef printed: write in the one you need.', plain(5, 6)),
-    'manuscript-paper-medium': ('MANUSCRIPT PAPER · MEDIUM', 'Manuscript paper: medium', 'Seven staves, 4 mm between the lines. No clef printed: write in the one you need.', plain(4, 7)),
-    'manuscript-paper-small': ('MANUSCRIPT PAPER · SMALL', 'Manuscript paper: small', 'Eight staves, 3.5 mm between the lines. No clef printed: write in the one you need.', plain(3.5, 8)),
+    'manuscript-paper-large': ('MANUSCRIPT PAPER · LARGE', 'Manuscript paper: large', 'Five staves, 5 mm between the lines, for first notes. No clef printed: write in the one you need.', plain(5, 5)),
+    'manuscript-paper-medium': ('MANUSCRIPT PAPER · MEDIUM', 'Manuscript paper: medium', 'Six staves, 4 mm between the lines. No clef printed: write in the one you need.', plain(4, 6)),
+    'manuscript-paper-small': ('MANUSCRIPT PAPER · SMALL', 'Manuscript paper: small', 'Seven staves, 3.5 mm between the lines. No clef printed: write in the one you need.', plain(3.5, 7)),
     'grand-staff-paper': ('GRAND STAFF PAPER · MEDIUM', 'Grand staff paper: medium', 'Three grand staves, treble and bass, 4 mm between the lines: music for both hands.', grand(4, 3, 3.5)),
 }
 if __name__ == '__main__':

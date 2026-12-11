@@ -13,7 +13,7 @@ ROOT, MODE = sys.argv[1:3]
 src = os.path.join(ROOT, 'printables.html')
 s = open(src, encoding='utf-8').read()
 if 'data-grp' in s:
-    sys.exit('printables.html already has groups')
+    print('printables.html already has groups: nothing to do'); sys.exit(0)
 START = '<div class="shelf sheets">'
 assert s.count(START) == 1
 i = s.index(START) + len(START)
@@ -28,9 +28,9 @@ assert len(C) == len(cards)
 for old in ('large-staff-paper', 'grand-staff-manuscript-paper'):   # set aside (e5cd0fd)
     C.pop(old, None)
 NEW = {
-    'manuscript-paper-large': ('Manuscript paper · Large', 'Six staves, 5 mm between the lines, no clef: big enough for first notes.'),
-    'manuscript-paper-medium': ('Manuscript paper · Medium', 'Seven staves, 4 mm between the lines, no clef.'),
-    'manuscript-paper-small': ('Manuscript paper · Small', 'Eight staves, 3.5 mm between the lines, no clef.'),
+    'manuscript-paper-large': ('Manuscript paper · Large', 'Five staves, 5 mm between the lines, no clef: big enough for first notes.'),
+    'manuscript-paper-medium': ('Manuscript paper · Medium', 'Six staves, 4 mm between the lines, no clef.'),
+    'manuscript-paper-small': ('Manuscript paper · Small', 'Seven staves, 3.5 mm between the lines, no clef.'),
     'grand-staff-paper': ('Grand staff paper · Medium', 'Three grand staves, treble and bass braced, 4 mm between the lines.'),
 }
 for k, (b, em) in NEW.items():
