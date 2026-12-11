@@ -78,8 +78,8 @@ for key, slug, pre, book in LEVELS:
 %(css)s</style></head><body><div class="pg">
 <div class="rh"><span>THE PIANO BUTLER</span><span>TECHNICAL WORK · %(LABEL)s</span></div>
 <h1>%(label)s technical work</h1>
-<p class="sub">Every %(what)s set for AMEB Piano %(label)s in the 2026 syllabus: %(ne)d technical exercises and %(total)d requirements (%(pre)s.1-%(pre)s.%(total)d). Colour a circle each time one is clean.</p>
-<div class="key"><span><b>○○○</b> = three clean days in a row</span><span>Exercise music: the AMEB book named below</span></div>
+<p class="sub">Every %(what)s set for AMEB Piano %(label)s in the 2026 syllabus: %(ne)d technical exercises and %(total)d requirements (%(pre)s.1-%(pre)s.%(total)d).</p>
+<div class="key"><span>Exercise music: the AMEB book named below</span></div>
 <div class="body%(two)s"><div class="in">%(ex)s<div class="cols">%(secs)s</div></div></div>
 <p class="src">Requirements as listed in the AMEB publication <i>Piano Technical work %(book)s</i> (2018), which the AMEB Piano Syllabus 2026 names for %(label)s. Speeds, the exercise music and the full rules are in that book and the syllabus. Piano Butler is independent and is not affiliated with AMEB.</p>
 <div class="ft"><span class="l">%(bow)s<span>The fingers for every scale: <b>Scales</b>, a free book, and the <b>Scale finder</b>.<br>Free at thepianobutler.com/%(page)s</span></span><span class="q">%(qr)s</span></div>

@@ -1,11 +1,13 @@
 # Part IV · Expression: headlines and key dialogues, READY BUT NOT IN USE (the part is still locked; 4 Dec 2026).
+# 10 Dec nightly run: E1-E8 checked by a fresh reviewer against Read & listen and Handbook pp. 59-69 (49 statements, 0 wrong);
+# E3, E5, E8 fixed (Butler turns over two sentences; Clara's own audio jokes given back to her; E8 headline 'two main pedals').
 # Same rules as dialog.py: Clara asks and jokes (her jokes are from the audio), the Butler answers in at most two sentences,
 # the rule is bold, and every fact follows the chapter's own words in Read & listen.
 # To open Part IV: add 'Expression' to OPEN_PARTS in the generator, merge these into HEAD_LINES and DIALOG, give the part a suit,
 # copy the Handbook and Workbook chapter PDFs into learn/print/, and check each chapter's drill.
 C, B = 'Clara', 'The Butler'
 HEAD_LINES_4 = {'E1':'Whisper or shout: read the dynamics','E2':'Grow louder, fade away','E3':'Smooth, short or strong: how to touch a note','E4':'Play a tune like a sentence',
- 'E5':'How fast? Read the speed word','E6':'Slow down, speed up, and come back','E7':'Play the mood, not just the notes','E8':'What the three pedals do',
+ 'E5':'How fast? Read the speed word','E6':'Slow down, speed up, and come back','E7':'Play the mood, not just the notes','E8':'What the two main pedals do',
  'E9':'Decorate a note: trills and turns','E10':'The tiny note in front'}
 DIALOG_4 = {
  'E1': [(C, "Italian words? Like on a pizza menu?"),
@@ -17,17 +19,17 @@ DIALOG_4 = {
         (C, "And when the dragon goes back to sleep?"),
         (B, "**A hairpin that closes means fade: diminuendo, or dim.** Sforzando, sfz, is one sudden strong note.")],
  'E3': [(C, "Why do some notes wear a curve and some a dot?"),
-        (B, "They tell your fingers how to touch. **A curve means legato: join the notes with no gap. A dot over or under a note means staccato: short and detached.**"),
-        (C, "And the little line?"),
-        (B, "**Tenuto: hold the note for its full length and lean on it a little**, like pressing a doorbell properly. An accent, an arrow on its side, gives the note a stronger start.")],
+        (B, "They tell your fingers how to touch. **A curve means legato, joined with no gap; a dot over or under a note means staccato, short and detached.**"),
+        (C, "And the little line? Like pressing a doorbell properly?"),
+        (B, "**Tenuto: hold the note for its full length and lean on it a little.** An accent, an arrow on its side, gives the note a stronger start.")],
  'E4': [(C, "Where am I allowed to breathe?"),
         (B, "Where the curve ends. **A slur is a curve over different notes: join everything under it, then lift at its end.**"),
         (C, "And the very long curves?"),
         (B, "**A long slur over a line of tune is a phrase: one musical sentence.** A curve joining the same note twice is a tie: hold it, do not play it again.")],
  'E5': [(C, "How do I know how fast to go?"),
         (B, "Look at the top of the music. **A speed word sets the character, and a number says how many beats in a minute.**"),
-        (C, "Which word is which?"),
-        (B, "**From slow to fast: largo, adagio, andante, moderato, allegro, presto.** Andante is walking pace, which is why you can walk to it.")],
+        (C, "Which one can I walk to?"),
+        (B, "**Six of the nine, from slow to fast: largo, adagio, andante, moderato, allegro, presto.** Andante is a walking pace, so it is not slow.")],
  'E6': [(C, "Like a train pulling into the station."),
         (B, "Exactly so. **Ritardando, or rallentando, written rit. or rall., means gradually slower.**"),
         (C, "And if the train is late?"),
@@ -37,7 +39,7 @@ DIALOG_4 = {
         (C, "Is the music ever allowed to laugh?"),
         (B, "**Giocoso means playfully, and scherzando means jokingly.** Cantabile means in a singing style, and tranquillo means calmly.")],
  'E8': [(C, "I thought the pedals were for driving the piano."),
-        (B, "Only the sound. **The right pedal sustains: the notes ring on after your fingers leave. The left pedal, una corda, makes the sound softer.**"),
+        (B, "Only the sound. **The right pedal sustains, so the notes ring on after your fingers let go; the left pedal, una corda, makes the sound softer.**"),
         (C, "When do I change the right pedal?"),
         (B, "**Play the new notes first, then change the pedal: up, and straight down again.** Keep your heel on the floor.")],
  'E9': [(C, "What is the squiggle above that note?"),
