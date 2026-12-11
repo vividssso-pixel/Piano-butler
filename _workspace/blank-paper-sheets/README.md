@@ -14,3 +14,9 @@ Checked: A4, one page, fonts embedded (Atkinson, Playfair, Figtree's zero), QR d
 Not done yet (held): its page `printables/staff-and-keyboard-paper.html` from the single-page template and its inventory entry
 (the printables-doors pipeline had a window commit within 24 h: 133cf29 / 567cd54), and a hidden card on printables.html.
 (b) large staves for young children and (c) plain grand-staff manuscript paper: after her look at (a), in the same look.
+
+11 Dec 2026 (nightly run, after the 24 hours): its page `printables/staff-and-keyboard-paper.html` (noindex) by `python3 make-page.py <repo>`
+(made from the weekly sheet's make-page.py, same template; every line read off the sheet), and a hidden card on printables.html
+(`hidden data-held`, shown with `?preview=1`). No inventory.json entry: like the weekly sheet, it is not one of the 22 app sheets
+(make-sheet-pdfs.js / make-pages.py would try to print it from the app). Checked: Chromium 390/1280, no errors, no sideways scroll,
+one `download` per click.
