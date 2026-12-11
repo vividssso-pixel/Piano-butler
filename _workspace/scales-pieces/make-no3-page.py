@@ -29,7 +29,7 @@ BOW = '<svg viewBox="0 0 40 24" width="30" height="18" aria-hidden="true"><path 
 PHOTO = None
 
 PIECE = dict(no=3, slug='seven-white-keys', name='Seven white keys, seven scales',
-  label='Scales · how I teach them',
+  label='Lesson notes · Clara Sohyun Park',
   h1='One rule for the white-key scales',
   pull='Most students learn scales one at a time. Then they forget them.',
   title='How to Play the Seven White-Key Major Scales: Fingering for Both Hands (Free PDF)',
