@@ -13,3 +13,5 @@ Build (cloud workspace: Playwright, python qrcode; fonts at /tmp/fonts as diary-
 Checked 10 Dec: A4, one page, fonts embedded; above the foot the page is pixel-identical to the same source printed without the change (100 dpi, 0 rows differ); QR decodes to the page with ?from=pdf; page at 390 and 1280 px: no errors, no sideways scroll, no broken picture, one `download` {item: sheet-weekly-practice} per click.
 
 To open (her yes): a card on printables.html (Single pages shelf), remove noindex, sitemap. Open together with the Practice Diary page, which it links (`practice-diary.html?from=sheet-weekly-practice`, also held).
+
+11 Dec 2026: the "© 2026" overlap was Atkinson Hyperlegible's slashed zero ("2Ø26"), in this sheet and the shelf's one-week page alike. `diary-line.py` now takes U+0030 from Figtree, as the 12-week diary does: copy `_workspace/book-v3/fonts-zero/zero-r.woff2` and `zero-b.woff2` to /tmp/fonts before building. Rebuilt: pixel diff against the 10 Dec PDF = the copyright line only (the zero, and the line's text after it by a fraction of a point); the unchanged script reproduced the 10 Dec PDF exactly first.
