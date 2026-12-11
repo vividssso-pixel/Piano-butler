@@ -58053,13 +58053,19 @@ function sskRaw(yOf, items, o = {}) {
   const coral = (j) => o.lit === j || (o.hl || []).includes(j), alt = (j) => (o.hl2 || []).includes(j), ALT = '#2e8a6e';
   const stem = (nx, y, up, c) => '<line x1="' + pFix(up ? nx + NV_SX : nx - NV_SX) + '" x2="' + pFix(up ? nx + NV_SX : nx - NV_SX) + '" y1="' + pFix(y) + '" y2="' + pFix(up ? y - 34 : y + 34) + '" stroke="' + c + '" stroke-width="1.9" stroke-linecap="round"/>';   // Build DS: flush with the head
   const ledgers = (nx, d, lw = 12) => ledgersFor(d, low, high).map(p => '<line x1="' + pFix(nx - lw) + '" x2="' + pFix(nx + lw) + '" y1="' + pFix(Y(p)) + '" y2="' + pFix(Y(p)) + '" stroke="' + col + '" stroke-width="1.4"/>').join('');
+  // placement test, 10 Dec: two notes side by side on the same ledger line each get their own line (a gap of 6 between them),
+  // never one long line; a single note is moved right if even the short lines (9 each side) would touch
+  let pl = null;
+  const led = (xx, d, lw) => { const L = ledgersFor(d, low, high); if (!L.length) return '';
+    if (pl && xx - lw < pl.x + pl.lw + 6 && L.some(p => pl.L.includes(p))) { const w = (xx - pl.x - 6) / 2; if (w < pl.lw) out[pl.i] = ledgers(pl.x, pl.d, w); lw = Math.min(lw, w); }
+    pl = { i: out.length, x: xx, d, lw, L }; return ledgers(xx, d, lw); };
   items.forEach((it) => {
     const k = it[0];
     if (k === 'ts') { const bx = clef === 'bass' ? 7 : 0; x += bx;   /* m52: room after the bass clef's two dots */ [[it[1], Y(low + 6)], [4, Y(low + 2)]].forEach(([n, y]) => out.push('<text x="' + pFix(x + 8) + '" y="' + pFix(y + 7.6) + '" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="25" font-weight="900" fill="' + col + '">' + n + '</text>')); x += 26; return; }
     if (k === 'sp') { x += it[1]; last = x; return; }
     if (k === '|') { out.push(bar(x + 2)); bars.push(x + 2); last = x + 2.8; x += 12; return; }
     if (k === '||') { out.push(bar(x + 1, 1.3), bar(x + 6, 4)); last = x + 8; x += 10; return; }
-    const n = it[1], nx = x + 12;
+    const n = it[1]; let nx = x + 12;
     if (sskIsRest(k)) {
       if (k === 'r') out.push(nvbRest(nx + 2, Y(mid), 'q', { k: 0.82, col }).svg);
       else if (k === 'hr') out.push('<rect x="' + pFix(nx - 5) + '" y="' + pFix(Y(mid) - 5) + '" width="16" height="5" fill="' + col + '"/>');
@@ -58070,14 +58076,15 @@ function sskRaw(yOf, items, o = {}) {
       const [d1, d2] = it[2], x2 = nx + D * 0.65, up = d1 + d2 < 2 * mid, y1 = Y(d1), y2 = Y(d2);
       const by = up ? Math.min(y1, y2) - 32 : Math.max(y1, y2) + 32;
       [[nx, d1, y1], [x2, d2, y2]].forEach(([xx, d, y]) => { const c = coral(notes.length) ? cor : col;
-        out.push(ledgers(xx, d), nvbHead(xx, y, 'q', c, 1), '<line x1="' + pFix(up ? xx + NV_SX : xx - NV_SX) + '" x2="' + pFix(up ? xx + NV_SX : xx - NV_SX) + '" y1="' + pFix(y) + '" y2="' + pFix(by) + '" stroke="' + c + '" stroke-width="1.9"/>');
+        out.push(led(xx, d, 12), nvbHead(xx, y, 'q', c, 1), '<line x1="' + pFix(up ? xx + NV_SX : xx - NV_SX) + '" x2="' + pFix(up ? xx + NV_SX : xx - NV_SX) + '" y1="' + pFix(y) + '" y2="' + pFix(by) + '" stroke="' + c + '" stroke-width="1.9"/>');
         notes.push({ x: xx, y, d, up, end: by }); });
       const xa = (up ? nx + NV_SX : nx - NV_SX) - 0.95, xb = (up ? x2 + NV_SX : x2 - NV_SX) + 0.95;
       out.push('<rect x="' + pFix(xa) + '" y="' + pFix(up ? by : by - 5) + '" width="' + pFix(xb - xa) + '" height="5" fill="' + col + '"/>');
       x += Math.max(n * D * 1.3, o.minW || 0); return;
     }
     const d = it[2], y = Y(d), up = d < mid, kind = k === 'hd' ? 'h' : k, c = coral(notes.length) ? cor : alt(notes.length) ? ALT : col;
-    out.push(ledgers(nx, d, kind === 'w' ? 14.5 : 12), nvbHead(nx, y, kind, c, 1));
+    if (pl && nx - pl.x < 24 && ledgersFor(d, low, high).some(p => pl.L.includes(p))) { x += 22 - (nx - pl.x); nx = x + 12; }
+    out.push(led(nx, d, kind === 'w' ? 14.5 : 12), nvbHead(nx, y, kind, c, 1));
     if (kind !== 'w') out.push(stem(nx, y, up, c));
     if (k === 'hd') out.push('<circle cx="' + pFix(nx + 14) + '" cy="' + pFix((d - low) % 2 === 0 ? y - 5 : y) + '" r="2.6" fill="' + c + '"/>');
     notes.push({ x: nx, y, d, up, end: kind === 'w' ? y : up ? y - 34 : y + 34 });
@@ -62959,7 +62966,7 @@ function SscQuestion({ q, given, locked, onAnswer, pixel }) {
     {grid(2, c => word(SSC_RW[c](), 16))}</>;
   else if (q.kind === 'acc2' && q.rev) body = <>{big(sscAcc2Txt(SSC_ACC2[q.start][0]))}{prompt(q.start === 'D' ? t('Which major scale has these two sharps?', '이 두 샤프가 있는 장음계는?') : t('Which major scale has these two flats?', '이 두 플랫이 있는 장음계는?'))}{grid(2, c => word(sscScaleName(c), 16))}</>;
   else if (q.kind === 'acc2') body = <>{big(sscScaleName(q.start))}{prompt(q.start === 'D' ? t('D major has two sharps. Which two notes?', 'D장조 음계에는 샤프가 두 개 있어요. 어느 두 음일까요?') : t('B♭ major has two flats. Which two notes?', 'B♭장조 음계에는 플랫이 두 개 있어요. 어느 두 음일까요?'))}{grid(2, c => word(sscAcc2Txt(c), 17))}</>;
-  else body = <>{big(t(q.start + ' harmonic minor', q.start + '단조 화성단음계'))}{prompt(t('Every harmonic minor raises its 7th a half step. What is ' + q.start + ' harmonic minor’s raised 7th?', '화성단음계는 7번 음을 반음 올려요. 올린 7번 음은 어느 음일까요?'))}{grid(4, c => word(c, 19))}</>;
+  else body = <>{big(t(q.start + ' harmonic minor', q.start + '단조 화성단음계'))}{prompt(t('Every harmonic minor raises its 7th by a semitone. What is ' + q.start + ' harmonic minor’s raised 7th?', '화성단음계는 7번 음을 반음 올려요. 올린 7번 음은 어느 음일까요?'))}{grid(4, c => word(c, 19))}</>;
   return <div><BoardTrack b={board} pixel={pixel}/>{body}</div>;
 }
 function sscCheck(q, ans) {
@@ -66060,7 +66067,7 @@ function SkgQuestion({ q, given, locked, onAnswer, pixel, fbAbove }) {
   else if (q.kind === 'acc') body = <>{prompt(t('What is the red note?', '빨간 음의 이름은?'))}{bars(q.items)}{grid(90, c => word(c, 20))}</>;
   else if (q.kind === 'write') body = <>{prompt(sscSx(t('Which is ' + skgKeyName(q.k) + '’s key signature, written right?', skgKeyName(q.k) + '의 조표를 바르게 쓴 것은?')))}
     <div style={{display:'grid',gridTemplateColumns:'1fr',gap:8,order:3}}>{q.choices.map((c, i) => <button key={c} disabled={locked} onClick={() => onAnswer(c)} className={btnCls + st(c)} style={{padding:'4px 8px',minHeight:44,display:'grid',gridTemplateColumns:'28px 1fr',alignItems:'center',gap:6}}>
-      <div style={{fontWeight:900,fontSize:pixel ? 10 : 18}}>{c}</div><div style={{background:'#fff',borderRadius:6,maxWidth:220,width:'100%',margin:'0 auto'}}><SkgStaff items={SKG_ALONE} k="C" clef={q.clef} width={150} full pad={[22, 16]} o={{ ks: q.opts[i], base: 54, ksRoom: 2 }}/></div></button>)}</div></>;
+      <div style={{fontWeight:900,fontSize:pixel ? 10 : 18}}>{c}</div><div style={{background:'#fff',borderRadius:6,maxWidth:220,width:'100%',margin:'0 auto'}}><SkgStaff items={SKG_ALONE} k="C" clef={q.clef} width={150} full pad={[22, 28]} o={{ ks: q.opts[i], base: 54, ksRoom: 2 }}/></div></button>)}</div></>;
   else body = <>{prompt(t('Listen: first the key, then the tune. Was every note right?', '들어 봐요: 먼저 조, 그다음 선율. 모든 음을 바르게 쳤을까요?'))}{bars(q.items)}
     <div style={{textAlign:'center',margin:'0 0 10px',order:2}}><button className={pixel ? 'pixel-btn' : 'ghost-btn'} onClick={() => skgPlay(q)} style={pixel ? {fontSize:9} : {fontSize:15,padding:'8px 16px',minHeight:44}}>{t('▶ Hear it again', '▶ 다시 듣기')}</button></div>
     {grid(130, c => word(SKG_EAR_W[c](), 18))}</>;
