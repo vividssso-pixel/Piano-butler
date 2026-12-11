@@ -1,4 +1,5 @@
 #!/bin/bash
+echo "cancelled by D22, 11 Dec 2026: the site footer stays '© 2026 Piano Butler'. Do not run."; exit 1
 # Run from anywhere: bash "_workspace/footer-name-1211/apply.sh". Writes the footer line with her name, shows the word diff, commits only those files.
 set -e
 cd "$(dirname "$0")/../.."

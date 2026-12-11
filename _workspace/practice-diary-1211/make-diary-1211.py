@@ -4,10 +4,10 @@
 #  1. Draw it: staff, keyboard, staff, keyboard (two pairs; was three grand staves and one keyboard).
 #  2. "How to use this diary" leaves the book (it moves to the download page). Page 2 keeps the page count
 #     (31) so every week still faces its Draw it page: three short lines, a QR to the download page,
-#     "Written by Clara Sohyun Park" and the copyright line (D21).
+#     "Written by Clara Sohyun Park" (once, D22) and the copyright line.
 #  3. About me: "My teacher" and "Lesson day and time" removed; the freed room goes to
 #     "Pieces I would love to play one day" (4 -> 7 lines).
-#  4. Cover: "Written by Clara Sohyun Park" under the line.
+#  4. D22 (her 11 Dec 14:44): her name once inside (p. 2 "Written by"); cover and © line say Piano Butler alone.
 # The "© 2026" glyph overlap was in the 5 Dec print only; a fresh Chromium print of the same html has none.
 import re, sys, segno
 src, out = sys.argv[1:3]
@@ -22,8 +22,7 @@ def one(old, new, text):
 
 # 4. cover
 cov = secs[0].group(0)
-cov2 = one('<div class="fcf">Free to print · thepianobutler.com</div>',
-           '<p class="fcs" style="margin-top:14px;font-size:15px;opacity:.85">Written by Clara Sohyun Park</p><div class="fcf">Free to print · thepianobutler.com</div>', cov)
+cov2 = cov  # D22: the cover carries Piano Butler only
 
 # 2. page 2
 URL = 'https://thepianobutler.com/printables/practice-diary.html?from=pdf'
@@ -37,7 +36,7 @@ body2 = ('<div class="kick">Before you start</div><h1>This diary</h1>'
          '<div style="display:flex;gap:18px;align-items:center;margin:18px 0 0;padding:12px 14px;border:1.5px solid #e3e1ee;border-radius:10px">' + qr +
          '<p style="margin:0;font-size:15px">How to use it, step by step, and a new copy:<br><b style="white-space:nowrap;font-size:13.5px">thepianobutler.com/printables/practice-diary.html</b></p></div>'
          '<div style="margin-top:300px"><p style="margin:0 0 6px;font-size:15px"><b>Written by Clara Sohyun Park</b></p>'
-         '<p class="sm">© 2026 Clara Sohyun Park · Piano Butler. Free to print as many copies as you like for yourself, your family or your students. Please share the link, not the file.</p></div>')
+         '<p class="sm">© 2026 Piano Butler. Free to print as many copies as you like for yourself, your family or your students. Please share the link, not the file.</p></div>')
 p2n = re.sub(r'<div style="zoom:1.3">.*?</div></div><div class="foot">', '<div style="zoom:1.3">' + body2.replace('\\', '\\\\') + '</div></div><div class="foot">', p2, count=1, flags=re.S)
 assert p2n != p2 and 'How to use this diary' not in p2n
 

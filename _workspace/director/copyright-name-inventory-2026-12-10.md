@@ -1,5 +1,11 @@
 # Her name on the copyright line: inventory and state (rooms run fired from the Director room, 11 Dec 2026 00:00-01:00 Sydney)
 
+## D22 (her 11 Dec 14:44-14:45) replaces D21: read this first; the plan below is superseded where it differs
+- Sheets people print and hand out (single sheets, technical checklists, planners, weekly sheet, Practice Diary and mini, blank-paper sheets, game pages) and the site footer: **"© 2026 Piano Butler" alone**. Book covers: Piano Butler. Inside a book, once: "Written by Clara Sohyun Park". Posts and the About page: byline "By Clara Sohyun Park".
+- Done 11 Dec (Library, rooms run fired from the Director room): the 13 held sheet pages of f80ea51 and their three generators back to "© 2026 Piano Butler"; the two posts' and the About draft's footer © line back to "© 2026 Piano Butler" (bylines kept; generators changed); Practice Diary (a5e2e89): © line Piano Butler, cover without her name, "Written by Clara Sohyun Park" once on p. 2.
+- **Cancelled:** the footer-name job (`_workspace/footer-name-1211/apply.sh` and `apply.py` now stop at their first line; never run them).
+- Kept: "Written by Clara Sohyun Park" inside the Chords draft (cover line to be checked against "Book covers: Piano Butler" at the Chords swap). Sheet PDFs: no name. Scales book: only the inside line at its next change. Handbook/Workbook front matter ("© 2026 Sohyun Park"): the January plan's, left until she decides.
+
 Decision D21 (her 10 Dec 23:57, Director's record claude/decisions-2026-12-10-evening.md): "© 2026 Clara Sohyun Park · Piano Butler" on books, sheets and the site footer, use terms and the not-affiliated line kept; books and sheets also "Written by Clara Sohyun Park" once inside; covers keep Piano Butler as the sign; never her email; no Clara Music. D21 says: applied going forward, not in one sweep (what is being rebuilt now first; the rest at each item's next build).
 
 The exact new line for the site pages: `© 2026 Clara Sohyun Park · Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.`
