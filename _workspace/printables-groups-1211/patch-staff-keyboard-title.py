@@ -4,10 +4,10 @@
 import os, sys
 p = os.path.join(sys.argv[1], 'printables/staff-and-keyboard-paper.html'); s = open(p, encoding='utf-8').read()
 OT = 'Staff and Keyboard Paper: Free Printable Grand Staff PDF'
-NT = 'Staff and Keyboard Paper: Free Printable Manuscript Paper (Staff Paper) PDF'
+NT = 'Staff and Keyboard Paper: Free Manuscript Paper (Staff Paper)'
 OD = 'One A4 page with two grand staves, each with a piano keyboard under it. Write notes on the grand staff, then find the same notes on the keyboard below it.'
 ND = 'Free printable manuscript paper (staff paper) with a keyboard: one A4 page with two grand staves, each with a piano keyboard under it, to write notes and find them.'
-if NT in s: sys.exit('already done')
+if NT in s: print('already done'); sys.exit(0)
 assert s.count(OT) >= 1 and s.count(OD) >= 1, (s.count(OT), s.count(OD))
 print('title x%d, description x%d' % (s.count(OT), s.count(OD)))
 s = s.replace(OT, NT).replace(OD, ND)

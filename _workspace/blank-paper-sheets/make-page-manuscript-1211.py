@@ -8,20 +8,21 @@ ROOT = sys.argv[1]
 base = open(os.path.join(ROOT, 'printables/staff-and-keyboard-paper.html')).read()
 A = 'staff-and-keyboard-paper'
 def P(size, n, mm, extra):
+    N = n[0].upper() + n[1:]
     return dict(
         item='sheet-manuscript-paper-%s' % size.lower(), crumb='Manuscript paper: %s' % size.lower(), h1='Manuscript paper: %s' % size.lower(),
         title='%s Manuscript Paper (%s mm Staff Paper): Free Printable PDF' % (size, mm),
         desc='Free printable blank manuscript paper (staff paper), %s size: one A4 page with %s staves, %s mm between the lines, no clef printed.' % (size.lower(), n, mm),
         alt='Manuscript paper, %s: the free printable page' % size.lower(),
         lead='Blank staff paper, %s size: %s staves with %s mm between the lines.%s No clef printed, so you write in the one you need.' % (size.lower(), n, mm, extra),
-        facts='<li>One page</li><li>A4 PDF</li><li>%s staves, %s mm between the lines</li>' % (n, mm),
-        on='<li>%s staves, %s mm between the lines</li><li>No clef printed</li>' % (n, mm),
+        facts='<li>One page</li><li>A4 PDF</li><li>%s staves, %s mm between the lines</li>' % (N, mm),
+        on='<li>%s staves, %s mm between the lines</li><li>No clef printed</li>' % (N, mm),
         how='Write in the clef you are using, then your notes.',
         ld_name='Manuscript paper: %s' % size.lower())
 SHEETS = {
-    'manuscript-paper-large': P('Large', 'six', '5', ' Big enough for a child\'s first notes.'),
-    'manuscript-paper-medium': P('Medium', 'seven', '4', ''),
-    'manuscript-paper-small': P('Small', 'eight', '3.5', ''),
+    'manuscript-paper-large': P('Large', 'five', '5', ' Big enough for a child\'s first notes.'),
+    'manuscript-paper-medium': P('Medium', 'six', '4', ''),
+    'manuscript-paper-small': P('Small', 'seven', '3.5', ''),
     'grand-staff-paper': dict(
         item='sheet-grand-staff-paper', crumb='Grand staff paper', h1='Grand staff paper',
         title='Grand Staff Paper: Free Printable Piano Manuscript Paper PDF',
@@ -57,7 +58,7 @@ for slug, d in SHEETS.items():
     s = re.sub(r'<ul class="on">.*?</ul>', '<ul class="on">%s</ul>' % d['on'], s, count=1)
     s = re.sub(r'(<h2>How to use it</h2><p>).*?(</p>)', r'\g<1>%s\g<2>' % d['how'], s, count=1)
     minis = (MINI % ('staff-and-keyboard-paper', d['item'], 'staff-and-keyboard-paper', 'Staff and keyboard paper', 'Staff and keyboard paper') +
-             MINI % ('weekly-practice-sheet', d['item'], 'weekly-practice', 'Weekly piano practice sheet', "This week's practice") +
+             MINI % ('weekly-practice-sheet', d['item'], 'weekly-practice', 'Weekly piano practice sheet', "This week’s practice") +
              '<a class="mini all" href="/printables.html?from=%s">All books and sheets →</a>' % d['item'])
     s, k = re.subn(r'<div class="sec"><h2>More from the diary</h2><div class="minis">.*?</div></div>', '<div class="sec"><h2>More to print</h2><div class="minis">%s</div></div>' % minis, s, count=1, flags=re.S)
     assert k == 1, slug
