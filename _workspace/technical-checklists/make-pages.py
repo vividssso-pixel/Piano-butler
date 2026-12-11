@@ -9,8 +9,7 @@ tpl = open(os.path.join(ROOT, 'printables/scale-fingering-chart.html')).read()
 CSS = tpl[tpl.index('<style>') + 7:tpl.index('</style>')]
 BOW = '<svg viewBox="0 0 40 24" width="30" height="18" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>'
 NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0)  # the closing note as the template has it
-# D21 (her 10 Dec 23:57, claude/decisions-2026-12-10-evening.md): her name on the © line
-NOTE = NOTE.replace('© 2026 Piano Butler.', '© 2026 Clara Sohyun Park · Piano Butler.', 1)
+# D22 (her 11 Dec 14:44, replaces D21): sheets people print and hand out carry '© 2026 Piano Butler' alone
 BOOK = {'Level 1': 'Piano Technical work Level 1', 'Level 2': 'Piano Technical work Level 2'}
 for i, m in enumerate(M):
     lab, slug, item = m['label'], m['slug'], 'sheet-' + m['name']

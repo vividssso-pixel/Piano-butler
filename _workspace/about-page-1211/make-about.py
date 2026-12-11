@@ -6,7 +6,7 @@ import html, os, re, sys
 ROOT = sys.argv[1]; e = html.escape
 tpl = open(os.path.join(ROOT, 'printables/scale-fingering-chart.html')).read()
 CSS = tpl[tpl.index('<style>') + 7:tpl.index('</style>')]
-NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0).replace('© 2026 Piano Butler.', '© 2026 Clara Sohyun Park · Piano Butler.', 1)
+NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0)  # D22: footer © line 'Piano Butler' alone; the page itself names her
 AUTHOR = 'Clara Sohyun Park'
 def blank(what): return '<span class="fill">[FILL: %s]</span>' % e(what)
 # What Piano Butler is: the home page's own line (465055a).
