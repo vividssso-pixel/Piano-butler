@@ -20,3 +20,12 @@ Not done yet (held): its page `printables/staff-and-keyboard-paper.html` from th
 (`hidden data-held`, shown with `?preview=1`). No inventory.json entry: like the weekly sheet, it is not one of the 22 app sheets
 (make-sheet-pdfs.js / make-pages.py would try to print it from the app). Checked: Chromium 390/1280, no errors, no sideways scroll,
 one `download` per click.
+
+11 Dec 2026, 21:10-21:40 Sydney (nightly run): **(b) large staff paper and (c) grand staff paper**, held. (a) was opened by her (955a9cc),
+so (b) and (c) follow in its look. `python3 make-blank-bc.py ../book-v3/practice-diary-src-1211.html <outdir>` writes blank-b.html and
+blank-c.html (the diary's head, top bar and foot; staves drawn in CSS px so the size on paper is exact; the diary's clef outlines);
+print each with `node r.js` (cloud: segno and playwright are not on the Mac). (b) six staves, 5.5 mm between the lines (measured on the
+300 dpi render: 5.46-5.50), no clef; (c) five grand staves, 2.5 mm between the lines, 11.25 mm between the two staves of a system,
+12.2 mm between systems, treble and bass clefs. Pages: `python3 make-page-bc.py <repo>` (from the open staff-and-keyboard-paper.html;
+noindex; "More to print" links open pages only). Hidden cards on printables.html (`hidden data-held`). To open each on her yes:
+robots index, follow on its page; remove `hidden data-held` on its card; add to sitemap.xml.
