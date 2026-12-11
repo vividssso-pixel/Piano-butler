@@ -34,3 +34,9 @@ Any page reference to the Chords book elsewhere (the No. 3 post quotes Chords pp
 ## Update, same night (rooms run fired from the Director room, D21)
 - The cover page now ends with "Written by Clara Sohyun Park" and "© 2026 Clara Sohyun Park · Piano Butler. Free to print … not affiliated with AMEB, ABRSM or Trinity College London." Pages 2-43 identical to the first draft; 14 fonts embedded.
 - **Use `_workspace/scale-chord-src-2026-12-11b.tgz`**, not 11: the 11 tgz was packed without `letter-clean.png` (removed with the page pictures before packing). 11b has it, and build.sh now runs book2/book3/frame/clean one per line so `set -e` stops on a missing file.
+
+## Set aside, 11 Dec 2026 (her 21:41-21:43; Director's note 22:16, job 6)
+The 43-page draft with "How a chord is built" is **set aside, not deleted**: `Claude outputs/Books - latest/Whole books (later)/chords-with-opening-draft-1211.pdf` stays where it is, unused.
+Her reasons: the page repeats the Handbook pp. 85-86, and the free books are plain reference ("스케일 북은 말 그대로 번호 운지만"; D23 "무료책 참고용 좋다. 배우는 건 런에서만"). **The shelf's 42-page `chords.pdf` stands**, and p. 11's "Why these notes?" stays (her 21:45 "최소 설명은 필요하지").
+The explanation lives in one place, the Learn chords chapter; when that chapter opens, the Chords book gains one line and a QR to it. Nothing public moved.
+The D22 cover question for this draft is moot with it.
