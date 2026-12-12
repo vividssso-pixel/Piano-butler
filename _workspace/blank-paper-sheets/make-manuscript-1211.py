@@ -20,7 +20,7 @@ BASS = [p for p, x, y in paths if y == '144'][0]
 MM = 96 / 25.4
 W = 678
 TOP, BOTTOM = 196, 1018
-LINE = '#a9abc8'
+LINE = '#7d7fa6'   # 12 Dec (her 13:22, Director's note): darker, navy #26296b at 60% on white (was #a9abc8, about 40%: printed faint)
 
 def staff(y, s, sw, x0=0, x1=W):
     return ''.join('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="%s" stroke-width="%s"/>' % (x0, y + i * s, x1, y + i * s, LINE, sw) for i in range(5))
@@ -76,11 +76,14 @@ def page(label, title, lead, slug, drawing):
             + qr + '</div></div></section>')
     return head + s + body + '</body></html>', URL, info
 
+# 12 Dec (her 13:22, "짝수로 있으면 좋을 듯"): an even number of staves on every sheet: Large 6 (was 5), Medium 6, Small 8 (was 7),
+# grand staff 4 systems (was 3; the two staves of a system 2.75 spaces apart, was 3.5, so the gap between systems stays the larger).
+# Line spacing unchanged; the gaps between staves close up evenly.
 SHEETS = {
-    'manuscript-paper-large': ('MANUSCRIPT PAPER · LARGE', 'Manuscript paper: large', 'Five staves, 5 mm between the lines, for first notes. No clef printed: write in the one you need.', plain(5, 5)),
+    'manuscript-paper-large': ('MANUSCRIPT PAPER · LARGE', 'Manuscript paper: large', 'Six staves, 5 mm between the lines, for first notes. No clef printed: write in the one you need.', plain(5, 6)),
     'manuscript-paper-medium': ('MANUSCRIPT PAPER · MEDIUM', 'Manuscript paper: medium', 'Six staves, 4 mm between the lines. No clef printed: write in the one you need.', plain(4, 6)),
-    'manuscript-paper-small': ('MANUSCRIPT PAPER · SMALL', 'Manuscript paper: small', 'Seven staves, 3.5 mm between the lines. No clef printed: write in the one you need.', plain(3.5, 7)),
-    'grand-staff-paper': ('GRAND STAFF PAPER · MEDIUM', 'Grand staff paper: medium', 'Three grand staves, treble and bass, 4 mm between the lines: music for both hands.', grand(4, 3, 3.5)),
+    'manuscript-paper-small': ('MANUSCRIPT PAPER · SMALL', 'Manuscript paper: small', 'Eight staves, 3.5 mm between the lines. No clef printed: write in the one you need.', plain(3.5, 8)),
+    'grand-staff-paper': ('GRAND STAFF PAPER · MEDIUM', 'Grand staff paper: medium', 'Four grand staves, treble and bass, 4 mm between the lines: music for both hands.', grand(4, 4, 2.75)),
 }
 if __name__ == '__main__':
     os.makedirs(outdir, exist_ok=True)
