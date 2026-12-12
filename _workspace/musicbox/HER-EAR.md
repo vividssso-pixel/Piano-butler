@@ -11,9 +11,17 @@ A passage with only one source, or one where the book differs from its source, w
 
 - [ ] **Mary Had a Little Lamb, bar 4.** The book has E G G; the source has E E E.
   Recommendation: E E E, as the source (it is the tune most children know).
+  **Her answer 12 Dec 14:35: E E E, as the source**, after she has heard both bars in context (the Director's note: the familiar
+  tune's third "little lamb" ends E G G, so she hears both before the book changes). Two clips of line 1, read from the book's grid
+  (me2.json) by `mbclip-1212.py`: `Claude outputs/_nightly-1212i/for-her/3-mary-line-1-bar-4-E-G-G-book-now.mp3` and
+  `3-mary-line-1-bar-4-E-E-E-source.mp3`. The book is not changed until she says which.
 - [ ] **Au Clair de la Lune, the middle part (B section).** Checked against an analysis only, no second score.
   Recommendation: listen once; keep if it is the tune she teaches.
-- [ ] **Happy Birthday, the pick-up.** Sung long-short (dotted); Books 1 and 2 print two even quavers (the song page says so).
+  **12 Dec 14:35: she did not know what was asked.** The part asked about is line 3, "Ma chandelle est morte, je n'ai plus de feu":
+  D D D D | A A (the A below middle C) | D C B A | G. Clips read from the book's grid (me3.json) by `mbclip-1212.py`:
+  `Claude outputs/_nightly-1212i/for-her/3-au-clair-B-section-as-in-the-book.mp3` (that line alone) and
+  `3-au-clair-whole-song-as-in-the-book.mp3`. Her answer: 맞아 / 아니야.
+- [x] **Happy Birthday, the pick-up.** **Her answer 12 Dec 14:35: as recommended.** Sung long-short (dotted); Books 1 and 2 print two even quavers (the song page says so).
   Recommendation: keep even quavers in Book 1 (no dotted rhythm yet); dotted in Book 2, where dotted notes are known.
 
 ## Book 2 (`music-box-2-draft.pdf`)
