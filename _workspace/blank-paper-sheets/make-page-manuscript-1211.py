@@ -20,17 +20,17 @@ def P(size, n, mm, extra):
         how='Write in the clef you are using, then your notes.',
         ld_name='Manuscript paper: %s' % size.lower())
 SHEETS = {
-    'manuscript-paper-large': P('Large', 'five', '5', ' Big enough for a child\'s first notes.'),
+    'manuscript-paper-large': P('Large', 'six', '5', ' Big enough for a child\'s first notes.'),
     'manuscript-paper-medium': P('Medium', 'six', '4', ''),
-    'manuscript-paper-small': P('Small', 'seven', '3.5', ''),
+    'manuscript-paper-small': P('Small', 'eight', '3.5', ''),
     'grand-staff-paper': dict(
         item='sheet-grand-staff-paper', crumb='Grand staff paper', h1='Grand staff paper',
         title='Grand Staff Paper: Free Printable Piano Manuscript Paper PDF',
-        desc='Free printable piano manuscript paper: one A4 page with three grand staves, treble and bass clef braced, 4 mm between the lines.',
+        desc='Free printable piano manuscript paper: one A4 page with four grand staves, treble and bass clef braced, 4 mm between the lines.',
         alt='Grand staff paper: the free printable page',
-        lead='Piano manuscript paper: three grand staves, treble and bass clef joined by a brace, 4 mm between the lines (the medium size), to write music for both hands.',
-        facts='<li>One page</li><li>A4 PDF</li><li>Three grand staves, 4 mm between the lines</li>',
-        on='<li>Three grand staves: treble clef above, bass clef below, joined by a brace</li><li>4 mm between the lines</li>',
+        lead='Piano manuscript paper: four grand staves, treble and bass clef joined by a brace, 4 mm between the lines (the medium size), to write music for both hands.',
+        facts='<li>One page</li><li>A4 PDF</li><li>Four grand staves, 4 mm between the lines</li>',
+        on='<li>Four grand staves: treble clef above, bass clef below, joined by a brace</li><li>4 mm between the lines</li>',
         how='Right hand on the treble staff, left hand on the bass staff.',
         ld_name='Grand staff paper'),
 }
