@@ -706,6 +706,12 @@ function StudentModal({ initial, onSave, onClose }) {
     return { ...blank, ...initial };
   });
   const [examOn, setExamOn] = useState(() => !!(initial?.examDate || initial?.examType));   // "Preparing for an exam?"
+  // Studio F10: a NEW student takes the studio's GST default (Studio details); an existing one keeps its own (none if never set)
+  useEffect(() => {
+    if (initial) return;
+    _supabase.auth.getUser().then(({ data }) => { const m = data && data.user && data.user.user_metadata && data.user.user_metadata.studio;
+      if (m && m.gst) setF(p => p.gstMode ? p : { ...p, gstMode: "add" }); }, () => {});
+  }, []);
   const set = (k,v) => setF(p => ({...p,[k]:v}));
   const valid = f.name.trim().length > 0;
   // Grade list for the dropdown; an older free-text grade (e.g. "Beginner") stays selectable so editing never loses it
@@ -856,6 +862,12 @@ function StudentModal({ initial, onSave, onClose }) {
                 </select>
               </label>
             </div>
+            {/* Studio F10: GST per student (none unless chosen) */}
+            <label className="text-xs text-slate-400 block mb-2">GST
+              <select className="input text-sm" style={{marginTop:4}} value={feeGstMode(f)} onChange={e=>set("gstMode", e.target.value)} data-testid="sm-gst">
+                {FEE_GST_MODES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+              </select>
+            </label>
             {f.lessonsPerWeek === 2 && (
               <div className="space-y-2">
                 <div className="flex gap-2 items-center">
@@ -3081,10 +3093,13 @@ const TODAY_REST = (
      student.extra: fee, payer, mobile, email, payBy ("transfer" | "cash"),
                     invoices { "<term>": { no, sentAt, paidAt, paidBy, total, lessonsSet } }
      the teacher's account metadata `studio`: business, abn, gst, bank details, terms, holidays.
+   Studio F10 (12 Dec 2026): invoices by MONTH as the default (invoices["YYYY-MM"], numbers YY-MM-NN), the term view kept
+   behind a switch; GST per student (extra.gstMode none | incl | add; studio.gst is only the default for new students);
+   Sent is marked by hand.
    Sending is one tap from her own phone or mail: the buttons open Messages or Mail with the text filled in.
 ═══════════════════════════════════════════════════════════════════════════ */
 const STUDIO_DEFAULT = {
-  business: "Clara Music", abn: "", gst: true, bankName: "", bsb: "", account: "",
+  business: "Clara Music", abn: "", gst: false, bankName: "", bsb: "", account: "",
   // Her own terms, close to the NSW public school terms (education.nsw.gov.au, read 9 Dec 2026). Term 1 starts Thu 28 Jan 2027 (her 11 Dec: schools differ).
   terms: { "2027-T1": { start: "2027-01-28", end: "2027-04-09" }, "2027-T2": { start: "2027-04-29", end: "2027-07-02" },
            "2027-T3": { start: "2027-07-20", end: "2027-09-24" }, "2027-T4": { start: "2027-10-11", end: "2027-12-17" } },
@@ -3093,7 +3108,20 @@ const STUDIO_DEFAULT = {
 };
 const FEE_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const feeMoney = (n) => "$" + (Math.round((+n || 0) * 100) / 100).toFixed(2);
-const feeTermLabel = (k) => { const m = /^(\d{4})-T(\d)$/.exec(k); return m ? "Term " + m[2] + ", " + m[1] : k; };
+const feeTermLabel = (k) => { const m = /^(\d{4})-T(\d)$/.exec(k); if (m) return "Term " + m[2] + ", " + m[1];
+  return feeIsMonth(k) ? new Date(k + "-01T12:00:00").toLocaleDateString("en-AU", { month: "long", year: "numeric" }) : k; };
+// Studio F10: a month key ("2027-02") beside the term keys ("2027-T1")
+const feeIsMonth = (k) => /^\d{4}-\d{2}$/.test(String(k || ""));
+const feeMonthEnd = (ym) => { const d = new Date(ym + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); d.setDate(0); return ymdLocal(d); };
+// Studio F10: GST per student. none (default) | incl (the fee includes GST: GST = amount / 11) | add (10% on top)
+const FEE_GST_MODES = [["none", "No GST"], ["incl", "GST included in the fee"], ["add", "GST added on top (10%)"]];
+const feeGstMode = (s) => s && (s.gstMode === "incl" || s.gstMode === "add") ? s.gstMode : "none";
+const feeCents = (n) => Math.round((+n || 0) * 100) / 100;
+const feeWithGst = (s, sub) => {
+  const m = feeGstMode(s), gst = m === "add" ? feeCents(sub * 0.1) : m === "incl" ? feeCents(sub / 11) : 0;
+  return { gstMode: m, gst, total: m === "add" ? feeCents(sub + gst) : sub, exGst: m === "incl" ? feeCents(sub - gst) : sub };
+};
+const feeGstNote = (c) => c.gstMode === "add" ? "+ GST " + feeMoney(c.gst) : c.gstMode === "incl" ? "includes GST " + feeMoney(c.gst) : "";
 const feeMonday = (d) => { const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return m; };
 function feeLessonDates(s, term, holidays) {
   if (!term || !term.start || !term.end || term.end < term.start) return [];
@@ -3153,17 +3181,15 @@ const feeMonthLabel = (ym, studio) => {
   const late = Object.values(studio.terms || {}).some(t => t && t.start && t.start.slice(0, 7) === ym && t.start.slice(8) > "15");
   return (late ? "Late " : "") + name;
 };
-function FeesByMonth({ students, studio, overrides }) {
+function FeesByMonth({ students, studio, overrides, ym, setYm }) {
   const t1 = (Object.values(studio.terms || {}).map(t => t.start).sort()[0] || todayStr()).slice(0, 7);
-  const nowYm = todayStr().slice(0, 7);
-  const [ym, setYm] = useState(nowYm > t1 ? nowYm : t1);
   const next = (m) => { const d = new Date(m + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); return ymdLocal(d).slice(0, 7); };
   const quick = [t1, next(t1)];
   const real = students.filter(s => !s.test);
-  const active = real.filter(s => !s.paused && s.lessonDay).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides) }))
+  const active = real.filter(s => !s.paused && s.lessonDay).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides), c: feeCalcMonth(s, ym, studio, overrides) }))
     .sort((a, b) => a.s.name.localeCompare(b.s.name));
   const other = real.filter(s => s.paused || !s.lessonDay).sort((a, b) => a.name.localeCompare(b.name));
-  const tot = (f) => active.filter(f).reduce((a, x) => a + x.r.amount, 0);
+  const tot = (f, k) => feeCents(active.filter(f).reduce((a, x) => a + x.c[k || "total"], 0));
   const payName = (p) => p === "cash" ? "Cash" : p === "transfer" ? "Bank" : "—";
   const rate = (x) => x.r.d2.length || (x.s.lessonsPerWeek == 2 && x.s.lessonDay2) ? <>{feeMoney(x.r.r1)} /<br/>{feeMoney(x.r.r2)}</> : feeMoney(x.r.r1);
   const th = { textAlign: "left", fontSize: 10, letterSpacing: ".06em", textTransform: "uppercase", color: "#6d6f9c", padding: "6px 4px", borderBottom: "1.5px solid #26296b" };
@@ -3176,13 +3202,14 @@ function FeesByMonth({ students, studio, overrides }) {
         {quick.map(m => <button key={m} className="pb-act" aria-pressed={m === ym} style={m === ym ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setYm(m)} data-testid={"month-" + m}>{feeMonthLabel(m, studio)}</button>)}
         <input type="month" className="input" style={{width:"auto",padding:"5px 8px",fontSize:13}} value={ym} onChange={e => e.target.value && setYm(e.target.value)} aria-label="Any month" data-testid="month-pick"/>
       </div>
-      <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>{feeMonthLabel(ym, studio)}: each student's weekly lessons in this month inside your terms (public holidays out, weeks skipped on the Schedule out) × their rate. Nothing is sent.</p>
+      <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>{feeMonthLabel(ym, studio)}: each student's weekly lessons in this month inside your terms (public holidays out, weeks skipped on the Schedule out) × their rate, with their GST and any extra lines. Nothing is sent.</p>
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm mb-3" style={{color:"#26296b"}} data-testid="month-totals">
         <span>Bank transfer <b data-testid="month-bank">{feeMoney(tot(x => x.s.payBy === "transfer"))}</b></span>
         <span>Cash <b data-testid="month-cash">{feeMoney(tot(x => x.s.payBy === "cash"))}</b></span>
         {active.some(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash" && x.r.amount) ? <span>Not set <b data-testid="month-unset">{feeMoney(tot(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash"))}</b></span> : null}
         <span>All <b data-testid="month-all">{feeMoney(tot(() => true))}</b></span>
-        <span style={{color:"#6d6f9c"}}>{active.reduce((a, x) => a + x.r.lessons, 0)} lessons</span>
+        <span style={{color:"#6d6f9c"}}>{active.reduce((a, x) => a + x.c.lessons, 0)} lessons</span>
+        <span style={{color:"#6d6f9c",flexBasis:"100%"}} data-testid="month-gst">Ex GST {feeMoney(tot(() => true, "exGst"))} · GST {feeMoney(tot(() => true, "gst"))} · Total {feeMoney(tot(() => true))}</span>
       </div>
       <div style={{overflowX:"auto"}}>
         <table style={{width:"100%",borderCollapse:"collapse"}} data-testid="month-table">
@@ -3191,9 +3218,9 @@ function FeesByMonth({ students, studio, overrides }) {
             {active.map(x => (
               <tr key={x.s.id} data-testid="month-row" data-student={x.s.id}>
                 <td style={td}>{x.s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{x.s.lessonDay}{x.r.d2.length || x.s.lessonsPerWeek == 2 && x.s.lessonDay2 ? " + " + x.s.lessonDay2 : ""}{x.s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}</div></td>
-                <td style={num} data-testid="month-lessons">{x.r.d2.length ? x.r.d1.length + " + " + x.r.d2.length : x.r.lessons}</td>
+                <td style={num} data-testid="month-lessons">{x.c.split ? x.c.lines[0].n + " + " + x.c.lines[1].n : x.c.inv.lessonsSet == null && x.r.d2.length ? x.r.d1.length + " + " + x.r.d2.length : x.c.lessons}</td>
                 <td style={num}>{x.r.r1 || x.r.r2 ? rate(x) : <span style={{color:"#b8421f"}}>not set</span>}</td>
-                <td style={{...num,fontWeight:700}} data-testid="month-amount">{feeMoney(x.r.amount)}</td>
+                <td style={{...num,fontWeight:700}} data-testid="month-amount">{feeMoney(x.c.total)}{x.c.gstMode !== "none" ? <div style={{fontSize:11,fontWeight:400,color:"#8a8cb0"}}>{feeGstNote(x.c)}</div> : null}</td>
                 <td style={td}>{payName(x.s.payBy)}</td>
               </tr>
             ))}
@@ -3217,11 +3244,71 @@ function feeCalc(s, key, studio, logs) {
   const auto = Math.max(0, dates.length - credits);
   const lessons = inv.lessonsSet != null ? +inv.lessonsSet : auto;
   const extras = (inv.extras || []).filter(x => x && x.label && +x.amount), extraSum = extras.reduce((a, x) => a + (+x.amount), 0);
-  const fee = +s.fee || 0, lessonSub = fee * lessons, sub = Math.max(0, lessonSub + extraSum), gst = studio.gst ? sub * 0.1 : 0;
-  return { term, inv, dates, credits, auto, lessons, fee, lessonSub, extras, sub, gst, total: sub + gst, first: dates[0] || term.start, lateStart: !!(s.startDate && s.startDate > term.start) };
+  const fee = +s.fee || 0, extras_ = extras;
+  // Studio F9: two weekly lessons at two rates -> one line per slot (as the By month card prices them)
+  const twice = s.lessonsPerWeek == 2 && !!s.lessonDay2, fee2 = twice ? (s.fee2 === "" || s.fee2 == null ? fee : +s.fee2 || 0) : fee;
+  if (twice && fee2 !== fee) {
+    const [d1, d2] = feeSlotDates(s, term, studio.holidays);
+    const cl = prev ? (logs || []).filter(l => String(l.studentId) === String(s.id) && l.type === "cancelled" && l.reason === "teacher" && l.date >= prev.start && l.date <= prev.end) : [];
+    const on2 = (l) => { const dn = FEE_DAYS[new Date(String(l.date).slice(0, 10) + "T12:00:00").getDay()]; return dn === s.lessonDay2 && dn !== s.lessonDay; };
+    const c2 = cl.filter(on2).length, c1 = cl.length - c2;
+    const auto1 = Math.max(0, d1.length - c1), auto2 = Math.max(0, d2.length - c2);
+    const n1 = inv.lessonsSet1 != null ? +inv.lessonsSet1 : auto1, n2 = inv.lessonsSet2 != null ? +inv.lessonsSet2 : auto2;
+    const lines = [{ slot: 1, day: s.lessonDay || "", n: n1, auto: auto1, credits: c1, rate: fee, amount: n1 * fee, set: inv.lessonsSet1 != null },
+                   { slot: 2, day: s.lessonDay2 || "", n: n2, auto: auto2, credits: c2, rate: fee2, amount: n2 * fee2, set: inv.lessonsSet2 != null }];
+    const lessonSub = n1 * fee + n2 * fee2, sub = Math.max(0, lessonSub + extraSum);
+    return { kind: "term", term, inv, dates, credits: c1 + c2, auto: auto1 + auto2, lessons: n1 + n2, fee, fee2, split: true, lines, lessonSub, extras: extras_, sub, ...feeWithGst(s, sub), first: dates[0] || term.start, lateStart: !!(s.startDate && s.startDate > term.start) };
+  }
+  const lessonSub = fee * lessons, sub = Math.max(0, lessonSub + extraSum);
+  return { kind: "term", term, inv, dates, credits, auto, lessons, fee, lessonSub, extras, sub, ...feeWithGst(s, sub), first: dates[0] || term.start, lateStart: !!(s.startDate && s.startDate > term.start) };
+}
+// Studio F10: one month's invoice for one student. The lessons are feeMonthRow's (the By month card's own count), so the
+// card, the invoice and the By month table always agree; a count set by hand is kept per month (lessonsSet, or
+// lessonsSet1 / lessonsSet2 for two slots at two rates). Teacher-cancelled lessons are left out on the Schedule (a skipped
+// week), so a month has no "taken off last term" credits.
+function feeCalcMonth(s, ym, studio, overrides) {
+  const inv = (s.invoices || {})[ym] || {}, start = ym + "-01", end = feeMonthEnd(ym);
+  const r = feeMonthRow(s, ym, studio, overrides), dates = r.d1.concat(r.d2).sort();
+  const extras = (inv.extras || []).filter(x => x && x.label && +x.amount), extraSum = extras.reduce((a, x) => a + (+x.amount), 0);
+  const fee = r.r1, fee2 = r.r2, twice = s.lessonsPerWeek == 2 && !!s.lessonDay2;
+  const base = { kind: "month", term: { start, end }, inv, dates, credits: 0, extras, fee, first: dates[0] || start,
+    lateStart: !!(s.startDate && s.startDate > start && s.startDate <= end) };
+  if (twice && fee2 !== fee) {
+    const auto1 = r.d1.length, auto2 = r.d2.length;
+    const n1 = inv.lessonsSet1 != null ? +inv.lessonsSet1 : auto1, n2 = inv.lessonsSet2 != null ? +inv.lessonsSet2 : auto2;
+    const lines = [{ slot: 1, day: s.lessonDay || "", n: n1, auto: auto1, credits: 0, rate: fee, amount: n1 * fee, set: inv.lessonsSet1 != null, dates: r.d1 },
+                   { slot: 2, day: s.lessonDay2 || "", n: n2, auto: auto2, credits: 0, rate: fee2, amount: n2 * fee2, set: inv.lessonsSet2 != null, dates: r.d2 }];
+    const lessonSub = n1 * fee + n2 * fee2, sub = Math.max(0, lessonSub + extraSum);
+    return { ...base, auto: auto1 + auto2, lessons: n1 + n2, fee2, split: true, lines, lessonSub, sub, ...feeWithGst(s, sub) };
+  }
+  const auto = r.lessons, lessons = inv.lessonsSet != null ? +inv.lessonsSet : auto;
+  const lessonSub = fee * lessons, sub = Math.max(0, lessonSub + extraSum);
+  return { ...base, auto, lessons, lessonSub, sub, ...feeWithGst(s, sub) };
+}
+const feeDefaultYm = (studio) => {
+  const t1 = (Object.values(studio.terms || {}).map(t => t.start).sort()[0] || todayStr()).slice(0, 7), nowYm = todayStr().slice(0, 7);
+  return nowYm > t1 ? nowYm : t1;
+};
+// Studio F9: the term's lesson dates of each weekly slot apart ([slot 1, slot 2]); same rule as feeLessonDates
+function feeSlotDates(s, term, holidays) {
+  const d1 = [], d2 = [];
+  if (!term || !term.start || !term.end) return [d1, d2];
+  const from = s.startDate && s.startDate > term.start ? s.startDate : term.start;
+  const fort = s.lessonsPerWeek === "fortnightly", twice = s.lessonsPerWeek == 2 && !!s.lessonDay2;
+  const startMon = s.startDate ? feeMonday(new Date(s.startDate + "T12:00:00")) : null;
+  for (let d = new Date(from + "T12:00:00"), n = 0; ymdLocal(d) <= term.end && n < 200; d.setDate(d.getDate() + 1), n++) {
+    const ymd = ymdLocal(d), dn = FEE_DAYS[d.getDay()];
+    if ((holidays || []).includes(ymd)) continue;
+    const hit1 = s.lessonDay === dn, hit2 = twice && s.lessonDay2 === dn;
+    if (!hit1 && !hit2) continue;
+    if (fort && startMon && Math.round((feeMonday(d) - startMon) / 6048e5) % 2 !== 0) continue;
+    if (hit1) d1.push(ymd); if (hit2) d2.push(ymd);
+  }
+  return [d1, d2];
 }
 const feeNextNo = (students, key) => {
   const max = Math.max(0, ...students.map(s => { const x = /-(\d+)$/.exec((((s.invoices || {})[key]) || {}).no || ""); return x ? +x[1] : 0; }));
+  if (feeIsMonth(key)) return key.slice(2, 4) + "-" + key.slice(5, 7) + "-" + String(max + 1).padStart(2, "0");
   return key.slice(2, 4) + "T" + key.slice(-1) + "-" + String(max + 1).padStart(2, "0");
 };
 const feePayLine = (s, studio, no) => s.payBy === "cash"
@@ -3229,13 +3316,16 @@ const feePayLine = (s, studio, no) => s.payBy === "cash"
   : "Bank transfer: " + [studio.bankName, studio.bsb ? "BSB " + studio.bsb : "", studio.account ? "account " + studio.account : ""].filter(Boolean).join(", ") + ". Reference: " + no + ".";
 function feeMsg(kind, s, c, key, studio, no, link) {
   const first = firstNameOf(s.name), hi = "Hi" + (s.payer ? " " + firstNameOf(s.payer) : "") + ",";
-  const sum = c.lessons + " lesson" + (c.lessons === 1 ? "" : "s") + " x " + feeMoney(c.fee) + " = " + feeMoney(c.lessonSub)
+  const sum = (c.split ? c.lines.map(x => x.n + " lesson" + (x.n === 1 ? "" : "s") + " (" + x.day + ") x " + feeMoney(x.rate) + " = " + feeMoney(x.amount)).join("\n")
+      + (c.extras.length ? "" : c.gstMode === "add" ? "\nSubtotal " + feeMoney(c.sub) : "\nTotal " + feeMoney(c.total))
+    : c.lessons + " lesson" + (c.lessons === 1 ? "" : "s") + " x " + feeMoney(c.fee) + " = " + feeMoney(c.lessonSub))
     + c.extras.map(x => "\n" + x.label + ": " + (+x.amount < 0 ? "-" : "") + feeMoney(Math.abs(+x.amount))).join("")
-    + (c.extras.length ? "\nSubtotal " + feeMoney(c.sub) : "") + (studio.gst ? " + GST " + feeMoney(c.gst) + " = " + feeMoney(c.total) : "");
+    + (c.extras.length ? (c.gstMode === "add" ? "\nSubtotal " : "\nTotal ") + feeMoney(c.sub) : "") + (c.gstMode === "add" ? " + GST " + feeMoney(c.gst) + " = " + feeMoney(c.total) : "")
+    + (c.gstMode === "incl" ? " (includes GST " + feeMoney(c.gst) + ")" : "");
   if (kind === "reminder") return hi + " a friendly reminder that " + first + "'s piano fees for " + feeTermLabel(key) + " (" + feeMoney(c.total) + ", invoice " + no + ") are due before the first lesson on " + fmtShort(c.first) + ".\n" + feePayLine(s, studio, no) + "\nThank you! " + studio.business;
   if (kind === "pause") return hi + " " + first + "'s fees for " + feeTermLabel(key) + " (" + feeMoney(c.total) + ", invoice " + no + ") are still unpaid. As in the studio policy, lessons pause from the second week until they are paid; paused weeks are still charged because the place is kept.\n" + feePayLine(s, studio, no) + "\n" + studio.business;
   if (kind === "receipt") return hi + " thank you: " + first + "'s fees for " + feeTermLabel(key) + " (" + feeMoney(c.total) + ", invoice " + no + ") are paid. " + studio.business;
-  return hi + " here is " + first + "'s piano lesson invoice for " + feeTermLabel(key) + " (" + fmtShort(c.term.start) + " to " + fmtShort(c.term.end) + ").\n"
+  return hi + " here is " + first + "'s piano lesson invoice for " + feeTermLabel(key) + (c.kind === "month" ? ".\n" : " (" + fmtShort(c.term.start) + " to " + fmtShort(c.term.end) + ").\n")
     + sum + "\nDue before the first lesson, " + fmtShort(c.first) + ".\n" + feePayLine(s, studio, no)
     + "\nInvoice " + no + " · " + studio.business + (studio.abn ? " · ABN " + studio.abn : "")
     + (link ? "\nIf " + first + " can't come to a lesson, it can be online at the usual time: " + link : "");
@@ -3254,19 +3344,25 @@ function feeOpenInvoice(s, c, key, studio, no) {
     + ".paid{display:inline-block;border:3px solid #2e8a6e;color:#2e8a6e;font-weight:800;letter-spacing:.14em;padding:4px 12px;border-radius:8px;transform:rotate(-4deg);margin-top:8px}"
     + ".pol{font-size:12px;color:#6d6f9c;margin-top:22px;line-height:1.5}.bar{padding:12px;text-align:center;background:#f6f6fb}.bar button{font:700 14px Inter,sans-serif;background:#26296b;color:#fff;border:0;border-radius:99px;padding:9px 20px;cursor:pointer}"
     + "@media print{.bar{display:none}.pg{padding:0}}";
-  const rows = '<tr><td>Piano lessons, ' + e(feeTermLabel(key)) + ' (' + e(fmtShort(c.term.start)) + ' to ' + e(fmtShort(c.term.end)) + ')<br><small>' + e(s.name) + ' · ' + (s.lessonDuration || 45) + ' min · ' + e(s.lessonDay || "") + (c.credits ? ' · ' + c.credits + ' lesson' + (c.credits === 1 ? '' : 's') + ' the teacher cancelled last term taken off' : '') + '</small></td><td class="r">' + c.lessons + '</td><td class="r">' + feeMoney(c.fee) + '</td><td class="r">' + feeMoney(c.lessonSub) + '</td></tr>'
+  const span = c.kind === "month" ? '' : ' (' + e(fmtShort(c.term.start)) + ' to ' + e(fmtShort(c.term.end)) + ')';
+  const gstRows = (c.gstMode === "add" ? '<tr><td>Subtotal</td><td></td><td></td><td class="r">' + feeMoney(c.sub) + '</td></tr><tr><td>GST (10%)</td><td></td><td></td><td class="r">' + feeMoney(c.gst) + '</td></tr>' : '')
+    + '<tr class="tot"><td>Total' + (c.gstMode === "add" ? ' (including GST)' : '') + '</td><td></td><td></td><td class="r">' + feeMoney(c.total) + '</td></tr>'
+    + (c.gstMode === "incl" ? '<tr><td colspan="3"><small>Includes GST</small></td><td class="r"><small>' + feeMoney(c.gst) + '</small></td></tr>' : '');
+  const rows = c.split ? c.lines.map(x => '<tr><td>Piano lessons, ' + e(feeTermLabel(key)) + span + '<br><small>' + e(s.name) + ' · ' + (x.slot === 2 ? (s.lessonDuration2 || 45) : (s.lessonDuration || 45)) + ' min · ' + e(x.day) + (x.credits ? ' · ' + x.credits + ' lesson' + (x.credits === 1 ? '' : 's') + ' the teacher cancelled last term taken off' : '') + (x.dates && x.dates.length ? ' · ' + x.dates.map(d => e(fmtShort(d))).join(', ') : '') + '</small></td><td class="r">' + x.n + '</td><td class="r">' + feeMoney(x.rate) + '</td><td class="r">' + feeMoney(x.amount) + '</td></tr>').join('')
+      + c.extras.map(x => '<tr><td>' + e(x.label) + '</td><td></td><td></td><td class="r">' + (+x.amount < 0 ? '-' : '') + feeMoney(Math.abs(+x.amount)) + '</td></tr>').join('')
+      + gstRows
+    : '<tr><td>Piano lessons, ' + e(feeTermLabel(key)) + span + '<br><small>' + e(s.name) + ' · ' + (s.lessonDuration || 45) + ' min · ' + e(s.lessonDay || "") + (c.credits ? ' · ' + c.credits + ' lesson' + (c.credits === 1 ? '' : 's') + ' the teacher cancelled last term taken off' : '') + (c.kind === "month" && c.dates.length ? ' · ' + c.dates.map(d => e(fmtShort(d))).join(', ') : '') + '</small></td><td class="r">' + c.lessons + '</td><td class="r">' + feeMoney(c.fee) + '</td><td class="r">' + feeMoney(c.lessonSub) + '</td></tr>'
     + c.extras.map(x => '<tr><td>' + e(x.label) + '</td><td></td><td></td><td class="r">' + (+x.amount < 0 ? '-' : '') + feeMoney(Math.abs(+x.amount)) + '</td></tr>').join('')
-    + (studio.gst ? '<tr><td>GST (10%)</td><td></td><td></td><td class="r">' + feeMoney(c.gst) + '</td></tr>' : '')
-    + '<tr class="tot"><td>Total' + (studio.gst ? ' (including GST)' : '') + '</td><td></td><td></td><td class="r">' + feeMoney(c.total) + '</td></tr>';
+    + gstRows;
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice ' + e(no) + ' · ' + e(studio.business) + '</title><style>' + css + '</style></head><body>'
     + '<div class="bar"><button onclick="window.print()">Print or save as PDF</button></div><div class="pg">'
     + '<div class="top"><div><h1>' + e(studio.business) + '</h1>' + (studio.abn ? '<small>ABN ' + e(studio.abn) + '</small>' : '') + '</div>'
-    + '<div class="r"><b>' + (studio.gst ? 'TAX INVOICE' : 'INVOICE') + '</b><br>' + e(no) + '<br><small>' + e(fmtDate(c.inv.sentAt || todayStr())) + '</small>' + (paid ? '<br><span class="paid">PAID</span>' : '') + '</div></div>'
+    + '<div class="r"><b>' + (c.gstMode !== "none" ? 'TAX INVOICE' : 'INVOICE') + '</b><br>' + e(no) + '<br><small>' + e(fmtDate(c.inv.sentAt || todayStr())) + '</small>' + (paid ? '<br><span class="paid">PAID</span>' : '') + '</div></div>'
     + '<p style="margin-top:26px"><small>To</small><br><b>' + e(s.payer || s.name) + '</b>' + (s.payer ? '<br><small>for ' + e(s.name) + '</small>' : '') + '</p>'
     + '<table><thead><tr><th>Item</th><th class="r">Lessons</th><th class="r">Per lesson</th><th class="r">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + (paid ? '<div class="box"><b>Paid ' + e(fmtDate(paid)) + '</b>' + (c.inv.paidBy ? ' · ' + e(c.inv.paidBy === "cash" ? "cash" : "bank transfer") : '') + '. Thank you.</div>'
             : '<div class="box"><b>Due before the first lesson, ' + e(fmtDate(c.first)) + '.</b><br>' + e(feePayLine(s, studio, no)) + '</div>')
-    + '<p class="pol">Studio policy: fees are paid once a term, in full, before the term’s first lesson. A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students. A lesson the teacher cancels comes off the next term’s invoice. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
+    + '<p class="pol">Studio policy: fees are paid once a ' + (c.kind === "month" ? 'month' : 'term') + ', in full, before the ' + (c.kind === "month" ? 'month' : 'term') + '’s first lesson. A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students. A lesson the teacher cancels ' + (c.kind === "month" ? 'is not charged' : 'comes off the next term’s invoice') + '. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
     + '</div></body></html>');
   w.document.close();
 }
@@ -3285,7 +3381,7 @@ function StudioDetails({ studio, onSave, saved }) {
         <div><label className={lab}>Bank account name</label><input className="input w-full" value={d.bankName} onChange={e=>set("bankName", e.target.value)}/></div>
         <div><label className={lab}>BSB</label><input className="input w-full" value={d.bsb} onChange={e=>set("bsb", e.target.value)} inputMode="numeric" data-testid="sd-bsb"/></div>
         <div><label className={lab}>Account number</label><input className="input w-full" value={d.account} onChange={e=>set("account", e.target.value)} inputMode="numeric" data-testid="sd-account"/></div>
-        <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> Add 10% GST to fees</label>
+        <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> New students: GST added on top (10%)<span className="text-xs" style={{color:"#9a9cc0",display:"block",width:"100%"}}>Each student's GST is set in Edit student.</span></label>
       </div>
       <p className={lab + " mt-4"}>Terms (first and last day)</p>
       <div style={{display:"grid",gap:8}}>
@@ -3366,6 +3462,8 @@ function FeesView({ students, logs, onPatch, overrides }) {
   const [saved, setSaved] = useState("");
   const [links, setLinks] = useState({});
   const [key, setKey] = useState(null);
+  const [mode, setMode] = useState("month");   // Studio F10: invoices by month unless she switches to By term
+  const [ym, setYm] = useState(null);
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(null);
   useEffect(() => {
@@ -3375,43 +3473,58 @@ function FeesView({ students, logs, onPatch, overrides }) {
   }, []);
   if (!studio) return <p className="text-sm text-slate-400">Loading…</p>;
   const keys = Object.keys(studio.terms).sort();
-  const cur = key || keys.find(k => studio.terms[k].end >= todayStr()) || keys[keys.length - 1];
+  const curTerm = key || keys.find(k => studio.terms[k].end >= todayStr()) || keys[keys.length - 1];
+  const curYm = ym || feeDefaultYm(studio), byMonth = mode === "month";
+  const cur = byMonth ? curYm : curTerm;   // the invoices' key: "YYYY-MM" or "YYYY-Tn"
   const saveStudio = async (next) => {
     setStudio(next);
     const { error } = await _supabase.auth.updateUser({ data: { studio: next } });
     setSaved(error ? "Could not save: " + error.message : "Saved"); setTimeout(() => setSaved(""), 2500);
   };
   const list = students.filter(s => !s.paused);
-  const rows = list.map(s => ({ s, c: feeCalc(s, cur, studio, logs) }));
+  const rows = list.map(s => ({ s, c: byMonth ? feeCalcMonth(s, cur, studio, overrides) : feeCalc(s, cur, studio, logs) }));
   const real = rows.filter(r => !r.s.test && r.c.fee > 0);
-  const sum = (f) => real.filter(f).reduce((a, r) => a + r.c.total, 0);
+  const sum = (f, k) => feeCents(real.filter(f).reduce((a, r) => a + r.c[k || "total"], 0));
   const today = todayStr();
   const patchInv = (s, p) => onPatch(s, (base) => ({ invoices: { ...(base.invoices || {}), [cur]: { ...(((base.invoices || {})[cur]) || {}), ...p } } }));
   const copy = (id, text) => { const done = () => { setCopied(id); setTimeout(() => setCopied(null), 1500); }; try { navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy:", text)); } catch (e) { window.prompt("Copy:", text); } };
   const bankMissing = !(studio.bsb && studio.account);
   const exportCsv = () => {
     const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const head = ["Invoice", "Student", "Parent", "Term", "Lessons", "Fee per lesson", "Extras", "Subtotal", "GST", "Total", "Sent", "Paid", "Paid by"];
-    const lines = rows.filter(r => !r.s.test && r.c.fee > 0).map(({ s, c }) => [c.inv.no || "", s.name, s.payer || "", feeTermLabel(cur), c.lessons, c.fee.toFixed(2),
-      c.extras.map(x => x.label + " " + (+x.amount).toFixed(2)).join("; "), c.sub.toFixed(2), c.gst.toFixed(2), c.total.toFixed(2), c.inv.sentAt || "", c.inv.paidAt || "", c.inv.paidAt ? (c.inv.paidBy === "cash" ? "cash" : "bank transfer") : ""].map(q).join(","));
+    const head = ["Invoice", "Student", "Parent", byMonth ? "Month" : "Term", "Lessons", "Fee per lesson", "Extras", "Subtotal", "GST", "GST type", "Total", "Sent", "Paid", "Paid by"];
+    const lines = rows.filter(r => !r.s.test && r.c.fee > 0).map(({ s, c }) => [c.inv.no || "", s.name, s.payer || "", feeTermLabel(cur), c.split ? c.lines.map(x => x.n).join(" + ") : c.lessons, c.split ? c.lines.map(x => x.rate.toFixed(2)).join(" / ") : c.fee.toFixed(2),
+      c.extras.map(x => x.label + " " + (+x.amount).toFixed(2)).join("; "), c.sub.toFixed(2), c.gst.toFixed(2), c.gstMode === "add" ? "added" : c.gstMode === "incl" ? "included" : "none", c.total.toFixed(2), c.inv.sentAt || "", c.inv.paidAt || "", c.inv.paidAt ? (c.inv.paidBy === "cash" ? "cash" : "bank transfer") : ""].map(q).join(","));
     const url = URL.createObjectURL(new Blob(["\ufeff" + [head.map(q).join(",")].concat(lines).join("\r\n")], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = "clara-music-fees-" + cur + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   return (
     <div data-testid="fees">
-      <FeesByMonth students={students} studio={studio} overrides={overrides}/>
+      <FeesByMonth students={students} studio={studio} overrides={overrides} ym={curYm} setYm={setYm}/>
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <b style={{color:"#26296b"}}>Invoices</b>
+        <div className="flex" role="tablist" aria-label="Invoices by month or by term" style={{border:"1.5px solid rgba(38,41,107,.14)",borderRadius:999,padding:2}} data-testid="fees-mode">
+          {[["month", "By month"], ["term", "By term"]].map(([m, t]) => <button key={m} role="tab" aria-selected={mode === m} className="pb-act" style={mode === m ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : {borderColor:"transparent"}} onClick={() => setMode(m)} data-testid={"fees-mode-" + m}>{t}</button>)}
+        </div>
+      </div>
+      {byMonth ? (
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4" data-testid="fees-month-head">
+        <span className="text-sm" style={{color:"#26296b"}}><b>{feeTermLabel(cur)}</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· the month chosen in By month above</span></span>
+      </div>
+      ) : (
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Term">
-          {keys.map(k => <button key={k} className="pb-act" aria-pressed={k === cur} style={k === cur ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setKey(k)} data-testid={"term-" + k}>{feeTermLabel(k)}</button>)}
+          {keys.map(k => <button key={k} className="pb-act" aria-pressed={k === curTerm} style={k === curTerm ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setKey(k)} data-testid={"term-" + k}>{feeTermLabel(k)}</button>)}
         </div>
-        <span className="text-xs" style={{color:"#6d6f9c"}}>{fmtShort(studio.terms[cur].start)} to {fmtShort(studio.terms[cur].end)}</span>
+        <span className="text-xs" style={{color:"#6d6f9c"}}>{fmtShort(studio.terms[curTerm].start)} to {fmtShort(studio.terms[curTerm].end)}</span>
       </div>
+      )}
       <div className="card p-4 mb-5 flex flex-wrap gap-x-8 gap-y-2 text-sm" style={{color:"#26296b"}} data-testid="fees-totals">
-        <span>Term total <b>{feeMoney(sum(() => true))}</b></span>
+        <span>{byMonth ? "Month total" : "Term total"} <b data-testid="fees-total">{feeMoney(sum(() => true))}</b></span>
         <span>Paid <b style={{color:"#2e8a6e"}}>{feeMoney(sum(r => r.c.inv.paidAt))}</b></span>
         <span>Sent, not paid <b style={{color:"#b8421f"}}>{feeMoney(sum(r => r.c.inv.sentAt && !r.c.inv.paidAt))}</b></span>
-        <span>Not sent yet <b>{real.filter(r => !r.c.inv.sentAt && !r.c.inv.paidAt).length}</b></span>
-        <button className="text-xs underline" style={{color:"#6d6f9c",marginLeft:"auto"}} onClick={exportCsv} data-testid="fees-csv">Download this term as a spreadsheet (CSV)</button>
+        <span>Not sent yet <b>{real.filter(r => !r.c.inv.sentAt && !r.c.inv.paidAt && r.c.lessons > 0).length}</b></span>
+        <span style={{color:"#6d6f9c"}} data-testid="fees-gst">Ex GST {feeMoney(sum(() => true, "exGst"))} · GST {feeMoney(sum(() => true, "gst"))}</span>
+        <button className="text-xs underline" style={{color:"#6d6f9c",marginLeft:"auto"}} onClick={exportCsv} data-testid="fees-csv">Download this {byMonth ? "month" : "term"} as a spreadsheet (CSV)</button>
       </div>
       <StudioDetails studio={studio} onSave={saveStudio} saved={saved}/>
       <NoticeBox students={list} studio={studio}/>
@@ -3421,7 +3534,9 @@ function FeesView({ students, logs, onPatch, overrides }) {
         const link = links[s.id] ? lessonLinkUrl(links[s.id]) : "";
         const paid = !!inv.paidAt, sent = !!inv.sentAt, overdue = sent && !paid && today >= c.first, isOpen = open === s.id;
         const text = feeMsg("invoice", s, c, cur, studio, no, link);
-        const markSent = () => { if (!sent) patchInv(s, { no, sentAt: today, total: c.total }); };
+        const fixNo = () => { if (!inv.no) patchInv(s, { no }); };   // Studio F10: opening or copying fixes the number, never "Sent"
+        const markSent = () => patchInv(s, { no, sentAt: today, total: c.total });
+        const per = byMonth ? "this month" : "this term", gstWord = c.gstMode === "add" ? " + GST" : c.gstMode === "incl" ? " (incl. GST)" : "";
         const ready = c.fee > 0 && c.lessons > 0;
         return (
           <div key={s.id} className="card p-4 mb-3" data-testid="fee-row" data-student={s.id} style={{borderLeft:"4px solid " + (paid ? "#2e8a6e" : overdue ? "#e4572e" : sent ? "#26296b" : "#dcdcea")}}>
@@ -3432,19 +3547,34 @@ function FeesView({ students, logs, onPatch, overrides }) {
                 {paid ? "Paid " + fmtShort(inv.paidAt) + (inv.paidBy === "cash" ? " · cash" : "") : overdue ? "Overdue · sent " + fmtShort(inv.sentAt) : sent ? "Sent " + fmtShort(inv.sentAt) : "Not sent"}
               </span>
               {sent || paid ? <span className="text-xs" style={{color:"#9a9cc0"}}>{inv.no}</span> : null}
-              <span style={{marginLeft:"auto",fontWeight:800,color:"#26296b"}} data-testid="fee-total">{ready ? feeMoney(c.total) : "—"}</span>
+              <span style={{marginLeft:"auto",fontWeight:800,color:"#26296b",textAlign:"right"}} data-testid="fee-total">{ready ? feeMoney(c.total) : "—"}</span>
+              {ready && c.gstMode !== "none" ? <span className="text-xs" style={{flexBasis:"100%",textAlign:"right",color:"#6d6f9c"}} data-testid="fee-gst">{feeGstNote(c)}</span> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" style={{color:"#4a4d86"}}>
               <span>$</span>
               <input key={"f" + s.fee} type="number" min="0" step="0.5" defaultValue={s.fee || ""} placeholder="fee" aria-label={"Fee per lesson for " + s.name} className="input" style={{width:84,padding:"5px 8px"}} data-testid="fee-input"
                 onBlur={e => { const v = e.target.value === "" ? "" : +e.target.value; if (v !== (s.fee || "")) onPatch(s, { fee: v }); }}/>
               <span>a lesson ×</span>
-              <input key={"l" + c.lessons} type="number" min="0" step="1" defaultValue={c.lessons} aria-label={"Lessons this term for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
-                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lessons) patchInv(s, { lessonsSet: v === c.auto ? null : v }); }}/>
-              <span>lessons{studio.gst ? " + GST" : ""}</span>
-              <span className="text-xs" style={{color:"#9a9cc0"}}>
-                {s.lessonDay}{s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{inv.lessonsSet != null ? " · set by hand (the count was " + c.auto + ")" : ""}
+              {c.split ? <>
+              <input key={"l1" + c.lines[0].n} type="number" min="0" step="1" defaultValue={c.lines[0].n} aria-label={"Lessons " + per + " on " + c.lines[0].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[0].n) patchInv(s, { lessonsSet1: v === c.lines[0].auto ? null : v }); }}/>
+              <span>lessons ({c.lines[0].day})</span>
+              <span style={{flexBasis:"100%",height:0}}/>
+              <span data-testid="fee-rate2">{feeMoney(c.lines[1].rate)} a lesson ×</span>
+              <input key={"l2" + c.lines[1].n} type="number" min="0" step="1" defaultValue={c.lines[1].n} aria-label={"Lessons " + per + " on " + c.lines[1].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons2"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[1].n) patchInv(s, { lessonsSet2: v === c.lines[1].auto ? null : v }); }}/>
+              <span>lessons ({c.lines[1].day}){gstWord}</span>
+              <span className="text-xs" style={{color:"#9a9cc0"}} data-testid="fee-split-note">
+                the 2nd rate is set in the student's form{byMonth ? " · " + c.lines.map(x => x.day.slice(0, 3) + " " + (x.dates || []).map(d => fmtShort(d)).join(", ")).join("; ") : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{c.lines.some(x => x.set) ? " · set by hand (the count was " + c.lines.map(x => x.auto).join(" + ") + ")" : ""}
               </span>
+              </> : <>
+              <input key={"l" + c.lessons} type="number" min="0" step="1" defaultValue={c.lessons} aria-label={"Lessons " + per + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lessons) patchInv(s, { lessonsSet: v === c.auto ? null : v }); }}/>
+              <span>lessons{gstWord}</span>
+              <span className="text-xs" style={{color:"#9a9cc0"}}>
+                {s.lessonDay}{s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{byMonth && c.dates.length ? " · " + c.dates.map(d => fmtShort(d)).join(", ") : ""}{inv.lessonsSet != null ? " · set by hand (the count was " + c.auto + ")" : ""}
+              </span>
+              </>}
             </div>
             {c.extras.map((x, i) => (
               <div key={i} className="flex items-center gap-2 text-sm mt-1" style={{color:"#4a4d86"}} data-testid="fee-extra">
@@ -3455,10 +3585,12 @@ function FeesView({ students, logs, onPatch, overrides }) {
             {!c.fee ? <p className="text-xs mt-2" style={{color:"#b8421f"}} data-testid="fee-need">Set the fee per lesson to make this invoice.</p> : null}
             {ready && (
               <div className="flex flex-wrap gap-2 mt-3">
-                {s.mobile ? <a className="pb-act primary" href={feeSms(s, text)} onClick={markSent} data-testid="fee-text">Text invoice</a> : null}
-                {s.email ? <a className="pb-act" href={feeMail(s, "Piano lessons, " + feeTermLabel(cur) + ": invoice " + no, text)} onClick={markSent} data-testid="fee-email">Email invoice</a> : null}
-                <button className="pb-act" onClick={() => { markSent(); feeOpenInvoice(s, { ...c, inv: { ...inv, sentAt: inv.sentAt || today } }, cur, studio, no); }} data-testid="fee-print">Invoice (print / PDF)</button>
-                <button className="pb-act quiet" onClick={() => copy("i" + s.id, text)} data-testid="fee-copy">{copied === "i" + s.id ? "Copied" : "Copy text"}</button>
+                {s.mobile ? <a className="pb-act primary" href={feeSms(s, text)} onClick={fixNo} data-testid="fee-text">Text invoice</a> : null}
+                {s.email ? <a className="pb-act" href={feeMail(s, "Piano lessons, " + feeTermLabel(cur) + ": invoice " + no, text)} onClick={fixNo} data-testid="fee-email">Email invoice</a> : null}
+                <button className="pb-act" onClick={() => { fixNo(); feeOpenInvoice(s, c, cur, studio, no); }} data-testid="fee-print">Invoice (print / PDF)</button>
+                <button className="pb-act quiet" onClick={() => { fixNo(); copy("i" + s.id, text); }} data-testid="fee-copy">{copied === "i" + s.id ? "Copied" : "Copy text"}</button>
+                {!sent && !paid ? <button className="pb-act" onClick={markSent} data-testid="fee-mark-sent">Mark sent</button> : null}
+                {sent && !paid ? <button className="pb-act quiet" onClick={() => patchInv(s, { sentAt: null, total: null })} data-testid="fee-unsent">Undo sent</button> : null}
                 {sent && !paid && s.mobile ? <a className="pb-act" href={feeSms(s, feeMsg(today > c.first ? "pause" : "reminder", s, c, cur, studio, no))} data-testid="fee-remind">{today > c.first ? "Text: lessons pause" : "Text reminder"}</a> : null}
                 {!paid ? <>
                   <button className="pb-act" onClick={() => patchInv(s, { no, sentAt: inv.sentAt || today, total: c.total, paidAt: today, paidBy: "transfer" })} data-testid="fee-paid">Paid</button>
@@ -3466,6 +3598,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
                 </> : <>
                   {s.mobile ? <a className="pb-act quiet" href={feeSms(s, feeMsg("receipt", s, c, cur, studio, no))} data-testid="fee-receipt">Text receipt</a> : null}
                   <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null })} data-testid="fee-unpaid">Undo paid</button>
+                  <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null, sentAt: null, total: null })} data-testid="fee-unpaid-unsent">Undo paid and sent</button>
                 </>}
               </div>
             )}
@@ -3483,18 +3616,18 @@ function FeesView({ students, logs, onPatch, overrides }) {
                 </select>
                 <form className="flex flex-wrap items-center gap-2" style={{gridColumn:"1 / -1"}} data-testid="fee-extra-form"
                   onSubmit={e => { e.preventDefault(); const f = e.target, label = f.elements.label.value.trim(), amount = +f.elements.amount.value; if (!label || !amount) return; patchInv(s, { extras: (inv.extras || []).concat([{ label: label.slice(0, 60), amount }]) }); f.reset(); }}>
-                  <span className="text-xs" style={{color:"#6d6f9c"}}>Extra line on this term’s invoice:</span>
+                  <span className="text-xs" style={{color:"#6d6f9c"}}>Extra line on {byMonth ? "this month’s" : "this term’s"} invoice:</span>
                   <input name="label" className="input" style={{padding:"6px 10px",fontSize:13,width:170}} placeholder="Books, sibling discount…" aria-label="Extra line"/>
                   <input name="amount" type="number" step="0.01" className="input" style={{padding:"6px 10px",fontSize:13,width:96}} placeholder="25 or -20" aria-label="Amount (a minus for a discount)"/>
                   <button className="pb-act" type="submit" data-testid="fee-extra-add">Add</button>
-                  <span className="text-xs" style={{color:"#9a9cc0"}}>{studio.gst ? "before GST; " : ""}a minus is a discount</span>
+                  <span className="text-xs" style={{color:"#9a9cc0"}}>{c.gstMode === "add" ? "before GST; " : ""}a minus is a discount</span>
                 </form>
               </div>
             )}
           </div>
         );
       })}
-      <p className="text-xs mt-4" style={{color:"#9a9cc0"}}>The lesson count is this student’s lesson day inside the term, without the days listed under Studio details. Change a count by hand when it should differ.</p>
+      <p className="text-xs mt-4" style={{color:"#9a9cc0"}}>{byMonth ? "The lesson count is this student’s lesson days in the month that fall inside your terms, without the days listed under Studio details and the weeks skipped on the Schedule. “Sent” is marked only by Mark sent." : "The lesson count is this student’s lesson day inside the term, without the days listed under Studio details."} Change a count by hand when it should differ.</p>
     </div>
   );
 }
