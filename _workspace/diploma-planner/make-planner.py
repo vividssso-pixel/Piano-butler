@@ -10,6 +10,8 @@
 #            repeats: da capo / dal segno observed; no exposition repeats, no repeats of more than two bars, none within
 #            variations), p. 17 (Baroque suite exception), p. 20 (written programme contents; FTCL programme notes 1,200-1,600
 #            words), p. 21 (balance, contrast of styles, effective order).
+# 12 Dec 2026: seven rewordings from the syllabus check _workspace/director/planner-syllabus-check-2026-12-12.md (A21, A22, B18,
+#            B20, B25, T14, T22); Trinity rows 9.4 -> 8.6 mm so the sheet stays one A4 page.
 #   ABRSM:   ABRSM/Syllabus/Performance LRSM and FRSM Qualification Specification from 2024 English.pdf: p. 4 (Unit 2: LRSM 2000
 #            words or 10 minutes spoken, FRSM 3500 words or 17 minutes, each +-10%), p. 11 (LRSM 45, FRSM 55 minutes, +-10%,
 #            first note to last incl. transitions; at least 50% from the published list; more than 50% own choice needs prior
@@ -63,15 +65,15 @@ S = [
   rules=['The time is the total of all the works, with short breaks between movements but <b>not between works</b>.',
          'The minimum must be reached <b>without repeats</b>; there is no leeway. Over the maximum, the recital may be cut short.',
          'At least <b>two works</b>: all from the repertoire list, list and own choice mixed, or own choice only.',
-         'Any own-choice work (or a single movement of a work listed complete) means the <b>whole programme</b> goes to Trinity for approval first. Own choice may not be a work set for any current Trinity grade, certificate or lower diploma.',
+         'Any own-choice work (or a single movement of a work listed complete) means the <b>whole programme</b> goes to Trinity for approval first. Own choice may not be repertoire listed in any current Trinity grade, certificate or lower diploma (but a whole work may be proposed when only a movement or part of it is set for a grade).',
          'Sonatas, suites and other complete unities are normally played complete.',
          'Play da capo and dal segno. Leave out exposition and recapitulation repeats, repeats of more than two bars and repeats within variations (a Baroque suite may keep ornamented repeats, at the examiner’s judgement).',
          'Nothing has to be played from memory. Copies of every piece go to the examiner (originals in the room; for a digital exam, each piece as one file): <b>without copies the exam is invalid</b>.',
-         'A written programme is required (marked at ATCL and LTCL): names, date, composers, full titles with movements and opus numbers in playing order, and an accurate time for each work and for the whole.'],
+         'A written programme is required (marked at ATCL and LTCL): names (candidate, and accompanist if any), date, composers, full titles with movements and opus numbers (where available) in playing order, and an accurate time for each piece and for the whole.'],
   cols=[('No.', 7, 'n'), ('Composer', 27, ''), ('Work: full title, movements, opus', 58, ''), ('Period / style', 22, ''), ('Key', 14, ''), ('List or own choice', 18, 'c'), ('Minutes (no repeats)', 18, 'm'), ('Total so far', 20, 'm')],
-  listcell='List · Own', rows=7, rowh='9.4mm',
+  listcell='List · Own', rows=7, rowh='8.6mm',
   checks=['Total between the minimum and maximum for my diploma, without repeats', 'At least two works', 'Own choice in it? Programme approved by Trinity (approval letter ready)',
-          'Contrasting styles, and an order that works as a whole', 'No exposition or recapitulation repeats, repeats over two bars or repeats in variations', 'Written programme: names, date, full titles, opus numbers, every time and the total',
+          'Contrasting styles, and an order that works as a whole', 'No exposition or recapitulation repeats, repeats over two bars or repeats in variations', 'Written programme: names, date, full titles, opus numbers where available, every time and the total',
           'FTCL: programme notes on each work, 1,200–1,600 words in all', 'Copies of every piece ready for the examiner'],
   src='Rules from Trinity College London, <i>Classical Music Performance Diplomas Syllabus</i> (online edition, March 2026), pp. 11–21. Check the current syllabus and the piano repertoire list at trinitycollege.com before you enter.'),
  dict(slug='abrsm', board='ABRSM', short='ABRSM LRSM · FRSM', title='ABRSM diploma programme planner',
@@ -89,10 +91,10 @@ S = [
   cols=[('No.', 7, 'n'), ('Composer', 28, ''), ('Piece or movements', 60, ''), ('Period / style', 22, ''), ('Key · mood · tempo', 25, ''), ('List or own choice', 18, 'c'), ('Minutes', 13, 'm'), ('Total so far', 15, 'm')],
   listcell='List · Own', rows=8,
   checks=['Total inside 40½–49½ min (LRSM) or 49½–60½ min (FRSM), moves between pieces included', 'At least half from the published list (or ABRSM’s authorisation)',
-          'Moods, keys and tempi varied; at least two pieces contrasting in period or style', 'Every work and movement complete, as the list asks',
+          'Moods, keys and tempi varied; at least two pieces or movements contrasting in period or style', 'Every work and movement complete, as the list asks',
           'Own choice at the right standard, in a fully notated score; first pages ready as PDFs', 'Unit 2 topic chosen; length inside its ± 10%',
-          'One single take, start to finish, in a full run-through', 'Pieces checked against the current list'],
-  src='Rules from ABRSM, <i>Performance LRSM and FRSM Qualification Specification</i> (from 2024), pp. 4, 7 and 11–12. Check the current specification and the piano LRSM or FRSM list at abrsm.org before you enter.'),
+          'Exam video: one continuous take, never paused or edited (rehearse it as a full run-through)', 'Pieces checked against the current list'],
+  src='Rules from ABRSM, <i>Music Performance Diplomas from 2024: LRSM and FRSM Qualification Specification</i> (Version 1, November 2023), pp. 4, 7 and <span style="white-space:nowrap">11–12</span>. Check the current specification and the piano LRSM or FRSM list at abrsm.org before you enter.'),
  dict(slug='ameb', board='AMEB', short='AMEB CERTP · AMUSA · LMUSA', title='AMEB CertP and diploma programme planner',
   sub='For the AMEB Piano Certificate of Performance, AMusA and LMusA programme. Write the works in playing order, time each one with its gap, and tick the list rules.',
   dips=[('CertP', '25–35 min', 'One work from each of Lists A, B, C and D; the rest from Lists A, C or D. 45 minutes in all with General Knowledge'),
@@ -109,7 +111,7 @@ S = [
   checks=['Total inside 25–35 (CertP), 25–40 (AMusA) or 35–50 min (LMusA), gaps included', 'CertP: one each from A, B, C and D; the rest from A, C or D',
           'AMusA / LMusA: one from List A and at least three from B, C or D', 'At least three styles and/or periods',
           'LMusA: one complete work from memory (which one?)', 'Original scores (and clear, unmarked copies for AMusA / LMusA) ready',
-          'Da capo observed; any repeats you play are in your timing', 'Each work timed with its gap in a full run-through'],
+          'Da capo observed; any repeats you choose to play still keep the programme inside the time (AMusA / LMusA)', 'Tip: time each work with its gap in a full run-through'],
   src='Rules from the AMEB <i>Piano Syllabus 2026</i> (Manual of Syllabuses): piano foreword pp. 50–51 and programme requirements pp. 77, 79, 81; General Requirements 1, 6 and 8, pp. viii–ix; examination times, p. x. Check the current syllabus at ameb.edu.au before you enter.'),
 ]
 
