@@ -16,3 +16,14 @@ What changed (32 -> 31 pages; every "This week" still on an even page with its "
 - p. 32 is a navy back cover matching the front: the double border, the front's bow tie at about half size, "thepianobutler.com", and one quiet line "Free to print · thepianobutler.com/printables". No other text.
 - Checked: src-1212 first reprinted 8a69aab's PDF pixel for pixel (31/31); after, pp. 1-31 pixel-equal, same font set (all embedded). Booklet: only sheet 1's outside side changed (p. 32 left of the front cover); the other 15 sides pixel-equal.
 - The mini diary's last page is not blank (week pages), so it is unchanged.
+
+## No "Free to print" on the covers (her 12 Dec 19:33, idea queue; nightly rooms run 12 Dec 20:40)
+- 12 weeks: `python3 make-diary-1212c.py ../book-v3/practice-diary-src-1212b.html ../book-v3/practice-diary-src-1212c.html`, then r.js and
+  booklet-1211b.py as above. Front cover foot: "thepianobutler.com" alone (capitals by its style); back cover p. 32: bow tie and
+  "thepianobutler.com" only, its foot line gone. p. 2 keeps "© 2026 Piano Butler. Free to print as many copies …".
+  Checked: src-1212b first reprinted the shelf PDF and booklet pixel-equal (32/32, 16/16); after, only pp. 1 and 32 differ
+  (booklet: only sheet 1's outside side); 11 fonts, all embedded.
+- Mini (A5): `mini-cover-1212c.py` (how: in the script). Only p. 1 changes (its p. 32 is the certificate, no back cover); the cover alone
+  reprints the live p. 1 pixel-equal before the change; A5 file p. 1 replaced; booklet and spreads: sheet 1's right half replaced.
+- Page pictures: printables/img/practice-diary-cover.jpg and practice-diary-mini.jpg, only the foot line's box repainted from the new render.
+- Shelf copies replaced, old ones as *.bak-1212-before-nofree.pdf. Pictures `Claude outputs/_nightly-1212l/for-her/7-13*`.
