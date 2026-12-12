@@ -36,6 +36,23 @@ every line and every other chapter is unchanged (checked by parsing old and new)
 - The Clara line "It sounds like a secret knock on a door." also got its highlight; it goes when the two new lines
   are voiced (Handbook p. 75 rebuild with the January plan task).
 - The page highlights ('mk') were not re-timed; `check_read.py` keeps them inside their lines.
-- The other 25 open Learn chapters: the same scripts run on any chapter list (`align.py <root> K1,K2,...`).
 - `transfer/` holds the two archives used to move files between the cloud and the Mac (not committed; can be
   removed with her yes).
+
+# Second pass, the 25 open Learn chapters (B1-B3, P1-P10, T1-T12), same night
+
+- `align.py` on 508 spoken lines (`align-open.json`): 505 aligned; 3 not (T7's hyphenated "ap-ple", "ba-na-na").
+  Many music words had no dictionary entry and were given rough sounds, so the pause check matters more here:
+  924 of 932 clear pauses end on an aligned word start (`pausecheck-open.txt`).
+- Found: **159 of 508 lines had no caption highlight**; 29 lines had a phrase more than 0.3 s from its words.
+- `plan.py` (gate: a new or moved phrase time is used only where a clear pause in the recording ends within 0.15 s of
+  the aligned word) wrote `plan-open.json`, applied by `apply_plan.py` (stops unless every line's text, start and current
+  `sp` are as planned): 156 lines gained phrase highlights, 3 a single whole-line highlight (gate not met or not
+  aligned), 22 lines had phrases moved (their phrase cuts kept). `plan-open-report.txt` lists every move.
+- Left as they are (listed for a later look, `plan-open-report.txt` HELD): P8 Example 6 line 3, T1 "The minim…",
+  T12 "Polyrhythm…" (its first phrase starts at the same moment as the second, so "Polyrhythm:" never lights),
+  T6 "Tickets, please!…", T10 "Anacrusis? …", T7 two hyphenated lines. B3 "D.S." lights "D." for only 0.28 s (as before).
+- Checks: only `sp` changed, on 181 lines of these 25 chapters (parsed and compared, both files); `check_read.py`: no
+  problems; Chromium real playback, every phrase of the 181 lines at 390 px in index-preview.html?embed=1 (241 probes:
+  239 right, the 2 misses are the T12 and B3 points above) and the 22 moved lines at 1280 in index.html (72 probes,
+  same 2); no page errors, no sideways scroll.
