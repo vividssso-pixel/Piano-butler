@@ -10,3 +10,9 @@ What changed (32 -> 31 pages; every "This week" still on an even page with its "
 - p. 7 My circle of fifths, back at the front (was p. 32); only its page number differs.
 - Every other page pixel-equal to d165874's PDF (100 dpi); same fonts, all embedded.
 - New: the 12-week diary as an A5 booklet (8 A4 sheets; the 32nd side, the outside back cover, is blank), offered on the page as "A5 booklet" beside the A4 download.
+
+## Back cover (her 12 Dec 14:47, idea queue), 31 -> 32 pages
+- `python3 make-diary-1212b.py ../book-v3/practice-diary-src-1212.html ../book-v3/practice-diary-src-1212b.html`, then r.js and booklet-1211b.py as above; `python3 patch-page-1212b.py printables/practice-diary.html` (Pages 32).
+- p. 32 is a navy back cover matching the front: the double border, the front's bow tie at about half size, "thepianobutler.com", and one quiet line "Free to print · thepianobutler.com/printables". No other text.
+- Checked: src-1212 first reprinted 8a69aab's PDF pixel for pixel (31/31); after, pp. 1-31 pixel-equal, same font set (all embedded). Booklet: only sheet 1's outside side changed (p. 32 left of the front cover); the other 15 sides pixel-equal.
+- The mini diary's last page is not blank (week pages), so it is unchanged.
