@@ -1,4 +1,4 @@
-// Menus, custom, My voice, Korean, reduced motion, needle; pictures. node t2.js <outdir>
+// Menus, custom, My voice, Korean, reduced motion, no needle; pictures. node t2.js <outdir>
 const { openPage, chromium } = require('./t1.js'); const fs = require('fs');
 const OUT = process.argv[2] || 'pics'; fs.mkdirSync(OUT, { recursive: true });
 const clean = e => e.filter(x => !/404|Failed to load resource/.test(x));
@@ -60,8 +60,9 @@ const clean = e => e.filter(x => !/404|Failed to load resource/.test(x));
     await p.click('[data-testid=mt-go]'); await p.waitForTimeout(1300);
     const reds = await p.evaluate(() => [...document.querySelectorAll('.md-dot')].filter(d => getComputedStyle(d).backgroundColor === 'rgb(228, 87, 46)').length);
     ok(reds <= 1, `${tag} playing: ${reds} red dot(s)`);
-    // mid-swing picture: wait until the needle is near upright
-    for (let i = 0; i < 60; i++) { const a = await p.evaluate(() => parseFloat(document.querySelector('[data-testid=md-needle]').getAttribute('transform').slice(7))); if (Math.abs(a) > 8 && Math.abs(a) < 16) break; await p.waitForTimeout(15); }
+    // no needle any more (her 20:27): only the ring, BPM, the number and the word inside the dial; a lit dot in the picture
+    ok(await p.evaluate(() => !document.querySelector('[data-testid=md-needle],[data-testid=md-weight]') && document.querySelector('[data-testid=md-dial]').querySelectorAll('line,rect,g').length === 0), `${tag} no needle, weight or pivot in the dial`);
+    for (let i = 0; i < 80; i++) { if (await p.evaluate(() => document.querySelectorAll('.md-dot.on').length === 1)) break; await p.waitForTimeout(15); }
     await p.screenshot({ path: `${OUT}/${tag}-6-playing.png`, fullPage: false });
     ok((await p.textContent('[data-testid=mt-go]')).includes('Stop'), `${tag} Start becomes Stop`);
     await p.click('[data-testid=mt-go]');
@@ -76,12 +77,11 @@ const clean = e => e.filter(x => !/404|Failed to load resource/.test(x));
     ok(clean(errs).length === 0, `${tag} no console errors ${JSON.stringify(clean(errs))}`);
     await ctx.close();
   }
-  // Reduced motion: the needle stays upright while playing
+  // Reduced motion: the dots still light while playing
   { const { ctx, p, errs } = await openPage(b, 390, 844, { reduce: true });
-    await p.click('[data-testid=mt-go]'); let mx = 0;
-    for (let i = 0; i < 40; i++) { const a = await p.evaluate(() => parseFloat(document.querySelector('[data-testid=md-needle]').getAttribute('transform').slice(7))); mx = Math.max(mx, Math.abs(a)); await p.waitForTimeout(40); }
-    const lit = await p.evaluate(() => document.querySelectorAll('.md-dot.on').length);
-    ok(mx === 0 && lit === 1, `reduced motion: needle still (max ${mx}°), dots still light (${lit})`);
+    await p.click('[data-testid=mt-go]'); let lit = 0;
+    for (let i = 0; i < 40; i++) { lit = Math.max(lit, await p.evaluate(() => document.querySelectorAll('.md-dot.on').length)); await p.waitForTimeout(40); }
+    ok(lit === 1, `reduced motion: dots still light (${lit})`);
     await ctx.close(); }
   await b.close();
   console.log(res.join('\n')); console.log(res.some(x => x.startsWith('FAIL')) ? 'SOME FAILED' : 'ALL OK');

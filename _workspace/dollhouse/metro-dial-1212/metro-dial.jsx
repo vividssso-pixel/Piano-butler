@@ -1,7 +1,7 @@
 // her 12 Dec 18:58-19:06 (Director's notes 18:59, 19:25; claude/idea-queue.md "Stand-alone metronome, her design"): the site's
 // metronome (?tool=metronome&site=1) as a DIAL on cream. A still navy ring; inside it "BPM" in coral, the tempo large in navy, the
-// Italian word small in italics; a faint navy pendulum needle behind the number that never touches the ring, swinging in time and
-// reaching each side on the beat, its weight high when slow and low when fast. Under it the beat dots (only the sounding one red),
+// Italian word small in italics; nothing else inside the ring (her 12 Dec 20:27, Director's note 20:28: the pendulum needle, its
+// weight and pivot taken out, "깔끔하게"). Under it the beat dots (only the sounding one red: now the one motion),
 // −1 / Tap / +1, three pills that open menus (time, the split of each beat, the sound), and one navy Start / Stop.
 // Built on the 18:59 run's site view (9c53172: MtMenu, the pills' popover / bottom sheet, the language and address fixes).
 // Only the site view: the app's own metronome (MetronomeDial without site=1) is unchanged.
@@ -120,8 +120,7 @@ function mdSound(ctx, e, at) {
   if (SOUND.count === 'voice' && e.word === 'and' && e.acc !== 'L' && sayCount(ctx, at, 'and', 0.6)) return;
   if (e.acc === 'L') metroClick(ctx, at, 1, 0.22); else metroClick(ctx, at, 0, 0.1);
 }
-const MD_R = 130, MD_PIV = 230, MD_LEN = 148, MD_SWING = 28;   // ring radius, pivot y (ring bottom 280), needle length, widest swing in degrees
-function mdWeightAt(bpm) { return MD_LEN * (0.88 - (Math.max(30, Math.min(240, bpm)) - 30) / 210 * 0.5); }   // slow: high on the needle, fast: low
+const MD_R = 130;   // ring radius
 function MetroDialSite() {
   const [bpm, setBpm] = useState(88);
   const [run, setRun] = useState(false);
@@ -133,14 +132,13 @@ function MetroDialSite() {
   const [cur, setCur] = useState(-1);
   const [open, setOpen] = useState(null);
   const [snd, setSnd] = useState(SOUND);
-  const taps = useRef([]), clock = useRef(null), needle = useRef(null), raf = useRef(0);
+  const taps = useRef([]), clock = useRef(null);
   const m = METERS.find(x => x.id === mid) || METERS[2];
   const qMode = m.kind === 'compound' && cmode === 'q';
   const pulses = mdPulses(m, grp, cmode);
   const evs = mdBarEvents(pulses, sub, cust);
   const tmo = termForBpm(m.kind === 'odd' || qMode ? bpm / 2.5 : bpm);
   const showTerm = m.kind !== 'odd' && !qMode;
-  const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
   const custKey = JSON.stringify(cust);
   const setC = (c) => { setCust(c); mdSaveCustom(c); };
   useEffect(() => {
@@ -161,18 +159,6 @@ function MetroDialSite() {
     pump(); const iv = setInterval(pump, 40);
     return () => { alive = false; clearInterval(iv); vis.forEach(clearTimeout); stopClicks(); setCur(-1); clock.current = null; };
   }, [run, bpm, mid, grp, cmode, sub, custKey]);
-  // The needle: its angle from the audio clock, so it reaches each side exactly when a beat sounds. Still when stopped or for reduced motion.
-  useEffect(() => {
-    const el = needle.current; if (!el) return;
-    if (!run || reduce) { el.setAttribute('transform', 'rotate(0 150 ' + MD_PIV + ')'); return; }
-    const frame = () => {
-      const c = clock.current;
-      if (c) { const ph = (c.ctx.currentTime - c.lat - c.t0) / c.unit; const a = ph < 0 ? -MD_SWING : -MD_SWING * Math.cos(Math.PI * ph); el.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 150 ' + MD_PIV + ')'); }
-      raf.current = requestAnimationFrame(frame);
-    };
-    raf.current = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf.current);
-  }, [run, reduce]);
   // −1 / +1: a tap is one step, holding repeats (14 a second, then faster after 1.5 s)
   const stepT = useRef(null), stepI = useRef(null), byPointer = useRef(false);
   const step = d => setBpm(b => Math.max(30, Math.min(240, b + d)));
@@ -206,7 +192,6 @@ function MetroDialSite() {
   const isVoice = snd.count === 'voice', myVoice = isVoice && snd.voice === 'myvoice';
   const subNow = sub === 'custom' ? { g: { custom: 1 }, en: 'Custom', ko: '직접 나누기' } : MD_SUBS.find(x => x.id === sub) || MD_SUBS[0];
   const tsLabel = m.id + (m.kind === 'odd' ? ' (' + m.groups[grp].join('+') + ')' : '');
-  const wY = MD_PIV - mdWeightAt(bpm);
   const cycle = (b, p) => { const a = mdAcc(cust, b, p), nx = a === 'L' ? 'N' : a === 'N' ? 'S' : 'L'; setC({ ...cust, acc: { ...cust.acc, [b + '-' + p]: nx } }); };
   const setPer = (b, d) => { const per = pulses.map((_, i) => mdCustN(cust, i)); per[b] = Math.max(1, Math.min(9, per[b] + d)); setC({ ...cust, per }); };
   return (
@@ -215,13 +200,6 @@ function MetroDialSite() {
       <div className="md" data-testid="md-card">
         <svg className="md-dial" data-testid="md-dial" viewBox="0 0 300 300" role="img" aria-label={t(bpm + ' beats a minute', '1분에 ' + bpm + '박') + (showTerm ? ', ' + tmo.term : '')} {...dialDrag}>
           <circle cx="150" cy="150" r={MD_R} fill="#fffdf8"/>
-          <g ref={needle} data-testid="md-needle" transform={'rotate(0 150 ' + MD_PIV + ')'} opacity="0.2">
-            <line x1="150" y1={MD_PIV} x2="150" y2={MD_PIV - MD_LEN} stroke="#26296b" strokeWidth="3" strokeLinecap="round"/>
-            <g style={{transform:'translateY(' + (wY - (MD_PIV - MD_LEN * 0.6)).toFixed(1) + 'px)',transition:'transform .35s ease'}}>
-              <rect data-testid="md-weight" x="141" y={MD_PIV - MD_LEN * 0.6 - 7} width="18" height="14" rx="3" fill="#26296b"/>
-            </g>
-            <circle cx="150" cy={MD_PIV} r="6" fill="#26296b"/>
-          </g>
           <circle data-testid="md-ring" cx="150" cy="150" r={MD_R} fill="none" stroke="#26296b" strokeWidth="7"/>
           <text x="150" y="104" textAnchor="middle" fontSize="15" fontWeight="800" letterSpacing="3" fill="#e4572e" fontFamily="Inter,system-ui,sans-serif">BPM</text>
           <text data-testid="md-bpm" x="150" y="176" textAnchor="middle" fontSize="80" fontWeight="800" fill="#26296b" fontFamily="Inter,system-ui,sans-serif" style={{fontVariantNumeric:'tabular-nums',letterSpacing:'-3px'}}>{bpm}</text>

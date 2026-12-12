@@ -20,14 +20,14 @@ def _check():
         # chord roots: IV on note 4, V7 on note 5
         assert _name(k,'IV')==sc[3] and _name(k,'V7')[:-1]==sc[4],(k,)
 _check()
-def _pic(k,st,dg,f,H=96):
+def _pic(k,st,dg,f,H=96,root=None):
     # the keyboard starts one white key below the home note's letter, so V7's lowest note (note 7) fits
     base=_L[(_L.index(k[0])-1)%7]; off=(_pc(k)-_PC[base])%12
-    return _k2(base,f,[x+off for x in st],[x+1 for x in dg],W=24,H=H,nw=8,mode='fingers')
+    return _k2(base,f,[x+off for x in st],[x+1 for x in dg],W=24,H=H,nw=8,mode='fingers',root=root)   # her 12 Dec 19:28: the ring on the chord's root
 _TON='<span style="display:block;font-family:CV,cursive;font-size:21px;font-weight:700;color:#e4572e;line-height:1.05;margin-top:2px">{}</span>'
 def _pair(k1,k2):
     # two keys side by side, each a column of I, IV, V7 as on p. 11 (three rows, the same height, spread to the foot)
-    cell=lambda k,rn,sub,st,dg,f: f'<div class="cc"><b>{_name(k,rn)} · {rn}{_TON.format(sub)}</b>{_pic(k,st,dg,f)}</div>'
+    cell=lambda k,rn,sub,st,dg,f: f'<div class="cc"><b>{_name(k,rn)} · {rn}{_TON.format(sub)}</b>{_pic(k,st,dg,f,root=_name(k,rn).rstrip("7"))}</div>'
     head=f'<div class="grp">{k1} major</div><div class="grp">{k2} major</div>'
     rows=''.join(cell(k1,*c)+cell(k2,*c) for c in _CH)
     return f'<div class="k12p">{head}{rows}</div>'

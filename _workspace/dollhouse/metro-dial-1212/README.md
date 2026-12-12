@@ -10,9 +10,9 @@ Run this one, not `metro-site-1212/apply.sh` (this includes it).
 
 ## What it is
 - A dial on cream: a still navy ring; inside "BPM" in coral, the tempo large in navy, the Italian word small in italics.
-- A faint navy needle behind the number: pivot 47 units above the ring's bottom, swing ±28°, tip 41 units inside the ring's inner
-  edge at the widest swing. Its angle comes from the audio clock, so it reaches a side exactly as a beat sounds. Weight high when slow,
-  low when fast (moves smoothly, 0.35 s). Still for prefers-reduced-motion. Drag up / down on the dial for big tempo changes.
+- **No needle (her 12 Dec 20:27 "메트로놈 바늘은 없애자 일단. 깔끔하게 갈래."; Director's note 20:28):** the pendulum needle, its weight and
+  pivot are taken out, stopped and playing; inside the ring only BPM, the tempo and the Italian word (centred: within 1 px across,
+  2-3 px of the ring's centre down). The beat dots are the one motion. Drag up / down on the dial for big tempo changes.
 - Beat dots: only the sounding beat's dot is coral. −1, Tap, +1 (hold repeats). Pills "4/4 ▾", the split's notation "▾", "Click ▾" / "Voice ▾".
   Navy Start / Stop.
 - Split menu, grouped, each item with its own little notation: Even (beat only, quavers 1 +, triplets 1 + a, semiquavers 1 e + a) ·
@@ -30,9 +30,16 @@ Run this one, not `metro-site-1212/apply.sh` (this includes it).
 - t3: the scheduler, 84 cases (4/4, 6/8, 7/8 × 60 and 200 bpm × 14 splits incl. swing and two custom set-ups), 60 s each: every sound on
   its ideal time (0 error; times are computed from the start, not added up). Live with the real audio clock, 60 s side by side:
   60 bpm semiquavers 252 sounds, 200 bpm sextuplets 1226 sounds, 0.0000 ms from the ideal grid, none scheduled late.
-  Needle at 40 and 240 bpm: widest 28.0°, at its side when each beat sounds (lowest 27.6° at 240).
 - t4: the app's own metronome (`?tool=metronome`) pixel-identical to a877574's at 390 and 1280.
 - Pictures: `Claude outputs/_nightly-1212j/for-her/metro-dial-01..19-*.png`.
 
 Not checked: real speakers / Bluetooth latency on her devices (the dots and needle use the browser's reported output latency).
 Triplet shuffle and swing quavers sound the same (long-short on the triplet grid); they differ only in how they are written.
+
+## Needle taken out (her 12 Dec 20:27; nightly rooms run 12 Dec 20:41-21:05), still NOT applied
+- metro-dial.jsx: the needle group (rod, weight, pivot), its animation effect, its constants and refs removed; nothing else changed.
+  build.sh on a copy compiled (v=1923c26740); drills.src.html untouched (still a877574's, so apply.sh's md5 check still holds).
+- t2 (390 and 1280, every menu, 6/8, 7/8, custom, My voice, Korean, site=1, reduced motion): all OK, plus "no needle, weight or pivot in the
+  dial" (the dial holds only the two circles and the three texts). t3 without its needle part: scheduler 84 cases exact; live 60 s at 60 and
+  200 bpm, 0 drift, none late. t5: the number and the word centred in the ring (English and Korean, 390 and 1280); lit dot 1 2 3 4 1 at 88.
+- Pictures: `Claude outputs/_nightly-1212m/for-her/metro-noneedle-01..09-*` (phone and desktop; stopped, playing, the beat menu; Korean).
