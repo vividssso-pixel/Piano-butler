@@ -3060,7 +3060,7 @@ function MyVoiceRecorder() {
     </div>
   );
 }
-function SoundSettings({ menu }) {   // m15: menu = inside the teacher's ⚙ menu, always open, no Done
+function SoundSettings({ menu, metro }) {   // m15: menu = inside the teacher's ⚙ menu, always open, no Done
   const [p, setP] = useState(SOUND);
   const set = (patch) => {
     const np = { ...p, ...patch }; setP(np); saveSoundPrefs(np);
@@ -3075,11 +3075,12 @@ function SoundSettings({ menu }) {   // m15: menu = inside the teacher's ⚙ men
   const summary = (p.piano ? t('Piano', '피아노') : t('Simple', '심플')) + ' · ' + (p.count === 'voice' ? t('Voice count', '음성 카운트') : ({ wood: t('Woodblock', '우드블록'), tick: t('Tick', '틱'), beep: t('Beep', '삐') })[p.click || 'wood'] + t(' click', ' 클릭'));
   if (menu) return (
     <div data-testid="menu-sound" style={{display:'flex',flexDirection:'column',gap:6,fontSize:12.5,fontWeight:800,color:'#4a4d86'}}>
-      <div style={{display:'flex',flexWrap:'wrap',gap:5}}>{chip(p.piano, t('Piano', '피아노'), () => set({ piano: true }))}{chip(!p.piano, t('Simple', '심플'), () => set({ piano: false }))}</div>
+      {!metro && <div style={{display:'flex',flexWrap:'wrap',gap:5}}>{chip(p.piano, t('Piano', '피아노'), () => set({ piano: true }))}{chip(!p.piano, t('Simple', '심플'), () => set({ piano: false }))}</div>}
       <div style={{display:'flex',flexWrap:'wrap',gap:5,alignItems:'center'}}><span>{t('Count', '카운트')}</span>{chip(p.count === 'click', t('Click', '클릭'), () => set({ count: 'click' }))}{chip(p.count === 'voice', t('Voice 1 2 3 4', '음성 1 2 3 4'), () => set({ count: 'voice' }))}</div>
       <div style={{display:'flex',flexWrap:'wrap',gap:5}}>{p.count === 'click' ? [['wood', t('Woodblock', '우드블록')], ['tick', t('Tick', '틱')], ['beep', t('Beep', '삐')]].map(([k, l]) => <React.Fragment key={k}>{chip((p.click || 'wood') === k, l, () => set({ click: k }))}</React.Fragment>)
         : [['heart', t('Female (US)', '여성 (US)')], ['emma', t('Female (UK)', '여성 (UK)')], ['michael', t('Male', '남성')], ['myvoice', t('My voice', '내 목소리')]].map(([k, l]) => <React.Fragment key={k}>{chip((p.voice || 'heart') === k, l, () => set({ voice: k }))}</React.Fragment>)}</div>
       {p.count === 'voice' && p.voice === 'myvoice' && <MyVoiceRecorder/>}
+      {metro && p.count === 'voice' && p.voice === 'myvoice' && <div data-testid="metro-private" style={{fontSize:12.5,fontWeight:600,color:'#6d6f9c',lineHeight:1.5}}>{t('Your recordings stay on this device only and are never uploaded. The browser asks for the microphone the first time you record.', '녹음은 이 기기에만 저장되고 어디에도 올라가지 않아요. 처음 녹음할 때 브라우저가 마이크 사용을 물어봐요.')}</div>}
     </div>
   );
   if (!open) return (
@@ -3403,8 +3404,8 @@ function MetronomeDial() {
   const [top, bottom] = m.id.split('/');
   return (
     <div className="try-box" style={actBox}>
-      <div style={actTitle}>{t('The metronome', '메트로놈')}</div>
-      <SoundSettings/>
+      {!MT_SOLO && <div style={actTitle}>{t('The metronome', '메트로놈')}</div>}
+      {!MT_SOLO && <SoundSettings/>}
       <div style={actNote}>{t('Choose the time signature and how each beat is split. The first beat of the bar is the strongest click, the split notes the softest. “Tap” measures your own tempo.', '박자표와 한 박을 어떻게 나눌지 골라요. 마디의 첫 박이 가장 센 소리, 나눈 음이 가장 여린 소리예요. “탭”을 누르면 내 빠르기를 재 줘요.')}</div>
       <div style={{display:'flex',alignItems:'center',gap:14}}>
         <svg viewBox="0 0 100 120" style={{width:90,flex:'0 0 90px'}}>
@@ -24012,13 +24013,16 @@ function ToolView({ id, locked, onBack, onChapter, backLabel = '← Home', backA
   const ch = DRILLS.find(d => d.id === t.ch);
   const link = (() => { try { return location.origin + location.pathname + '?tool=' + t.id + '&lock=1'; } catch (e) { return '?tool=' + t.id + '&lock=1'; } })();
   function copy() { try { navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }, () => {}); } catch (e) {} }
+  const bare = (SF_SOLO && t.id === 'scale-finder') || (MT_SOLO && t.id === 'metronome'), metroSite = MT_SOLO && t.id === 'metronome';
   return (
     <div className="fade-up">
-      {!(SF_SOLO && t.id === 'scale-finder') && (!locked || backAlways || backLabel !== '← Home') && <button className="ghost-btn" data-testid="tool-back" style={{fontSize:13,padding:'5px 12px',marginBottom:10}} onClick={onBack}>{LANG === 'ko' ? ({ '← Toolbox': '← 도구 모음', '← Home': '← 홈', '← Lesson plan': '← 계획', '← Practice': '← 연습', '← Kit': '← 키트', '← Today': '← 오늘' })[backLabel] || backLabel : backLabel}</button>}
+      {!bare && (!locked || backAlways || backLabel !== '← Home') && <button className="ghost-btn" data-testid="tool-back" style={{fontSize:13,padding:'5px 12px',marginBottom:10}} onClick={onBack}>{LANG === 'ko' ? ({ '← Toolbox': '← 도구 모음', '← Home': '← 홈', '← Lesson plan': '← 계획', '← Practice': '← 연습', '← Kit': '← 키트', '← Today': '← 오늘' })[backLabel] || backLabel : backLabel}</button>}
       <div className="card" data-home-lesson={t.ch === 'concept' ? '1' : undefined}>
-        {!(SF_SOLO && t.id === 'scale-finder') && <div style={{fontSize:12,fontWeight:800,color:(TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).color || 'var(--muted)',textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:12}}>{t.kicker || (TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).name || 'Tool'}</div>}
+        {metroSite && <MetroSiteHead/>}
+        {!bare && <div style={{fontSize:12,fontWeight:800,color:(TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).color || 'var(--muted)',textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:12}}>{t.kicker || (TOOL_CATS.find(c => c.id === toolMeta(t.id).cat) || {}).name || 'Tool'}</div>}
         <t.C onChapter={onChapter}/>
-        {!locked && !(SF_SOLO && t.id === 'scale-finder') && (
+        {metroSite && <MetroSiteCount/>}
+        {!locked && !bare && (
           <div style={{display:'flex',gap:6,flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',borderTop:'1px solid var(--border)',paddingTop:10,marginTop:4}}>
             {/* her 10 Dec: no chapter link under the Scale finder (Learn is not open) */}{ch && t.id !== 'scale-finder' ? <button className="ghost-btn" style={{fontSize:13,padding:'6px 12px'}} onClick={() => onChapter(t.ch)}>{LANG === 'ko' ? '챕터 전체 배우기 →' : 'Learn the whole chapter →'}</button> : <span/>}
             {UI_TEACHER ? <button className="ghost-btn" style={{fontSize:13,padding:'6px 12px'}} onClick={copy}>{copied ? (LANG === 'ko' ? '링크 복사됨 ✓' : 'Link copied ✓') : (LANG === 'ko' ? '링크 복사' : 'Copy link')}</button> : <span/>}
@@ -27560,7 +27564,7 @@ function App() {
   function jumpToChapter(id) { setFindOpen(false); update({ view: (T && (st.view === 'chapters' || st.view === 'books' || st.view === 'printables')) ? st.view : 'path', tool: null, kit: null, drill: id, tab: 'learn', level: 1 }); try { window.scrollTo(0, 0); } catch (e) {} }
 
   const earSolo = SITE_EAR && !st.tool && EAR_SITE.some(e => e[0] === st.drill);
-  const solo = (SF_SOLO && st.tool === 'scale-finder') || earSolo;
+  const solo = (SF_SOLO && st.tool === 'scale-finder') || (MT_SOLO && st.tool === 'metronome') || earSolo;
   const [term, setTerm] = useState(null);   // Build DO: the dictionary card
   const termCtx = useMemo(() => ({ open: (id) => setTerm(id), room: (id) => { setTerm(null); jumpToChapter(id); } }), [st.view]);
   return (
@@ -27614,7 +27618,7 @@ function App() {
             ); })}
           </div>
         )}
-        {(solo || !(T && !st.lock)) && <SoundSettings/>}
+        {(solo || !(T && !st.lock)) && !(MT_SOLO && st.tool === 'metronome') && <SoundSettings/>}
         {st.view === 'today' && !T && !st.lock && LEARNER && !sl.link ? (
           <SoloToday onOpenChapter={(id) => { update({ view: 'path', tool: null, kit: null, drill: id, tab: 'learn', level: 1, from: { drill: id } }); try { window.scrollTo(0, 0); } catch (e) {} }} onOpenTool={(id) => { update({ view: PRACTICE_IDS.includes(id) ? 'practice' : 'tools', tool: id, kit: null, drill: null, from: { tool: id } }); try { window.scrollTo(0, 0); } catch (e) {} }} onAll={() => { update({ view: 'path', tool: null, kit: null, drill: null }); try { window.scrollTo(0, 0); } catch (e) {} }}/>
         ) : st.view === 'today' && !T && !st.lock && sl.link ? (
@@ -77881,6 +77885,17 @@ function sfOpenEvent() {
 const SFD_BOOK_ON = true;
 // her 10 Dec: the Scale finder opened from the public site stands on its own (the site's header and menu, no app tabs or chapter links)
 const SF_SOLO = (() => { try { return new URLSearchParams(location.search).get('tool') === 'scale-finder'; } catch (e) { return false; } })();
+// her 12 Dec 18:12-18:29: the metronome stands on its own from the site (Learn & Practise): ?tool=metronome&site=1
+const MT_SOLO = (() => { try { const q = new URLSearchParams(location.search); return q.get('tool') === 'metronome' && q.get('site') === '1'; } catch (e) { return false; } })();
+function MetroSiteHead() {
+  return <div data-testid="metro-site-head" style={{marginBottom:12}}><h1 style={{color:'var(--navy)',fontSize:24,fontWeight:900,margin:'0 0 4px',letterSpacing:'-0.02em'}}>{t('Metronome', '메트로놈')}</h1>
+    <div style={{fontSize:14,color:'#6d6f9c',lineHeight:1.45}}>{t('Any tempo and time signature; counts by click or by voice, even your own.', '어떤 빠르기, 어떤 박자든. 클릭으로, 목소리로, 내 목소리로도 세어 줘요.')}</div></div>;
+}
+function MetroSiteCount() {
+  return <div data-testid="metro-count" style={{borderTop:'1px solid var(--border)',marginTop:14,paddingTop:12}}>
+    <div style={{fontSize:12,fontWeight:900,color:'var(--muted)',letterSpacing:'0.06em',textTransform:'uppercase',marginBottom:8}}>{t('How it counts', '세는 소리')}</div>
+    <SoundSettings menu metro/></div>;
+}
 function SfSiteHead() {
   const L = { color:'var(--navy)', textDecoration:'none' };
   return (
