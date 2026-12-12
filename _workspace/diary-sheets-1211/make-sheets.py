@@ -40,24 +40,32 @@ d = [x for x in secs if '>Draw it</h1>' in x][0]
 NAVY, MUTED = '#26296b', '#8a8cb0'
 W, H, BW, BH = 40, 104, 24, 64          # white key 40 x 104 px (about 10.6 x 27.5 mm), black key 24 x 64
 def octave():
-    g = ['<svg viewBox="-1 -1 %d %d" width="%d" height="%d" style="display:block">' % (7*W+2, H+18, 7*W+2, H+18)]
+    # her 12 Dec 13:24-13:27: the day letters sit INSIDE the white keys, near the foot of each key (below the black keys)
+    g = ['<svg viewBox="-1 -1 %d %d" width="%d" height="%d" style="display:block">' % (7*W+2, H+2, 7*W+2, H+2)]
     for i in range(7):
         g.append('<rect x="%d" y="0" width="%d" height="%d" rx="3" fill="#fff" stroke="%s" stroke-width="1.4"/>' % (i*W, W, H, NAVY))
     for i in (0, 1, 3, 4, 5):          # black keys after the 1st, 2nd, 4th, 5th and 6th white keys
         g.append('<rect x="%.1f" y="0" width="%d" height="%d" rx="2" fill="%s"/>' % ((i+1)*W - BW/2, BW, BH, NAVY))
     for i, ch in enumerate('MTWTFSS'):
-        g.append('<text x="%d" y="%d" text-anchor="middle" font-size="11" font-weight="700" fill="%s" style="letter-spacing:.06em">%s</text>' % (i*W + W//2, H+14, MUTED, ch))
+        g.append('<text x="%d" y="%d" text-anchor="middle" font-size="11" font-weight="700" fill="%s" style="letter-spacing:.06em">%s</text>' % (i*W + W//2, H-10, MUTED, ch))
     g.append('</svg>')
     return ''.join(g)
 def week(n):
     return ('<div style="display:flex;align-items:center;gap:10px">'
             '<div style="width:34px;text-align:center;line-height:1"><div style="font-size:9.5px;font-weight:800;letter-spacing:.14em;color:%s">WEEK</div>'
             '<div style="font-size:24px;font-weight:800;color:%s;margin-top:2px">%d</div></div>%s</div>') % (MUTED, NAVY, n, octave())
-grid = ('<div style="display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:14px 22px;margin-top:14px">'
+def fill(s, bottom):
+    # the page is a column: the body takes the height left above the foot (bottom = px kept free at the foot)
+    assert s.count('<section class="pg">') == 1 and s.count('<div class="body">') == 1
+    s = s.replace('<section class="pg">', '<section class="pg" style="display:flex;flex-direction:column">')
+    return s.replace('<div class="body">', '<div class="body" style="flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:%dpx">' % bottom)
+# her 12 Dec 13:24-13:27: the twelve keyboards balanced top to bottom on the page (the grid fills the body; rows spread evenly)
+grid = ('<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);align-content:space-between;gap:14px 22px;margin-top:18px">'
         + ''.join(week(n) for n in range(1, 13)) + '</div>')
 body = ('<div class="kick">Free to print</div><h1 style="margin-top:2px">One key a day</h1>'
         '<p class="lead" style="margin-bottom:6px">Each week is seven white keys, Monday to Sunday. Colour a key every day you practise.</p>' + grid)
-s = re.sub(r'(<div class="body">).*?(</div></div><div class="foot">)', lambda m: m.group(1) + '<div>' + body + m.group(2), d, count=1, flags=re.S)
+s = re.sub(r'(<div class="body">).*?(</div></div><div class="foot">)', lambda m: m.group(1) + '<div style="flex:1;display:flex;flex-direction:column">' + body + m.group(2), d, count=1, flags=re.S)
+s = fill(s, 116)                       # the foot (page address, © line, QR) and its gap
 assert 'One key a day' in s and 'Draw it' not in s
 finish(s, 'one-key-a-day', 'ONE KEY A DAY')
 print('ok')
