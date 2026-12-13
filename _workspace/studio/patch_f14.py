@@ -7,7 +7,7 @@ No database change: everything is in students.extra.
   sched.w["<weekKey>/<slot>"].visit      "yes" | "no"  that week only: a home visit / at the studio
   sched.w["<weekKey>/<slot>"].visitFee   number        that lesson's visit fee (blank = the student's)
   sched.add[i].visit                     "yes" | "no"  a one-off or make-up at home / at the studio
-Fees: a visit fee is charged for every lesson on the invoice that is a home visit (a can't-come week too, as the lesson is),
+Fees: a visit fee is charged for every lesson on the invoice that is a home visit (never in a can't-come week, her 13 Dec; the lesson itself stays on the invoice),
 never for a make-up (not on the invoice) or a closed day. It is its own line ("Home visits: 4 x $20.00"), before any line
 she added by hand, inside the subtotal, so GST follows the student's GST setting. Term invoices count it on the term's
 lesson dates. Usage: python3 patch_f14.py <in.html> <out.html>"""
@@ -41,8 +41,8 @@ rep("""              {student.notConfirmed ? <SxTag notConf small/> : null}
               <button onClick={() => onEdit(student)}""", 'page')
 
 # 3. helpers, after SxTag
-rep("""// what a menu or popover change does to the data. mode: week | from | all.""", """/* Studio F14: home visits. A lesson is a home visit when its week says so ("yes" / "no"), else when the student's are. */
-const fvOn = (s, w) => w && w.visit === "yes" ? true : w && w.visit === "no" ? false : !!(s && s.visit);
+rep("""// what a menu or popover change does to the data. mode: week | from | all.""", """/* Studio F14: home visits. A lesson is a home visit when its week says so ("yes" / "no"), else when the student's are; never in a can't-come week (her 13 Dec: no visit fee when the child cannot come). */
+const fvOn = (s, w) => w && w.st === "cant" ? false : w && w.visit === "yes" ? true : w && w.visit === "no" ? false : !!(s && s.visit);
 const fvFee = (s, w) => w && w.visitFee !== undefined && w.visitFee !== null && w.visitFee !== "" ? (+w.visitFee || 0) : (+(s && s.visitFee) || 0);
 const fvAddOn = (s, a) => a && a.visit === "yes" ? true : a && a.visit === "no" ? false : !!(s && s.visit);
 // the invoice lines for a list of [{ date, fee }] home visits: one line per fee, fee 0 left out
@@ -92,10 +92,10 @@ rep("""        {form ? (
             <p style={{margin:"0 0 6px",fontSize:13,fontWeight:800,color:"#26296b"}}>{form === "makeup" ? "Make-up lesson" : "Change date or time"}</p>""", 'menu-form')
 rep("""              {item.st !== "holiday" && <button style={btn} data-testid="sm-makeup" onClick={() => openForm("makeup")}>Make-up lesson…<span style={sub}>Pick a date and time; not on the invoice</span></button>}
             </> : <>""", """              {item.st !== "holiday" && <button style={btn} data-testid="sm-makeup" onClick={() => openForm("makeup")}>Make-up lesson…<span style={sub}>Pick a date and time; not on the invoice</span></button>}
-              {item.st !== "holiday" && (item.visit
+              {item.st !== "holiday" && item.st !== "cant" && (item.visit
                 ? <button style={btn} data-testid="sm-visit-off" onClick={() => setVisitW(false)}>At the studio this week<span style={sub}>No visit fee for this lesson</span></button>
                 : <button style={btn} data-testid="sm-visit-on" onClick={() => setVisitW(true)}>Home visit this week<span style={sub}>{+s.visitFee ? "Adds the visit fee, " + feeMoney(+s.visitFee) : "Set the visit fee in Edit student, or here"}</span></button>)}
-              {item.st !== "holiday" && item.visit && <button style={btn} data-testid="sm-visitfee" onClick={() => openForm("visitfee")}>Visit fee for this lesson…<span style={sub}>{feeMoney(item.visitFee)}{(sxW(s, wk, slot) || {}).visitFee != null && (sxW(s, wk, slot) || {}).visitFee !== "" ? " (set for this lesson)" : " (the usual)"}</span></button>}
+              {item.st !== "holiday" && item.st !== "cant" && item.visit && <button style={btn} data-testid="sm-visitfee" onClick={() => openForm("visitfee")}>Visit fee for this lesson…<span style={sub}>{feeMoney(item.visitFee)}{(sxW(s, wk, slot) || {}).visitFee != null && (sxW(s, wk, slot) || {}).visitFee !== "" ? " (set for this lesson)" : " (the usual)"}</span></button>}
             </> : <>""", 'menu-btn1')
 rep("""              <button style={btn} data-testid="sm-remove" onClick={() => patch(b => sxDropItem(b, item.addId))}>Remove this {item.kind === "makeup" ? "make-up" : "one-off lesson"}</button>""",
     """              <button style={btn} data-testid="sm-remove" onClick={() => patch(b => sxDropItem(b, item.addId))}>Remove this {item.kind === "makeup" ? "make-up" : "one-off lesson"}</button>
