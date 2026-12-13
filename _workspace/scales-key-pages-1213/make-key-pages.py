@@ -76,16 +76,16 @@ def keyboard(tonic, steps, fingers, label):
     pos = {}
     for (Lx, b), x in zip(whites, range(nw)): pos[b] = ('w', x * W + W / 2)
     for i, b in blacks: pos[b] = ('b', (i + 1) * W)
-    svg = [f'<svg class="kb" viewBox="-2 -24 {nw * W + 4} {H + 52}" role="img" aria-label="{html.escape(label)}">']
-    for x in range(nw): svg.append(f'<rect x="{x * W}" y="0" width="{W}" height="{H}" rx="3" fill="#fff" stroke="{N}" stroke-width="1.3"/>')
-    for i, b in blacks: svg.append(f'<rect x="{(i + 1) * W - BW / 2}" y="0" width="{BW}" height="{BH}" rx="2" fill="{N}"/>')
+    svg = [f'<svg class="kb" data-base="{absn[0]}" viewBox="-2 -24 {nw * W + 4} {H + 52}" role="img" aria-label="{html.escape(label)}">']
+    for x, (Lx, b) in enumerate(whites): svg.append(f'<rect class="w" data-a="{b}" x="{x * W}" y="0" width="{W}" height="{H}" rx="3" fill="#fff" stroke="{N}" stroke-width="1.3"/>')
+    for i, b in blacks: svg.append(f'<rect class="b" data-a="{b}" x="{(i + 1) * W - BW / 2}" y="0" width="{BW}" height="{BH}" rx="2" fill="{N}"/>')
     for k, (a_, f, nm) in enumerate(zip(absn, fingers, names)):
         kind, x = pos[a_]
         y = BH - 15 if kind == 'b' else H - 34
         ring = f == 1
         fill = '#fff' if kind == 'b' else N
         ink = N if kind == 'b' else '#fff'
-        svg.append(f'<circle cx="{x}" cy="{y}" r="11" fill="{fill}"/>')
+        svg.append(f'<circle cx="{x}" cy="{y}" r="11" fill="{fill}" style="pointer-events:none"/>')
         if ring: svg.append(f'<circle cx="{x}" cy="{y}" r="14.5" fill="none" stroke="{fill if kind == "b" else N}" stroke-width="1.6"/>')
         svg.append(f'<text x="{x}" y="{y + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="{ink}">{f}</text>')
         svg.append(f'<text x="{x}" y="{-8 if kind == "b" else H + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="{N}">{nm}</text>')
@@ -121,13 +121,15 @@ def keysig(n, label):
     return ''.join(parts)
 
 def letters(names, steps):
+    """The notes on ONE line (her 13 Dec 22:18): eight equal cells; each T / S mark sits small above the gap after its note."""
     out = []
     for i, nm in enumerate(names):
-        out.append(f'<span class="n">{nm}</span>')
+        mk = ''
         if i < len(names) - 1:
             d = steps[i + 1] - steps[i]
             w = 'S' if d == 1 else 'T' if d == 2 else 'T+S'
-            out.append(f'<span class="st{" s" if d == 1 else " a" if d == 3 else ""}" title="{ {1: "semitone", 2: "tone", 3: "tone and a semitone"}[d] }">{w}</span>')
+            mk = f'<span class="st{" s" if d == 1 else " a" if d == 3 else ""}" title="{ {1: "semitone", 2: "tone", 3: "tone and a semitone"}[d] }">{w}</span>'
+        out.append(f'<span class="n">{nm}{mk}</span>')
     return '<div class="row">' + ''.join(out) + '</div>'
 
 # ---------------- the book page ----------------
@@ -137,7 +139,10 @@ def book_pages(heading):
     for p in range(1, n + 1):
         t = subprocess.run(['pdftotext', '-f', str(p), '-l', str(p), '-layout', pdf, '-'], capture_output=True, text=True).stdout
         if not re.search(r'\d+ · (SCALES|CONTINUED)', t): continue
-        if re.search(r'(?m)^\s*' + re.escape(heading) + r'\s*$', t): hits.append(p)
+        if re.search(r'(?m)^\s*' + re.escape(heading) + r'\s*$', t):
+            fol = re.findall(r'(?m)^\s*(\d+)\s*$', t)          # the page number printed at the foot of that page
+            if not fol: sys.exit(f'no printed page number on PDF page {p}')
+            hits.append((p, int(fol[-1])))
     return hits
 
 # ---------------- the page ----------------
@@ -162,11 +167,11 @@ def page(tonic, mode):
                  ('melodic', FORMS['melodic'], rN, lN, 'Going up as drawn; coming down, play the natural minor.')]
         rel = rel_major(tonic); sig = SIG[rel]; rel_html = link_or_text(rel, 'major'); rel_word = 'Relative major'
         headings = [f'{tonic} minor natural', f'{tonic} minor harmonic', f'{tonic} minor up as drawn · on the way down, 7 and 6 move to the dashed rings']
-    pages = []
+    pages = []; folios = []
     for h_ in headings:
         hp = book_pages(h_)
         if not hp: sys.exit('book page not found for ' + h_)
-        pages.append(hp[0])
+        pages.append(hp[0][0]); folios.append(hp[0][1])
     os.makedirs(os.path.join(root, 'printables/pdf/keys'), exist_ok=True)
     kpdf = f'printables/pdf/keys/scale-{sl}.pdf'
     subprocess.run(['qpdf', pdf, '--pages', pdf, ','.join(map(str, pages)), '--', os.path.join(root, kpdf)], check=True)
@@ -174,45 +179,52 @@ def page(tonic, mode):
     mword = 'major' if mode == 'major' else 'minor'
     desc = (f'The {tonic} {mword} scale on the piano: its notes, key signature and fingering for the right hand and the left hand, '
             f'on a keyboard picture{"" if mode == "major" else ", in the natural, harmonic and melodic forms"}. Hear it, play along and print it.')
-    lead = (f'{tonic} major on the piano: the notes, the key signature and the fingers for each hand.' if mode == 'major'
-            else f'{tonic} minor on the piano in its three forms, natural, harmonic and melodic: the notes, the key signature and the fingers for each hand.')
-    # notes
+    lead = (f'The notes, key signature and fingering of {tonic} major.' if mode == 'major'
+            else f'{tonic} minor in its three forms, natural, harmonic and melodic: the notes, key signature and fingering.')
+    # notes: one line each (her 22:18)
     notes_html = ''
     for name, steps, rh, lh, note in forms:
         names = spell(tonic, steps)
         lab = '' if mode == 'major' else f'<h3>{name.capitalize()} minor{" (going up)" if name == "melodic" else ""}</h3>'
         notes_html += f'<div class="form">{lab}{letters(names, steps)}'
         if name == 'melodic':
-            down = spell(tonic, FORMS['natural'])[::-1]
-            notes_html += '<p class="down">Coming down: ' + ' '.join(down) + '</p>'
+            notes_html += '<p class="down">Coming down: ' + ' '.join(spell(tonic, FORMS['natural'])[::-1]) + '</p>'
         elif mode == 'major':
             notes_html += '<p class="down">Coming down: ' + ' '.join(names[::-1]) + '</p>'
         notes_html += '</div>'
-    # fingering
+    # fingering, right hand first (as the book and the fingering chart), with the buttons that play it on the page
+    t_rh = 60 + pc(tonic)                     # the right hand from the tonic above middle C; the left hand an octave lower
     fing = ''
     for name, steps, rh, lh, note in forms:
         names = spell(tonic, steps)
         cap = f'{tonic} {mword}' + ('' if mode == 'major' else f', {name}')
-        fing += f'<div class="form">' + ('' if mode == 'major' else f'<h3>{name.capitalize()} minor</h3>')
-        fing += ('<div class="hands"><figure><figcaption>Left hand</figcaption>' + keyboard(tonic, steps, lh, cap + ', left hand fingering')
-                 + '</figure><figure><figcaption>Right hand</figcaption>' + keyboard(tonic, steps, rh, cap + ', right hand fingering') + '</figure></div>')
+        down = (FORMS['natural'] if name == 'melodic' else steps)[::-1]
+        fing += (f'<div class="form" data-t="{t_rh}" data-up="{",".join(map(str, steps))}" data-down="{",".join(map(str, down))}">'
+                 + ('' if mode == 'major' else f'<h3>{name.capitalize()} minor</h3>')
+                 + '<div class="hear"><button type="button" class="play" data-what="up">▶ Up and down</button>'
+                   '<button type="button" class="play" data-what="both">▶ Hands together</button></div>')
+        fing += ('<div class="hands"><figure class="rh"><figcaption>Right hand</figcaption>' + keyboard(tonic, steps, rh, cap + ', right hand fingering')
+                 + '</figure><figure class="lh"><figcaption>Left hand</figcaption>' + keyboard(tonic, steps, lh, cap + ', left hand fingering') + '</figure></div>')
         both = '<table class="both"><tr><th scope="row">Note</th>' + ''.join(f'<td>{n}</td>' for n in names) + '</tr>'
         both += '<tr><th scope="row">Right hand</th>' + ''.join(f'<td>{f}</td>' for f in rh) + '</tr>'
         both += '<tr><th scope="row">Left hand</th>' + ''.join(f'<td>{f}</td>' for f in lh) + '</tr></table>'
         fing += f'<div class="bothwrap"><p class="bl">Both hands together</p>{both}</div>'
         if note: fing += f'<p class="small">{note}</p>'
         fing += '</div>'
-    same = '<p class="small">The fingers are the same in all three forms: only the notes change.</p>' if mode == 'minor' and len({(tuple(f[2]), tuple(f[3])) for f in forms}) == 1 else ''
+    same = '<p class="small">The fingers are the same in all three forms.</p>' if mode == 'minor' and len({(tuple(f[2]), tuple(f[3])) for f in forms}) == 1 else ''
     key_q = tonic.replace('♯', '%23').replace('♭', 'b')
     sf = f'../drills.html?tool=scale-finder&amp;site=1&amp;key={key_q}' + ('&amp;mode=minor' if mode == 'minor' else '') + f'&amp;from=key-{sl}'
     n_pp = len(pages)
-    pp_txt = f'p. {pages[0]} of the book' if n_pp == 1 else 'pp. ' + ', '.join(map(str, pages)) + ' of the book'
+    # ONE page number: the number printed on the book's page (read from the PDF page that carries the key's heading)
+    if n_pp == 1: pp_txt = f'Page {folios[0]} of the Scales book.'
+    else: pp_txt = 'Pages ' + ', '.join(map(str, folios[:-1])) + f' and {folios[-1]} of the Scales book, one for each form.'
+    book_n = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout).group(1))
     canon = f'https://thepianobutler.com/printables/scale-{sl}.html'
     tt = f'{title_key}: Piano Notes and Fingering | Piano Butler'
     ld = json.dumps({"@context": "https://schema.org", "@type": "LearningResource", "name": title_key, "description": desc,
                      "learningResourceType": "Reference", "isAccessibleForFree": True, "inLanguage": "en", "url": canon,
                      "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com"}}, ensure_ascii=False)
-    return sl, kpdf, pages, f'''<!DOCTYPE html>
+    return sl, kpdf, pages, folios, f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -228,34 +240,7 @@ def page(tonic, mode):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
-<style>
-:root{{--paper:#fffefa;--navy:#26296b;--navy-soft:#4a4d86;--muted:#6d6f9c;--line:#cfcfe2;--coral:#e4572e}}
-*{{box-sizing:border-box}} body{{margin:0;background:#fff;color:var(--navy);font-family:Inter,-apple-system,'Segoe UI',sans-serif;line-height:1.55}}
-a{{color:inherit}} a:focus-visible{{outline:2px solid var(--coral);outline-offset:3px;border-radius:6px}}
-.wrap{{max-width:980px;margin:0 auto;padding:24px 20px 64px}}
-.crumb{{font-size:13px;color:var(--muted)}} .crumb a{{text-decoration:none}} .crumb a:hover{{color:var(--navy)}}
-h1,h2{{font-family:'Playfair Display',Georgia,serif;margin:0}} h1{{font-size:clamp(34px,6vw,52px);font-weight:900;line-height:1.05;margin:14px 0 10px}}
-h2{{font-size:26px;font-weight:900;margin:0 0 12px}} h3{{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}}
-.lead{{font-size:18px;color:var(--navy-soft);margin:0 0 20px}}
-section{{margin-top:34px;border-top:1.5px solid var(--navy);padding-top:16px}}
-.facts{{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}}
-.dl{{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}} .dl dt{{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:4px}} .dl dd{{margin:0;font-weight:700}}
-.form{{margin:0 0 18px}}
-.row{{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}} .row .n{{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:24px;min-width:30px;text-align:center}}
-.row .st{{font-size:11px;font-weight:800;color:var(--muted);border:1.3px solid var(--line);border-radius:99px;padding:0 6px;line-height:18px}} .row .st.s{{color:var(--coral);border-color:var(--coral)}} .row .st.a{{color:var(--navy)}}
-.down{{margin:6px 0 0;color:var(--navy-soft);font-size:15px}}
-.ksbox{{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}} .ks{{display:block;width:100%;max-width:240px;height:auto}} .ksbox p{{margin:4px 0 0;font-size:14px;font-weight:700}}
-.hands{{display:grid;grid-template-columns:1fr 1fr;gap:18px}} figure{{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px}} figcaption{{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}}
-.kb{{display:block;width:100%;height:auto;font-family:Inter,sans-serif}}
-.bothwrap{{margin-top:10px;overflow-x:auto}} .bl{{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}}
-.both{{border-collapse:collapse;font-size:15px}} .both th{{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:3px 10px 3px 0;white-space:nowrap}} .both td{{text-align:center;min-width:30px;padding:3px 2px;font-weight:800;border-bottom:1px solid #eeedf5}} .both tr:first-child td{{font-family:'Playfair Display',Georgia,serif}}
-.small{{font-size:13px;color:var(--muted);margin:8px 0 0}}
-.btn2{{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:15px;border-radius:999px;padding:11px 18px;border:1.6px solid var(--navy)}} .btn2:hover{{background:#f1f0f7}} .btn2 small{{font-weight:600;color:var(--muted);font-size:13px}}
-.btns{{display:flex;flex-wrap:wrap;gap:10px;align-items:center}}
-.embed{{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}} .embed iframe{{display:block;width:100%;height:1700px;border:0}}
-.note{{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}}
-@media(max-width:760px){{.facts,.hands{{grid-template-columns:1fr}} .embed iframe{{height:1480px}} .row .n{{font-size:21px;min-width:26px}}}}
-</style>
+<style>{CSS}</style>
 </head>
 <body><div class="wrap">
 <div class="crumb"><a href="../index.html">Piano Butler</a> › <a href="../printables.html">Books &amp; Sheets</a> › <a href="scales.html">Scales</a> › {tonic} {mword}</div>
@@ -264,35 +249,104 @@ section{{margin-top:34px;border-top:1.5px solid var(--navy);padding-top:16px}}
 <section aria-labelledby="h-notes"><div class="facts"><div>
 <h2 id="h-notes">The notes</h2>
 {notes_html}
-<p class="small"><b style="color:var(--coral)">S</b> = semitone, T = tone{"" if mode == "major" else ", T+S = a tone and a semitone"}.</p>
+<p class="small"><b style="color:var(--coral)">S</b> semitone · T tone{"" if mode == "major" else " · T+S tone and a semitone"}</p>
 </div><div>
 <div class="ksbox">{keysig(sig, f"Key signature of {tonic} {mword}: {sigtxt}")}<p>Key signature: {sigtxt}</p></div>
 <dl class="dl" style="margin-top:14px"><dt>Tonic</dt><dd>{tonic}</dd><dt>{rel_word}</dt><dd>{rel_html}</dd></dl>
 </div></div></section>
 <section aria-labelledby="h-fing"><h2 id="h-fing">Fingering</h2>
-<p class="small" style="margin:0 0 12px">One octave, as in the Scales book. The numbers are the fingers (1 = thumb); each thumb is ringed.</p>
+<p class="small" style="margin:0 0 12px">1 = thumb. Press ▶ to hear it; the keys light as they play.</p>
 {fing}{same}
-</section>
-<section aria-labelledby="h-hear"><h2 id="h-hear">Hear it and play along</h2>
-<p class="small" style="margin:0 0 10px">The Butler's Scale finder, open on {tonic} {mword}: press play to hear it up and down, then play along.</p>
-<p><a class="btn2" href="{sf}">Open the Scale finder on {tonic} {mword} →</a></p>
-<div class="embed"><iframe data-src="{sf}" loading="lazy" title="Scale finder: {tonic} {mword}"></iframe></div>
+<p class="sf"><a href="{sf}">Open the Scale finder on {tonic} {mword} →</a></p>
 </section>
 <section aria-labelledby="h-print"><h2 id="h-print">Print it</h2>
-<div class="btns"><a class="btn2" href="pdf/keys/scale-{sl}.pdf" data-pb-item="scale-{sl}" target="_blank" rel="noopener">Print this key ↓ <small>{n_pp} A4 page{"s" if n_pp > 1 else ""} from the book</small></a>
-<a class="btn2" href="pdf/scales.pdf" data-pb-item="scales" target="_blank" rel="noopener">The whole Scales book (PDF) ↓ <small>39 pages</small></a></div>
-<p class="small">The print is {pp_txt}{", one page for each form" if n_pp > 1 else ""}; the book draws other keys beside it. About the book: <a href="scales.html">Scales</a>.</p>
+<div class="btns"><a class="btn2" href="pdf/keys/scale-{sl}.pdf" data-pb-item="scale-{sl}" target="_blank" rel="noopener">Print this key ↓ <small>{n_pp} A4 page{"s" if n_pp > 1 else ""}</small></a>
+<a class="btn2" href="pdf/scales.pdf" data-pb-item="scales" target="_blank" rel="noopener">The whole Scales book ↓ <small>{book_n} pages</small></a></div>
+<p class="small">{pp_txt}</p>
 </section>
 <div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
 </div>
-<script>(function(){{var f=document.querySelector('.embed iframe');if(!f)return;var go=function(){{if(!f.src)f.src=f.getAttribute('data-src');}};
-if(!('IntersectionObserver' in window)){{go();return;}}var io=new IntersectionObserver(function(e){{if(e[0].isIntersecting){{go();io.disconnect();}}}},{{rootMargin:'300px 0px'}});io.observe(f);}})();</script>
+<script>{PLAY_JS}</script>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>
 '''
 
+CSS = """
+:root{--paper:#fffefa;--navy:#26296b;--navy-soft:#4a4d86;--muted:#6d6f9c;--line:#cfcfe2;--coral:#e4572e}
+*{box-sizing:border-box} body{margin:0;background:#fff;color:var(--navy);font-family:Inter,-apple-system,'Segoe UI',sans-serif;line-height:1.55}
+a{color:inherit} a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:3px;border-radius:6px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 64px}
+.crumb{font-size:13px;color:var(--muted)} .crumb a{text-decoration:none} .crumb a:hover{color:var(--navy)}
+h1,h2{font-family:'Playfair Display',Georgia,serif;margin:0} h1{font-size:clamp(34px,6vw,52px);font-weight:900;line-height:1.05;margin:14px 0 10px}
+h2{font-size:26px;font-weight:900;margin:0 0 12px} h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.lead{font-size:18px;color:var(--navy-soft);margin:0 0 20px}
+section{margin-top:34px;border-top:1.5px solid var(--navy);padding-top:16px}
+.facts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0} .dl dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:4px} .dl dd{margin:0;font-weight:700}
+.form{margin:0 0 22px}
+.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:440px;padding-top:21px}
+.row .n{position:relative;text-align:center;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:24px;line-height:1.15;white-space:nowrap}
+.row .st{position:absolute;top:-20px;right:0;transform:translateX(50%);font-family:Inter,sans-serif;font-size:10.5px;font-weight:800;color:var(--muted);border:1.2px solid var(--line);border-radius:99px;padding:0 5px;line-height:15px;background:#fff;z-index:1}
+.row .st.s{color:var(--coral);border-color:var(--coral)} .row .st.a{color:var(--navy);padding:0 3px}
+.down{margin:6px 0 0;color:var(--navy-soft);font-size:15px;white-space:nowrap}
+.ksbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px} .ks{display:block;width:100%;max-width:240px;height:auto} .ksbox p{margin:4px 0 0;font-size:14px;font-weight:700}
+.hear{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.play{font:inherit;font-weight:800;font-size:14px;color:var(--navy);background:#fff;border:1.6px solid var(--navy);border-radius:999px;padding:8px 15px;cursor:pointer;min-height:40px}
+.play:hover{background:#f1f0f7} .play.on{background:var(--navy);color:#fff}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:18px} figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px} figcaption{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.kb{display:block;width:100%;height:auto;font-family:Inter,sans-serif} .kb rect.w.lit{fill:#f8c7b6} .kb rect.b.lit{fill:var(--coral)}
+.bothwrap{margin-top:10px;overflow-x:auto} .bl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+.both{border-collapse:collapse;font-size:15px} .both th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:3px 10px 3px 0;white-space:nowrap} .both td{text-align:center;min-width:30px;padding:3px 2px;font-weight:800;border-bottom:1px solid #eeedf5} .both tr:first-child td{font-family:'Playfair Display',Georgia,serif}
+.small{font-size:13px;color:var(--muted);margin:8px 0 0}
+.sf{margin:4px 0 0;font-size:14px} .sf a{color:var(--navy-soft);text-decoration:underline;text-underline-offset:3px}
+.btn2{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:15px;border-radius:999px;padding:11px 18px;border:1.6px solid var(--navy)} .btn2:hover{background:#f1f0f7} .btn2 small{font-weight:600;color:var(--muted);font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:760px){.facts,.hands{grid-template-columns:1fr}}
+@media(max-width:420px){.wrap{padding-left:16px;padding-right:16px} .row .n{font-size:20px} .row .st{font-size:9.5px;padding:0 4px;line-height:14px;top:-19px} .row .st.a{padding:0 2px}}
+"""
+
+# The page's own player (no drills change): the site's piano samples (audio/piano, the same files the Scale finder uses),
+# fetched only when a button is first pressed; one note every 0.5 s; the key being played lit on the page's keyboards.
+PLAY_JS = r"""(function(){
+var FILES=[];[2,3,4,5,6].forEach(function(o){[['C',0],['Ds',3],['Fs',6],['A',9]].forEach(function(x){FILES.push({n:x[0]+o,m:(o+1)*12+x[1]});});});
+var STEP=0.5,LEN=0.46,ctx=null,out=null,bufs={},nodes=[],run=null;
+function near(m){var b=FILES[0];FILES.forEach(function(f){if(Math.abs(f.m-m)<Math.abs(b.m-m))b=f;});return b;}
+function onset(b){var d=b.getChannelData(0),sr=b.sampleRate,w=Math.round(sr*.02),h=Math.round(sr*.002),lim=Math.min(d.length,Math.round(sr*1.2)),env=[],i,j,e,mx=0;
+for(i=0;i+w<=lim;i+=h){e=0;for(j=i;j<i+w;j+=2)e+=d[j]*d[j];e=Math.sqrt(e/(w/2));env.push(e);if(e>mx)mx=e;}
+if(!mx)return 0;for(i=0;i<env.length;i++)if(env[i]>=mx*.05)break;return i<=0?0:(i*h+w/2)/sr;}
+function load(ms){var need={};ms.forEach(function(m){var f=near(m);need[f.n]=f;});
+return Promise.all(Object.keys(need).map(function(n){if(bufs[n])return bufs[n];
+return bufs[n]=fetch('../audio/piano/'+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+.then(function(ab){return new Promise(function(res,rej){ctx.decodeAudioData(ab,res,rej);});})
+.then(function(b){return {b:b,on:onset(b),m:need[n].m};}).catch(function(){return null;});}));}
+function note(m,t){var g=ctx.createGain();g.connect(out);g.gain.setValueAtTime(.55,t);g.gain.setValueAtTime(.55,t+LEN);g.gain.exponentialRampToValueAtTime(.0008,t+LEN+.25);
+var f=near(m),p=bufs[f.n],s=null;
+return Promise.resolve(p).then(function(x){if(!run)return;if(x){s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t,x.on);s.stop(t+LEN+.3);nodes.push(s);}
+else{s=ctx.createOscillator();s.type='triangle';s.frequency.value=440*Math.pow(2,(m-69)/12);s.connect(g);s.start(t);s.stop(t+LEN+.3);nodes.push(s);}});}
+function unlight(){Array.prototype.forEach.call(document.querySelectorAll('.kb rect.lit'),function(r){r.classList.remove('lit');});}
+function stop(){if(!run)return;var b=run.btn;nodes.forEach(function(n){try{n.stop();}catch(e){}});nodes=[];cancelAnimationFrame(run.raf);run=null;unlight();
+b.classList.remove('on');b.textContent=b.getAttribute('data-label');}
+function play(btn){var form=btn.closest('.form'),both=btn.getAttribute('data-what')==='both',t0=+form.getAttribute('data-t');
+var up=form.getAttribute('data-up').split(',').map(Number),down=form.getAttribute('data-down').split(',').map(Number),seq=up.concat(down.slice(1));
+var kbs=[[form.querySelector('.rh .kb'),0]];if(both)kbs.push([form.querySelector('.lh .kb'),-12]);
+var ms=[];seq.forEach(function(o){kbs.forEach(function(k){ms.push(t0+k[1]+o);});});
+if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
+try{out=ctx.createDynamicsCompressor();out.threshold.value=-9;out.knee.value=6;out.ratio.value=20;out.attack.value=.002;out.release.value=.2;var g=ctx.createGain();g.gain.value=.86;out.connect(g);g.connect(ctx.destination);}catch(e){out=ctx.destination;}}
+if(ctx.state==='suspended')ctx.resume();
+run={btn:btn,raf:0};var me=run;btn.classList.add('on');btn.textContent='■ Stop';
+load(ms).then(function(){if(run!==me)return;var start=ctx.currentTime+.12;
+seq.forEach(function(o,i){kbs.forEach(function(k){note(t0+k[1]+o,start+i*STEP);});});
+var last=-1;(function tick(){if(run!==me)return;var i=Math.floor((ctx.currentTime-start)/STEP);
+if(i!==last){unlight();last=i;if(i>=seq.length){stop();return;}
+if(i>=0)kbs.forEach(function(k){var base=+k[0].getAttribute('data-base'),r=k[0].querySelector('rect[data-a="'+(base+seq[i])+'"]');if(r)r.classList.add('lit');});}
+me.raf=requestAnimationFrame(tick);})();});}
+Array.prototype.forEach.call(document.querySelectorAll('.play'),function(b){b.setAttribute('data-label',b.textContent);
+b.addEventListener('click',function(){var same=run&&run.btn===b;stop();if(!same)play(b);});});
+})();"""
+
 for s in slugs:
     tonic, mode = s.split('-')[0].upper(), s.split('-')[-1]
-    sl, kpdf, pages, h = page(tonic, mode)
+    sl, kpdf, pages, folios, h = page(tonic, mode)
     out = os.path.join(root, f'printables/scale-{sl}.html')
     open(out, 'w', encoding='utf-8').write(h)
-    print(out, 'book pages', pages, kpdf)
+    print(out, 'PDF pages', pages, 'printed page numbers', folios, kpdf)
