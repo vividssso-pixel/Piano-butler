@@ -706,6 +706,12 @@ function StudentModal({ initial, onSave, onClose }) {
     return { ...blank, ...initial };
   });
   const [examOn, setExamOn] = useState(() => !!(initial?.examDate || initial?.examType));   // "Preparing for an exam?"
+  // Studio F10: a NEW student takes the studio's GST default (Studio details); an existing one keeps its own (none if never set)
+  useEffect(() => {
+    if (initial) return;
+    _supabase.auth.getUser().then(({ data }) => { const m = data && data.user && data.user.user_metadata && data.user.user_metadata.studio;
+      if (m && m.gst) setF(p => p.gstMode ? p : { ...p, gstMode: "add" }); }, () => {});
+  }, []);
   const set = (k,v) => setF(p => ({...p,[k]:v}));
   const valid = f.name.trim().length > 0;
   // Grade list for the dropdown; an older free-text grade (e.g. "Beginner") stays selectable so editing never loses it
@@ -839,11 +845,16 @@ function StudentModal({ initial, onSave, onClose }) {
             )}
             <div className="flex gap-2 items-center mb-2">
               <select className="input text-sm" style={{flex:2}} value={f.lessonDay || ""} onChange={e=>set("lessonDay",e.target.value)} data-testid="sm-day1">
-                <option value="">— No lesson time yet —</option>
+                <option value="">— Waiting: no lesson time yet —</option>
                 {DAYS.map(d=><option key={d}>{d}</option>)}
               </select>
               <input type="time" className="input text-sm" style={{flex:1}} value={f.lessonTime} disabled={!f.lessonDay} onChange={e=>set("lessonTime",e.target.value)}/>
             </div>
+            {/* Studio F11: not confirmed yet (her 21:42) */}
+            <label className="flex items-center gap-2 text-sm mb-2" style={{color:"#26296b"}}>
+              <input type="checkbox" checked={!!f.notConfirmed} onChange={e => set("notConfirmed", e.target.checked || undefined)} style={{accentColor:"#26296b"}} data-testid="sm-notconf"/>
+              Not confirmed yet <span className="text-xs" style={{color:"#9a9cc0"}}>(dashed on the Schedule; its own subtotal in By month)</span>
+            </label>
             {/* Studio F8: what each lesson costs and how the family pays */}
             <div className="flex gap-2 items-center mb-2" data-testid="sm-rates">
               <label className="text-xs text-slate-400" style={{flex:2}}>{f.lessonsPerWeek === 2 ? "Rate, 1st lesson ($)" : "Rate per lesson ($)"}
@@ -856,6 +867,12 @@ function StudentModal({ initial, onSave, onClose }) {
                 </select>
               </label>
             </div>
+            {/* Studio F10: GST per student (none unless chosen) */}
+            <label className="text-xs text-slate-400 block mb-2">GST
+              <select className="input text-sm" style={{marginTop:4}} value={feeGstMode(f)} onChange={e=>set("gstMode", e.target.value)} data-testid="sm-gst">
+                {FEE_GST_MODES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+              </select>
+            </label>
             {f.lessonsPerWeek === 2 && (
               <div className="space-y-2">
                 <div className="flex gap-2 items-center">
@@ -2398,14 +2415,13 @@ async function lessonSync(uid) {
   return local;
 }
 const lessonItemLine = (it) => it.kind === "room" ? it.label + " [chapter:" + it.id + "]" : it.kind === "tool" ? it.label + " [tool:" + it.id + "]" : it.label;
-function NameChips({ students, logs, onPick, current }) {
-  const dn = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()], today = todayStr();
+function NameChips({ students, logs, onPick, current, overrides }) {
+  const today = todayStr(), studio = useStudioSettings(), cn = sxChipNames(students), wa = sxWeekAt(0);
   const todays = [];
-  students.filter(s => !s.paused && !s.test).forEach(s => {
-    const fortOk = s.lessonsPerWeek !== "fortnightly" || isFortnightWeek(s.startDate);
-    if (s.lessonDay === dn && fortOk) todays.push({ s, t: s.lessonTime || "09:00", tag: fmtTime(s.lessonTime || "09:00") });
-    if (s.lessonsPerWeek === 2 && s.lessonDay2 === dn) todays.push({ s, t: s.lessonTime2 || "09:00", tag: fmtTime(s.lessonTime2 || "09:00") });
-  });
+  // Studio F11: today's lessons as the Schedule has them (moves, make-ups, one-offs; closed days and can't-comes left out)
+  sxWeekLessons(students.filter(s => !s.paused), overrides, studio, wa.weekKey, wa.dateOf, 0)
+    .filter(x => x.date === today && x.fortActive && !x.skipped && !sxOff(x))
+    .forEach(x => todays.push({ s: x.student, t: x.time, tag: fmtTime(x.time) }));
   logs.filter(l => noLesson(l) && l.makeupDate === today).forEach(l => { const s = students.find(x => x.id === l.studentId); if (s) todays.push({ s, t: "99", tag: "makeup" }); });
   todays.sort((a, b) => a.t.localeCompare(b.t));
   const ids = new Set(todays.map(x => x.s.id));
@@ -2415,7 +2431,7 @@ function NameChips({ students, logs, onPick, current }) {
     <button key={k} onClick={() => onPick(s)} data-testid="name-chip" className="no-print"
       style={{border:"1.5px solid " + (current === s.id ? "#26296b" : tag ? "#26296b" : "#e3dfd2"), background: current === s.id ? "#26296b" : "#fff", color: current === s.id ? "#fff" : "#26296b",
         borderRadius:999, padding:"7px 13px", fontSize:13.5, fontWeight:800, cursor:"pointer", opacity: s.paused ? 0.5 : 1}}>
-      {firstNameOf(s.name)}{tag ? <span style={{fontWeight:600, opacity:0.7, marginLeft:5, fontSize:12}}>{tag}</span> : null}</button>);
+      {cn[s.id] || firstNameOf(s.name)}{tag ? <span style={{fontWeight:600, opacity:0.7, marginLeft:5, fontSize:12}}>{tag}</span> : null}</button>);
   const lab = (t) => <p style={{fontSize:11,fontWeight:800,letterSpacing:"0.07em",textTransform:"uppercase",color:"#e4572e",margin:"0 0 6px"}}>{t}</p>;
   return (
     <div className="no-print mb-5" data-testid="name-chips">
@@ -2621,7 +2637,15 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
             style={{background:"#26296b",color:"#fff",fontFamily:"'Playfair Display',Georgia,serif"}}>{initials}</div>
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-slate-800" style={{lineHeight:1.2}}>{student.name}</h2>
-            <p className="text-sm text-slate-400">{[gradeLabel(student), student.lessonDay ? student.lessonDay.slice(0,3) + "s " + fmtTime(student.lessonTime) : null, isExamStudent(student) && student.examDate ? "exam " + fmtShort(student.examDate) : null].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-slate-400">{[gradeLabel(student), isExamStudent(student) && student.examDate ? "exam " + fmtShort(student.examDate) : null].filter(Boolean).join(" · ")}</p>
+            {/* Studio F11: lesson day(s), time(s) and length(s) at the top, with Edit beside them (her 21:18-21:27) */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1" data-testid="detail-when">
+              {student.lessonDay ? <span className="text-sm font-semibold" style={{color:"#26296b"}} data-testid="detail-slot1">{student.lessonDay}s {fmtTime(student.lessonTime)} · {sxDur(student, sxWeekAt(0).weekKey, 1)} min{student.lessonsPerWeek === "fortnightly" ? " · fortnightly" : ""}</span>
+                : <span className="text-sm font-semibold" style={{color:"#6d6f9c"}} data-testid="detail-waiting">Waiting: no lesson time yet</span>}
+              {student.lessonsPerWeek == 2 && student.lessonDay2 ? <span className="text-sm font-semibold" style={{color:"#26296b"}} data-testid="detail-slot2">{student.lessonDay2}s {fmtTime(student.lessonTime2)} · {sxDur(student, sxWeekAt(0).weekKey, 2)} min</span> : null}
+              {student.notConfirmed ? <SxTag notConf small/> : null}
+              <button onClick={() => onEdit(student)} className="pb-act no-print" style={{padding:"3px 11px",fontSize:12.5}} data-testid="detail-edit">Edit</button>
+            </div>
             <div className="flex gap-1.5 flex-wrap mt-1.5">
               {cardSt && <span style={pillS(TONE[cardSt.tone].bg, TONE[cardSt.tone].fg)} data-testid="detail-status">{cardSt.text}</span>}
               {student.paused && <span style={pillS("#ecebf5","#4a4d86")}>Paused{student.pauseUntil ? " until " + fmtShort(student.pauseUntil) : ""}</span>}
@@ -3081,10 +3105,13 @@ const TODAY_REST = (
      student.extra: fee, payer, mobile, email, payBy ("transfer" | "cash"),
                     invoices { "<term>": { no, sentAt, paidAt, paidBy, total, lessonsSet } }
      the teacher's account metadata `studio`: business, abn, gst, bank details, terms, holidays.
+   Studio F10 (12 Dec 2026): invoices by MONTH as the default (invoices["YYYY-MM"], numbers YY-MM-NN), the term view kept
+   behind a switch; GST per student (extra.gstMode none | incl | add; studio.gst is only the default for new students);
+   Sent is marked by hand.
    Sending is one tap from her own phone or mail: the buttons open Messages or Mail with the text filled in.
 ═══════════════════════════════════════════════════════════════════════════ */
 const STUDIO_DEFAULT = {
-  business: "Clara Music", abn: "", gst: true, bankName: "", bsb: "", account: "",
+  business: "Clara Music", abn: "", gst: false, bankName: "", bsb: "", account: "",
   // Her own terms, close to the NSW public school terms (education.nsw.gov.au, read 9 Dec 2026). Term 1 starts Thu 28 Jan 2027 (her 11 Dec: schools differ).
   terms: { "2027-T1": { start: "2027-01-28", end: "2027-04-09" }, "2027-T2": { start: "2027-04-29", end: "2027-07-02" },
            "2027-T3": { start: "2027-07-20", end: "2027-09-24" }, "2027-T4": { start: "2027-10-11", end: "2027-12-17" } },
@@ -3093,7 +3120,20 @@ const STUDIO_DEFAULT = {
 };
 const FEE_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const feeMoney = (n) => "$" + (Math.round((+n || 0) * 100) / 100).toFixed(2);
-const feeTermLabel = (k) => { const m = /^(\d{4})-T(\d)$/.exec(k); return m ? "Term " + m[2] + ", " + m[1] : k; };
+const feeTermLabel = (k) => { const m = /^(\d{4})-T(\d)$/.exec(k); if (m) return "Term " + m[2] + ", " + m[1];
+  return feeIsMonth(k) ? new Date(k + "-01T12:00:00").toLocaleDateString("en-AU", { month: "long", year: "numeric" }) : k; };
+// Studio F10: a month key ("2027-02") beside the term keys ("2027-T1")
+const feeIsMonth = (k) => /^\d{4}-\d{2}$/.test(String(k || ""));
+const feeMonthEnd = (ym) => { const d = new Date(ym + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); d.setDate(0); return ymdLocal(d); };
+// Studio F10: GST per student. none (default) | incl (the fee includes GST: GST = amount / 11) | add (10% on top)
+const FEE_GST_MODES = [["none", "No GST"], ["incl", "GST included in the fee"], ["add", "GST added on top (10%)"]];
+const feeGstMode = (s) => s && (s.gstMode === "incl" || s.gstMode === "add") ? s.gstMode : "none";
+const feeCents = (n) => Math.round((+n || 0) * 100) / 100;
+const feeWithGst = (s, sub) => {
+  const m = feeGstMode(s), gst = m === "add" ? feeCents(sub * 0.1) : m === "incl" ? feeCents(sub / 11) : 0;
+  return { gstMode: m, gst, total: m === "add" ? feeCents(sub + gst) : sub, exGst: m === "incl" ? feeCents(sub - gst) : sub };
+};
+const feeGstNote = (c) => c.gstMode === "add" ? "+ GST " + feeMoney(c.gst) : c.gstMode === "incl" ? "includes GST " + feeMoney(c.gst) : "";
 const feeMonday = (d) => { const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return m; };
 function feeLessonDates(s, term, holidays) {
   if (!term || !term.start || !term.end || term.end < term.start) return [];
@@ -3109,6 +3149,190 @@ function feeLessonDates(s, term, holidays) {
     out.push(ymd); if (hit1 && hit2) out.push(ymd);
   }
   return out;
+}
+/* Studio F11 (her 12 Dec 21:18-21:54; Director's note 23:43): ease of use. One place works out a week's lessons for the
+   Schedule, Today, the name chips and the fees. No database change: moves and the teacher's own skips stay in
+   lesson_overrides; the rest is in students.extra:
+     notConfirmed: true                    not confirmed yet: dashed outline, its own subtotal in By month
+     sched.w["<weekKey>/<slot>"]           { st: "cant" | "anyway", dur }  that week only: can't come, lesson anyway on a
+                                           closed day, the lesson's length
+     sched.durFrom["<slot>"]               [["<weekKey>", minutes], ...]  the length from that week on
+     sched.add                             [{ id, kind: "makeup" | "oneoff", date, time, dur, for }]
+   Fees by month: a closed day (Studio details) is not counted unless "Lesson anyway"; a can't-come is still counted (the
+   family's absence; nothing is taken off); a one-off is counted at the 1st rate; a make-up is not counted (it replaces a
+   lesson). Status is a soft tint, a solid border and a small word, never colour alone (her 21:38: moved yellow, can't come
+   red, make-up green). */
+const SX_LOOK = {
+  moved:   { bg: "#fff4cc", line: "#c99a06", ink: "#5f4700", word: "Moved" },
+  cant:    { bg: "#fde3dd", line: "#d4472a", ink: "#9e2b14", word: "No lesson" },
+  makeup:  { bg: "#dff2e8", line: "#2e8a6e", ink: "#1c5e49", word: "Make-up" },
+  oneoff:  { bg: "#e9e8f6", line: "#5b5ea6", ink: "#34377b", word: "One-off" },
+  holiday: { bg: "#f0f0f3", line: "#b9bacb", ink: "#5c5e86", word: "Holiday" },
+  anyway:  { bg: "#ecebf5", line: "#26296b", ink: "#26296b", word: "Lesson anyway" },
+};
+const sxOf = (s) => (s && s.sched && typeof s.sched === "object") ? s.sched : {};
+const sxW = (s, wk, slot) => ((sxOf(s).w || {})[wk + "/" + slot]) || null;
+const sxBaseDur = (s, slot) => slot === 2 ? (+s.lessonDuration2 || +s.lessonDuration || 45) : (+s.lessonDuration || 45);
+const sxDur = (s, wk, slot) => {
+  const w = sxW(s, wk, slot); if (w && +w.dur) return +w.dur;
+  const f = ((sxOf(s).durFrom || {})[slot] || []).filter(x => x && x[0] <= wk).sort((a, b) => b[0].localeCompare(a[0]))[0];
+  return f && +f[1] ? +f[1] : sxBaseDur(s, slot);
+};
+const sxAdds = (s) => (sxOf(s).add || []).filter(a => a && a.date && a.time);
+const sxClosed = (studio, ymd) => !!(studio && ymd && (studio.holidays || []).includes(ymd));
+const sxSetW = (s, wk, slot, patch) => {
+  const sc = sxOf(s), w = { ...(sc.w || {}) }, k = wk + "/" + slot, v = { ...(w[k] || {}), ...patch };
+  Object.keys(v).forEach(x => { if (v[x] == null || v[x] === "") delete v[x]; });
+  if (Object.keys(v).length) w[k] = v; else delete w[k];
+  return { ...sc, w };
+};
+const sxSetDurFrom = (s, slot, wk, dur) => { const sc = sxOf(s), df = { ...(sc.durFrom || {}) }; df[slot] = (df[slot] || []).filter(x => x[0] !== wk).concat([[wk, +dur]]); return { ...sc, durFrom: df }; };
+const sxAddItem = (s, item) => { const sc = sxOf(s); return { ...sc, add: (sc.add || []).concat([{ id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...item }]) }; };
+const sxEditItem = (s, id, patch) => { const sc = sxOf(s); return { ...sc, add: (sc.add || []).map(a => a.id === id ? { ...a, ...patch } : a) }; };
+const sxDropItem = (s, id) => { const sc = sxOf(s); return { ...sc, add: (sc.add || []).filter(a => a.id !== id) }; };
+// the name on a chip: the first name, or the whole name as stored when two students share a first name; never two alike
+function sxChipNames(students) {
+  const first = {}, out = {}, used = {};
+  students.filter(s => !s.test).forEach(s => { const f = firstNameOf(s.name); first[f] = (first[f] || 0) + 1; });
+  students.forEach(s => {
+    const f = firstNameOf(s.name); let n = first[f] > 1 ? String(s.name || "").trim() : f;
+    if (used[n]) { let i = 2; while (used[n + " (" + i + ")"]) i++; n = n + " (" + i + ")"; }
+    used[n] = 1; out[s.id] = n;
+  });
+  return out;
+}
+// the week the Schedule shows at an offset: its Monday key (the overrides' key) and the date of each day (Sunday first)
+const sxWeekAt = (offset) => {
+  const now = new Date(), sun = new Date(now), mon = new Date(now);
+  sun.setDate(now.getDate() - now.getDay() + offset * 7); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
+  const map = {}; FEE_DAYS.forEach((d, i) => { const x = new Date(sun); x.setDate(sun.getDate() + i); map[d] = ymdLocal(x); });
+  return { weekKey: ymdLocal(mon), dateOf: (d) => map[d] };
+};
+// one week's lessons for everyone. Items: { student, slotIdx (0 = an added lesson), kind (regular | makeup | oneoff), day,
+// date, time, dur, overrideKey, effKey, exact, isOverridden, skipped, fortnightly, fortActive, st, notConf, addId, item, wk }
+function sxWeekLessons(students, overrides, studio, weekKey, dateOf, weekOffset) {
+  const o = overrides || {}, out = [], dates = new Set(FEE_DAYS.map(d => dateOf(d)));
+  students.forEach(s => {
+    if (s.test) return;   // Dashboard D6
+    [1, 2].forEach(slot => {
+      const regDay = slot === 2 ? s.lessonDay2 : s.lessonDay;
+      if (!regDay || (slot === 2 && !(s.lessonsPerWeek == 2))) return;
+      const ov = feeOverride(o, s.id, slot, weekKey), wkKey = weekKey + "/" + s.id + "/" + slot;
+      const moved = !!(ov && !ov.skip);
+      const day = moved ? ov.day : regDay, time = moved ? ov.time : ((slot === 2 ? s.lessonTime2 : s.lessonTime) || "09:00");
+      const date = dateOf(day), w = sxW(s, weekKey, slot), closed = sxClosed(studio, date);
+      const fortnightly = slot === 1 && s.lessonsPerWeek === "fortnightly";
+      const st = closed && !(w && w.st === "anyway") ? "holiday" : w && w.st === "cant" ? "cant" : moved ? "moved" : closed ? "anyway" : "";
+      out.push({ student: s, slotIdx: slot, kind: "regular", day, date, time, dur: sxDur(s, weekKey, slot),
+        overrideKey: wkKey, effKey: ov && ov.fromWeek ? "from/" + ov.fromWeek + "/" + s.id + "/" + slot : wkKey, exact: !!o[wkKey],
+        isOverridden: moved, skipped: !!(ov && ov.skip), fortnightly, fortActive: !fortnightly || isFortnightWeek(s.startDate, weekOffset || 0),
+        st, notConf: !!s.notConfirmed, durSet: !!(w && +w.dur), wk: weekKey });
+    });
+    sxAdds(s).forEach(a => {
+      if (!dates.has(a.date)) return;
+      const kind = a.kind === "makeup" ? "makeup" : "oneoff";
+      out.push({ student: s, slotIdx: 0, kind, day: FEE_DAYS[new Date(a.date + "T12:00:00").getDay()], date: a.date, time: a.time,
+        dur: +a.dur || sxBaseDur(s, 1), overrideKey: "add/" + a.id, effKey: "add/" + a.id, exact: false, isOverridden: false, skipped: false,
+        fortnightly: false, fortActive: true, st: kind, notConf: !!s.notConfirmed, addId: a.id, item: a, wk: weekKey });
+    });
+  });
+  return out;
+}
+const sxOff = (x) => x && (x.st === "holiday" || x.st === "cant");
+// the studio settings (terms, closed days) for views that do not load them themselves
+function useStudioSettings() {
+  const [st, setSt] = useState(null);
+  useEffect(() => {
+    _supabase.auth.getUser().then(({ data }) => { const m = data && data.user && data.user.user_metadata && data.user.user_metadata.studio;
+      setSt({ ...STUDIO_DEFAULT, ...(m || {}), terms: { ...STUDIO_DEFAULT.terms, ...((m && m.terms) || {}) } }); }, () => setSt(STUDIO_DEFAULT));
+  }, []);
+  return st || STUDIO_DEFAULT;
+}
+const SxTag = ({ st, notConf, small }) => {
+  const b = { display: "inline-block", fontSize: small ? 10 : 11, fontWeight: 800, padding: small ? "0 6px" : "1px 7px", borderRadius: 99, whiteSpace: "nowrap", lineHeight: 1.45, marginRight: 4 };
+  const L = st && SX_LOOK[st];
+  return <>{L ? <span data-testid="sx-tag" data-st={st} style={{ ...b, background: L.bg, color: L.ink, border: "1.5px solid " + L.line }}>{L.word}</span> : null}
+    {notConf ? <span data-testid="sx-notconf" style={{ ...b, background: "#fffefa", color: "#34377b", border: "1.5px dashed #6d6f9c" }}>Not confirmed</span> : null}</>;
+};
+// what a menu or popover change does to the data. mode: week | from | all. v: { toDay, toTime, weekKey, fromWeek, dur, moved, durChanged }
+function sxApplyMove(mode, item, v, h) {
+  const s = item.student, slot = item.slotIdx, wk = v.weekKey || v.fromWeek || item.wk;
+  if (v.moved) {
+    if (mode === "week") h.onSaveOverride({ weekKey: wk, studentId: s.id, slotIdx: slot, day: v.toDay, time: v.toTime });
+    else if (mode === "from") h.onSaveOverride({ weekKey: null, fromWeek: wk, studentId: s.id, slotIdx: slot, day: v.toDay, time: v.toTime });
+    else { h.onPermanentReschedule({ student: s, slotIdx: slot, toDay: v.toDay, toTime: v.toTime }); if (item.exact) h.onDeleteOverride(item.overrideKey); }
+  }
+  if (v.durChanged) {
+    if (mode === "week") h.onPatch(s, base => ({ sched: sxSetW(base, wk, slot, { dur: +v.dur }) }));
+    else if (mode === "from") h.onPatch(s, base => ({ sched: sxSetDurFrom(base, slot, wk, v.dur) }));
+    else h.onSetLength(s, slot, +v.dur);
+  }
+}
+// One menu for a lesson on the Schedule and on Today (her 21:28): move, can't come, make-up, lesson anyway; each undoable.
+function SlotMenu({ item, studio, onClose, onOpenStudent, onMove, onPatch, onDeleteOverride }) {
+  const [form, setForm] = React.useState(null);   // null | "makeup" | "edit"
+  const [fd, setFd] = React.useState({});
+  React.useEffect(() => { setForm(null); }, [item && item.overrideKey]);
+  if (!item) return null;
+  const s = item.student, slot = item.slotIdx, wk = item.wk, L = item.st && SX_LOOK[item.st];
+  const name = s.name, when = new Date(item.date + "T12:00:00").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+  const patch = (f) => { onPatch(s, base => ({ sched: f(base) })); onClose(); };
+  const btn = { display: "block", width: "100%", textAlign: "left", padding: "10px 12px", borderRadius: 10, border: "1.5px solid #e9e2d2", background: "#fffefa", color: "#26296b", fontSize: 13.5, fontWeight: 700, cursor: "pointer", marginTop: 6 };
+  const sub = { display: "block", fontSize: 11.5, fontWeight: 500, color: "#6d6f9c", marginTop: 1 };
+  const next7 = (() => { const d = new Date(item.date + "T12:00:00"); d.setDate(d.getDate() + 7); return ymdLocal(d); })();
+  const openForm = (k) => { setForm(k); setFd(k === "makeup" ? { date: next7, time: item.time, dur: item.dur } : { date: item.date, time: item.time, dur: item.dur }); };
+  const note = item.st === "holiday" ? "A closed day (Studio details): not on the invoice." : item.st === "cant" ? "Still on the month's invoice (the family's absence)." :
+    item.st === "makeup" ? "Not on the invoice: it replaces a lesson." + (item.item && item.item.for ? " For " + fmtShort(item.item.for) + "." : "") :
+    item.st === "oneoff" ? "On the month's invoice at the 1st rate." : item.st === "anyway" ? "A closed day, taught anyway: on the invoice." : "";
+  const field = (k, type, label, extra) => (<label className="text-xs" style={{color:"#6d6f9c",flex:1}}>{label}
+    <input type={type} className="input" style={{padding:"6px 8px",fontSize:13,marginTop:3}} value={fd[k] ?? ""} onChange={e => setFd(p => ({ ...p, [k]: type === "number" ? e.target.value : e.target.value }))} data-testid={"sm-f-" + k} {...(extra || {})}/></label>);
+  return (
+    <>
+      <div style={{position:"fixed",inset:0,zIndex:1001,background:"rgba(27,29,82,0.18)"}} onClick={onClose} data-testid="slot-menu-backdrop"/>
+      <div role="dialog" aria-label={"Lesson: " + name} data-testid="slot-menu" onClick={e => e.stopPropagation()}
+        style={{position:"fixed",zIndex:1002,left:"50%",top:"max(12px, 8vh)",transform:"translateX(-50%)",width:"min(360px, calc(100vw - 24px))",maxHeight:"84vh",overflowY:"auto",
+          background:"#fff",borderRadius:16,padding:"16px 16px 14px",boxShadow:"0 10px 36px rgba(27,29,82,0.22)",border:"1px solid #e9e2d2"}}>
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8}}>
+          <div style={{minWidth:0}}>
+            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#1b1d52"}}>{name}</p>
+            <p style={{margin:"2px 0 4px",fontSize:12.5,color:"#62649a"}} data-testid="slot-menu-when">{when}, {fmtTime(item.time)} · {item.dur} min</p>
+            <SxTag st={item.st} notConf={item.notConf}/>
+            {note ? <p style={{margin:"6px 0 0",fontSize:11.5,color:"#6d6f9c"}}>{note}</p> : null}
+          </div>
+          <button onClick={onClose} aria-label="Close" style={{background:"#f1ebdb",border:"none",borderRadius:"50%",width:28,height:28,cursor:"pointer",fontSize:13,color:"#62649a",flexShrink:0}}>✕</button>
+        </div>
+        {form ? (
+          <div style={{marginTop:10}} data-testid="slot-menu-form">
+            <p style={{margin:"0 0 6px",fontSize:13,fontWeight:800,color:"#26296b"}}>{form === "makeup" ? "Make-up lesson" : "Change date or time"}</p>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{field("date", "date", "Date")}{field("time", "time", "Time")}{field("dur", "number", "Minutes", { min: 5, step: 5, style: { padding:"6px 8px",fontSize:13,marginTop:3,width:80 } })}</div>
+            <div style={{display:"flex",gap:6,marginTop:10}}>
+              <button className="pb-act primary" data-testid="sm-form-save" disabled={!fd.date || !fd.time || !(+fd.dur > 0)}
+                onClick={() => form === "makeup" ? patch(b => sxAddItem(b, { kind: "makeup", date: fd.date, time: fd.time, dur: +fd.dur, for: item.date }))
+                                                 : patch(b => sxEditItem(b, item.addId, { date: fd.date, time: fd.time, dur: +fd.dur }))}>Save</button>
+              <button className="pb-act quiet" onClick={() => setForm(null)}>Back</button>
+            </div>
+          </div>
+        ) : (
+          <div style={{marginTop:6}}>
+            <button style={btn} onClick={() => { onClose(); onOpenStudent(s); }} data-testid="sm-open">Open {firstNameOf(name)}’s page</button>
+            {item.kind === "regular" ? <>
+              {item.st !== "holiday" && <button style={btn} onClick={() => { onClose(); onMove(item); }} data-testid="sm-move">Move or change length…<span style={sub}>This week only, or from now on</span></button>}
+              {item.isOverridden && <button style={btn} data-testid="sm-undo-move" onClick={() => { onDeleteOverride(item.exact ? item.overrideKey : item.effKey); onClose(); }}>Undo move<span style={sub}>{item.exact ? "Back to the usual time this week" : "Back to the usual time (the move from " + fmtShort(item.effKey.split("/")[1]) + " on is removed)"}</span></button>}
+              {item.durSet && <button style={btn} data-testid="sm-undo-length" onClick={() => patch(b => sxSetW(b, wk, slot, { dur: null }))}>Undo length change<span style={sub}>Back to {sxDur({ ...s, sched: sxSetW(s, wk, slot, { dur: null }) }, wk, slot)} min</span></button>}
+              {item.st === "holiday" && <button style={btn} data-testid="sm-anyway" onClick={() => patch(b => sxSetW(b, wk, slot, { st: "anyway" }))}>Lesson anyway<span style={sub}>Teach on this closed day; it goes on the invoice</span></button>}
+              {item.st === "anyway" && <button style={btn} data-testid="sm-undo-anyway" onClick={() => patch(b => sxSetW(b, wk, slot, { st: null }))}>Undo lesson anyway<span style={sub}>Back to a closed day, not on the invoice</span></button>}
+              {item.st !== "holiday" && item.st !== "cant" && <button style={btn} data-testid="sm-cant" onClick={() => patch(b => sxSetW(b, wk, slot, { st: "cant" }))}>Can’t come this week<span style={sub}>Shown red “No lesson”; still on the invoice</span></button>}
+              {item.st === "cant" && <button style={btn} data-testid="sm-undo-cant" onClick={() => patch(b => sxSetW(b, wk, slot, { st: null }))}>Undo can’t come</button>}
+              {item.st !== "holiday" && <button style={btn} data-testid="sm-makeup" onClick={() => openForm("makeup")}>Make-up lesson…<span style={sub}>Pick a date and time; not on the invoice</span></button>}
+            </> : <>
+              <button style={btn} data-testid="sm-edit" onClick={() => openForm("edit")}>Change date or time…</button>
+              <button style={btn} data-testid="sm-remove" onClick={() => patch(b => sxDropItem(b, item.addId))}>Remove this {item.kind === "makeup" ? "make-up" : "one-off lesson"}</button>
+            </>}
+          </div>
+        )}
+      </div>
+    </>
+  );
 }
 /* Studio F8: fees by month. A slot's lesson dates in one month: its weekday inside one of her terms, public holidays and
    fortnightly off-weeks out (as feeLessonDates), from the start date; then the Schedule's overrides for that week: a skip
@@ -3133,18 +3357,20 @@ function feeMonthSlot(s, slot, ym, studio, overrides) {
     const reg = new Date(mon); reg.setDate(mon.getDate() + ((FEE_DAYS.indexOf(day) + 6) % 7));
     const regYmd = ymdLocal(reg);
     if (s.startDate && regYmd < s.startDate) continue;
-    if (!inTerm(regYmd) || hol.includes(regYmd)) continue;
+    if (!inTerm(regYmd)) continue;
     if (fort && startMon && Math.round((feeMonday(reg) - startMon) / 6048e5) % 2 !== 0) continue;
     const ov = feeOverride(overrides, s.id, slot, wk);
     if (ov && ov.skip) continue;
     let at = regYmd;
     if (ov && ov.day && FEE_DAYS.includes(ov.day)) { const m = new Date(mon); m.setDate(mon.getDate() + ((FEE_DAYS.indexOf(ov.day) + 6) % 7)); at = ymdLocal(m); }
+    if (hol.includes(at) && !((sxW(s, wk, slot) || {}).st === "anyway")) continue;   // Studio F11: a closed day is out unless "Lesson anyway"
     if (at.slice(0, 7) === ym) out.push(at);
   }
   return out.sort();
 }
 function feeMonthRow(s, ym, studio, overrides) {
-  const d1 = feeMonthSlot(s, 1, ym, studio, overrides), d2 = feeMonthSlot(s, 2, ym, studio, overrides);
+  // Studio F11: a one-off lesson counts at the 1st rate; a make-up does not count (it replaces a lesson)
+  const d1 = feeMonthSlot(s, 1, ym, studio, overrides).concat(sxAdds(s).filter(a => a.kind !== "makeup" && a.date.slice(0, 7) === ym).map(a => a.date)).sort(), d2 = feeMonthSlot(s, 2, ym, studio, overrides);
   const r1 = +s.fee || 0, r2 = s.fee2 === "" || s.fee2 == null ? r1 : +s.fee2 || 0;
   return { d1, d2, lessons: d1.length + d2.length, r1, r2, amount: d1.length * r1 + d2.length * r2 };
 }
@@ -3153,17 +3379,16 @@ const feeMonthLabel = (ym, studio) => {
   const late = Object.values(studio.terms || {}).some(t => t && t.start && t.start.slice(0, 7) === ym && t.start.slice(8) > "15");
   return (late ? "Late " : "") + name;
 };
-function FeesByMonth({ students, studio, overrides }) {
+function FeesByMonth({ students, studio, overrides, ym, setYm }) {
   const t1 = (Object.values(studio.terms || {}).map(t => t.start).sort()[0] || todayStr()).slice(0, 7);
-  const nowYm = todayStr().slice(0, 7);
-  const [ym, setYm] = useState(nowYm > t1 ? nowYm : t1);
   const next = (m) => { const d = new Date(m + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); return ymdLocal(d).slice(0, 7); };
   const quick = [t1, next(t1)];
   const real = students.filter(s => !s.test);
-  const active = real.filter(s => !s.paused && s.lessonDay).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides) }))
+  const oneoffIn = (s) => sxAdds(s).some(a => a.kind !== "makeup" && a.date.slice(0, 7) === ym);   // Studio F11: a Waiting student with a one-off lesson
+  const active = real.filter(s => !s.paused && (s.lessonDay || oneoffIn(s))).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides), c: feeCalcMonth(s, ym, studio, overrides) }))
     .sort((a, b) => a.s.name.localeCompare(b.s.name));
-  const other = real.filter(s => s.paused || !s.lessonDay).sort((a, b) => a.name.localeCompare(b.name));
-  const tot = (f) => active.filter(f).reduce((a, x) => a + x.r.amount, 0);
+  const other = real.filter(s => s.paused || (!s.lessonDay && !oneoffIn(s))).sort((a, b) => a.name.localeCompare(b.name));
+  const tot = (f, k) => feeCents(active.filter(f).reduce((a, x) => a + x.c[k || "total"], 0));
   const payName = (p) => p === "cash" ? "Cash" : p === "transfer" ? "Bank" : "—";
   const rate = (x) => x.r.d2.length || (x.s.lessonsPerWeek == 2 && x.s.lessonDay2) ? <>{feeMoney(x.r.r1)} /<br/>{feeMoney(x.r.r2)}</> : feeMoney(x.r.r1);
   const th = { textAlign: "left", fontSize: 10, letterSpacing: ".06em", textTransform: "uppercase", color: "#6d6f9c", padding: "6px 4px", borderBottom: "1.5px solid #26296b" };
@@ -3176,13 +3401,15 @@ function FeesByMonth({ students, studio, overrides }) {
         {quick.map(m => <button key={m} className="pb-act" aria-pressed={m === ym} style={m === ym ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setYm(m)} data-testid={"month-" + m}>{feeMonthLabel(m, studio)}</button>)}
         <input type="month" className="input" style={{width:"auto",padding:"5px 8px",fontSize:13}} value={ym} onChange={e => e.target.value && setYm(e.target.value)} aria-label="Any month" data-testid="month-pick"/>
       </div>
-      <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>{feeMonthLabel(ym, studio)}: each student's weekly lessons in this month inside your terms (public holidays out, weeks skipped on the Schedule out) × their rate. Nothing is sent.</p>
+      <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>{feeMonthLabel(ym, studio)}: each student's weekly lessons in this month inside your terms (public holidays out, weeks skipped on the Schedule out) × their rate, with their GST and any extra lines. Nothing is sent.</p>
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm mb-3" style={{color:"#26296b"}} data-testid="month-totals">
         <span>Bank transfer <b data-testid="month-bank">{feeMoney(tot(x => x.s.payBy === "transfer"))}</b></span>
         <span>Cash <b data-testid="month-cash">{feeMoney(tot(x => x.s.payBy === "cash"))}</b></span>
         {active.some(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash" && x.r.amount) ? <span>Not set <b data-testid="month-unset">{feeMoney(tot(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash"))}</b></span> : null}
         <span>All <b data-testid="month-all">{feeMoney(tot(() => true))}</b></span>
-        <span style={{color:"#6d6f9c"}}>{active.reduce((a, x) => a + x.r.lessons, 0)} lessons</span>
+        {active.some(x => x.s.notConfirmed) ? <span data-testid="month-notconf-line">Confirmed <b data-testid="month-confirmed">{feeMoney(tot(x => !x.s.notConfirmed))}</b> · Not confirmed <b data-testid="month-notconf">{feeMoney(tot(x => x.s.notConfirmed))}</b></span> : null}
+        <span style={{color:"#6d6f9c"}}>{active.reduce((a, x) => a + x.c.lessons, 0)} lessons</span>
+        <span style={{color:"#6d6f9c",flexBasis:"100%"}} data-testid="month-gst">Ex GST {feeMoney(tot(() => true, "exGst"))} · GST {feeMoney(tot(() => true, "gst"))} · Total {feeMoney(tot(() => true))}</span>
       </div>
       <div style={{overflowX:"auto"}}>
         <table style={{width:"100%",borderCollapse:"collapse"}} data-testid="month-table">
@@ -3190,16 +3417,16 @@ function FeesByMonth({ students, studio, overrides }) {
           <tbody>
             {active.map(x => (
               <tr key={x.s.id} data-testid="month-row" data-student={x.s.id}>
-                <td style={td}>{x.s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{x.s.lessonDay}{x.r.d2.length || x.s.lessonsPerWeek == 2 && x.s.lessonDay2 ? " + " + x.s.lessonDay2 : ""}{x.s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}</div></td>
-                <td style={num} data-testid="month-lessons">{x.r.d2.length ? x.r.d1.length + " + " + x.r.d2.length : x.r.lessons}</td>
+                <td style={td}>{x.s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{x.s.lessonDay}{x.r.d2.length || x.s.lessonsPerWeek == 2 && x.s.lessonDay2 ? " + " + x.s.lessonDay2 : ""}{x.s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{x.s.notConfirmed ? " · Not confirmed" : ""}</div></td>
+                <td style={num} data-testid="month-lessons">{x.c.split ? x.c.lines[0].n + " + " + x.c.lines[1].n : x.c.inv.lessonsSet == null && x.r.d2.length ? x.r.d1.length + " + " + x.r.d2.length : x.c.lessons}</td>
                 <td style={num}>{x.r.r1 || x.r.r2 ? rate(x) : <span style={{color:"#b8421f"}}>not set</span>}</td>
-                <td style={{...num,fontWeight:700}} data-testid="month-amount">{feeMoney(x.r.amount)}</td>
+                <td style={{...num,fontWeight:700}} data-testid="month-amount">{feeMoney(x.c.total)}{x.c.gstMode !== "none" ? <div style={{fontSize:11,fontWeight:400,color:"#8a8cb0"}}>{feeGstNote(x.c)}</div> : null}</td>
                 <td style={td}>{payName(x.s.payBy)}</td>
               </tr>
             ))}
             {other.map(s => (
               <tr key={s.id} data-testid="month-row-zero" style={{opacity:.65}}>
-                <td style={td}>{s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{s.paused ? "Paused" : "No lesson time yet"}</div></td>
+                <td style={td}>{s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{s.paused ? "Paused" : "Waiting: no lesson time yet"}</div></td>
                 <td style={num}>0</td><td style={num}>{s.fee ? feeMoney(s.fee) : ""}</td><td style={num}>{feeMoney(0)}</td><td style={td}>{payName(s.payBy)}</td>
               </tr>
             ))}
@@ -3217,11 +3444,71 @@ function feeCalc(s, key, studio, logs) {
   const auto = Math.max(0, dates.length - credits);
   const lessons = inv.lessonsSet != null ? +inv.lessonsSet : auto;
   const extras = (inv.extras || []).filter(x => x && x.label && +x.amount), extraSum = extras.reduce((a, x) => a + (+x.amount), 0);
-  const fee = +s.fee || 0, lessonSub = fee * lessons, sub = Math.max(0, lessonSub + extraSum), gst = studio.gst ? sub * 0.1 : 0;
-  return { term, inv, dates, credits, auto, lessons, fee, lessonSub, extras, sub, gst, total: sub + gst, first: dates[0] || term.start, lateStart: !!(s.startDate && s.startDate > term.start) };
+  const fee = +s.fee || 0, extras_ = extras;
+  // Studio F9: two weekly lessons at two rates -> one line per slot (as the By month card prices them)
+  const twice = s.lessonsPerWeek == 2 && !!s.lessonDay2, fee2 = twice ? (s.fee2 === "" || s.fee2 == null ? fee : +s.fee2 || 0) : fee;
+  if (twice && fee2 !== fee) {
+    const [d1, d2] = feeSlotDates(s, term, studio.holidays);
+    const cl = prev ? (logs || []).filter(l => String(l.studentId) === String(s.id) && l.type === "cancelled" && l.reason === "teacher" && l.date >= prev.start && l.date <= prev.end) : [];
+    const on2 = (l) => { const dn = FEE_DAYS[new Date(String(l.date).slice(0, 10) + "T12:00:00").getDay()]; return dn === s.lessonDay2 && dn !== s.lessonDay; };
+    const c2 = cl.filter(on2).length, c1 = cl.length - c2;
+    const auto1 = Math.max(0, d1.length - c1), auto2 = Math.max(0, d2.length - c2);
+    const n1 = inv.lessonsSet1 != null ? +inv.lessonsSet1 : auto1, n2 = inv.lessonsSet2 != null ? +inv.lessonsSet2 : auto2;
+    const lines = [{ slot: 1, day: s.lessonDay || "", n: n1, auto: auto1, credits: c1, rate: fee, amount: n1 * fee, set: inv.lessonsSet1 != null },
+                   { slot: 2, day: s.lessonDay2 || "", n: n2, auto: auto2, credits: c2, rate: fee2, amount: n2 * fee2, set: inv.lessonsSet2 != null }];
+    const lessonSub = n1 * fee + n2 * fee2, sub = Math.max(0, lessonSub + extraSum);
+    return { kind: "term", term, inv, dates, credits: c1 + c2, auto: auto1 + auto2, lessons: n1 + n2, fee, fee2, split: true, lines, lessonSub, extras: extras_, sub, ...feeWithGst(s, sub), first: dates[0] || term.start, lateStart: !!(s.startDate && s.startDate > term.start) };
+  }
+  const lessonSub = fee * lessons, sub = Math.max(0, lessonSub + extraSum);
+  return { kind: "term", term, inv, dates, credits, auto, lessons, fee, lessonSub, extras, sub, ...feeWithGst(s, sub), first: dates[0] || term.start, lateStart: !!(s.startDate && s.startDate > term.start) };
+}
+// Studio F10: one month's invoice for one student. The lessons are feeMonthRow's (the By month card's own count), so the
+// card, the invoice and the By month table always agree; a count set by hand is kept per month (lessonsSet, or
+// lessonsSet1 / lessonsSet2 for two slots at two rates). Teacher-cancelled lessons are left out on the Schedule (a skipped
+// week), so a month has no "taken off last term" credits.
+function feeCalcMonth(s, ym, studio, overrides) {
+  const inv = (s.invoices || {})[ym] || {}, start = ym + "-01", end = feeMonthEnd(ym);
+  const r = feeMonthRow(s, ym, studio, overrides), dates = r.d1.concat(r.d2).sort();
+  const extras = (inv.extras || []).filter(x => x && x.label && +x.amount), extraSum = extras.reduce((a, x) => a + (+x.amount), 0);
+  const fee = r.r1, fee2 = r.r2, twice = s.lessonsPerWeek == 2 && !!s.lessonDay2;
+  const base = { kind: "month", term: { start, end }, inv, dates, credits: 0, extras, fee, first: dates[0] || start,
+    lateStart: !!(s.startDate && s.startDate > start && s.startDate <= end) };
+  if (twice && fee2 !== fee) {
+    const auto1 = r.d1.length, auto2 = r.d2.length;
+    const n1 = inv.lessonsSet1 != null ? +inv.lessonsSet1 : auto1, n2 = inv.lessonsSet2 != null ? +inv.lessonsSet2 : auto2;
+    const lines = [{ slot: 1, day: s.lessonDay || "", n: n1, auto: auto1, credits: 0, rate: fee, amount: n1 * fee, set: inv.lessonsSet1 != null, dates: r.d1 },
+                   { slot: 2, day: s.lessonDay2 || "", n: n2, auto: auto2, credits: 0, rate: fee2, amount: n2 * fee2, set: inv.lessonsSet2 != null, dates: r.d2 }];
+    const lessonSub = n1 * fee + n2 * fee2, sub = Math.max(0, lessonSub + extraSum);
+    return { ...base, auto: auto1 + auto2, lessons: n1 + n2, fee2, split: true, lines, lessonSub, sub, ...feeWithGst(s, sub) };
+  }
+  const auto = r.lessons, lessons = inv.lessonsSet != null ? +inv.lessonsSet : auto;
+  const lessonSub = fee * lessons, sub = Math.max(0, lessonSub + extraSum);
+  return { ...base, auto, lessons, lessonSub, sub, ...feeWithGst(s, sub) };
+}
+const feeDefaultYm = (studio) => {
+  const t1 = (Object.values(studio.terms || {}).map(t => t.start).sort()[0] || todayStr()).slice(0, 7), nowYm = todayStr().slice(0, 7);
+  return nowYm > t1 ? nowYm : t1;
+};
+// Studio F9: the term's lesson dates of each weekly slot apart ([slot 1, slot 2]); same rule as feeLessonDates
+function feeSlotDates(s, term, holidays) {
+  const d1 = [], d2 = [];
+  if (!term || !term.start || !term.end) return [d1, d2];
+  const from = s.startDate && s.startDate > term.start ? s.startDate : term.start;
+  const fort = s.lessonsPerWeek === "fortnightly", twice = s.lessonsPerWeek == 2 && !!s.lessonDay2;
+  const startMon = s.startDate ? feeMonday(new Date(s.startDate + "T12:00:00")) : null;
+  for (let d = new Date(from + "T12:00:00"), n = 0; ymdLocal(d) <= term.end && n < 200; d.setDate(d.getDate() + 1), n++) {
+    const ymd = ymdLocal(d), dn = FEE_DAYS[d.getDay()];
+    if ((holidays || []).includes(ymd)) continue;
+    const hit1 = s.lessonDay === dn, hit2 = twice && s.lessonDay2 === dn;
+    if (!hit1 && !hit2) continue;
+    if (fort && startMon && Math.round((feeMonday(d) - startMon) / 6048e5) % 2 !== 0) continue;
+    if (hit1) d1.push(ymd); if (hit2) d2.push(ymd);
+  }
+  return [d1, d2];
 }
 const feeNextNo = (students, key) => {
   const max = Math.max(0, ...students.map(s => { const x = /-(\d+)$/.exec((((s.invoices || {})[key]) || {}).no || ""); return x ? +x[1] : 0; }));
+  if (feeIsMonth(key)) return key.slice(2, 4) + "-" + key.slice(5, 7) + "-" + String(max + 1).padStart(2, "0");
   return key.slice(2, 4) + "T" + key.slice(-1) + "-" + String(max + 1).padStart(2, "0");
 };
 const feePayLine = (s, studio, no) => s.payBy === "cash"
@@ -3229,13 +3516,16 @@ const feePayLine = (s, studio, no) => s.payBy === "cash"
   : "Bank transfer: " + [studio.bankName, studio.bsb ? "BSB " + studio.bsb : "", studio.account ? "account " + studio.account : ""].filter(Boolean).join(", ") + ". Reference: " + no + ".";
 function feeMsg(kind, s, c, key, studio, no, link) {
   const first = firstNameOf(s.name), hi = "Hi" + (s.payer ? " " + firstNameOf(s.payer) : "") + ",";
-  const sum = c.lessons + " lesson" + (c.lessons === 1 ? "" : "s") + " x " + feeMoney(c.fee) + " = " + feeMoney(c.lessonSub)
+  const sum = (c.split ? c.lines.map(x => x.n + " lesson" + (x.n === 1 ? "" : "s") + " (" + x.day + ") x " + feeMoney(x.rate) + " = " + feeMoney(x.amount)).join("\n")
+      + (c.extras.length ? "" : c.gstMode === "add" ? "\nSubtotal " + feeMoney(c.sub) : "\nTotal " + feeMoney(c.total))
+    : c.lessons + " lesson" + (c.lessons === 1 ? "" : "s") + " x " + feeMoney(c.fee) + " = " + feeMoney(c.lessonSub))
     + c.extras.map(x => "\n" + x.label + ": " + (+x.amount < 0 ? "-" : "") + feeMoney(Math.abs(+x.amount))).join("")
-    + (c.extras.length ? "\nSubtotal " + feeMoney(c.sub) : "") + (studio.gst ? " + GST " + feeMoney(c.gst) + " = " + feeMoney(c.total) : "");
+    + (c.extras.length ? (c.gstMode === "add" ? "\nSubtotal " : "\nTotal ") + feeMoney(c.sub) : "") + (c.gstMode === "add" ? " + GST " + feeMoney(c.gst) + " = " + feeMoney(c.total) : "")
+    + (c.gstMode === "incl" ? " (includes GST " + feeMoney(c.gst) + ")" : "");
   if (kind === "reminder") return hi + " a friendly reminder that " + first + "'s piano fees for " + feeTermLabel(key) + " (" + feeMoney(c.total) + ", invoice " + no + ") are due before the first lesson on " + fmtShort(c.first) + ".\n" + feePayLine(s, studio, no) + "\nThank you! " + studio.business;
   if (kind === "pause") return hi + " " + first + "'s fees for " + feeTermLabel(key) + " (" + feeMoney(c.total) + ", invoice " + no + ") are still unpaid. As in the studio policy, lessons pause from the second week until they are paid; paused weeks are still charged because the place is kept.\n" + feePayLine(s, studio, no) + "\n" + studio.business;
   if (kind === "receipt") return hi + " thank you: " + first + "'s fees for " + feeTermLabel(key) + " (" + feeMoney(c.total) + ", invoice " + no + ") are paid. " + studio.business;
-  return hi + " here is " + first + "'s piano lesson invoice for " + feeTermLabel(key) + " (" + fmtShort(c.term.start) + " to " + fmtShort(c.term.end) + ").\n"
+  return hi + " here is " + first + "'s piano lesson invoice for " + feeTermLabel(key) + (c.kind === "month" ? ".\n" : " (" + fmtShort(c.term.start) + " to " + fmtShort(c.term.end) + ").\n")
     + sum + "\nDue before the first lesson, " + fmtShort(c.first) + ".\n" + feePayLine(s, studio, no)
     + "\nInvoice " + no + " · " + studio.business + (studio.abn ? " · ABN " + studio.abn : "")
     + (link ? "\nIf " + first + " can't come to a lesson, it can be online at the usual time: " + link : "");
@@ -3254,19 +3544,25 @@ function feeOpenInvoice(s, c, key, studio, no) {
     + ".paid{display:inline-block;border:3px solid #2e8a6e;color:#2e8a6e;font-weight:800;letter-spacing:.14em;padding:4px 12px;border-radius:8px;transform:rotate(-4deg);margin-top:8px}"
     + ".pol{font-size:12px;color:#6d6f9c;margin-top:22px;line-height:1.5}.bar{padding:12px;text-align:center;background:#f6f6fb}.bar button{font:700 14px Inter,sans-serif;background:#26296b;color:#fff;border:0;border-radius:99px;padding:9px 20px;cursor:pointer}"
     + "@media print{.bar{display:none}.pg{padding:0}}";
-  const rows = '<tr><td>Piano lessons, ' + e(feeTermLabel(key)) + ' (' + e(fmtShort(c.term.start)) + ' to ' + e(fmtShort(c.term.end)) + ')<br><small>' + e(s.name) + ' · ' + (s.lessonDuration || 45) + ' min · ' + e(s.lessonDay || "") + (c.credits ? ' · ' + c.credits + ' lesson' + (c.credits === 1 ? '' : 's') + ' the teacher cancelled last term taken off' : '') + '</small></td><td class="r">' + c.lessons + '</td><td class="r">' + feeMoney(c.fee) + '</td><td class="r">' + feeMoney(c.lessonSub) + '</td></tr>'
+  const span = c.kind === "month" ? '' : ' (' + e(fmtShort(c.term.start)) + ' to ' + e(fmtShort(c.term.end)) + ')';
+  const gstRows = (c.gstMode === "add" ? '<tr><td>Subtotal</td><td></td><td></td><td class="r">' + feeMoney(c.sub) + '</td></tr><tr><td>GST (10%)</td><td></td><td></td><td class="r">' + feeMoney(c.gst) + '</td></tr>' : '')
+    + '<tr class="tot"><td>Total' + (c.gstMode === "add" ? ' (including GST)' : '') + '</td><td></td><td></td><td class="r">' + feeMoney(c.total) + '</td></tr>'
+    + (c.gstMode === "incl" ? '<tr><td colspan="3"><small>Includes GST</small></td><td class="r"><small>' + feeMoney(c.gst) + '</small></td></tr>' : '');
+  const rows = c.split ? c.lines.map(x => '<tr><td>Piano lessons, ' + e(feeTermLabel(key)) + span + '<br><small>' + e(s.name) + ' · ' + (x.slot === 2 ? (s.lessonDuration2 || 45) : (s.lessonDuration || 45)) + ' min · ' + e(x.day) + (x.credits ? ' · ' + x.credits + ' lesson' + (x.credits === 1 ? '' : 's') + ' the teacher cancelled last term taken off' : '') + (x.dates && x.dates.length ? ' · ' + x.dates.map(d => e(fmtShort(d))).join(', ') : '') + '</small></td><td class="r">' + x.n + '</td><td class="r">' + feeMoney(x.rate) + '</td><td class="r">' + feeMoney(x.amount) + '</td></tr>').join('')
+      + c.extras.map(x => '<tr><td>' + e(x.label) + '</td><td></td><td></td><td class="r">' + (+x.amount < 0 ? '-' : '') + feeMoney(Math.abs(+x.amount)) + '</td></tr>').join('')
+      + gstRows
+    : '<tr><td>Piano lessons, ' + e(feeTermLabel(key)) + span + '<br><small>' + e(s.name) + ' · ' + (s.lessonDuration || 45) + ' min · ' + e(s.lessonDay || "") + (c.credits ? ' · ' + c.credits + ' lesson' + (c.credits === 1 ? '' : 's') + ' the teacher cancelled last term taken off' : '') + (c.kind === "month" && c.dates.length ? ' · ' + c.dates.map(d => e(fmtShort(d))).join(', ') : '') + '</small></td><td class="r">' + c.lessons + '</td><td class="r">' + feeMoney(c.fee) + '</td><td class="r">' + feeMoney(c.lessonSub) + '</td></tr>'
     + c.extras.map(x => '<tr><td>' + e(x.label) + '</td><td></td><td></td><td class="r">' + (+x.amount < 0 ? '-' : '') + feeMoney(Math.abs(+x.amount)) + '</td></tr>').join('')
-    + (studio.gst ? '<tr><td>GST (10%)</td><td></td><td></td><td class="r">' + feeMoney(c.gst) + '</td></tr>' : '')
-    + '<tr class="tot"><td>Total' + (studio.gst ? ' (including GST)' : '') + '</td><td></td><td></td><td class="r">' + feeMoney(c.total) + '</td></tr>';
+    + gstRows;
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice ' + e(no) + ' · ' + e(studio.business) + '</title><style>' + css + '</style></head><body>'
     + '<div class="bar"><button onclick="window.print()">Print or save as PDF</button></div><div class="pg">'
     + '<div class="top"><div><h1>' + e(studio.business) + '</h1>' + (studio.abn ? '<small>ABN ' + e(studio.abn) + '</small>' : '') + '</div>'
-    + '<div class="r"><b>' + (studio.gst ? 'TAX INVOICE' : 'INVOICE') + '</b><br>' + e(no) + '<br><small>' + e(fmtDate(c.inv.sentAt || todayStr())) + '</small>' + (paid ? '<br><span class="paid">PAID</span>' : '') + '</div></div>'
+    + '<div class="r"><b>' + (c.gstMode !== "none" ? 'TAX INVOICE' : 'INVOICE') + '</b><br>' + e(no) + '<br><small>' + e(fmtDate(c.inv.sentAt || todayStr())) + '</small>' + (paid ? '<br><span class="paid">PAID</span>' : '') + '</div></div>'
     + '<p style="margin-top:26px"><small>To</small><br><b>' + e(s.payer || s.name) + '</b>' + (s.payer ? '<br><small>for ' + e(s.name) + '</small>' : '') + '</p>'
     + '<table><thead><tr><th>Item</th><th class="r">Lessons</th><th class="r">Per lesson</th><th class="r">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + (paid ? '<div class="box"><b>Paid ' + e(fmtDate(paid)) + '</b>' + (c.inv.paidBy ? ' · ' + e(c.inv.paidBy === "cash" ? "cash" : "bank transfer") : '') + '. Thank you.</div>'
             : '<div class="box"><b>Due before the first lesson, ' + e(fmtDate(c.first)) + '.</b><br>' + e(feePayLine(s, studio, no)) + '</div>')
-    + '<p class="pol">Studio policy: fees are paid once a term, in full, before the term’s first lesson. A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students. A lesson the teacher cancels comes off the next term’s invoice. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
+    + '<p class="pol">Studio policy: fees are paid once a ' + (c.kind === "month" ? 'month' : 'term') + ', in full, before the ' + (c.kind === "month" ? 'month' : 'term') + '’s first lesson. A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students. A lesson the teacher cancels ' + (c.kind === "month" ? 'is not charged' : 'comes off the next term’s invoice') + '. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
     + '</div></body></html>');
   w.document.close();
 }
@@ -3285,7 +3581,7 @@ function StudioDetails({ studio, onSave, saved }) {
         <div><label className={lab}>Bank account name</label><input className="input w-full" value={d.bankName} onChange={e=>set("bankName", e.target.value)}/></div>
         <div><label className={lab}>BSB</label><input className="input w-full" value={d.bsb} onChange={e=>set("bsb", e.target.value)} inputMode="numeric" data-testid="sd-bsb"/></div>
         <div><label className={lab}>Account number</label><input className="input w-full" value={d.account} onChange={e=>set("account", e.target.value)} inputMode="numeric" data-testid="sd-account"/></div>
-        <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> Add 10% GST to fees</label>
+        <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> New students: GST added on top (10%)<span className="text-xs" style={{color:"#9a9cc0",display:"block",width:"100%"}}>Each student's GST is set in Edit student.</span></label>
       </div>
       <p className={lab + " mt-4"}>Terms (first and last day)</p>
       <div style={{display:"grid",gap:8}}>
@@ -3366,6 +3662,8 @@ function FeesView({ students, logs, onPatch, overrides }) {
   const [saved, setSaved] = useState("");
   const [links, setLinks] = useState({});
   const [key, setKey] = useState(null);
+  const [mode, setMode] = useState("month");   // Studio F10: invoices by month unless she switches to By term
+  const [ym, setYm] = useState(null);
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(null);
   useEffect(() => {
@@ -3375,43 +3673,58 @@ function FeesView({ students, logs, onPatch, overrides }) {
   }, []);
   if (!studio) return <p className="text-sm text-slate-400">Loading…</p>;
   const keys = Object.keys(studio.terms).sort();
-  const cur = key || keys.find(k => studio.terms[k].end >= todayStr()) || keys[keys.length - 1];
+  const curTerm = key || keys.find(k => studio.terms[k].end >= todayStr()) || keys[keys.length - 1];
+  const curYm = ym || feeDefaultYm(studio), byMonth = mode === "month";
+  const cur = byMonth ? curYm : curTerm;   // the invoices' key: "YYYY-MM" or "YYYY-Tn"
   const saveStudio = async (next) => {
     setStudio(next);
     const { error } = await _supabase.auth.updateUser({ data: { studio: next } });
     setSaved(error ? "Could not save: " + error.message : "Saved"); setTimeout(() => setSaved(""), 2500);
   };
   const list = students.filter(s => !s.paused);
-  const rows = list.map(s => ({ s, c: feeCalc(s, cur, studio, logs) }));
+  const rows = list.map(s => ({ s, c: byMonth ? feeCalcMonth(s, cur, studio, overrides) : feeCalc(s, cur, studio, logs) }));
   const real = rows.filter(r => !r.s.test && r.c.fee > 0);
-  const sum = (f) => real.filter(f).reduce((a, r) => a + r.c.total, 0);
+  const sum = (f, k) => feeCents(real.filter(f).reduce((a, r) => a + r.c[k || "total"], 0));
   const today = todayStr();
   const patchInv = (s, p) => onPatch(s, (base) => ({ invoices: { ...(base.invoices || {}), [cur]: { ...(((base.invoices || {})[cur]) || {}), ...p } } }));
   const copy = (id, text) => { const done = () => { setCopied(id); setTimeout(() => setCopied(null), 1500); }; try { navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy:", text)); } catch (e) { window.prompt("Copy:", text); } };
   const bankMissing = !(studio.bsb && studio.account);
   const exportCsv = () => {
     const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const head = ["Invoice", "Student", "Parent", "Term", "Lessons", "Fee per lesson", "Extras", "Subtotal", "GST", "Total", "Sent", "Paid", "Paid by"];
-    const lines = rows.filter(r => !r.s.test && r.c.fee > 0).map(({ s, c }) => [c.inv.no || "", s.name, s.payer || "", feeTermLabel(cur), c.lessons, c.fee.toFixed(2),
-      c.extras.map(x => x.label + " " + (+x.amount).toFixed(2)).join("; "), c.sub.toFixed(2), c.gst.toFixed(2), c.total.toFixed(2), c.inv.sentAt || "", c.inv.paidAt || "", c.inv.paidAt ? (c.inv.paidBy === "cash" ? "cash" : "bank transfer") : ""].map(q).join(","));
+    const head = ["Invoice", "Student", "Parent", byMonth ? "Month" : "Term", "Lessons", "Fee per lesson", "Extras", "Subtotal", "GST", "GST type", "Total", "Sent", "Paid", "Paid by"];
+    const lines = rows.filter(r => !r.s.test && r.c.fee > 0).map(({ s, c }) => [c.inv.no || "", s.name, s.payer || "", feeTermLabel(cur), c.split ? c.lines.map(x => x.n).join(" + ") : c.lessons, c.split ? c.lines.map(x => x.rate.toFixed(2)).join(" / ") : c.fee.toFixed(2),
+      c.extras.map(x => x.label + " " + (+x.amount).toFixed(2)).join("; "), c.sub.toFixed(2), c.gst.toFixed(2), c.gstMode === "add" ? "added" : c.gstMode === "incl" ? "included" : "none", c.total.toFixed(2), c.inv.sentAt || "", c.inv.paidAt || "", c.inv.paidAt ? (c.inv.paidBy === "cash" ? "cash" : "bank transfer") : ""].map(q).join(","));
     const url = URL.createObjectURL(new Blob(["\ufeff" + [head.map(q).join(",")].concat(lines).join("\r\n")], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = "clara-music-fees-" + cur + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   return (
     <div data-testid="fees">
-      <FeesByMonth students={students} studio={studio} overrides={overrides}/>
+      <FeesByMonth students={students} studio={studio} overrides={overrides} ym={curYm} setYm={setYm}/>
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <b style={{color:"#26296b"}}>Invoices</b>
+        <div className="flex" role="tablist" aria-label="Invoices by month or by term" style={{border:"1.5px solid rgba(38,41,107,.14)",borderRadius:999,padding:2}} data-testid="fees-mode">
+          {[["month", "By month"], ["term", "By term"]].map(([m, t]) => <button key={m} role="tab" aria-selected={mode === m} className="pb-act" style={mode === m ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : {borderColor:"transparent"}} onClick={() => setMode(m)} data-testid={"fees-mode-" + m}>{t}</button>)}
+        </div>
+      </div>
+      {byMonth ? (
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4" data-testid="fees-month-head">
+        <span className="text-sm" style={{color:"#26296b"}}><b>{feeTermLabel(cur)}</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· the month chosen in By month above</span></span>
+      </div>
+      ) : (
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Term">
-          {keys.map(k => <button key={k} className="pb-act" aria-pressed={k === cur} style={k === cur ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setKey(k)} data-testid={"term-" + k}>{feeTermLabel(k)}</button>)}
+          {keys.map(k => <button key={k} className="pb-act" aria-pressed={k === curTerm} style={k === curTerm ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setKey(k)} data-testid={"term-" + k}>{feeTermLabel(k)}</button>)}
         </div>
-        <span className="text-xs" style={{color:"#6d6f9c"}}>{fmtShort(studio.terms[cur].start)} to {fmtShort(studio.terms[cur].end)}</span>
+        <span className="text-xs" style={{color:"#6d6f9c"}}>{fmtShort(studio.terms[curTerm].start)} to {fmtShort(studio.terms[curTerm].end)}</span>
       </div>
+      )}
       <div className="card p-4 mb-5 flex flex-wrap gap-x-8 gap-y-2 text-sm" style={{color:"#26296b"}} data-testid="fees-totals">
-        <span>Term total <b>{feeMoney(sum(() => true))}</b></span>
+        <span>{byMonth ? "Month total" : "Term total"} <b data-testid="fees-total">{feeMoney(sum(() => true))}</b></span>
         <span>Paid <b style={{color:"#2e8a6e"}}>{feeMoney(sum(r => r.c.inv.paidAt))}</b></span>
         <span>Sent, not paid <b style={{color:"#b8421f"}}>{feeMoney(sum(r => r.c.inv.sentAt && !r.c.inv.paidAt))}</b></span>
-        <span>Not sent yet <b>{real.filter(r => !r.c.inv.sentAt && !r.c.inv.paidAt).length}</b></span>
-        <button className="text-xs underline" style={{color:"#6d6f9c",marginLeft:"auto"}} onClick={exportCsv} data-testid="fees-csv">Download this term as a spreadsheet (CSV)</button>
+        <span>Not sent yet <b>{real.filter(r => !r.c.inv.sentAt && !r.c.inv.paidAt && r.c.lessons > 0).length}</b></span>
+        <span style={{color:"#6d6f9c"}} data-testid="fees-gst">Ex GST {feeMoney(sum(() => true, "exGst"))} · GST {feeMoney(sum(() => true, "gst"))}</span>
+        <button className="text-xs underline" style={{color:"#6d6f9c",marginLeft:"auto"}} onClick={exportCsv} data-testid="fees-csv">Download this {byMonth ? "month" : "term"} as a spreadsheet (CSV)</button>
       </div>
       <StudioDetails studio={studio} onSave={saveStudio} saved={saved}/>
       <NoticeBox students={list} studio={studio}/>
@@ -3421,7 +3734,9 @@ function FeesView({ students, logs, onPatch, overrides }) {
         const link = links[s.id] ? lessonLinkUrl(links[s.id]) : "";
         const paid = !!inv.paidAt, sent = !!inv.sentAt, overdue = sent && !paid && today >= c.first, isOpen = open === s.id;
         const text = feeMsg("invoice", s, c, cur, studio, no, link);
-        const markSent = () => { if (!sent) patchInv(s, { no, sentAt: today, total: c.total }); };
+        const fixNo = () => { if (!inv.no) patchInv(s, { no }); };   // Studio F10: opening or copying fixes the number, never "Sent"
+        const markSent = () => patchInv(s, { no, sentAt: today, total: c.total });
+        const per = byMonth ? "this month" : "this term", gstWord = c.gstMode === "add" ? " + GST" : c.gstMode === "incl" ? " (incl. GST)" : "";
         const ready = c.fee > 0 && c.lessons > 0;
         return (
           <div key={s.id} className="card p-4 mb-3" data-testid="fee-row" data-student={s.id} style={{borderLeft:"4px solid " + (paid ? "#2e8a6e" : overdue ? "#e4572e" : sent ? "#26296b" : "#dcdcea")}}>
@@ -3432,19 +3747,34 @@ function FeesView({ students, logs, onPatch, overrides }) {
                 {paid ? "Paid " + fmtShort(inv.paidAt) + (inv.paidBy === "cash" ? " · cash" : "") : overdue ? "Overdue · sent " + fmtShort(inv.sentAt) : sent ? "Sent " + fmtShort(inv.sentAt) : "Not sent"}
               </span>
               {sent || paid ? <span className="text-xs" style={{color:"#9a9cc0"}}>{inv.no}</span> : null}
-              <span style={{marginLeft:"auto",fontWeight:800,color:"#26296b"}} data-testid="fee-total">{ready ? feeMoney(c.total) : "—"}</span>
+              <span style={{marginLeft:"auto",fontWeight:800,color:"#26296b",textAlign:"right"}} data-testid="fee-total">{ready ? feeMoney(c.total) : "—"}</span>
+              {ready && c.gstMode !== "none" ? <span className="text-xs" style={{flexBasis:"100%",textAlign:"right",color:"#6d6f9c"}} data-testid="fee-gst">{feeGstNote(c)}</span> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" style={{color:"#4a4d86"}}>
               <span>$</span>
               <input key={"f" + s.fee} type="number" min="0" step="0.5" defaultValue={s.fee || ""} placeholder="fee" aria-label={"Fee per lesson for " + s.name} className="input" style={{width:84,padding:"5px 8px"}} data-testid="fee-input"
                 onBlur={e => { const v = e.target.value === "" ? "" : +e.target.value; if (v !== (s.fee || "")) onPatch(s, { fee: v }); }}/>
               <span>a lesson ×</span>
-              <input key={"l" + c.lessons} type="number" min="0" step="1" defaultValue={c.lessons} aria-label={"Lessons this term for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
-                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lessons) patchInv(s, { lessonsSet: v === c.auto ? null : v }); }}/>
-              <span>lessons{studio.gst ? " + GST" : ""}</span>
-              <span className="text-xs" style={{color:"#9a9cc0"}}>
-                {s.lessonDay}{s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{inv.lessonsSet != null ? " · set by hand (the count was " + c.auto + ")" : ""}
+              {c.split ? <>
+              <input key={"l1" + c.lines[0].n} type="number" min="0" step="1" defaultValue={c.lines[0].n} aria-label={"Lessons " + per + " on " + c.lines[0].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[0].n) patchInv(s, { lessonsSet1: v === c.lines[0].auto ? null : v }); }}/>
+              <span>lessons ({c.lines[0].day})</span>
+              <span style={{flexBasis:"100%",height:0}}/>
+              <span data-testid="fee-rate2">{feeMoney(c.lines[1].rate)} a lesson ×</span>
+              <input key={"l2" + c.lines[1].n} type="number" min="0" step="1" defaultValue={c.lines[1].n} aria-label={"Lessons " + per + " on " + c.lines[1].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons2"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[1].n) patchInv(s, { lessonsSet2: v === c.lines[1].auto ? null : v }); }}/>
+              <span>lessons ({c.lines[1].day}){gstWord}</span>
+              <span className="text-xs" style={{color:"#9a9cc0"}} data-testid="fee-split-note">
+                the 2nd rate is set in the student's form{byMonth ? " · " + c.lines.map(x => x.day.slice(0, 3) + " " + (x.dates || []).map(d => fmtShort(d)).join(", ")).join("; ") : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{c.lines.some(x => x.set) ? " · set by hand (the count was " + c.lines.map(x => x.auto).join(" + ") + ")" : ""}
               </span>
+              </> : <>
+              <input key={"l" + c.lessons} type="number" min="0" step="1" defaultValue={c.lessons} aria-label={"Lessons " + per + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lessons) patchInv(s, { lessonsSet: v === c.auto ? null : v }); }}/>
+              <span>lessons{gstWord}</span>
+              <span className="text-xs" style={{color:"#9a9cc0"}}>
+                {s.lessonDay}{s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{byMonth && c.dates.length ? " · " + c.dates.map(d => fmtShort(d)).join(", ") : ""}{inv.lessonsSet != null ? " · set by hand (the count was " + c.auto + ")" : ""}
+              </span>
+              </>}
             </div>
             {c.extras.map((x, i) => (
               <div key={i} className="flex items-center gap-2 text-sm mt-1" style={{color:"#4a4d86"}} data-testid="fee-extra">
@@ -3455,10 +3785,12 @@ function FeesView({ students, logs, onPatch, overrides }) {
             {!c.fee ? <p className="text-xs mt-2" style={{color:"#b8421f"}} data-testid="fee-need">Set the fee per lesson to make this invoice.</p> : null}
             {ready && (
               <div className="flex flex-wrap gap-2 mt-3">
-                {s.mobile ? <a className="pb-act primary" href={feeSms(s, text)} onClick={markSent} data-testid="fee-text">Text invoice</a> : null}
-                {s.email ? <a className="pb-act" href={feeMail(s, "Piano lessons, " + feeTermLabel(cur) + ": invoice " + no, text)} onClick={markSent} data-testid="fee-email">Email invoice</a> : null}
-                <button className="pb-act" onClick={() => { markSent(); feeOpenInvoice(s, { ...c, inv: { ...inv, sentAt: inv.sentAt || today } }, cur, studio, no); }} data-testid="fee-print">Invoice (print / PDF)</button>
-                <button className="pb-act quiet" onClick={() => copy("i" + s.id, text)} data-testid="fee-copy">{copied === "i" + s.id ? "Copied" : "Copy text"}</button>
+                {s.mobile ? <a className="pb-act primary" href={feeSms(s, text)} onClick={fixNo} data-testid="fee-text">Text invoice</a> : null}
+                {s.email ? <a className="pb-act" href={feeMail(s, "Piano lessons, " + feeTermLabel(cur) + ": invoice " + no, text)} onClick={fixNo} data-testid="fee-email">Email invoice</a> : null}
+                <button className="pb-act" onClick={() => { fixNo(); feeOpenInvoice(s, c, cur, studio, no); }} data-testid="fee-print">Invoice (print / PDF)</button>
+                <button className="pb-act quiet" onClick={() => { fixNo(); copy("i" + s.id, text); }} data-testid="fee-copy">{copied === "i" + s.id ? "Copied" : "Copy text"}</button>
+                {!sent && !paid ? <button className="pb-act" onClick={markSent} data-testid="fee-mark-sent">Mark sent</button> : null}
+                {sent && !paid ? <button className="pb-act quiet" onClick={() => patchInv(s, { sentAt: null, total: null })} data-testid="fee-unsent">Undo sent</button> : null}
                 {sent && !paid && s.mobile ? <a className="pb-act" href={feeSms(s, feeMsg(today > c.first ? "pause" : "reminder", s, c, cur, studio, no))} data-testid="fee-remind">{today > c.first ? "Text: lessons pause" : "Text reminder"}</a> : null}
                 {!paid ? <>
                   <button className="pb-act" onClick={() => patchInv(s, { no, sentAt: inv.sentAt || today, total: c.total, paidAt: today, paidBy: "transfer" })} data-testid="fee-paid">Paid</button>
@@ -3466,6 +3798,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
                 </> : <>
                   {s.mobile ? <a className="pb-act quiet" href={feeSms(s, feeMsg("receipt", s, c, cur, studio, no))} data-testid="fee-receipt">Text receipt</a> : null}
                   <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null })} data-testid="fee-unpaid">Undo paid</button>
+                  <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null, sentAt: null, total: null })} data-testid="fee-unpaid-unsent">Undo paid and sent</button>
                 </>}
               </div>
             )}
@@ -3483,18 +3816,18 @@ function FeesView({ students, logs, onPatch, overrides }) {
                 </select>
                 <form className="flex flex-wrap items-center gap-2" style={{gridColumn:"1 / -1"}} data-testid="fee-extra-form"
                   onSubmit={e => { e.preventDefault(); const f = e.target, label = f.elements.label.value.trim(), amount = +f.elements.amount.value; if (!label || !amount) return; patchInv(s, { extras: (inv.extras || []).concat([{ label: label.slice(0, 60), amount }]) }); f.reset(); }}>
-                  <span className="text-xs" style={{color:"#6d6f9c"}}>Extra line on this term’s invoice:</span>
+                  <span className="text-xs" style={{color:"#6d6f9c"}}>Extra line on {byMonth ? "this month’s" : "this term’s"} invoice:</span>
                   <input name="label" className="input" style={{padding:"6px 10px",fontSize:13,width:170}} placeholder="Books, sibling discount…" aria-label="Extra line"/>
                   <input name="amount" type="number" step="0.01" className="input" style={{padding:"6px 10px",fontSize:13,width:96}} placeholder="25 or -20" aria-label="Amount (a minus for a discount)"/>
                   <button className="pb-act" type="submit" data-testid="fee-extra-add">Add</button>
-                  <span className="text-xs" style={{color:"#9a9cc0"}}>{studio.gst ? "before GST; " : ""}a minus is a discount</span>
+                  <span className="text-xs" style={{color:"#9a9cc0"}}>{c.gstMode === "add" ? "before GST; " : ""}a minus is a discount</span>
                 </form>
               </div>
             )}
           </div>
         );
       })}
-      <p className="text-xs mt-4" style={{color:"#9a9cc0"}}>The lesson count is this student’s lesson day inside the term, without the days listed under Studio details. Change a count by hand when it should differ.</p>
+      <p className="text-xs mt-4" style={{color:"#9a9cc0"}}>{byMonth ? "The lesson count is this student’s lesson days in the month that fall inside your terms, without the days listed under Studio details and the weeks skipped on the Schedule. “Sent” is marked only by Mark sent." : "The lesson count is this student’s lesson day inside the term, without the days listed under Studio details."} Change a count by hand when it should differ.</p>
     </div>
   );
 }
@@ -3511,7 +3844,7 @@ function StudioOffice({ students, logs, onOpenFees }) {
   const term = studio.terms[cur], days = Math.round((new Date(term.start + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
   if (days > 35) return null;   // nothing to do yet: the term is more than five weeks away
   const rows = students.filter(s => !s.paused && !s.test).map(s => ({ s, c: feeCalc(s, cur, studio, logs) }));
-  const names = (list) => list.slice(0, 6).map(r => firstNameOf(r.s.name)).join(", ") + (list.length > 6 ? " and " + (list.length - 6) + " more" : "");
+  const cn = sxChipNames(students), names = (list) => list.slice(0, 6).map(r => cn[r.s.id]).join(", ") + (list.length > 6 ? " and " + (list.length - 6) + " more" : "");
   const noFee = rows.filter(r => !r.c.fee), noContact = rows.filter(r => r.c.fee && !r.s.mobile && !r.s.email);
   const toSend = rows.filter(r => r.c.fee && r.c.lessons > 0 && !r.c.inv.sentAt && !r.c.inv.paidAt);
   const unpaid = rows.filter(r => r.c.inv.sentAt && !r.c.inv.paidAt);
@@ -3636,22 +3969,20 @@ function RequestsInbox({ userId, students, logs, overrides, onSkip, onNoLesson }
   );
 }
 
-function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDeleteLog, onMarkAttended }) {
+function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDeleteLog, onMarkAttended, overrides, onSaveOverride, onDeleteOverride, onPatch, onPermanentReschedule, onSetLength }) {
+  const studio = useStudioSettings();   // Studio F11
+  const [menu, setMenu] = React.useState(null), [moving, setMoving] = React.useState(null);
   const now = new Date();
   const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const todayName = dayNames[now.getDay()];
   const todayLabel = now.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"});
 
-  // Today's lessons -- paused students are listed too (faded)
-  const slots = [];
-  students.forEach(s => {
-    if (s.test) return;   // Dashboard D6: the test student has no lesson day
-    const isFort = s.lessonsPerWeek === "fortnightly";
-    const fortOk = !isFort || isFortnightWeek(s.startDate);
-    if (s.lessonDay === todayName && fortOk) slots.push({ student:s, time: s.lessonTime||"09:00", dur: s.lessonDuration||45 });
-    if (s.lessonsPerWeek===2 && s.lessonDay2===todayName) slots.push({ student:s, time: s.lessonTime2||"09:00", dur: s.lessonDuration2||s.lessonDuration||45 });
-  });
+  // Today's lessons -- paused students are listed too (faded). Studio F11: as the Schedule has them this week (moves, lengths,
+  // make-ups, one-offs, closed days, can't-comes); a lesson the teacher took off the schedule is not listed.
+  const wa = sxWeekAt(0), today0 = todayStr();
+  const slots = sxWeekLessons(students, overrides, studio, wa.weekKey, wa.dateOf, 0).filter(x => x.date === today0 && x.fortActive && !x.skipped);
   slots.sort((a,b) => a.time.localeCompare(b.time));
+  const moveH = { onSaveOverride, onDeleteOverride, onPatch, onPermanentReschedule, onSetLength };
 
   const today = todayStr();
   const todayLogs = logs.filter(l => l.date === today);
@@ -3661,15 +3992,15 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
   const statusOf = (s) => { if (s.paused) return "paused"; const lg = logOf(s); return !lg ? "pending" : noLesson(lg) ? "absent" : "logged"; };
   const toMin = (t) => { const [h,m] = String(t).split(":").map(Number); return h*60 + (m||0); };
   const nowMin = now.getHours()*60 + now.getMinutes();
-  const nextIdx = slots.findIndex(sl => statusOf(sl.student) === "pending" && toMin(sl.time) + sl.dur > nowMin);
-  const n = (st) => slots.filter(sl => statusOf(sl.student) === st).length;
-  const active = slots.length - n("paused");
+  const nextIdx = slots.findIndex(sl => statusOf(sl.student) === "pending" && !sxOff(sl) && toMin(sl.time) + sl.dur > nowMin);
+  const n = (st) => slots.filter(sl => !sxOff(sl) && statusOf(sl.student) === st).length;
+  const active = slots.filter(sl => !sxOff(sl)).length - n("paused");
   const sub = [active + " lesson" + (active !== 1 ? "s" : "") + " today"]
     .concat(makeups.length ? [makeups.length + " makeup" + (makeups.length !== 1 ? "s" : "")] : [], n("logged") ? [n("logged") + " logged"] : [], n("absent") ? [n("absent") + " no lesson"] : [], n("paused") ? [n("paused") + " paused"] : []).join(", ");
 
   // when there is nothing today: the next lesson this week
   const nextLater = (() => {
-    if (slots.some(sl => !sl.student.paused) || makeups.length) return null;
+    if (slots.some(sl => !sl.student.paused && !sxOff(sl)) || makeups.length) return null;
     for (let k = 1; k <= 7; k++) {
       const d = new Date(now); d.setDate(now.getDate() + k); const dn = dayNames[d.getDay()];
       const c = [];
@@ -3704,8 +4035,10 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
             const pm = PHASE_META[phase] || PHASE_META.foundation;
             const examDays = isExamStudent(s) ? daysUntilExam(s.examDate) : null;
             const meta = [gradeLabel(s)];   // Dashboard D1: the plan phase is on the student page
+            const off = sxOff(slot), look = slot.st && SX_LOOK[slot.st];
             return (
-              <div key={i} className="pb-row" data-lesson-row="1" data-status={status} data-next={isNext ? "1" : "0"}>
+              <div key={i} className="pb-row" data-lesson-row="1" data-status={status} data-next={isNext ? "1" : "0"} data-sx={slot.st || ""} data-kind={slot.kind}
+                style={look ? { background: look.bg, boxShadow: "inset 3px 0 0 " + look.line, opacity: slot.st === "holiday" ? 0.75 : 1 } : undefined}>
                 <div className="pb-time">
                   <b>{fmtTime(slot.time)}</b>
                   <span>{isNext ? <em className="pb-next">Next</em> : slot.dur + " min"}</span>
@@ -3713,6 +4046,7 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
                 <div className="pb-node" aria-hidden="true"><span className="pb-dot">{status === "logged" ? <svg viewBox="0 0 12 12" width="9" height="9"><path d="M2.5 6.2 L5 8.6 L9.6 3.6" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg> : null}</span></div>
                 <div className="pb-body">
                   <button className="pb-name" onClick={()=>onSelect(s)} title={"Open " + s.name}>{s.name}</button>
+                  {(slot.st || slot.notConf) ? <div style={{margin:"3px 0 1px"}}><SxTag st={slot.st} notConf={slot.notConf} small/></div> : null}
                   <p className="pb-meta">
                     {meta.join(", ")}
                     {examDays !== null && examDays >= 0 && <span className={examDays <= 14 ? "pb-hot" : ""}>{", exam in " + examDays + " day" + (examDays !== 1 ? "s" : "")}</span>}
@@ -3721,8 +4055,9 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
                   {status !== "paused" && <TodayActivity a={roster && roster[s.id]}/>}
                 </div>
                 <div className="pb-acts">
+                  {status !== "paused" && <button onClick={()=>setMenu(slot)} className="pb-act quiet" data-testid="today-change" title="Move, can't come, make-up">Change ▾</button>}
                   {status === "paused" && <span className="pb-tag">Paused</span>}
-                  {status === "pending" && (<>
+                  {status === "pending" && !off && (<>
                     <button onClick={()=>onLog(s)} className="pb-act primary">+ Log lesson</button>
                     <button onClick={()=>onAbsence(s)} className="pb-act quiet pb-absent-btn">No lesson</button>
                   </>)}
@@ -3740,6 +4075,13 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
               </div>
             );
           })}
+          <SlotMenu item={menu} studio={studio} onClose={() => setMenu(null)} onOpenStudent={onSelect} onPatch={onPatch} onDeleteOverride={onDeleteOverride}
+            onMove={(it) => setMoving({ overrideKey: it.overrideKey, slot: it, fromDay: it.day, fromTime: it.time, calendarWeekOffset: 0, anchorRect: { left: Math.max(8, innerWidth / 2 - 160) + 328, right: Math.max(8, innerWidth / 2 - 160) - 8, top: 70 } })}/>
+          <ReschedulePopover activePopover={moving} weekOverrides={overrides || {}} onCancel={() => setMoving(null)}
+            onWeekOnly={(v) => { sxApplyMove("week", moving.slot, v, moveH); setMoving(null); }}
+            onFromWeek={(v) => { sxApplyMove("from", moving.slot, v, moveH); setMoving(null); }}
+            onAllTime={(v) => { sxApplyMove("all", moving.slot, v, moveH); setMoving(null); }}
+            onReset={() => { onDeleteOverride(moving.slot.exact ? moving.slot.overrideKey : moving.slot.effKey); setMoving(null); }}/>
           {makeups.map(({ log, student: s }) => {
             const done = todayLogs.some(l => l.studentId === s.id && !noLesson(l));
             return (
@@ -3944,9 +4286,9 @@ function CreateSlotPopover({ popover, students, onSave, onSaveNew, onCancel }) {
               fontWeight:700, fontSize:13, cursor: canSave ? "pointer" : "not-allowed",
               textAlign:"left", paddingLeft:14,
             }}>
-              This week only
+              One-off lesson (this week only)
               <span style={{display:"block", fontSize:11, fontWeight:400, color:"#7a7ca6", marginTop:1}}>
-                Won't appear from next week
+                Shown as “One-off”; on that month’s invoice
               </span>
             </button>
           )}
@@ -4108,6 +4450,7 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
   const [editDay,  setEditDay]  = React.useState(() => activePopover?.toDay  || activePopover?.fromDay  || null);
   const [editTime, setEditTime] = React.useState(() => activePopover?.toTime || activePopover?.fromTime || null);
   const [targetWeekOffset, setTargetWeekOffset] = React.useState(0);
+  const [editDur, setEditDur] = React.useState(() => (activePopover && activePopover.slot && activePopover.slot.dur) || 45);   // Studio F11
   const popRef = React.useRef(null);
   const [pos, setPos] = React.useState({ left: 0, top: 0 });
 
@@ -4117,8 +4460,9 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
       setEditDay(activePopover.toDay  || activePopover.fromDay);
       setEditTime(activePopover.toTime || activePopover.fromTime);
       setTargetWeekOffset(0);
+      setEditDur((activePopover.slot && activePopover.slot.dur) || 45);
     }
-  }, [activePopover?.overrideKey]);
+  }, [activePopover?.overrideKey, activePopover]);
 
   // Position the popover next to the anchor slot rect
   React.useEffect(() => {
@@ -4134,7 +4478,7 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
     top = Math.min(top, vh - pop.height - 8);
     top = Math.max(8, top);
     setPos({ left, top });
-  }, [activePopover, editDay, editTime, targetWeekOffset]);
+  }, [activePopover, editDay, editTime, targetWeekOffset, editDur]);
 
   // ── Early returns AFTER all hooks ──
   if (!activePopover) return null;
@@ -4180,13 +4524,16 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
   })();
 
   // Compute end time for display
-  const endTime = minsToTime(timeToMins(editTime) + dur);
-  const changed = editDay !== fromDay || editTime !== fromTime || targetWeekOffset !== 0;
+  const endTime = minsToTime(timeToMins(editTime) + (+editDur || dur));
+  const moved = editDay !== fromDay || editTime !== fromTime || targetWeekOffset !== 0;
+  const durChanged = +editDur > 0 && +editDur !== dur;   // Studio F11: the length
+  const changed = moved || durChanged;
 
   // Pass edited values back to handlers — include targetWeekKey
-  const handleWeekOnly  = () => onWeekOnly({ toDay: editDay, toTime: editTime, weekKey: targetWeekKey });
-  const handleFromWeek  = () => onFromWeek && onFromWeek({ toDay: editDay, toTime: editTime, fromWeek: targetWeekKey });
-  const handleAllTime   = () => onAllTime  && onAllTime({ toDay: editDay, toTime: editTime });
+  const extra = { dur: +editDur, moved, durChanged };
+  const handleWeekOnly  = () => onWeekOnly({ toDay: editDay, toTime: editTime, weekKey: targetWeekKey, ...extra });
+  const handleFromWeek  = () => onFromWeek && onFromWeek({ toDay: editDay, toTime: editTime, fromWeek: targetWeekKey, ...extra });
+  const handleAllTime   = () => onAllTime  && onAllTime({ toDay: editDay, toTime: editTime, ...extra });
 
   return (
     <>
@@ -4206,7 +4553,7 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
         <div style={{display:"flex", alignItems:"center", justifyContent:"space-between"}}>
           <div>
             <p style={{fontSize:15, fontWeight:800, color:"#1b1d52", margin:0}}>Reschedule lesson</p>
-            <p style={{fontSize:12, color:"#62649a", margin:"3px 0 0"}}>{studentName} · {dur}min</p>
+            <p style={{fontSize:12, color:"#62649a", margin:"3px 0 0"}}>{studentName} · {+editDur || dur} min{+editDur !== dur ? " (was " + dur + ")" : ""}</p>
           </div>
           <button onClick={onCancel} style={{
             background:"#f1ebdb", border:"none", borderRadius:"50%",
@@ -4328,6 +4675,21 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
           </div>
         </div>
 
+        {/* ── Length (Studio F11): 15-minute steps or any number ── */}
+        <div data-testid="rs-length">
+          <p style={{fontSize:11, fontWeight:700, color:"#7a7ca6", textTransform:"uppercase", letterSpacing:"0.06em", margin:"0 0 6px"}}>Length</p>
+          <div style={{display:"flex", gap:4, flexWrap:"wrap", alignItems:"center"}}>
+            {[15, 30, 45, 60, 75, 90].map(m => (
+              <button key={m} type="button" onClick={() => setEditDur(m)} aria-pressed={+editDur === m} data-testid={"rs-dur-" + m}
+                style={{padding:"5px 9px", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", border:"1.5px solid " + (+editDur === m ? "#26296b" : "#e9e2d2"),
+                  background: +editDur === m ? "#26296b" : "#faf6ec", color: +editDur === m ? "#fff" : "#4a4d86"}}>{m}</button>
+            ))}
+            <input type="number" min="5" max="240" step="5" value={editDur} onChange={e => setEditDur(e.target.value === "" ? "" : +e.target.value)} aria-label="Minutes" data-testid="rs-dur-custom"
+              style={{width:62, padding:"5px 6px", borderRadius:8, border:"1.5px solid #e9e2d2", fontSize:12, fontWeight:700, color:"#26296b"}}/>
+            <span style={{fontSize:11, color:"#7a7ca6"}}>min, ends {fmtTime(endTime)}</span>
+          </div>
+        </div>
+
         <hr style={{border:"none", borderTop:"1px solid #f1ebdb", margin:"0 -4px"}}/>
 
         {/* ── Save options ── */}
@@ -4338,7 +4700,7 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
               { onClick: handleFromWeek, emoji:"", title:"From this week onwards", sub:"Previous weeks stay unchanged" },
               { onClick: handleAllTime,  emoji:"", title:"All weeks",              sub:"Applies to past and future" },
             ].map(opt => (
-              <button key={opt.title} onClick={opt.onClick} style={{
+              <button key={opt.title} onClick={opt.onClick} data-testid={"rs-save-" + opt.title.split(" ")[0].toLowerCase()} style={{
                 display:"flex", alignItems:"center", gap:12,
                 padding:"10px 14px", borderRadius:11,
                 border:"1.5px solid #e9e2d2", background:"#fafafa",
@@ -4355,7 +4717,7 @@ function ReschedulePopover({ activePopover, weekOverrides, onWeekOnly, onFromWee
           </div>
         ) : (
           <p style={{fontSize:12, color:"#7a7ca6", textAlign:"center", margin:0}}>
-            Change the day or time above to see save options
+            Change the day, time or length above to see save options
           </p>
         )}
 
@@ -4395,8 +4757,10 @@ function nudgeBtnStyle(bg, color) {
   };
 }
 
-function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent }) {
+function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent, onPatch, onSetLength }) {
   const [weekOffset, setWeekOffset] = React.useState(0);
+  const studio = useStudioSettings();   // Studio F11: closed days
+  const [menu, setMenu] = React.useState(null);   // Studio F11: the lesson menu
   // weekOverrides is now just an alias for the Supabase-backed overrides prop
   const weekOverrides = overrides || {};
 
@@ -4465,50 +4829,12 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
     return fromEntries[0] || null;
   };
 
-  // ── Build slots — apply weekly overrides ─────────────────────────────────
-  const slots = [];
-  const skippedSlots = []; // slots hidden this week (skip override)
-  students.forEach(s => {
-    if (s.test) return;   // Dashboard D6
-    if (s.lessonDay) {
-      const overrideKey = `${currentWeekKey}/${s.id}/1`;
-      const ov = getEffectiveOverride(s.id, 1, currentWeekKey);
-      const effectiveOvKey = ov?.fromWeek ? `from/${ov.fromWeek}/${s.id}/1` : overrideKey;
-      if (ov?.skip) {
-        skippedSlots.push({ day: s.lessonDay, time: s.lessonTime||"09:00", student: s, dur: s.lessonDuration||45, overrideKey: effectiveOvKey, slotIdx:1 });
-      } else {
-        slots.push({
-          day: ov ? ov.day : s.lessonDay,
-          time: ov ? ov.time : (s.lessonTime||"09:00"),
-          student: s, dur: s.lessonDuration||45,
-          fortnightly: s.lessonsPerWeek==="fortnightly",
-          fortActive: s.lessonsPerWeek!=="fortnightly" || isFortnightWeek(s.startDate, weekOffset),
-          overrideKey,
-          isOverridden: !!ov,
-          slotIdx: 1,
-        });
-      }
-    }
-    if (s.lessonsPerWeek === 2 && s.lessonDay2) {
-      const overrideKey = `${currentWeekKey}/${s.id}/2`;
-      const ov = getEffectiveOverride(s.id, 2, currentWeekKey);
-      const effectiveOvKey2 = ov?.fromWeek ? `from/${ov.fromWeek}/${s.id}/2` : overrideKey;
-      const dur2 = s.lessonDuration2 || s.lessonDuration || 45;
-      if (ov?.skip) {
-        skippedSlots.push({ day: s.lessonDay2, time: s.lessonTime2||"09:00", student: s, dur: dur2, overrideKey: effectiveOvKey2, slotIdx:2 });
-      } else {
-        slots.push({
-          day: ov ? ov.day : s.lessonDay2,
-          time: ov ? ov.time : (s.lessonTime2||"09:00"),
-          student: s, dur: dur2,
-          fortnightly: false, fortActive: true,
-          overrideKey,
-          isOverridden: !!ov,
-          slotIdx: 2,
-        });
-      }
-    }
-  });
+  // ── Build slots — Studio F11: one week's lessons from sxWeekLessons (overrides, lengths, statuses, make-ups, one-offs) ──
+  const wkAt = sxWeekAt(weekOffset);
+  const weekAll = sxWeekLessons(students, weekOverrides, studio, currentWeekKey, wkAt.dateOf, weekOffset);
+  const slots = weekAll.filter(x => !x.skipped);
+  const skippedSlots = weekAll.filter(x => x.skipped); // slots hidden this week (skip override)
+  const moveH = { onSaveOverride, onDeleteOverride, onPatch, onPermanentReschedule, onSetLength };
 
   const byDay = {};
   DAYS_ORDER.forEach(d => { byDay[d] = []; });
@@ -4517,7 +4843,7 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
   slotsRef.current = slots; // keep ref fresh for drag handlers
 
   const activeDays = DAYS_ORDER; // show all days including empty ones
-  const unscheduled = students.filter(s => !s.lessonDay);
+  const unscheduled = students.filter(s => !s.lessonDay && !s.test);
 
   if (students.length === 0) {
     return (
@@ -4791,8 +5117,8 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
           {activeDays.map(day => {
             const dt = weekDates[day];
             const isToday = day === todayDay && weekOffset === 0;
-            const count = byDay[day].length;
-            const totalMins = byDay[day].reduce((sum, slot) => sum + (slot.dur||45), 0);
+            const count = byDay[day].filter(x => !sxOff(x)).length;
+            const totalMins = byDay[day].filter(x => !sxOff(x)).reduce((sum, slot) => sum + (slot.dur||45), 0);
             const hrs = Math.floor(totalMins / 60), mins = totalMins % 60;
             const timeStr = hrs > 0 ? (mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`) : `${mins}m`;
             return (
@@ -4803,7 +5129,7 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
               }}>
                 <span style={{display:"block", fontSize:12, fontWeight:600, color: isToday ? "#e4572e" : "#6d6f9c"}}>{isToday ? "Today" : day.slice(0,3)}</span>
                 <span style={{display:"block", fontFamily:"'Playfair Display',Georgia,serif", fontWeight:900, fontSize:22, lineHeight:1.1, color: isToday ? "#e4572e" : "#26296b", marginTop:1}}>{dt ? dt.getDate() : ""}</span>
-                <span style={{display:"block", fontSize:11, color:"#6d6f9c", marginTop:2}}>{count ? `${count} lesson${count!==1?"s":""}, ${timeStr}` : "No lessons"}</span>
+                <span style={{display:"block", fontSize:11, color:"#6d6f9c", marginTop:2}}>{count ? `${count} lesson${count!==1?"s":""}, ${timeStr}` : byDay[day].some(x => x.st === "holiday") ? "Holiday" : "No lessons"}</span>
                 {dt && logs.filter(l => noLesson(l) && l.makeupDate === ymdLocal(dt)).map(l => { const ms = students.find(x => x.id === l.studentId); return ms ? (
                   <button key={l.id} data-makeup-chip="1" onClick={()=>onSelect(ms)} title={"Makeup for " + fmtDate(l.date)}
                     style={{display:"inline-block", marginTop:4, fontSize:10.5, fontWeight:800, padding:"1px 7px", borderRadius:99, background:"#fdf0dc", color:"#9a6212", border:"none", cursor:"pointer"}}>Makeup · {firstNameOf(ms.name)}</button>
@@ -4890,11 +5216,12 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
                 const isShort   = isTiny;       // legacy alias for button guard below
                 const isToday = day === todayDay && weekOffset === 0;
                 const isOffWeek = slot.fortnightly && !slot.fortActive;
+                const look = slot.st && SX_LOOK[slot.st], isHol = slot.st === "holiday", isAdd = slot.kind !== "regular", canDrag = !isHol && !isAdd;   // Studio F11
 
                 // Status for today's slot only
                 const todayStr = ymdLocal(new Date());
                 const todayLog = isToday ? logs.filter(l => l.studentId===s.id && l.date===todayStr).sort((a,b)=>b.date.localeCompare(a.date))[0] : null;
-                const todayStatus = !isToday ? null : todayLog ? (noLesson(todayLog) ? "absent" : "logged") : "pending";
+                const todayStatus = !isToday || sxOff(slot) ? null : todayLog ? (noLesson(todayLog) ? "absent" : "logged") : "pending";
 
                 const isPopoverOpen = activePopover?.overrideKey === slot.overrideKey;
 
@@ -4902,24 +5229,26 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
                   <div key={i}
                     data-slot="1"
                     data-override-key={slot.overrideKey}
-                    onClick={()=>{ onSelect(s); }}
-                    onMouseDown={e=>{ if (!s.paused && !isOffWeek) onSlotMouseDown(e, slot); }}
+                    onClick={()=>{ setMenu(slot); }}
+                    onMouseDown={e=>{ if (!s.paused && !isOffWeek && canDrag) onSlotMouseDown(e, slot); }}
                     style={{
                       position:"absolute", top: top+2, left:4, right:4, height: height-4,
                       borderRadius:8,
-                      background: (isOffWeek || s.paused) ? "transparent" : slot.isOverridden ? "#fffefa" : todayStatus === "absent" ? "#fdf1ec" : "#ecebf5",
-                      borderLeft:`3px solid ${(isOffWeek || s.paused) ? "#c9cae0" : todayStatus === "logged" ? "#2e8a6e" : todayStatus === "absent" ? "#e4572e" : "#26296b"}`,
-                      outline: isPopoverOpen ? "2px solid #26296b" : slot.isOverridden ? "1.5px dashed #6d6f9c" : (isOffWeek || s.paused) ? "1px dashed #c9cae0" : "none",
-                      opacity: (isOffWeek || s.paused) ? 0.5 : 1,
+                      background: (isOffWeek || s.paused) ? "transparent" : look ? look.bg : todayStatus === "absent" ? "#fdf1ec" : "#ecebf5",
+                      border: look && !isOffWeek && !s.paused ? "1.5px solid " + look.line : "none",
+                      borderLeft:`3px solid ${(isOffWeek || s.paused) ? "#c9cae0" : look ? look.line : todayStatus === "logged" ? "#2e8a6e" : todayStatus === "absent" ? "#e4572e" : "#26296b"}`,
+                      outline: isPopoverOpen ? "2px solid #26296b" : slot.notConf ? "1.5px dashed #26296b" : (isOffWeek || s.paused) ? "1px dashed #c9cae0" : "none",
+                      outlineOffset: slot.notConf && !isPopoverOpen ? 1 : 0,
+                      opacity: (isOffWeek || s.paused) ? 0.5 : isHol ? 0.7 : 1,
                       filter: s.paused ? "grayscale(40%)" : "none",
-                      cursor: s.paused || isOffWeek ? "default" : "grab",
+                      cursor: s.paused || isOffWeek || !canDrag ? "pointer" : "grab",
                       overflow:"hidden", transition:"box-shadow 0.15s",
                       boxShadow: isPopoverOpen ? "0 0 0 3px rgba(38,41,107,0.15)" : "none",
                       padding: isTiny ? "1px 5px" : "3px 6px",
                       display:"flex", flexDirection:"column", alignItems:"flex-start", gap:1,
                       zIndex: isPopoverOpen ? 20 : 1,
                     }}
-                    data-status={s.paused ? "paused" : isOffWeek ? "off-week" : (todayStatus || "")} data-moved={slot.isOverridden ? "1" : "0"}
+                    data-status={s.paused ? "paused" : isOffWeek ? "off-week" : (todayStatus || "")} data-moved={slot.isOverridden ? "1" : "0"} data-sx={slot.st || ""} data-kind={slot.kind} data-notconf={slot.notConf ? "1" : "0"} data-date={slot.date}
                     onMouseEnter={e=>{if(!isPopoverOpen){e.currentTarget.style.boxShadow="0 4px 14px rgba(38,41,107,0.16)";e.currentTarget.style.zIndex=10;}}}
                     onMouseLeave={e=>{if(!isPopoverOpen){e.currentTarget.style.boxShadow="none";e.currentTarget.style.zIndex=1;}}}>
 
@@ -4927,13 +5256,13 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
                     <div style={{display:"flex",alignItems:"center",width:"100%",gap:2,flexShrink:0}}>
                       <span style={{fontSize: isTiny ? "10px" : "11px", fontWeight:700,
                         color:(isOffWeek||s.paused)?"#9b9cbd": "#26296b",
-                        textDecoration: todayStatus === "absent" ? "line-through" : "none",
+                        textDecoration: todayStatus === "absent" || slot.st === "cant" ? "line-through" : "none",
                         whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",
                         flex:1, lineHeight:"1.2"}}>
                         {todayStatus === "logged" ? "✓ " : ""}{s.name}{s.paused ? " (paused)" : ""}
                       </span>
                       {/* ✎ reschedule icon */}
-                      {!s.paused && !isOffWeek && (
+                      {!s.paused && !isOffWeek && canDrag && (
                         <button
                           title="Reschedule"
                           onClick={e=>{
@@ -4952,7 +5281,7 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
                             cursor:"pointer",flexShrink:0,borderRadius:4,
                             transition:"all 0.1s"}}>✎</button>
                       )}
-                      {slot.isOverridden && (
+                      {slot.isOverridden && !isAdd && (
                         <button title="Revert this slot"
                           onClick={e=>{
                             e.stopPropagation();
@@ -4975,7 +5304,7 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
                             color:"#26296b",cursor:"pointer",flexShrink:0,fontWeight:900}}>✕</button>
                       )}
                       {/* Skip this week button — only for non-overridden slots */}
-                      {!s.paused && !isOffWeek && !slot.isOverridden && (
+                      {!s.paused && !isOffWeek && !slot.isOverridden && canDrag && (
                         <button title="Remove lesson"
                           onClick={e=>{
                             e.stopPropagation();
@@ -5003,8 +5332,14 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
                     {!isTiny && (
                       <span style={{fontSize:"10px",color:(isOffWeek||s.paused)?"#9b9cbd":"#6d6f9c",
                         fontWeight:600,whiteSpace:"nowrap",flexShrink:0,lineHeight:"1.2"}}>
-                        {fmtTime(slot.time)}, {safeDur} min{isOffWeek ? ", off week" : ""}
-                        {slot.isOverridden && <span style={{marginLeft:4}}>moved</span>}
+                        {fmtTime(slot.time)}{(look || slot.notConf) && !isOffWeek && !s.paused && height < 56 ? null : <>, {safeDur} min</>}{isOffWeek ? ", off week" : ""}
+                        {(look || slot.notConf) && !isOffWeek && !s.paused && height < 56 ? <b data-testid="slot-word" style={{color: look ? look.ink : "#34377b"}}> · {look ? look.word : "Not confirmed"}{look && slot.notConf ? ", not confirmed" : ""}</b> : null}
+                      </span>
+                    )}
+                    {/* Studio F11: the status in a word (never colour alone); on a short slot it sits on the time line above */}
+                    {!isOffWeek && !s.paused && (look || slot.notConf) && !isTiny && height >= 56 && (
+                      <span data-testid="slot-word" style={{fontSize:"9.5px",fontWeight:800,lineHeight:"1.2",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:"100%"}}>
+                        {look ? <span style={{color:look.ink}}>{look.word}</span> : null}{look && slot.notConf ? <span style={{color:"#6d6f9c"}}> · </span> : null}{slot.notConf ? <span style={{color:"#34377b"}}>Not confirmed</span> : null}
                       </span>
                     )}
 
@@ -5040,7 +5375,7 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
       {/* Unscheduled */}
       {unscheduled.length > 0 && (
         <div>
-          <p className="text-sm font-semibold text-slate-500 mb-2">No lesson day yet ({unscheduled.length})</p>
+          <p className="text-sm font-semibold text-slate-500 mb-2" data-testid="sch-waiting">Waiting: no lesson time yet ({unscheduled.length})</p>
           <div className="flex flex-wrap gap-2">
             {unscheduled.map(s => (
               <button key={s.id} onClick={()=>onSelect(s)}
@@ -5059,33 +5394,20 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
         activePopover={activePopover}
         weekOverrides={weekOverrides}
         onCancel={() => setActivePopover(null)}
-        onWeekOnly={({ toDay, toTime, weekKey: targetKey }) => {
-          // Single-week override — use week from popover's week picker (may differ from currentWeekKey)
-          const studentId = activePopover.slot.student.id;
-          const slotIdx   = activePopover.slot.slotIdx;
-          const wk = targetKey || currentWeekKey;
-          if (onSaveOverride) onSaveOverride({ weekKey: wk, studentId, slotIdx, day: toDay, time: toTime });
+        onWeekOnly={(v) => {
+          // Single-week override — use week from popover's week picker (may differ from currentWeekKey); Studio F11: and the length
+          sxApplyMove("week", activePopover.slot, { ...v, weekKey: v.weekKey || currentWeekKey }, moveH);
           setActivePopover(null);
         }}
-        onFromWeek={({ toDay, toTime, fromWeek: targetKey }) => {
-          // "From this week onwards" permanent override
-          const fw = targetKey || currentWeekKey;
-          if (!fw) { alert("Could not determine week — please try again."); return; }
-          if (onSaveOverride) onSaveOverride({
-            weekKey: null,
-            fromWeek: fw,
-            studentId: activePopover.slot.student.id,
-            slotIdx: activePopover.slot.slotIdx,
-            day: toDay, time: toTime,
-          });
+        onFromWeek={(v) => {
+          // "From this week onwards" permanent override; Studio F11: and the length from that week on
+          sxApplyMove("from", activePopover.slot, { ...v, fromWeek: v.fromWeek || currentWeekKey }, moveH);
           setActivePopover(null);
         }}
-        onAllTime={({ toDay, toTime }) => {
-          // Change lesson_day/lesson_time directly (affects all weeks past+future)
-          if (onPermanentReschedule) {
-            onPermanentReschedule({ student: activePopover.slot.student, slotIdx: activePopover.slot.slotIdx, toDay, toTime });
-          }
-          if (onDeleteOverride) onDeleteOverride(activePopover.overrideKey);
+        onAllTime={(v) => {
+          // Change lesson_day/lesson_time directly (affects all weeks past+future); Studio F11: and the usual length
+          sxApplyMove("all", activePopover.slot, v, moveH);
+          if (v.moved && onDeleteOverride && !activePopover.slot.exact) onDeleteOverride(activePopover.overrideKey);
           setActivePopover(null);
         }}
         onReset={() => {
@@ -5097,6 +5419,11 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
           setActivePopover(null);
         }}
       />
+
+      {/* ── Studio F11: the lesson menu ── */}
+      <SlotMenu item={menu} studio={studio} onClose={() => setMenu(null)} onOpenStudent={onSelect} onPatch={onPatch} onDeleteOverride={onDeleteOverride}
+        onMove={(it) => setActivePopover({ overrideKey: it.overrideKey, slot: it, fromDay: it.day, fromTime: it.time, calendarWeekOffset: weekOffset,
+          anchorRect: { left: Math.max(8, innerWidth / 2 - 160) + 328, right: Math.max(8, innerWidth / 2 - 160) - 8, top: 70 } })}/>
 
       {/* ── Skip confirm popover ── */}
       <SkipConfirmPopover
@@ -5182,14 +5509,8 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
           if (!s) return;
           const slotIdx = s.lessonDay ? 2 : 1;
           if (weekOnly) {
-            // Store as a week override only — does not modify the student's regular slot
-            if (onSaveOverride) onSaveOverride({
-              weekKey: currentWeekKey,
-              studentId: s.id,
-              slotIdx,
-              day,
-              time,
-            });
+            // Studio F11: a one-off lesson that week only (students.extra sched.add); the regular slot is untouched
+            if (onPatch) onPatch(s, base => ({ sched: sxAddItem(base, { kind: "oneoff", date: wkAt.dateOf(day), time, dur }) }));
           } else {
             if (onCreateSlot) onCreateSlot({ student: s, slotIdx, day, time, dur });
           }
@@ -5474,6 +5795,17 @@ function App() {
     const updated = rowToStudent(data);
     setStudents(p => p.map(s => s.id === updated.id ? updated : s));
     if (selected?.id === updated.id) setSelected(updated);
+  };
+
+  // Studio F11: the usual length of a lesson (slot 1 is the lesson_dur column, slot 2 in extra)
+  const setLength = async (s, slotIdx, dur) => {
+    if (!(+dur > 0)) return;
+    if (slotIdx === 2) return patchStudent(s, { lessonDuration2: +dur });
+    const { data, error } = await _supabase.from("students").update({ lesson_dur: +dur }).eq("id", s.id).select().single();
+    if (error) { alert("Could not save the length: " + error.message); return; }
+    const u = rowToStudent(data);
+    setStudents(p => p.map(x => x.id === u.id ? u : x));
+    if (selected?.id === u.id) setSelected(u);
   };
 
   // ── Create / Delete slot ─────────────────────────────────────────────────
@@ -5840,7 +6172,7 @@ function App() {
             onBack={() => {}}
             onDiscard={() => { if (!confirm("Discard this lesson? Nothing is saved.")) return; lessonSet(null); setLesson(null); setEndOpen(false); clearEndParam(); lsClear(userId); }}/>
         ) : null; })()}
-        {(tab==="today" || (tab==="students" && view==="list")) && <NameChips students={students} logs={logs} current={null} onPick={(s) => { setSelected(s); setView("detail"); setTab("students"); }}/>}
+        {(tab==="today" || (tab==="students" && view==="list")) && <NameChips students={students} logs={logs} overrides={overrides} current={null} onPick={(s) => { setSelected(s); setView("detail"); setTab("students"); }}/>}
 
         {/* Today tab */}
         {tab==="today" && <StudioOffice students={students} logs={logs} onOpenFees={() => setTab("fees")}/>}
@@ -5859,6 +6191,8 @@ function App() {
             onSelect={s=>{setSelected(s);setView("detail");setTab("students");}}
             onDeleteLog={deleteLog}
             onMarkAttended={markAttended}
+            overrides={overrides} onSaveOverride={saveOverride} onDeleteOverride={deleteOverride}
+            onPatch={patchStudent} onPermanentReschedule={handlePermanentReschedule} onSetLength={setLength}
           />
         )}
 
@@ -5882,6 +6216,7 @@ function App() {
             onDeleteSlot={handleDeleteSlot}
             onCreateNewStudent={handleCreateNewStudent}
             onDeleteStudent={_doDeleteStudent}
+            onPatch={patchStudent} onSetLength={setLength}
           />
         )}
 
@@ -5969,7 +6304,7 @@ function App() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filtered.map(s=>(
+                {filtered.filter(s => s.lessonDay || s.test || s.paused).map(s=>(
                   <StudentCard key={s.id} student={s} logs={logs} act={roster[s.id]}
                     onLog={setLogging} onSelect={selectStudent}/>
                 ))}
@@ -5991,6 +6326,14 @@ function App() {
                 )}
               </div>
             )}
+            {/* Studio F11: students with no lesson time yet, together under Waiting; a time in Edit moves them up */}
+            {(() => { const waiting = filtered.filter(s => !s.lessonDay && !s.test && !s.paused); return waiting.length ? (
+              <div className="mt-7" data-testid="waiting">
+                <p className="text-sm font-bold mb-2" style={{color:"#26296b"}}>Waiting <span style={{fontWeight:500,color:"#6d6f9c"}}>· no lesson time yet ({waiting.length}). Give a time in Edit and they move up.</span></p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {waiting.map(s => <StudentCard key={s.id} student={s} logs={logs} act={roster[s.id]} onLog={setLogging} onSelect={selectStudent}/>)}
+                </div>
+              </div>) : null; })()}
           </>
         )}
 
