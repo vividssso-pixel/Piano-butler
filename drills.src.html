@@ -3572,7 +3572,8 @@ function MtMenu({ id, label, value, glyph, open, setOpen, children }) {
 // Only the site view: the app's own metronome (MetronomeDial without site=1) is unchanged.
 const MD_CSS = `
 .md{max-width:460px;margin:0 auto;text-align:center;color:#26296b;background:#f8f1de;border:1.5px solid rgba(38,41,107,.18);border-radius:28px;padding:18px 16px 24px;font-family:Inter,system-ui,sans-serif}
-.md-dial{display:block;width:min(300px,78vw);height:auto;margin:0 auto;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.md-dial{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.md-hint{font:600 12.5px/1.4 Inter,system-ui,sans-serif;color:#7a7c9e;margin:6px auto 0;max-width:300px}
 .md-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px 4px;margin:14px 0 16px;min-height:34px}
 .md-beat{display:flex;flex-direction:column;align-items:center;min-width:26px}
 .md-dot{width:14px;height:14px;border-radius:50%;background:rgba(38,41,107,.18);transition:transform .06s,background .06s}
@@ -3589,6 +3590,7 @@ const MD_CSS = `
 .md-row{display:flex;justify-content:center;gap:10px;margin:4px 0 14px}
 .md-btn{min-width:72px;height:48px;border-radius:16px;border:1.5px solid #26296b;background:transparent;color:#26296b;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .md-btn:hover{background:rgba(38,41,107,.05)}.md-btn:active{background:rgba(38,41,107,.1)}
+@media (max-width:379px){.md-row{gap:6px}.md-row .md-btn{min-width:56px!important;height:44px;font-size:15px}.md-row .md-btn[data-testid="mt-tap"]{min-width:72px!important}}
 .md .mt-pills{margin:0 0 18px}
 .md .mt-pill{color:#26296b;font-weight:800;gap:8px;padding:8px 16px;background:transparent;border-color:#26296b}
 .md .mt-pill:hover,.md .mt-pill.on{background:rgba(38,41,107,.05)}
@@ -3694,6 +3696,7 @@ function mdSound(ctx, e, at) {
   if (SOUND.count === 'voice' && e.word === 'and' && e.acc !== 'L' && sayCount(ctx, at, 'and', 0.6)) return;
   if (e.acc === 'L') metroClick(ctx, at, 1, 0.22); else metroClick(ctx, at, 0, 0.1);
 }
+const MD_HINT_KEY = 'pb_metro_drag_hint_v1';   // '1' once a drag has changed the tempo (the hint line then stays hidden)
 const MD_R = 134;   // the watch's thick ring (radius of its centre line)
 const MD_CAMEO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjggMTIgMTg0IDIzMiI+PGNsaXBQYXRoIGlkPSJiazEiPjxlbGxpcHNlIGN4PSIxMDAiIGN5PSIxMjgiIHJ4PSI4MCIgcnk9IjEwNCIvPjwvY2xpcFBhdGg+PGVsbGlwc2UgY3g9IjEwMCIgY3k9IjEyOCIgcng9Ijg4IiByeT0iMTEyIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyNjI5NmIiIHN0cm9rZS13aWR0aD0iMS42Ii8+PGVsbGlwc2UgY3g9IjEwMCIgY3k9IjEyOCIgcng9Ijg0IiByeT0iMTA4IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNjI5NmIiIHN0cm9rZS13aWR0aD0iMC42Ii8+PGVsbGlwc2UgY3g9IjEwMCIgY3k9IjEyOCIgcng9IjgwIiByeT0iMTA0IiBmaWxsPSIjZmZmZmZmIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI2JrMSkiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyLjcgMjIpIHNjYWxlKDAuOSkiPjxwYXRoIGQ9Ik00MCAxMjIgQzM5IDExNCA0NCAxMDYgNTIgMTAwIEM2MCA5NCA3MCA4OCA4MiA4NSBDODAgNjIgODQgMzQgOTMgMTUgQzk3IDggMTA0IDkgMTA0IDE4IEMxMDQgNDAgMTAxIDY0IDEwMCA4MyBDMTAyIDg0IDEwNCA4NCAxMDYgODMgQzExMSA2MiAxMjAgNDAgMTI5IDI1IEMxMzMgMTkgMTQwIDIxIDEzOCAyOSBDMTMzIDUwIDEyNCA3NCAxMTggOTIgQzEyNyAxMDEgMTMwIDExNCAxMjcgMTI2IEMxMjQgMTM3IDExNyAxNDUgMTExIDE1MCBDMTEwIDE1NSAxMTEgMTU5IDExNSAxNjIgQzEzNCAxNjggMTUyIDE4MCAxNjAgMjAwIEMxNjUgMjEyIDE2NiAyMjYgMTY2IDI0MCBMMzQgMjQwIEMzNiAyMTYgNDQgMTk0IDU2IDE3OCBDNjAgMTcxIDY0IDE2NiA2OCAxNjEgQzcyIDE1NyA3OCAxNTIgODQgMTUwIEM3NiAxNDggNjQgMTQyIDU2IDEzNiBDNTEgMTMzIDQ2IDEzMCA0NCAxMjggQzQxIDEyNiA0MCAxMjQgNDAgMTIyIFoiIGZpbGw9IiMyNjI5NmIiLz48cGF0aCBkPSJNODggODAgQzg4IDU4IDkxIDM2IDk3IDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2Utb3BhY2l0eT0iMC40NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMCA4MCAxMDQpIj48ZWxsaXBzZSBjeD0iODAiIGN5PSIxMDQiIHJ4PSI1LjQiIHJ5PSI0LjQiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSI3OS4yIiBjeT0iMTA0LjMiIHI9IjIuNzMiIGZpbGw9IiMyNjI5NmIiLz48Y2lyY2xlIGN4PSI3OC4yIiBjeT0iMTAzLjIiIHI9IjAuOSIgZmlsbD0iI2ZmZmZmZiIvPjwvZz48cGF0aCBkPSJNNDMgMTI1IEM0NiAxMjYgNDggMTI4IDQ5IDEzMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTg1IDE2MiBDOTEgMTU4IDEwMyAxNTggMTA5IDE2MiBMOTkgMjI4IEw5NSAyMjggWiIgZmlsbD0iI2ZmZmZmZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTgxIDE2MyBDODUgMTgyIDkwIDIwMCA5NCAyMzAiLz48cGF0aCBkPSJNMTEzIDE2MyBDMTA5IDE4MiAxMDQgMjAwIDEwMCAyMzAiLz48L2c+PHBhdGggZD0iTTEwOSAyMTggQzExNyAyMjIgMTI1IDIyMCAxMzMgMjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtZGFzaGFycmF5PSIxLjMgMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxMzQuNSIgY3k9IjIxMC41IiByPSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48ZyBzdHJva2U9IiMyNjI5NmIiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik00NiAxMjQgYy0xMCAtNCAtMjAgLTcgLTMyIC04Ii8+PHBhdGggZD0iTTQ2IDEyNiBjLTEyIDAgLTIyIDEgLTM0IDMiLz48cGF0aCBkPSJNNDcgMTI4IGMtOSA0IC0xOSA4IC0yOSAxMyIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5NyAxNzApIHNjYWxlKDEuNSkiIHN0cm9rZT0iIzI2Mjk2YiIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0wIDAgQy0zIC00IC04IC03IC0xNSAtOCBDLTE3LjUgLTQgLTE3LjUgNCAtMTUgOCBDLTggNyAtMyA0IDAgMCBaIiBmaWxsPSIjZTQ1NzJlIi8+PHBhdGggZD0iTTAgMCBDLTMgLTQgLTggLTcgLTE1IC04IEMtMTcuNSAtNCAtMTcuNSA0IC0xNSA4IEMtOCA3IC0zIDQgMCAwIFoiIGZpbGw9IiNlNDU3MmUiIHRyYW5zZm9ybT0ic2NhbGUoLTEgMSkiLz48cGF0aCBkPSJNLTYgLTMgQy05IC0yIC0xMSAwIC0xMyAwIE0tNiAzIEMtOSAyIC0xMSAwIC0xMyAwIE02IC0zIEM5IC0yIDExIDAgMTMgMCBNNiAzIEM5IDIgMTEgMCAxMyAwIiBmaWxsPSJub25lIiBzdHJva2Utb3BhY2l0eT0iMC40NSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48cmVjdCB4PSItMy40IiB5PSItNC42IiB3aWR0aD0iNi44IiBoZWlnaHQ9IjkuMiIgcng9IjIiIGZpbGw9IiNlNDU3MmUiLz48L2c+PC9nPjwvZz48L3N2Zz4=';   // _workspace/book-v3/level/cameo.svg, byte for byte (make_all.py)
 const MD_TICKS = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30, long = i % 5 === 0, r1 = 121, r2 = long ? 110 : 115.5;
@@ -3709,6 +3712,8 @@ function MetroDialSite() {
   const [cur, setCur] = useState(-1);
   const [open, setOpen] = useState(null);
   const [snd, setSnd] = useState(SOUND);
+  const [rot, setRot] = useState(0);   // the tick ring's turn while dragging (degrees)
+  const [hintGone, setHintGone] = useState(() => { try { return localStorage.getItem(MD_HINT_KEY) === '1'; } catch (e) { return false; } });
   const taps = useRef([]), clock = useRef(null);
   const m = METERS.find(x => x.id === mid) || METERS[2];
   const qMode = m.kind === 'compound' && cmode === 'q';
@@ -3749,9 +3754,10 @@ function MetroDialSite() {
   // drag up / down on the dial changes the tempo (a quick way across the range)
   const drag = useRef(null);
   const dialDrag = {
-    onPointerDown: e => { drag.current = { y: e.clientY, b: bpm }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} },
-    onPointerMove: e => { if (!drag.current) return; const v = Math.round(drag.current.b + (drag.current.y - e.clientY) / 3); setBpm(Math.max(30, Math.min(240, v))); },
-    onPointerUp: () => { drag.current = null; }, onPointerCancel: () => { drag.current = null; },
+    onPointerDown: e => { if (e.pointerType === 'mouse' && e.button !== 0) return; drag.current = { y: e.clientY, b: bpm, r: rot, moved: false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} },
+    onPointerMove: e => { const d = drag.current; if (!d) return; const v = Math.max(30, Math.min(240, Math.round(d.b + (d.y - e.clientY) / 3))); if (v !== d.b) d.moved = true; setBpm(v); setRot(d.r + (v - d.b) * 6); },
+    onPointerUp: () => { const d = drag.current; drag.current = null; setRot(r => Math.round(r / 30) * 30); if (d && d.moved && !hintGone) { setHintGone(true); try { localStorage.setItem(MD_HINT_KEY, '1'); } catch (x) {} } },
+    onPointerCancel: () => { drag.current = null; setRot(r => Math.round(r / 30) * 30); },
   };
   function tap() {
     const now = performance.now();
@@ -3785,12 +3791,15 @@ function MetroDialSite() {
           <circle cx="150" cy="150" r={MD_R} fill="#fffbf1"/>
           <circle data-testid="md-ring" cx="150" cy="150" r={MD_R} fill="none" stroke="#26296b" strokeWidth="8"/>
           <circle data-testid="md-ring-in" cx="150" cy="150" r="124.5" fill="none" stroke="#26296b" strokeWidth="1.2"/>
-          <g data-testid="md-ticks" stroke="#26296b" strokeLinecap="round">{MD_TICKS.map((k, i) => <line key={i} x1={k.x1.toFixed(2)} y1={k.y1.toFixed(2)} x2={k.x2.toFixed(2)} y2={k.y2.toFixed(2)} strokeWidth={k.long ? 2.2 : 1}/>)}</g>
-          <image data-testid="md-cameo" href={MD_CAMEO} x="129" y="47" width="42" height="52.96" preserveAspectRatio="xMidYMid meet"/>
+          <g data-testid="md-ticks" transform={'rotate(' + rot + ' 150 150)'} stroke="#26296b" strokeLinecap="round">{MD_TICKS.map((k, i) => <line key={i} x1={k.x1.toFixed(2)} y1={k.y1.toFixed(2)} x2={k.x2.toFixed(2)} y2={k.y2.toFixed(2)} strokeWidth={k.long ? 2.2 : 1}/>)}</g>
+          {/* drag up or down: a small mark just inside the ticks at 12 and 6 o'clock (her 13 Dec 15:03) */}
+          <g data-testid="md-arrows" fill="#26296b" aria-hidden="true"><path d="M150 42.5 L154.6 49 L145.4 49 Z"/><path d="M150 257.5 L154.6 251 L145.4 251 Z"/></g>
+          <image data-testid="md-cameo" href={MD_CAMEO} x="129" y="51" width="42" height="52.96" preserveAspectRatio="xMidYMid meet"/>
           <text x="150" y="119" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing="3.2" fill="#e4572e" style={{fontFamily:"Inter,system-ui,sans-serif"}}>BPM</text>
           <text data-testid="md-bpm" x="150" y="173" textAnchor="middle" fontSize="64" fontWeight="900" fill="#26296b" style={{fontFamily:"'Playfair Display',Georgia,serif",fontVariantNumeric:'lining-nums tabular-nums'}}>{bpm}</text>
           {showTerm && <text data-testid="md-term" x="150" y="207" textAnchor="middle" fontSize="20" fontStyle="italic" fontWeight="700" fill="#26296b" style={{fontFamily:"'Playfair Display',Georgia,serif"}}>{tmo.term}</text>}
         </svg>
+        {!hintGone && <p className="md-hint" data-testid="md-hint">{t('Drag the watch up or down to change the speed', '시계를 위아래로 끌면 빠르기가 바뀌어요')}</p>}
         <div className="md-dots" data-testid="md-dots">
           {pulses.map((p, b) => <div key={b} className="md-beat">
             <div style={{height:20,display:'flex',alignItems:'center'}}><div data-testid={'md-dot-' + b} className={'md-dot' + (p.level === 2 ? ' bar' : p.level === 0 ? ' weak' : '') + (b === cur ? ' on' : '')}/></div>
@@ -27913,7 +27922,7 @@ function App() {
         if (concept) { p.set('tab', st.tab); if (st.tab === 'drill') { p.set('level', level); p.set('mode', st.mode); } }
       }
       if (st.lock) p.set('lock', '1');
-      if (MT_SOLO) p.set('site', '1');   // her 12 Dec: the site's metronome stays on its own after a reload
+      if (MT_SOLO || SITE_EAR) p.set('site', '1');   // her 12 Dec: the site's metronome and the site's Ear training stay on their own after a reload
       if (lang === 'ko') p.set('lang', 'ko');
       history.replaceState(null, '', location.pathname + '?' + p.toString() + location.hash);
     } catch (e) { /* URL sync is a convenience only */ }
@@ -78287,7 +78296,7 @@ function SfSiteHead() {
       <a href="/" style={{display:'flex',alignItems:'center',gap:8,textDecoration:'none',color:'var(--navy)',fontFamily:"'Playfair Display',Georgia,serif",fontWeight:900,fontSize:19,whiteSpace:'nowrap'}}>
         <svg width="22" height="13" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" strokeWidth="2.6" strokeLinejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" strokeWidth="2.6" strokeLinejoin="round"/><circle cx="20" cy="12" r="2.8" fill="#e4572e"/></svg>
         <span>Piano <span style={{color:'#e4572e'}}>Butler</span></span></a>
-      <nav style={{display:'flex',gap:14,fontSize:14,fontWeight:700,whiteSpace:'nowrap'}} aria-label="Sections">
+      <nav style={{display:'flex',flexWrap:'wrap',gap:'4px 14px',fontSize:14,fontWeight:700,whiteSpace:'nowrap'}} aria-label="Sections">
         <a href="/" style={L}>Find pieces</a>
         <a href="/practise.html" style={{...L,color:'#e4572e'}}>Learn &amp; Practise</a>
         <a href="/printables.html" style={L}>Books &amp; Sheets</a>

@@ -12,7 +12,16 @@ link then opened the whole app instead of the site view.
 In the address-sync effect, `if (MT_SOLO) p.set('site', '1');` becomes `if (MT_SOLO || SITE_EAR) p.set('site', '1');`
 (SITE_EAR is read once at load, as MT_SOLO). `patch.py` makes exactly that replacement or stops.
 
-## Apply
+## Update, 13 Dec 2026 (nightly rooms run, 18:30 Sydney)
+The metronome fix (d226292) was applied at 18:18 Sydney (4b916e9), so drills.src.html is now md5 03beab14… and the old
+guard below would stop. apply.sh now guards on 03beab14… (4b916e9's drills.src.html) and expects drills.app.js 1a8cfb7b…
+(the patched build of that file, made on the Mac). Re-checked on the new base: patch.py still finds its one line;
+tests/t1.js in Chromium at 390 and 1280 gives the same results as below (before: site=1 lost; after: kept on load, level,
+task, 한국어 and reload; metronome keeps site=1; the app without site=1 never gains it; no page errors, no sideways scroll);
+apply.sh on a scratch git copy commits once (3 files, 4 lines), the tested md5, and a second run stops.
+**Free to apply after 14 Dec 18:18 Sydney** (24 h after 4b916e9), or by her at any time.
+
+## Apply (as first written; the md5s are now the ones above)
 `bash _workspace/dollhouse/ear-site-1213/apply.sh` (stops unless drills.src.html is feab9be's, md5 1a1efe5e…, and the three
 drills files are clean; patches, compiles, warns if drills.app.js is not the tested md5 4e333a03…, commits the three files).
 Then push. The Ear training card in practise.html stays hidden until her look.
