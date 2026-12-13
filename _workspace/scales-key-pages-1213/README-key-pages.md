@@ -53,3 +53,18 @@ open page links to them. She judges them before the other 22 are made.
   or outside, no sideways scroll at 320/360/390/412/1280, no page errors, no audio fetched before a press; at 412/1280 the
   keys lit in order (C: 0 2 4 5 7 9 11 12; D natural 2 4 5 7 9 10 12 14; melodic up 2 4 5 7 9 11 13 14, down 12 10 9 7 5 4 2),
   Stop clears; 30 sample sources and no synth fallback for Hands together on C.
+
+## Measuring (13 Dec night run; claude/scale-pages-measurement-2026-12-13.md item 3, her 19:16 "측정할 수 있는건 다 해보자")
+GA4 events written by the generator into every key page (the page's own script, after `PLAY_JS`'s buttons; silent without gtag):
+- `scale_play` {key, form, hands}: a ▶ press that starts sound (not the press that stops it). key = the page's slug
+  (`c-major`, `d-minor`), form = `major` | `natural` | `harmonic` | `melodic`, hands = `right` (Up and down) | `together`.
+- `scale_print` {key}: "Print this key". `scale_pdf` {key}: "The whole Scales book". `scale_finder_open` {key}: the Scale
+  finder link (which also carries `from=key-<slug>` into drills.html).
+- Every event carries `held: true` while the page's robots meta says noindex, so her and the runs' taps before opening can be
+  told apart from visitors' after it. The site-wide `download` event of lib/pb-measure.js still fires on both PDF links
+  (item `scale-<slug>` / `scales`), so plan item 4 (download before / after) stays comparable.
+- Checked (Chromium 320 / 390 / 1280, both pages): the six events with the right parameters (dataLayer), the Stop press sends
+  nothing, no page errors, no sideways scroll, full-page screenshots pixel-identical to 5f0c3b7's; check-key-pages.js as before.
+  The generator reproduced 5f0c3b7's two pages byte for byte before the change.
+- In GA4, `key`, `form`, `hands`, `held` need custom dimensions (Admin > Custom definitions, event scope) to show in reports:
+  hers, in her GA account.

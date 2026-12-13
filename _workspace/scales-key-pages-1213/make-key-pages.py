@@ -199,7 +199,7 @@ def page(tonic, mode):
         names = spell(tonic, steps)
         cap = f'{tonic} {mword}' + ('' if mode == 'major' else f', {name}')
         down = (FORMS['natural'] if name == 'melodic' else steps)[::-1]
-        fing += (f'<div class="form" data-t="{t_rh}" data-up="{",".join(map(str, steps))}" data-down="{",".join(map(str, down))}">'
+        fing += (f'<div class="form" data-key="{sl}" data-form="{name}" data-t="{t_rh}" data-up="{",".join(map(str, steps))}" data-down="{",".join(map(str, down))}">'
                  + ('' if mode == 'major' else f'<h3>{name.capitalize()} minor</h3>')
                  + '<div class="hear"><button type="button" class="play" data-what="up">▶ Up and down</button>'
                    '<button type="button" class="play" data-what="both">▶ Hands together</button></div>')
@@ -257,11 +257,11 @@ def page(tonic, mode):
 <section aria-labelledby="h-fing"><h2 id="h-fing">Fingering</h2>
 <p class="small" style="margin:0 0 12px">1 = thumb. Press ▶ to hear it; the keys light as they play.</p>
 {fing}{same}
-<p class="sf"><a href="{sf}">Open the Scale finder on {tonic} {mword} →</a></p>
+<p class="sf"><a href="{sf}" data-ev="scale_finder_open">Open the Scale finder on {tonic} {mword} →</a></p>
 </section>
 <section aria-labelledby="h-print"><h2 id="h-print">Print it</h2>
-<div class="btns"><a class="btn2" href="pdf/keys/scale-{sl}.pdf" data-pb-item="scale-{sl}" target="_blank" rel="noopener">Print this key ↓ <small>{n_pp} A4 page{"s" if n_pp > 1 else ""}</small></a>
-<a class="btn2" href="pdf/scales.pdf" data-pb-item="scales" target="_blank" rel="noopener">The whole Scales book ↓ <small>{book_n} pages</small></a></div>
+<div class="btns"><a class="btn2" href="pdf/keys/scale-{sl}.pdf" data-pb-item="scale-{sl}" data-ev="scale_print" target="_blank" rel="noopener">Print this key ↓ <small>{n_pp} A4 page{"s" if n_pp > 1 else ""}</small></a>
+<a class="btn2" href="pdf/scales.pdf" data-pb-item="scales" data-ev="scale_pdf" target="_blank" rel="noopener">The whole Scales book ↓ <small>{book_n} pages</small></a></div>
 <p class="small">{pp_txt}</p>
 </section>
 <div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
@@ -341,7 +341,10 @@ if(i!==last){unlight();last=i;if(i>=seq.length){stop();return;}
 if(i>=0)kbs.forEach(function(k){var base=+k[0].getAttribute('data-base'),r=k[0].querySelector('rect[data-a="'+(base+seq[i])+'"]');if(r)r.classList.add('lit');});}
 me.raf=requestAnimationFrame(tick);})();});}
 Array.prototype.forEach.call(document.querySelectorAll('.play'),function(b){b.setAttribute('data-label',b.textContent);
-b.addEventListener('click',function(){var same=run&&run.btn===b;stop();if(!same)play(b);});});
+b.addEventListener('click',function(){var same=run&&run.btn===b;stop();if(!same){play(b);ev('scale_play',{form:b.closest('.form').getAttribute('data-form'),hands:b.getAttribute('data-what')==='both'?'together':'right'});}});});
+var KEY=(document.querySelector('.form[data-key]')||{getAttribute:function(){return '';}}).getAttribute('data-key'),HELD=/noindex/.test((document.querySelector('meta[name=robots]')||{}).content||'');
+function ev(n,p){p=p||{};p.key=KEY;if(HELD)p.held=true;try{if(typeof window.gtag==='function')window.gtag('event',n,p);}catch(e){}}
+Array.prototype.forEach.call(document.querySelectorAll('a[data-ev]'),function(a){a.addEventListener('click',function(){ev(a.getAttribute('data-ev'));});});
 })();"""
 
 for s in slugs:
