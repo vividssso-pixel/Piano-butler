@@ -53,3 +53,46 @@ open page links to them. She judges them before the other 22 are made.
   or outside, no sideways scroll at 320/360/390/412/1280, no page errors, no audio fetched before a press; at 412/1280 the
   keys lit in order (C: 0 2 4 5 7 9 11 12; D natural 2 4 5 7 9 10 12 14; melodic up 2 4 5 7 9 11 13 14, down 12 10 9 7 5 4 2),
   Stop clears; 30 sample sources and no synth fallback for Hands together on C.
+
+## Measuring (13 Dec night run; claude/scale-pages-measurement-2026-12-13.md item 3, her 19:16 "측정할 수 있는건 다 해보자")
+GA4 events written by the generator into every key page (the page's own script, after `PLAY_JS`'s buttons; silent without gtag):
+- `scale_play` {key, form, hands}: a ▶ press that starts sound (not the press that stops it). key = the page's slug
+  (`c-major`, `d-minor`), form = `major` | `natural` | `harmonic` | `melodic`, hands = `right` (Up and down) | `together`.
+- `scale_print` {key}: "Print this key". `scale_pdf` {key}: "The whole Scales book". `scale_finder_open` {key}: the Scale
+  finder link (which also carries `from=key-<slug>` into drills.html).
+- Every event carries `held: true` while the page's robots meta says noindex, so her and the runs' taps before opening can be
+  told apart from visitors' after it. The site-wide `download` event of lib/pb-measure.js still fires on both PDF links
+  (item `scale-<slug>` / `scales`), so plan item 4 (download before / after) stays comparable.
+- Checked (Chromium 320 / 390 / 1280, both pages): the six events with the right parameters (dataLayer), the Stop press sends
+  nothing, no page errors, no sideways scroll, full-page screenshots pixel-identical to 5f0c3b7's; check-key-pages.js as before.
+  The generator reproduced 5f0c3b7's two pages byte for byte before the change.
+- In GA4, `key`, `form`, `hands`, `held` need custom dimensions (Admin > Custom definitions, event scope) to show in reports:
+  hers, in her GA account.
+
+## All 24 keys, minor pages with tabs (13 Dec night; Director's note 22:53, her 22:45-22:51 "응 효과 좋은 방법은 어떤거야? 단조페이지")
+Still HELD: every page `noindex, nofollow`, no sitemap entry, no link from an open page (relative-key links go only between key pages).
+- `make-key-pages.py` now builds all 24 (no slug = all; `C, D♭, D, E♭, E, F, G♭, G, A♭, A, B♭, B` major and `C, C♯, D, E♭, E, F, F♯,
+  G, G♯, A, B♭, B` minor, the book's own names). Fingers read from the book's generator: majors MAJF (BLK for black keys); white-key
+  minors minf in all three forms; black-key minors harmonic BMIN (book2.py, Secret 7), natural BN, melodic going up BN's 4th item with
+  the natural's left hand (book3.py, Secret 14: "the left hand keeps these fingers for the melodic minor going up"). Book pages and
+  printed page numbers found in printables/pdf/scales.pdf by each key's heading (majors pp. 9, 10, 12, 13; minors 22-25, 28-31, 34-37).
+  The keyboard drawing was rewritten for any tonic (white keys from the one at or below the tonic to the one at or above the top note).
+  The two existing key PDFs (c-major, d-minor) were not replaced.
+- Minor page: "The notes" = three one-line rows (Natural; Harmonic; Melodic · going up, with "Coming down: the natural minor."); only
+  the notes that change from the natural minor in coral, with ♮ / ♯ / 𝄪 as written (D harmonic C♯; D melodic B♮ C♯); T / S marks navy.
+  Fingering = one section with tabs Natural | Harmonic | Melodic, **Harmonic first**; a tab switches the two keyboards (changed keys
+  outlined in coral), the both-hands table and the ▶ buttons; a line under the tabs says whether the fingers are the same in all three
+  forms (they differ in C♯, F♯ and G♯ minor). Tabs: click / touch, arrow keys, Home / End; the chosen tab in the address (#natural,
+  #harmonic, #melodic; a link opens it); without script, and when printed, all three forms stack with their headings. GA4 `scale_tab`
+  {key, form} on a user's tab change (held: true while noindex).
+- Phone: right- and left-hand keyboards side by side (finger digits drawn larger); shorter lead; key signature beside its facts.
+  Measured at 412 px (Chromium): D minor 3,925 px (5f0c3b7) → 1,561 px (40 %); C major 2,086 → 1,261 px.
+- AMEB: the Piano Syllabus 2026 PDF does not list the scales itself; it sets technical work from Piano Technical work Level 1 and
+  Level 2 (2018). From those (data_technical_ameb.js, checked 10 Dec): harmonic minor in every grade Preliminary to Grade 8; natural
+  minor Preliminary to Grade 4; melodic minor Grades 2 to 6. No board is named on the pages (only the footer's not-affiliated line).
+- Checks: `check-key-pages-24.js` (24 pages at 320 / 412 / 1280: no sideways scroll, no page errors, notes on one line, keyboards
+  inside the screen; tabs; no-script and print; ▶ Up and down lights the keys in order) all OK; `check-fingers.py` against the open
+  scale fingering chart: 71 of 72 forms equal; the one difference is G♯ melodic minor's left hand, which follows the book (p. 37
+  prints 3 2 1 3 2 1 4 3) while the chart's footnote names only the natural form as different. Pictures
+  `Claude outputs/_nightly-1213o/for-her/` (00 contact sheet of the 24 top sections; 01-03 D minor at 412 per tab; 04 at 1280;
+  05 G♯ minor melodic at 412; 06 D♭ major at 1280).
