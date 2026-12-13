@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """One web page per key for the Scales book, all 24 (12 major, 12 minor), HELD: robots noindex, nofollow; no sitemap entry; no link
 from any open page. Her 13 Dec 19:14-19:15 "웹사이트 안에서 보이게" (option A); revised after her 22:18 (one line, play on the page);
-minor pages with tabs after her 22:45-22:51 "응 효과 좋은 방법은 어떤거야? 단조페이지" (Director's note 22:53).
+minor pages with tabs after her 22:45-22:51 "응 효과 좋은 방법은 어떤거야? 단조페이지" (Director's note 22:53); one keyboard
+per form (right-hand fingers above, left-hand below) and the four enharmonic twins F♯ / C♯ major, D♯ / A♯ minor (28 pages) after
+her 23:54 (Director's note 23:56).
 
 Every fingering is READ from the Scales book's own generator, never typed here:
   _workspace/book-v3/scbook.py        RH, LH, RHF, LHB (white-key majors), BLK (black-key majors)
@@ -11,7 +13,8 @@ The book page for "Print this key" is found by searching the printed book (print
 heading on its SCALES / CONTINUED pages, and cut from it unchanged (qpdf); the page number shown is the one printed on it.
 
 python3 make-key-pages.py <scbook.py> <book2.py> <book3.py> <clefs.json> <scales.pdf> <repo root> [slug ...]
-  writes <root>/printables/scale-<slug>.html and <root>/printables/pdf/keys/scale-<slug>.pdf for every slug (default: all 24).
+  writes <root>/printables/scale-<slug>.html (default: all 28) and <root>/printables/pdf/keys/scale-<slug>.pdf when it does not
+  exist yet (a twin the book does not print links to its twin's PDF).
   Needs Python 3.12 or newer (scbook.py has a backslash inside an f-string)."""
 import ast, json, re, subprocess, sys, os, html
 
@@ -69,7 +72,7 @@ def keysig(n, label):
     parts.append(f'<path d="{CL["treble"]}" transform="translate({x0 + 8} {yt + 3 * s}) scale({.004 * s:.4f} -{.004 * s:.4f})" fill="{N}"/>')
     parts.append(f'<path d="{CL["bass"]}" transform="translate({x0 + 8} {yb + s}) scale({.004 * s:.4f} -{.004 * s:.4f})" fill="{N}"/>')
     for i in range(k):
-        x = x0 + 52 + i * 1.15 * s
+        x = x0 + 52 + i * (1.15 if k < 5 else 1.4) * s          # 5-7 signs a little wider apart (14 Dec: 6-7 sharps crowded)
         parts.append(accidental(acc, x, yt + 4 * s - TS[acc][i] * s / 2, s))
         parts.append(accidental(acc, x, yb + 4 * s - BS[acc][i] * s / 2, s))
     parts.append('</svg>')
@@ -79,8 +82,14 @@ def keysig(n, label):
 
 # ---------------- data for every key (read from the book's generator, never typed here) ----------------
 B3.update(grab(b3, {'BN'}, dict(A)))
-MAJORS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B']          # book2.py / book3.py ORDER12
-MINORS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B']          # book3.py MINNAME
+MAJORS = ['C', 'C♯', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B']   # book2.py / book3.py ORDER12 + C♯, F♯
+MINORS = ['C', 'C♯', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B♭', 'B']   # book3.py MINNAME + D♯, A♯
+# Enharmonic twins (her 13 Dec 23:54 "응 더해줘", Director's note 23:56): the book prints only the right-hand name of each pair;
+# the left-hand name gets its own page, its notes SPELT in code from its own tonic, its fingers and book pages the twin's.
+# C♭ major / A♭ minor: no page (the AMEB technical work lists ask neither as a scale; the book prints B major and G♯ minor).
+TWIN = {('F♯', 'major'): 'G♭', ('C♯', 'major'): 'D♭', ('D♯', 'minor'): 'E♭', ('A♯', 'minor'): 'B♭'}
+TWIN.update({(v, m): k for (k, m), v in list(TWIN.items())})
+NEW = {('F♯', 'major'), ('C♯', 'major'), ('D♯', 'minor'), ('A♯', 'minor')}      # not in the book: data from the twin
 BMIN_D = {k: (r, l) for k, r, l, g in B2['BMIN']}
 BN_D = {k: (r, l, m) for k, r, l, m in B3['BN']}
 WHITE_MIN = set('CDEFGAB')
@@ -89,6 +98,7 @@ def key_forms(tonic, mode):
     """[(form, steps, RH, LH, note)]: majors from MAJF (BLK for the black keys); white-key minors keep the major twin's fingers
     (minf) in all three forms; black-key minors: harmonic from BMIN (book2.py, Secret 7), natural and melodic from BN (book3.py,
     Secret 14): melodic RH going up is BN's 4th item, its LH the natural's ("the left hand keeps these fingers")."""
+    if (tonic, mode) in NEW: tonic = TWIN[(tonic, mode)]          # same keys, same fingers
     if mode == 'major':
         rh, lh = B2['MAJF'][tonic]
         return [('major', MAJ, list(rh), list(lh), None)]
@@ -107,34 +117,36 @@ def shown(nm, changed):
 # ---------------- drawing ----------------
 N, C, MUT, LINE = '#26296b', '#e4572e', '#6d6f9c', '#9a9cc0'
 WHITE_PC = {0, 2, 4, 5, 7, 9, 11}
-def keyboard(tonic, steps, fingers, label, chg=()):
-    """One octave, as the book draws it, for any tonic (white or black): the white keys from the one at or just below the tonic to
-    the one at or just above the top note; the scale's keys marked with the finger numbers, thumbs ringed, letters under (white)
-    or above (black); the keys that change from the natural minor outlined in coral."""
+def keyboard1(tonic, steps, rh, lh, label, chg=()):
+    """ONE keyboard per form (her 13 Dec 23:54: "스케일 파인더처럼 위아래 오른손 왼손 나눠도"): the right hand's finger numbers in a
+    row above the keys, the left hand's in a row below, thumbs ringed, the note names on the keys; one octave, as the book draws
+    it; the keys that change from the natural minor outlined in coral. A black key's number sits one step further from the keys
+    than a white key's (14 Dec check: "2 3" side by side could read as one number), so no two numbers are close."""
     t = pc(tonic); absn = [t + s for s in steps]; names = spell(tonic, steps)
     lo = absn[0] if absn[0] % 12 in WHITE_PC else absn[0] - 1
     hi = absn[-1] if absn[-1] % 12 in WHITE_PC else absn[-1] + 1
     whites = [a for a in range(lo, hi + 1) if a % 12 in WHITE_PC]
-    W, H, BW, BH = 34, 100, 21, 62
+    W, H, BW, BH, RY, LY, TIER = 40, 116, 24, 70, -8, 140, 23
     blacks = [(i, w + 1) for i, w in enumerate(whites[:-1]) if w % 12 in (0, 2, 5, 7, 9)]
     pos = {w: ('w', i * W + W / 2) for i, w in enumerate(whites)}
     pos.update({b: ('b', (i + 1) * W) for i, b in blacks})
     nw = len(whites)
-    svg = [f'<svg class="kb" data-base="{absn[0]}" viewBox="-2 -24 {nw * W + 4} {H + 48}" role="img" aria-label="{html.escape(label)}">']
+    svg = [f'<svg class="kb" data-base="{absn[0]}" viewBox="-2 -54 {nw * W + 4} {H + 54 + 66}" role="img" aria-label="{html.escape(label)}">']
     for x, w in enumerate(whites): svg.append(f'<rect class="w" data-a="{w}" x="{x * W}" y="0" width="{W}" height="{H}" rx="3" fill="#fff" stroke="{N}" stroke-width="1.3"/>')
     for i, b in blacks: svg.append(f'<rect class="b" data-a="{b}" x="{(i + 1) * W - BW / 2}" y="0" width="{BW}" height="{BH}" rx="2" fill="{N}"/>')
-    for k, (a_, f, nm) in enumerate(zip(absn, fingers, names)):
+    for k, (a_, nm) in enumerate(zip(absn, names)):
         kind, x = pos[a_]
         if k in chg:
             if kind == 'w': svg.append(f'<rect x="{x - W / 2 + 2.5}" y="2.5" width="{W - 5}" height="{H - 5}" rx="3" fill="none" stroke="{C}" stroke-width="3" style="pointer-events:none"/>')
             else: svg.append(f'<rect x="{x - BW / 2 - 2.5}" y="-2.5" width="{BW + 5}" height="{BH + 5}" rx="3" fill="none" stroke="{C}" stroke-width="3" style="pointer-events:none"/>')
-        y = BH - 14 if kind == 'b' else H - 30
-        fill = '#fff' if kind == 'b' else N
-        ink = N if kind == 'b' else '#fff'
-        svg.append(f'<circle cx="{x}" cy="{y}" r="12.5" fill="{fill}" style="pointer-events:none"/>')
-        if f == 1: svg.append(f'<circle cx="{x}" cy="{y}" r="15.5" fill="none" stroke="{fill if kind == "b" else N}" stroke-width="1.6"/>')
-        svg.append(f'<text x="{x}" y="{y + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="{ink}">{f}</text>')
-        svg.append(f'<text x="{x}" y="{-8 if kind == "b" else H + 19}" text-anchor="middle" font-size="15" font-weight="700" fill="{C if k in chg else N}">{shown(nm, k in chg)}</text>')
+        if kind == 'w':
+            svg.append(f'<text class="nm" x="{x}" y="{H - 12}" text-anchor="middle" font-size="15" font-weight="800" fill="{C if k in chg else N}" style="pointer-events:none">{shown(nm, k in chg)}</text>')
+        else:
+            svg.append(f'<text class="nm" x="{x}" y="{BH - 10}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff" style="pointer-events:none">{shown(nm, k in chg)}</text>')
+        tier = TIER if kind == 'b' else 0          # a black key's number one step further out, so neighbours never read as one
+        for h_, f, y in (('r', rh[k], RY - tier), ('l', lh[k], LY + tier)):
+            ring = f'<circle cx="{x}" cy="{y - 6.5}" r="11" fill="none" stroke="{N}" stroke-width="1.6"/>' if f == 1 else ''
+            svg.append(f'<g class="fn" data-h="{h_}" data-a="{a_}">{ring}<text x="{x}" y="{y}" text-anchor="middle" font-size="19" font-weight="800" fill="{N}">{f}</text></g>')
     svg.append('</svg>')
     return ''.join(svg)
 
@@ -186,14 +198,16 @@ def page(tonic, mode):
     else:
         rel = rel_major(tonic); sig = SIG[rel]; rel_html = link_or_text(rel, 'major'); rel_word = 'Relative major'
         headings = [f'{tonic} minor natural', f'{tonic} minor harmonic', f'{tonic} minor up as drawn · on the way down, 7 and 6 move to the dashed rings']
+    bt = TWIN[(tonic, mode)] if (tonic, mode) in NEW else tonic          # the book prints the twin's name
+    if bt != tonic: headings = [h_.replace(f'{tonic} ', f'{bt} ', 1) for h_ in headings]
     pages = []; folios = []
     for h_ in headings:
         hp = book_pages(h_)
         if not hp: sys.exit('book page not found for ' + h_)
         pages.append(hp[0][0]); folios.append(hp[0][1])
     os.makedirs(os.path.join(root, 'printables/pdf/keys'), exist_ok=True)
-    kpdf = f'printables/pdf/keys/scale-{sl}.pdf'
-    subprocess.run(['qpdf', pdf, '--pages', pdf, ','.join(map(str, pages)), '--', os.path.join(root, kpdf)], check=True)
+    kpdf = f'printables/pdf/keys/scale-{slug_of(bt, mode)}.pdf'
+    if not os.path.exists(os.path.join(root, kpdf)): subprocess.run(['qpdf', pdf, '--pages', pdf, ','.join(map(str, pages)), '--', os.path.join(root, kpdf)], check=True)
     sigtxt = 'no sharps or flats' if sig == 0 else f'{abs(sig)} {"sharp" if sig > 0 else "flat"}{"s" if abs(sig) > 1 else ""}: ' + ' '.join((SHARPS if sig > 0 else FLATS)[i] + ('♯' if sig > 0 else '♭') for i in range(abs(sig)))
     mword = 'major' if mode == 'major' else 'minor'
     desc = (f'The {tonic} {mword} scale on the piano: its notes, key signature and fingering for the right hand and the left hand, '
@@ -225,12 +239,10 @@ def page(tonic, mode):
                  + ('' if mode == 'major' else f'<h3 class="ph">{FORM_NAME[name]} minor</h3>')
                  + '<div class="hear"><button type="button" class="play" data-what="up">▶ Up and down</button>'
                    '<button type="button" class="play" data-what="both">▶ Hands together</button></div>')
-        fing += ('<div class="hands"><figure class="rh"><figcaption>Right hand</figcaption>' + keyboard(tonic, steps, rh, cap + ', right hand fingering', chg)
-                 + '</figure><figure class="lh"><figcaption>Left hand</figcaption>' + keyboard(tonic, steps, lh, cap + ', left hand fingering', chg) + '</figure></div>')
-        both = '<table class="both"><tr><th scope="row">Both</th>' + ''.join(f'<td{" class=c" if i in chg else ""}>{shown(n, i in chg)}</td>' for i, n in enumerate(names)) + '</tr>'
-        both += '<tr><th scope="row">RH</th>' + ''.join(f'<td>{f}</td>' for f in rh) + '</tr>'
-        both += '<tr><th scope="row">LH</th>' + ''.join(f'<td>{f}</td>' for f in lh) + '</tr></table>'
-        fing += f'<div class="bothwrap">{both}</div>'
+        lab = (cap + ': right hand fingers ' + ' '.join(map(str, rh)) + ' above the keys, left hand fingers ' + ' '.join(map(str, lh))
+               + ' below, on ' + ' '.join(names))
+        fing += ('<figure class="one"><div class="hr">Right hand</div>' + keyboard1(tonic, steps, rh, lh, lab, chg)
+                 + '<div class="hr hl">Left hand</div></figure>')
         if note: fing += f'<p class="small">{note}</p>'
         fing += '</div>'
     if mode == 'minor':
@@ -244,6 +256,13 @@ def page(tonic, mode):
     n_pp = len(pages)
     if n_pp == 1: pp_txt = f'Page {folios[0]} of the Scales book.'
     else: pp_txt = 'Pages ' + ', '.join(map(str, folios[:-1])) + f' and {folios[-1]} of the Scales book, one for each form.'
+    if bt != tonic: pp_txt = f'The Scales book prints these keys as {bt} {mword}: ' + pp_txt[0].lower() + pp_txt[1:]
+    twin = TWIN.get((tonic, mode))
+    twin_html = ''
+    if twin:
+        acc = 'sharps' if '♯' in tonic else 'flats'
+        twin_html = (f'<p class="twin">Same keys as <a href="scale-{slug_of(twin, mode)}.html">{twin} {mword}</a>: '
+                     f'the same notes on the piano, written with {acc}.</p>')
     book_n = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout).group(1))
     canon = f'https://thepianobutler.com/printables/scale-{sl}.html'
     tt = f'{title_key}: Piano Notes and Fingering | Piano Butler'
@@ -274,7 +293,7 @@ def page(tonic, mode):
 <div class="crumb"><a href="../index.html">Piano Butler</a> › <a href="../printables.html">Books &amp; Sheets</a> › <a href="scales.html">Scales</a> › {tonic} {mword}</div>
 <h1>{title_key}</h1>
 <p class="lead">{lead}</p>
-<section aria-labelledby="h-notes" class="top"><h2 id="h-notes">The notes</h2>
+{twin_html}<section aria-labelledby="h-notes" class="top"><h2 id="h-notes">The notes</h2>
 <div class="facts"><div>{notes_html}
 <p class="small">{legend}</p></div>
 <div class="kside"><div class="ksbox">{keysig(sig, f"Key signature of {tonic} {mword}: {sigtxt}")}</div>
@@ -286,7 +305,7 @@ def page(tonic, mode):
 <p class="sf"><a href="{sf}" data-ev="scale_finder_open">Open the Scale finder on {tonic} {mword} →</a></p>
 </section>
 <section aria-labelledby="h-print"><h2 id="h-print">Print it</h2>
-<div class="btns"><a class="btn2" href="pdf/keys/scale-{sl}.pdf" data-pb-item="scale-{sl}" data-ev="scale_print" target="_blank" rel="noopener">Print this key ↓ <small>{n_pp} A4 page{"s" if n_pp > 1 else ""}</small></a>
+<div class="btns"><a class="btn2" href="{kpdf[11:]}" data-pb-item="scale-{sl}" data-ev="scale_print" target="_blank" rel="noopener">Print this key ↓ <small>{n_pp} A4 page{"s" if n_pp > 1 else ""}</small></a>
 <a class="btn2" href="pdf/scales.pdf" data-pb-item="scales" data-ev="scale_pdf" target="_blank" rel="noopener">The whole Scales book ↓ <small>{book_n} pages</small></a></div>
 <p class="small">{pp_txt}</p>
 </section>
@@ -320,6 +339,9 @@ section{margin-top:28px;border-top:1.5px solid var(--navy);padding-top:16px}
 .play:hover{background:#f1f0f7} .play.on{background:var(--navy);color:#fff}
 .hands{display:grid;grid-template-columns:1fr 1fr;gap:18px} figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px} figcaption{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
 .kb{display:block;width:100%;height:auto;font-family:Inter,sans-serif} .kb rect.w.lit{fill:#f8c7b6} .kb rect.b.lit{fill:var(--coral)}
+figure.one{max-width:560px;padding:10px 12px 8px} .hr{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700} .hl{margin-top:-2px}
+.kb g.fn.on text{fill:var(--coral)} .kb g.fn.on circle{stroke:var(--coral)}
+.twin{margin:-10px 0 18px;font-size:15px;color:var(--navy-soft)} .twin a{font-weight:700;text-underline-offset:3px}
 .bothwrap{margin-top:10px;overflow-x:auto} .bl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
 .both{border-collapse:collapse;font-size:15px} .both th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:3px 10px 3px 0;white-space:nowrap} .both td{text-align:center;min-width:30px;padding:3px 2px;font-weight:800;border-bottom:1px solid #eeedf5} .both tr:first-child td{font-family:'Playfair Display',Georgia,serif}
 .small{font-size:13px;color:var(--muted);margin:8px 0 0}
@@ -327,8 +349,8 @@ section{margin-top:28px;border-top:1.5px solid var(--navy);padding-top:16px}
 .btn2{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:15px;border-radius:999px;padding:11px 18px;border:1.6px solid var(--navy)} .btn2:hover{background:#f1f0f7} .btn2 small{font-weight:600;color:var(--muted);font-size:13px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)} .hands{gap:8px} figure{padding:6px 5px 2px;border-radius:10px} figcaption{font-size:10px;margin-bottom:2px}}
-@media(max-width:420px){.wrap{padding-bottom:32px} .kside{grid-template-columns:128px minmax(0,1fr)} .dl{grid-template-columns:minmax(0,1fr);gap:0} .dl dd{margin:0 0 5px} .lead{font-size:16px;margin:0 0 4px} h1{margin:10px 0 6px} section{margin-top:22px;padding-top:12px} h2{font-size:23px;margin:0 0 8px} .btn2{font-size:14px;padding:9px 14px} .note{margin-top:30px;font-size:12px} .wrap{padding-left:16px;padding-right:16px} .row .n{font-size:20px} .row .st{font-size:9.5px;padding:0 4px;line-height:14px;top:-19px} .row .st.a{padding:0 2px}}
+@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)} figure.one{padding:8px 6px 6px;border-radius:10px} .hr{font-size:10px}}
+@media(max-width:420px){.wrap{padding-bottom:32px} .kside{grid-template-columns:128px minmax(0,1fr)} .dl{grid-template-columns:minmax(0,1fr);gap:0} .dl dd{margin:0 0 5px} .lead{font-size:16px;margin:0 0 4px} .twin{margin:2px 0 6px;font-size:14px} h1{margin:10px 0 6px} section{margin-top:22px;padding-top:12px} h2{font-size:23px;margin:0 0 8px} .btn2{font-size:14px;padding:9px 14px} .note{margin-top:30px;font-size:12px} .wrap{padding-left:16px;padding-right:16px} .row .n{font-size:20px} .row .st{font-size:9.5px;padding:0 4px;line-height:14px;top:-19px} .row .st.a{padding:0 2px}}
 .row .n.c{color:var(--coral)} .both td.c{color:var(--coral)} .minor .row .st.s{color:var(--navy);border-color:var(--navy)}
 .tabs{display:flex;border:1.6px solid var(--navy);border-radius:999px;padding:3px;width:max-content;max-width:100%;margin:0 0 8px}
 .tab{font:inherit;font-weight:800;font-size:14px;color:var(--navy);background:none;border:0;border-radius:999px;padding:7px 15px;min-height:40px;cursor:pointer}
@@ -359,22 +381,23 @@ function note(m,t){var g=ctx.createGain();g.connect(out);g.gain.setValueAtTime(.
 var f=near(m),p=bufs[f.n],s=null;
 return Promise.resolve(p).then(function(x){if(!run)return;if(x){s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t,x.on);s.stop(t+LEN+.3);nodes.push(s);}
 else{s=ctx.createOscillator();s.type='triangle';s.frequency.value=440*Math.pow(2,(m-69)/12);s.connect(g);s.start(t);s.stop(t+LEN+.3);nodes.push(s);}});}
-function unlight(){Array.prototype.forEach.call(document.querySelectorAll('.kb rect.lit'),function(r){r.classList.remove('lit');});}
+function unlight(){Array.prototype.forEach.call(document.querySelectorAll('.kb .lit,.kb .on'),function(r){r.classList.remove('lit');r.classList.remove('on');});}
 function stop(){if(!run)return;var b=run.btn;nodes.forEach(function(n){try{n.stop();}catch(e){}});nodes=[];cancelAnimationFrame(run.raf);run=null;unlight();
 b.classList.remove('on');b.textContent=b.getAttribute('data-label');}
 function play(btn){var form=btn.closest('.form'),both=btn.getAttribute('data-what')==='both',t0=+form.getAttribute('data-t');
 var up=form.getAttribute('data-up').split(',').map(Number),down=form.getAttribute('data-down').split(',').map(Number),seq=up.concat(down.slice(1));
-var kbs=[[form.querySelector('.rh .kb'),0]];if(both)kbs.push([form.querySelector('.lh .kb'),-12]);
-var ms=[];seq.forEach(function(o){kbs.forEach(function(k){ms.push(t0+k[1]+o);});});
+var kb=form.querySelector('.kb'),hs=[['r',0]];if(both)hs.push(['l',-12]);
+var ms=[];seq.forEach(function(o){hs.forEach(function(k){ms.push(t0+k[1]+o);});});
 if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
 try{out=ctx.createDynamicsCompressor();out.threshold.value=-9;out.knee.value=6;out.ratio.value=20;out.attack.value=.002;out.release.value=.2;var g=ctx.createGain();g.gain.value=.86;out.connect(g);g.connect(ctx.destination);}catch(e){out=ctx.destination;}}
 if(ctx.state==='suspended')ctx.resume();
 run={btn:btn,raf:0};var me=run;btn.classList.add('on');btn.textContent='■ Stop';
 load(ms).then(function(){if(run!==me)return;var start=ctx.currentTime+.12;
-seq.forEach(function(o,i){kbs.forEach(function(k){note(t0+k[1]+o,start+i*STEP);});});
+seq.forEach(function(o,i){hs.forEach(function(k){note(t0+k[1]+o,start+i*STEP);});});
 var last=-1;(function tick(){if(run!==me)return;var i=Math.floor((ctx.currentTime-start)/STEP);
 if(i!==last){unlight();last=i;if(i>=seq.length){stop();return;}
-if(i>=0)kbs.forEach(function(k){var base=+k[0].getAttribute('data-base'),r=k[0].querySelector('rect[data-a="'+(base+seq[i])+'"]');if(r)r.classList.add('lit');});}
+if(i>=0){var a=+kb.getAttribute('data-base')+seq[i],r=kb.querySelector('rect[data-a="'+a+'"]');if(r)r.classList.add('lit');
+hs.forEach(function(k){var g=kb.querySelector('g.fn[data-h="'+k[0]+'"][data-a="'+a+'"]');if(g)g.classList.add('on');});}}
 me.raf=requestAnimationFrame(tick);})();});}
 Array.prototype.forEach.call(document.querySelectorAll('.play'),function(b){b.setAttribute('data-label',b.textContent);
 b.addEventListener('click',function(){var same=run&&run.btn===b;stop();if(!same){play(b);ev('scale_play',{form:b.closest('.form').getAttribute('data-form'),hands:b.getAttribute('data-what')==='both'?'together':'right'});}});});

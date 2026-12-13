@@ -96,3 +96,26 @@ Still HELD: every page `noindex, nofollow`, no sitemap entry, no link from an op
   prints 3 2 1 3 2 1 4 3) while the chart's footnote names only the natural form as different. Pictures
   `Claude outputs/_nightly-1213o/for-her/` (00 contact sheet of the 24 top sections; 01-03 D minor at 412 per tab; 04 at 1280;
   05 G♯ minor melodic at 412; 06 D♭ major at 1280).
+
+## One keyboard per form, and four enharmonic twins (14 Dec, after midnight; Director's note 23:56, her 23:54)
+Still HELD (noindex, nofollow; no sitemap; links only between key pages). 28 pages now.
+- **One keyboard** (her "손가락 번호는 스케일 파인더처럼 위아래 오른손 왼손 나눠도 괜찮을텐데"): the two side-by-side keyboards are
+  replaced by ONE keyboard per form: the right hand's finger numbers in a row above the keys, the left hand's in a row below, thumbs
+  ringed, the note names on the keys (white keys at the foot, black keys in white), the changed minor notes outlined coral. A black
+  key's number sits one step further out than a white key's, so neighbours (half a white key apart) never read as one number
+  ("2 3"). ▶ lights the key and turns the playing hand's number coral (both rows for Hands together). The both-hands table is gone
+  (the keyboard shows both rows). Measured (Chromium): digits about 17-20 px tall at 320 px and 24-26 px at 412 (were about 11 px);
+  the smallest gap between two numbers' boxes in one row 1.7 px at 320; D minor at 412 px 1,622 px tall (was 1,561).
+- **Enharmonic twins** (her "응 더해줘"): F♯ major (twin G♭ major), C♯ major (D♭ major), D♯ minor (E♭ minor), A♯ minor (B♭ minor).
+  Notes spelt in code from their own tonic (`spell`), checked: each form has the seven letters once; key signatures F♯ 6 sharps,
+  C♯ 7, D♯ minor 6, A♯ minor 7; relative keys F♯ ↔ D♯ minor, C♯ ↔ A♯ minor (both pages exist). Fingers = the twin's (MAJF G♭ / D♭;
+  BMIN and BN E♭ / B♭). **The Scales book does not print these four** (pdftotext: no such heading), so "Print this key" links the
+  twin's key PDF and says "The Scales book prints these keys as G♭ major: page 13 …". Each pair says "Same keys as …" under the lead.
+  **No page for C♭ major or A♭ minor**: the AMEB technical work lists (data_technical_ameb.js) ask neither as a scale (A♭ minor only
+  as an arpeggio; F♯ major and D♯ harmonic / melodic minor ARE asked as scales), and the book and the chart use B major and G♯ minor.
+- Key signatures of 5-7 sharps or flats drawn a little wider apart (were crowded).
+- Existing key PDFs not rewritten (the generator now cuts a key PDF only if it does not exist).
+- Checks: `check-key-pages-28.js` (320 / 360 / 412 / 1280: no sideways scroll, no page errors, notes one line, keyboard inside the
+  screen, no two numbers in a row touching, no table; tabs, #hash, print, no-script; ▶ lights in order and marks the right hand's
+  numbers; Hands together marks both; Stop clears) 28 / 28 OK. `check-fingers.py` now reads the keyboard's rows: 56 forms, the one
+  known difference (G♯ melodic LH, the book's p. 37). Pictures `Claude outputs/_nightly-1214a/for-her/`.
