@@ -34,3 +34,22 @@ open page links to them. She judges them before the other 22 are made.
    tonics (C, D); the run must test D♭, E♭, F♯ … at 390 and 1280 before committing. Black-key minors: the natural and melodic
    fingerings are in `book3.py` section 14 (not in `minf`); the generator stops for them until that data is read in.
 3. Then opening is hers: robots `index, follow`, the sitemap, and links from printables/scales.html (and the Scale finder).
+
+## Revised 13 Dec 22:20-23:00 (Director's note 22:20; her 22:18 "너무 번잡하지 않게 대신 유용하고 효율적으로 이해하기 쉽게! Cdefgabc 이건 한줄에 보이는게 좋겠다")
+- **The notes on one line**: eight equal cells, each T / S mark small above the gap after its note (`letters()`); one line at
+  320, 360, 390, 412 and 1280 px for C major and all three D minor forms; "Coming down" one line (nowrap).
+- **No Scale finder embed** (it repeated the site menu and the fingering). Each form now has two buttons over its keyboards,
+  "▶ Up and down" (right hand) and "▶ Hands together" (both, an octave apart); a playing button turns into "■ Stop".
+  The page's own player (PLAY_JS, inline, ~3 KB; no drills change): the site's piano samples `audio/piano/*.mp3` (the files
+  the Scale finder uses), fetched only on the first press, the nearest sample pitch-shifted as drills does, a limiter like
+  pbOut, one note every 0.5 s; the key being played lit on the page's keyboards (each key carries `data-a`). Melodic minor:
+  up as drawn, down natural (the down keys light even where no finger is drawn). One quiet link "Open the Scale finder on
+  <key> →" under the fingering.
+- **One page number**: `book_pages()` returns the PDF page and the number PRINTED at that page's foot (read from the page);
+  the text names the printed number ("Page 9 of the Scales book"; D minor 22, 28 and 34), the cut uses the PDF pages
+  (10; 23, 29, 35). The whole book's page count is read from the PDF.
+- **Right hand first**, then left hand. Shorter lead, legend and print text.
+- Check: `check-key-pages.js` (needs `python3 -m http.server 8765` at the repo root): one line per row, no mark overlapping
+  or outside, no sideways scroll at 320/360/390/412/1280, no page errors, no audio fetched before a press; at 412/1280 the
+  keys lit in order (C: 0 2 4 5 7 9 11 12; D natural 2 4 5 7 9 10 12 14; melodic up 2 4 5 7 9 11 13 14, down 12 10 9 7 5 4 2),
+  Stop clears; 30 sample sources and no synth fallback for Hands together on C.
