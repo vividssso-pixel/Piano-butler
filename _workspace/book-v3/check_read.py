@@ -9,6 +9,7 @@ Checks books/read/index.html against the files beside it:
   - every cue page belongs to the chapter; the clip opens on its first cue's page (no flick, see e9cd557)
   - index-preview.html (the Learn preview's copy) carries the same chapter and clip data
   - every page or pop-up mark sits on something on the picture it is drawn on, inside that picture (needs PIL)
+  - within one mark no two rectangles overlap (a box painted twice)
   - caption text: straight apostrophes or quotes, double spaces, missing end stops, 'bench' (the books say 'stool')
 --orphans also lists recordings in books/read/audio that no page uses (report only; deleting is Sohyun's call).
 Exit code 1 if any problem is found. Needs ffprobe.
@@ -127,6 +128,21 @@ if Image:
                         where = f'{c["k"]} clip {ci + 1} line {li + 1} mark {mi + 1} ({m["k"]}) rect {ri + 1} {[round(v, 4) for v in r]} on {f}'
                         if x < -0.01 or y < -0.01 or x + w > 1.01 or y + h > 1.01: bad(f'{where}: outside its picture')
                         elif _share(im, (x, y, w, h), 160 if m['k'] == 'hi' else 235) < 0.02: bad(f'{where}: on empty paper')
+
+# 9. within one mark no two rectangles overlap (Director's note 15 Dec 01:01, her 01:00 "이렇게 하이라이트 겹치는건 뭐지": F8 marks held a
+# whole-block rectangle AND the line rectangles inside it, so the block was painted twice). Touching edges are fine; an
+# overlap is an intersection wider and taller than 0.002 of the picture.
+def _ov(a, b):
+    w = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]); h = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    return w > 0.002 and h > 0.002
+for c in CH:
+    for ci, k in enumerate(c.get('clips') or []):
+        for li, l in enumerate(k.get('l') or []):
+            for mi, m in enumerate(l.get('mk') or []):
+                rs = m.get('r') or []
+                for a in range(len(rs)):
+                    for b in range(a + 1, len(rs)):
+                        if _ov(rs[a], rs[b]): bad(f'{c["k"]} clip {ci + 1} line {li + 1} mark {mi + 1} ({m.get("k")}) page {m.get("p") or m.get("pop")}: rects {a + 1} and {b + 1} overlap {[round(v, 4) for v in rs[a]]} {[round(v, 4) for v in rs[b]]}')
 
 if '--orphans' in sys.argv:
     used = set(refs)

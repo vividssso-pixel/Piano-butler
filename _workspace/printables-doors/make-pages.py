@@ -35,6 +35,9 @@ dl.qa{margin:0} dl.qa dt{font-weight:800;font-size:17px;margin-top:16px} dl.qa d
 .note{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 @media(max-width:760px){.top,.two{grid-template-columns:1fr;gap:26px} .minis{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .top .sheet{max-width:420px} .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .btn{width:100%;justify-content:center}}'''
 made=[]
+# her 15 Dec 10:36: these pages name no exam or exam board (no 'For exams' box, no affiliation sentence)
+NO_BOARD={'key-signatures-chart','music-signs-and-symbols','italian-music-terms'}
+AFF=' Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.'
 for s in INV['singles']:
     slug,page,h1,item=s['slug'],s['page'],s['h1'],s['item']
     n=npages(slug); pg='One page' if n==1 else '%d pages'%n
@@ -52,7 +55,7 @@ for s in INV['singles']:
         deeper='<p class="deeper">More to print: <a href="/printables.html?from=%s">all the free books and single pages →</a></p>'%item
     more=''
     if s.get('points'):
-        use='<p class="tip"><b>Try this</b>%s</p>'%e(s['tip'])+('<p class="exam"><b>For exams</b>%s</p>'%e(s['exam']) if s.get('exam') else '')
+        use='<p class="tip"><b>Try this</b>%s</p>'%e(s['tip'])+('<p class="exam"><b>For exams</b>%s</p>'%e(s['exam']) if s.get('exam') and page not in NO_BOARD else '')
         more+='<div class="sec two"><div><h2>On the page</h2><ul class="on">%s</ul></div><div><h2>How to use it</h2>%s</div></div>'%(''.join('<li>%s</li>'%e(p) for p in s['points']),use)
     if s.get('qa'):
         more+='<div class="sec"><h2>Quick answers</h2><dl class="qa">%s</dl><p class="small">Every answer is on the sheet.</p></div>'%''.join('<dt>%s</dt><dd>%s</dd>'%(e(q),e(a_)) for q,a_ in s['qa'])
@@ -101,7 +104,7 @@ for s in INV['singles']:
 {more}
 {pages}
 {rel}
-<div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
+<div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files.{'' if page in NO_BOARD else AFF}</div>
 </div>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>
 '''
