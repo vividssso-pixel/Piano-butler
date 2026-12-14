@@ -43,3 +43,13 @@ gives the old layout; `make-sheet-pdfs.js` would overwrite these PDFs with it: u
   counts all right (Handbook pp. 79-83; the Scales book's key names). Signs 71 items, Words 125 entries traced.
 - pdffonts: all fonts embedded (Inter; serif symbols in FreeSerif / Liberation, as the 10 Dec print). A4. Every page
   looked at as a picture.
+
+## Keys: the two boxes end level (her 14 Dec 12:00 "맞춰줘"; Director's note 12:01)
+The flats box (7 rows) ended shorter than the sharps box (8 rows). `build_keys()` now stretches both boxes to the taller
+one and gives the shorter box `grid-template-rows: auto repeat(7, 1fr)`: its seven rows share the height evenly (each
+about 14 % taller, nothing touching); header row, sharps box and the line under the boxes unchanged. The scale (1.13)
+and the 14 px above the foot are as before. Checked: the kit first reproduced 8a81dd5's keys.pdf pixel for pixel (110 dpi);
+after the change only the flats box's area differs (box 460-845 x 486-1087 px at 110 dpi); signs.pdf and how-to-play.pdf
+pixel-identical; pdffonts all embedded; A4, 1 page. The page key-signatures-chart.html shows the sheet as a picture
+(img/sheets/key-signatures-chart-page-1.jpg, 909 x 1287, and the card keys.jpg, 606 x 858), both re-cut; at 412 / 1280
+no sideways scroll, no page errors. Still HELD.
