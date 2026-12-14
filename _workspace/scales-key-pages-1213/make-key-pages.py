@@ -4,6 +4,8 @@ from any open page. Her 13 Dec 19:14-19:15 "웹사이트 안에서 보이게" (o
 minor pages with tabs after her 22:45-22:51 "응 효과 좋은 방법은 어떤거야? 단조페이지" (Director's note 22:53); one keyboard
 per form (right-hand fingers above, left-hand below) and the four enharmonic twins F♯ / C♯ major, D♯ / A♯ minor (28 pages) after
 her 23:54 (Director's note 23:56).
+"The notes" shows the key signature box FIRST (left on wide screens, on top on phones), the notes to its right, after her
+14 Dec 14:07 "조표를 왼쪽에 두는게 어때?" (Director's note 14:08).
 
 Every fingering is READ from the Scales book's own generator, never typed here:
   _workspace/book-v3/scbook.py        RH, LH, RHF, LHB (white-key majors), BLK (black-key majors)
@@ -294,10 +296,10 @@ def page(tonic, mode):
 <h1>{title_key}</h1>
 <p class="lead">{lead}</p>
 {twin_html}<section aria-labelledby="h-notes" class="top"><h2 id="h-notes">The notes</h2>
-<div class="facts"><div>{notes_html}
-<p class="small">{legend}</p></div>
-<div class="kside"><div class="ksbox">{keysig(sig, f"Key signature of {tonic} {mword}: {sigtxt}")}</div>
+<div class="facts"><div class="kside"><div class="ksbox">{keysig(sig, f"Key signature of {tonic} {mword}: {sigtxt}")}</div>
 <dl class="dl"><dt>Key signature</dt><dd>{sigtxt}</dd><dt>Tonic</dt><dd>{tonic}</dd><dt>{rel_word}</dt><dd>{rel_html}</dd></dl></div>
+<div class="nside">{notes_html}
+<p class="small">{legend}</p></div>
 </div></section>
 <section aria-labelledby="h-fing"><h2 id="h-fing">Fingering</h2>
 <p class="small" style="margin:0 0 10px">1 = thumb. Press ▶ to hear it; the keys light as they play.</p>
@@ -325,7 +327,8 @@ h1,h2{font-family:'Playfair Display',Georgia,serif;margin:0} h1{font-size:clamp(
 h2{font-size:26px;font-weight:900;margin:0 0 12px} h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .lead{font-size:18px;color:var(--navy-soft);margin:0 0 20px}
 section{margin-top:28px;border-top:1.5px solid var(--navy);padding-top:16px}
-.facts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.facts{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:20px 36px;align-items:start}
+.kside{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center} .kside .ksbox{margin:0}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0} .dl dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:4px} .dl dd{margin:0;font-weight:700}
 .form{margin:0 0 8px} .nf{margin:0 0 10px} .nf h3{margin:0}
 .row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:440px;padding-top:21px}
@@ -349,6 +352,7 @@ figure.one{max-width:560px;padding:10px 12px 8px} .hr{font-size:11px;letter-spac
 .btn2{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:15px;border-radius:999px;padding:11px 18px;border:1.6px solid var(--navy)} .btn2:hover{background:#f1f0f7} .btn2 small{font-weight:600;color:var(--muted);font-size:13px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:900px){.facts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)} figure.one{padding:8px 6px 6px;border-radius:10px} .hr{font-size:10px}}
 @media(max-width:420px){.wrap{padding-bottom:32px} .kside{grid-template-columns:128px minmax(0,1fr)} .dl{grid-template-columns:minmax(0,1fr);gap:0} .dl dd{margin:0 0 5px} .lead{font-size:16px;margin:0 0 4px} .twin{margin:2px 0 6px;font-size:14px} h1{margin:10px 0 6px} section{margin-top:22px;padding-top:12px} h2{font-size:23px;margin:0 0 8px} .btn2{font-size:14px;padding:9px 14px} .note{margin-top:30px;font-size:12px} .wrap{padding-left:16px;padding-right:16px} .row .n{font-size:20px} .row .st{font-size:9.5px;padding:0 4px;line-height:14px;top:-19px} .row .st.a{padding:0 2px}}
 .row .n.c{color:var(--coral)} .both td.c{color:var(--coral)} .minor .row .st.s{color:var(--navy);border-color:var(--navy)}

@@ -19,7 +19,7 @@ nothing in drills.src.html is changed. What this adds:
 import sys, os, re, copy, html
 from bs4 import BeautifulSoup
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import SIGNS, WORDS
+from content import SIGNS, WORDS, SAY
 from new_signs import new_glyphs   # drawings for the signs added 14 Dec 13:31
 
 REPO, OUT = sys.argv[1], sys.argv[2]
@@ -41,6 +41,10 @@ TEMPLATE_CSS = """
 .rs-words{column-count:3;column-gap:14px;font-size:11px;color:#26296b}
 .rs-w{padding:3px 0;border-bottom:1px solid rgba(38,41,107,.08);break-inside:avoid;line-height:1.35}
 .rs-w b{font-weight:800}.rs-w i{white-space:nowrap;color:rgb(109,111,156);font-size:.82em}.rs-w .d{color:rgb(109,111,156)}
+/* Words for how to play, every word with its guide (14 Dec 13:54): the guide smaller and the rows tighter, so the words
+   keep the size they had with 55 guides (scale 1.188); a guide breaks only between its words */
+.rs-words.say{column-gap:10px}.rs-words.say .rs-w{padding:2px 0;line-height:1.27}
+.rs-words.say .rs-w i{white-space:normal;font-size:.68em}.rs-w i s{text-decoration:none;white-space:nowrap}
 a.rs-key{color:inherit;text-decoration:none}
 """
 
@@ -186,14 +190,10 @@ def build_signs():
 
 # ------------------------------------------------------------------ Words for how to play
 def build_words():
-    import json
+    # Every word has its guide (content.SAY, her 14 Dec 13:32 "발음 표시 전부"); stop if one is missing.
     doc = soup(os.path.join(HERE, 'src', 'how-to-play.html'))
-    old = json.load(open(os.path.join(HERE, 'src', 'how-to-play-old-words.json'), encoding='utf-8'))
-    say = {}
-    for _, _, ws in old:
-        for w, pr, _m in ws:
-            if pr:
-                say[w.lower().replace('-', ' ')] = pr
+    missing = [w for pg in WORDS for _, ws in pg for w, _, _ in ws if not SAY.get(w)]
+    assert not missing, f'no pronunciation guide for {missing}'
     pages = []
     for i, secs in enumerate(WORDS):
         pg, body = shell(doc, i)
@@ -202,19 +202,19 @@ def build_words():
         else:   # the continued page's head says "(cont.)" already
             pass
         for name, ws in secs:
-            h = f'<div><div class="rs-sec">{html.escape(name)}</div><div class="rs-words">'
+            h = f'<div><div class="rs-sec">{html.escape(name)}</div><div class="rs-words say">'
             for w, meaning, p in ws:
-                key = re.sub(r'\s*\(.*\)$', '', w).lower().replace('-', ' ')
-                pr = say.get(key, '')
-                h += (f'<div class="rs-w"><b>{html.escape(w)}</b>' + (f'<i> {html.escape(pr)}</i>' if pr else '') +
+                pr = None   # the guide, each of its words kept whole: [MED-dzoh FOR-teh] breaks only at a space
+                g = ('[' + SAY[w] + ']').split(' ')
+                h += (f'<div class="rs-w"><b>{html.escape(w)}</b>' + ('<i> ' + ' '.join(f'<s>{html.escape(t)}</s>' for t in g) + '</i>') +
                       f'<span class="d"> · </span>{html.escape(meaning)}</div>')
             h += '</div></div>'
             wrap_z(body, frag(h).div)
         pages.append(pg)
     open(os.path.join(OUT, 'how-to-play.html'), 'w', encoding='utf-8').write(page_doc(doc, pages))
-    return len(say)
+    return sum(len(ws) for pg in WORDS for _, ws in pg)
 
 if __name__ == '__main__':
     print('keys', build_keys())
     print('signs: app signs left off', build_signs())
-    print('words: pronunciation guides available', build_words())
+    print('words: entries, each with its guide', build_words())
