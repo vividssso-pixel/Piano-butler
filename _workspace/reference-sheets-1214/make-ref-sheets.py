@@ -132,6 +132,15 @@ def build_keys():
         t.replace_with(str(t).replace('The key note is a semitone above the last sharp.', 'Last sharp, then the next key up.'))   # HB p. 79
     for t in note.find_all(string=re.compile('Same sounds, two names')):
         t.replace_with(str(t).replace('Same sounds, two names:', 'Enharmonic, one key with two names:'))   # HB p. 33
+    # her 14 Dec 12:00 "맞춰줘" (Director's note 12:01): the flats box (7 rows) ended shorter than the sharps box (8 rows).
+    # Both boxes now end at the same height: the boxes stretch to the taller one and the shorter box's rows share its
+    # height evenly (header row as before). The taller box is unchanged.
+    boxes = table.find_all(recursive=False)
+    table['style'] = re.sub(r'align-items:\s*start', 'align-items: stretch', table['style'])
+    rows = [(len(b.find_all(recursive=False)) - 3) // 3 for b in boxes]
+    for b, n in zip(boxes, rows):
+        if n < max(rows):
+            b['style'] = b['style'].rstrip('; ') + f'; grid-template-rows: auto repeat({n}, 1fr);'
     wrap_z(body, top, table, note)
     open(os.path.join(OUT, 'keys.html'), 'w', encoding='utf-8').write(page_doc(doc, [pg]))
     return links
