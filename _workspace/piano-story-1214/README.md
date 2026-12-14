@@ -1,56 +1,74 @@
-# The piano's story (F8): a new Handbook chapter, its Read & listen audio and a held Learn preview
+# The piano's story (F8): five short episodes (rebuilt 14 Dec 2026, Director's note 14:39)
 
-Library, rooms run fired by the Director's note of 14 Dec 2026 13:57 (her 13:54-13:55: "음악역사 피아노역사 잘 정돈해서
-재밌게 설명하는 거? 내 말은 핸드북 오디오 말하는 건데", "만들면 되는 거 아닌가"). Everything is HELD: Read & listen is
-noindex and unlinked; `learn/f8-preview.html` is noindex, nofollow, linked from nowhere, not in the sitemap. The January
-print set and the whole Handbook PDF are not touched.
+Library, rooms run fired by the Director's note of 14 Dec 2026 14:39 (her approval "응"; her 14:38 "바로크 뮤직은 논레가토로 친다 뭐
+이런식의 알면 좋은 상식이나 작곡가 스토리 등등 여기서 좀 나눠서 다뤘으면 좋겠다"; 14:39 "확인 안된 일화는 빼고 근데 바로크 음악은 일부로
+논레가토로 치잖아 대체적으로"). The two-page chapter of 6c7fd6c is rebuilt as FIVE episodes, one page and two or three clips each.
+Everything stays HELD: Read & listen is noindex and unlinked; `learn/f8-preview.html` is noindex, nofollow, linked from
+nowhere, not in the sitemap. Not touched: printables/scale-*, `_workspace/scales-key-pages-1213/`, the January print set,
+the whole Handbook PDF.
 
-## What was made
-- **Two Handbook pages, 148 and 149**, in the Handbook's own look: the head (CSS and fonts) and the fit script are the
-  Part VIII source's own (`_workspace/src-2026-11-25d.tgz`: `hr/shape-pilot.pre-rooms.html`), the room tag as on p. 124.
-  p. 148: the keyboard family (plucks / pushes / strikes), a picture and a table, the first piano (Cristofori, Florence,
-  about 1700; pianoforte = a harpsichord with soft and loud; three survive). p. 149: how the piano grew (keys 61 → 85 → 88,
-  hand stop → knee lever → pedals, double escapement, felt, iron frame), why it matters for Mozart, a trap, links.
-  `pages.py` writes `f8.html`; `render.js` prints `f8-handbook-pages.pdf` (A4) and measures every block for the marks;
-  `pdftoppm -scale-to-x 1000 -scale-to-y 1416` gives `books/read/pages/p148.webp`, `p149.webp` (the size of every page).
-- **Read & listen chapter F8** (6 clips, about 4 min: the piano's story, the first piano, an example with a pause, how the
-  piano grew, why it matters, try it), storybook style: Clara's one mistake (Mozart and Cristofori's piano), "Your little
-  task for next time". `build_audio.py` uses the book's own `_workspace/book-v3/audio.py` (Kokoro: the Butler bm_george
-  0.98, Clara bf_isabella 1.06, en-gb; render()'s opening chime, 0.55 s between lines; FluidSynth FluidR3 piano). Sounds:
-  a harpsichord (FluidR3 GM program 6), a piano note soft then loud, three short notes without and with the pedal, a fast
-  repeated note. Phrase highlights (`sp`) by forced alignment as `_workspace/readalong-1212` (PocketSphinx; first phrase
-  from the line's start, later ones 0.08 s before the word): 40 phrase starts, 39 start on a silence-to-speech edge, one
-  ("The harpsichord plucks:") 0.15 s before its word. Page marks (`mk`) and regions (`REG` 148, 149) from the measured
-  boxes. `insert.py` puts F8 after F7 in `books/read/index.html` and `index-preview.html`; it checks that the files'
-  data round-trip and that nothing else changes (checked: everything but F8 and REG 148/149 byte-identical).
-- **Learn preview** `learn/f8-preview.html` (`learn_page.py`): made from `learn/s1-preview.html`'s own head, header and
-  script, because the Learn generator's inputs are not in the repo (see the 14 Dec log); the dialogue, then the chapter
-  in `index-preview.html?embed=1#F8`. No locked card `learn/f8.html`, no entry on `learn/index.html`.
+## The five episodes
+| # | Page | Instrument (sound) | Good to know | Composer |
+|---|---|---|---|---|
+| 1 Pluck, push, strike | 148 | harpsichord, clavichord, the first piano (harpsichord notes; piano soft then loud) | a harpsichord player cannot make one note louder than the next, so the music was shaped by note lengths, timing and ornaments (C. P. E. Bach 1753: ordinary notes held for half their value): on today's piano Baroque music is usually played detached (non legato), legato kept for chosen places (the same notes detached, then legato) | Bach and Silbermann's pianos, Potsdam 1747, The Musical Offering |
+| 2 The light Viennese piano | 149 | Stein and Walter: 61 keys, light touch, knee lever (a light, soft passage on today's piano) | keep Mozart light and clear, with only a little pedal | Mozart in Augsburg, October 1777: the letter on Stein's pianos; the concerto for three keyboards |
+| 3 The piano grows | 150 | 61 → 68 → 73 keys, heavier and louder, pedals after 1810 (Mozart's top F, Beethoven's top C; three notes without and with the pedal) | Beethoven marked the pedal nearly 800 times: use it where he writes it; senza sordino | Broadwood's gift, 1817-1818, now in Budapest |
+| 4 The singing piano | 151 | double escapement 1821, felt 1826, iron frame 1843, 85 keys (a fast repeated note; a legato tune with the pedal) | singing legato, rich pedal, rubato | Chopin and the Pleyel; his first Paris concert, 26 February 1832, in Pleyel's rooms |
+| 5 Colours of sound | 152 | 88 keys, crossed strings, three pedals (soft notes ringing with the pedal) | the pedals change the sound, not only its length; pedal Debussy as he marks it | Debussy's Préludes, 1910 and 1913, each title at the end |
 
-## Facts
-Every fact with its source: `SOURCES.md`. Facts from research33-2-piano.md where it has them; the keyboard family, the
-first piano's year and name come from The Met (marked NEW SOURCE). Left out: "the singing tone" (no source in R33).
+Audio: 12 clips, 519 s (about 8.7 minutes): episode 1 154 s (clips 1-3; a little over two minutes, the Director asked about
+1-2), episode 2 95 s, 3 95 s, 4 83 s, 5 90 s (with the closing task). `audio-lines.md` has every line and its time.
+
+## Files
+- `pages.py` → `f8.html` (five sections, each its own data-k so the fit script never moves a block from one episode's page
+  to another) → `render.js` → `f8-handbook-pages.pdf` (A4, 5 pages) + `f8-boxes.json` → `books/read/pages/p148-p152.webp`
+  (1000 x 1416, as every page).
+- `build_audio.py` (the book's own `audio.py`: Kokoro bm_george 0.98 / bf_isabella 1.06, en-gb; FluidR3 piano and GM
+  harpsichord; PocketSphinx forced alignment for the phrase highlights, 0 lines not aligned) → `books/read/audio/F8/01-12*.mp3`
+  + `f8-clips.json`.
+- `insert.py` replaces 6c7fd6c's F8 entry and REG 148/149 with the new F8 and REG 148-152 in `books/read/index.html` and
+  `index-preview.html`; the data blocks round-trip, so nothing else in either file changes.
+- `learn_page.py` → `learn/f8-preview.html` (the five episodes named in the dialogue; "about nine minutes").
+- `SOURCES.md`: every fact by episode (1.1 ... 5.7), the sources, and what was left out.
+- `review-f8-episodes.md`: the fresh reviewer's report (no blocker; 12 fixes, all applied, see below).
+- `t-play5.js`, `t-learn.js`: Chromium checks. The two-page build's files (`pages_old2.py`, `t-play.js`, `t-play2.js`,
+  `review-f8.md`) are kept as history.
+
+## Moving pictures (ideas for the moving-pictures job; not drawn)
+1. Three strings side by side; a quill flicks past the first, a tangent rises and stays on the second, a hammer hits the
+   third and drops back; the third string keeps shaking, louder or softer with the finger.
+2. A Viennese key with its hammer riding on it; a knee presses a lever under the keyboard and the dampers lift off.
+3. The keyboard stretches at both ends, 61 → 68 → 73 → 88 keys, in step with the bars of p. 150; a foot pedal slides in
+   where the knee lever was.
+4. A note repeated fast: the hammer of the double escapement catches and strikes again before the key comes all the way up;
+   then a felt hammer and an iron frame drop into place.
+5. Three pedals; the right one lifts every damper and the sound spreads and rings; a Préludes page turns to show its title
+   at the end of the music.
+
+## Fresh review (review-f8-episodes.md): applied
+Pedal marking dated from the 1790s (not after 1810); "Chopin came to Paris as a young man" out (no source); the Pleyel
+exchange asks only about the rooms; "damped very well" (the letter compares with Späth); the left pedal "on a grand" on the
+page too; Clara's name question after the pianoforte line; "C. P. E. Bach, J. S. Bach's son"; "A harpsichord player cannot
+make ..." on the page as in the audio; the home task without the pedal; "a singing legato tune, with the pedal"; the
+escapement glossed ("lets the hammer fall straight back"); "one of the king's Silbermann pianos"; "Where is it now?" answered
+with the museum first; episode 5 gains "pedal Debussy as he marks it". Not changed: the extra space under the headings on
+pp. 149-151 is the Handbook fit script's own spreading (it fills the page, rule 6); a single word wraps in two table cells.
 
 ## Checks
-- `check_read.py` (on the Mac, the whole folder): see the commit's log line.
-- Fresh reviewer (`review-f8.md`): no blocker; 6 fixes, all applied (1700 → about 1700 with the note's year credited;
-  "by Mozart's time"; the clavichord "presses", not "strikes"; one Clara mistake only; Clara's line tied to the lead;
-  room tag size and the gap above "Why it matters"), and notes applied (Germany on the knee lever; the task wording;
-  the Trap line).
-- Chromium (`t-play2.js`, `t-learn.js`; a local server with range requests): index.html#F8 at 1280 and
-  index-preview.html?embed=1#F8 at 390, clips 1, 2, 4, 5 sampled: the caption phrase lit is the one being said, the page
-  turns to p. 149 for clips 4-5, no page errors, no sideways scroll; learn/f8-preview.html at 390 / 1280: robots
-  noindex, nofollow, the frame opens on p. 148, no errors, no sideways scroll.
-- Audio: peaks ≤ 0.98 (clip 1 scaled 0.92 for one TTS peak); the pedal example rings about 2.5 s, the dry one stops.
+- Pages: 5 A4 pages, every one looked at; fit scale 1.21 (p. 148) and 1.30; nothing over the foot, no page errors.
+- Read & listen in Chromium (local server with range requests), `index.html#F8` at 1280 and `index-preview.html?embed=1#F8`
+  at 412: 10 points in 7 clips: the caption phrase lit is the one said, the page turns to the episode's page (p. 148 ... 152,
+  "n of 5"), no page errors, no sideways scroll. `learn/f8-preview.html` at 412 and 1280: noindex, nofollow, the frame
+  opens on p. 148, no errors, no sideways scroll.
+- Audio peaks 0.53-0.92. `check_read.py` on the Mac: see the commit's log line.
 
 ## For the Director
-1. **Where the chapter goes in the book.** Put right after F7 (p. 125), it would move every page from p. 126 on (Part IX,
-   Part X, the glossary and index; their Read & listen page images; Learn's print PDFs; the January print set). So the
-   two pages carry the numbers 148-149, after the index, as a held addendum, with the kicker "Part VIII · 8". Rec.: keep
-   so; place them for real at the next Handbook rebuild, agreed with the January plan task (with pp. 9, 36, 75).
-2. **F7's last clip says "And that is the end of Part Eight"**, and the Part VIII opener (p. 114, O8) lists seven
-   chapters. Rec.: change both only at that rebuild.
-3. **New sources** beyond research33-2 (The Met: the Cristofori essay, the clavichord object, "Inventing the piano").
-   Rec.: accept (the same museum R33 already uses).
-4. **Room tag "The Attic"** (where The Piano's Story lives in the app). Rec.: keep.
-5. **No Workbook page and no "Practise it" line.** Rec.: none until she has looked.
+1. The five pages are 148-152, after the index, as a held addendum (6c7fd6c's question 1 stands: place them at the next
+   Handbook rebuild with the January plan task).
+2. 6c7fd6c's six old clips `books/read/audio/F8/01-the-pianos-story.mp3` … `06-try-it.mp3` are no longer used; they stay
+   in the repo until her yes to delete them.
+3. New sources beyond R33 (SOURCES.md table): the Met, the Berlin Musikinstrumenten-Museum guide sheets, C. P. E. Bach's
+   Versuch (Wikisource) with Bilson / Traeger in *Harpsichord & fortepiano*, Mozart's letter (Projekt Gutenberg;
+   fortepiano.eu for the English points), Beethoven-Haus Bonn, SJSU Beethoven Center, the Hungarian National Museum,
+   the Morgan Library, Eigeldinger (Early Music), Henle prefaces. Rec. accept.
+4. Episode 1 runs 2 min 34 s (three clips). Rec. keep (the Baroque good-to-know is her own point).
