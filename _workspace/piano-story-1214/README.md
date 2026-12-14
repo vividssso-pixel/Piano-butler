@@ -72,3 +72,17 @@ pp. 149-151 is the Handbook fit script's own spreading (it fills the page, rule 
    fortepiano.eu for the English points), Beethoven-Haus Bonn, SJSU Beethoven Center, the Hungarian National Museum,
    the Morgan Library, Eigeldinger (Early Music), Henle prefaces. Rec. accept.
 4. Episode 1 runs 2 min 34 s (three clips). Rec. keep (the Baroque good-to-know is her own point).
+
+## Highlights, 15 Dec (Director's note 01:01; her 01:00 "이렇게 하이라이트 겹치는건 뭐지")
+Cause: `lines` in f8-boxes.json come from a Range's client rects, which include the box of a block element inside the
+region, so a mark held the whole block AND its lines (painted twice), and every phrase lit the whole block. Now
+`words.js` reads the words of every block on the rendered pages (`f8-words.json`, one fragment per text block and line; its
+re-measured `lines` equal f8-boxes.json, so the pages are the same), and `insert.py` gives each phrase (`sp`) a mark of only
+the lines that say it (lines sharing two or more words and 40 % of their words with the phrase, in reading order, one run of
+neighbouring lines; a heading line only when it touches that run; a table read across its cells; Clara's "Exactly." lights
+her bubble; a phrase the page does not print lights nothing). Pictures keep one box. Only F8's `mk` changed in
+books/read/index.html and index-preview.html (checked by parsing: every other chapter, REG and the rest of each file
+identical). learn/f8-preview.html embeds index-preview.html and carries no marks itself (unchanged).
+`_workspace/book-v3/check_read.py` section 9: no two rectangles of one mark overlap; on all 88 chapters it also found S3
+(p. 78) and T2 (p. 41), fixed by `_workspace/read-overlaps-1215/fix.py`. `t-marks-1215.js`: real playback at 412 px, every F8
+mark lit with its own boxes, none overlapping.
