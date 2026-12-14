@@ -6,6 +6,11 @@ per form (right-hand fingers above, left-hand below) and the four enharmonic twi
 her 23:54 (Director's note 23:56).
 "The notes" shows the key signature box FIRST (left on wide screens, on top on phones), the notes to its right, after her
 14 Dec 14:07 "조표를 왼쪽에 두는게 어때?" (Director's note 14:08).
+Under the key signature box, "▶ Write it on the staff" shows the scale on a grand staff (her 14 Dec 14:10 "아예 이 조표 음계 음표로
+보여주는 기능도 있으면 좋을 것 같은데", Director's note 14:41; her book rule: keyboard first, the staff on request): the key
+signature, then one octave up, the right hand in the treble and the left hand in the bass in the octaves the fingering keyboard
+plays; the notes spelt from the page's own note list; accidentals that the key signature does not give written in coral; the
+melodic minor up and down (coming down it returns to the key signature); the sounding note lights on the staff with its key.
 
 Every fingering is READ from the Scales book's own generator, never typed here:
   _workspace/book-v3/scbook.py        RH, LH, RHF, LHB (white-key majors), BLK (black-key majors)
@@ -81,6 +86,98 @@ def keysig(n, label):
     return ''.join(parts)
 
 
+# ---------------- the scale on a grand staff (her 14 Dec 14:10) ----------------
+# Units as the drills' staves (a space is 10): a filled head 5.8 x 4.1 tilted -20 deg fits its space; the stem (1.9) starts at
+# the head's centre, its outer edge on the head's edge (NV_SX 4.68), 34 long; up below the middle line, down from it (drills
+# nvbHead / nvbNote, Build DK / DS). Accidentals drawn as drills' tnAcc; a double sharp as a small x.
+def acc_svg(kind, x, cy, col):
+    def bar(yc, x1, x2): return f'M{x1:.1f} {yc + 1.7:.1f} L{x2:.1f} {yc - 1.7:.1f} L{x2:.1f} {yc + 1.1:.1f} L{x1:.1f} {yc + 4.5:.1f} Z'
+    if kind == '#':
+        return (f'<g fill="{col}" stroke="{col}"><line x1="{x - 2.6:.1f}" x2="{x - 2.6:.1f}" y1="{cy - 12.5:.1f}" y2="{cy + 15:.1f}" stroke-width="1.4"/>'
+                f'<line x1="{x + 2.6:.1f}" x2="{x + 2.6:.1f}" y1="{cy - 15:.1f}" y2="{cy + 12.5:.1f}" stroke-width="1.4"/>'
+                f'<path d="{bar(cy - 6.2, x - 6.4, x + 6.4)}" stroke-width="0.3"/><path d="{bar(cy + 2.6, x - 6.4, x + 6.4)}" stroke-width="0.3"/></g>')
+    if kind == 'b':
+        return (f'<g fill="none" stroke="{col}" stroke-linecap="round"><line x1="{x - 3.2:.1f}" x2="{x - 3.2:.1f}" y1="{cy - 19:.1f}" y2="{cy + 5:.1f}" stroke-width="1.5"/>'
+                f'<path d="M{x - 3.2:.1f} {cy - 0.6:.1f} Q{x + 0.8:.1f} {cy - 5.4:.1f} {x + 4.4:.1f} {cy - 3.4:.1f} Q{x + 7:.1f} {cy - 0.4:.1f} {x - 3.2:.1f} {cy + 5:.1f}" stroke-width="2.1"/></g>')
+    if kind == 'n':
+        return (f'<g fill="{col}" stroke="{col}"><line x1="{x - 3.2:.1f}" x2="{x - 3.2:.1f}" y1="{cy - 14:.1f}" y2="{cy + 4.5:.1f}" stroke-width="1.4"/>'
+                f'<line x1="{x + 3.2:.1f}" x2="{x + 3.2:.1f}" y1="{cy - 4.5:.1f}" y2="{cy + 14:.1f}" stroke-width="1.4"/>'
+                f'<path d="{bar(cy - 6.4, x - 3.2, x + 3.2)}" stroke-width="0.3"/><path d="{bar(cy + 2.4, x - 3.2, x + 3.2)}" stroke-width="0.3"/></g>')
+    if kind == 'x':          # double sharp: an x with square ends, about a space wide
+        d = 3.6
+        return (f'<g fill="{col}" stroke="{col}" stroke-linecap="square"><path d="M{x - d:.1f} {cy - d:.1f}L{x + d:.1f} {cy + d:.1f}M{x + d:.1f} {cy - d:.1f}L{x - d:.1f} {cy + d:.1f}" stroke-width="1.5" fill="none"/>'
+                + ''.join(f'<rect x="{x + sx * d - 1.9:.1f}" y="{cy + sy * d - 1.9:.1f}" width="3.8" height="3.8" stroke="none"/>' for sx in (-1, 1) for sy in (-1, 1)) + '</g>')
+    raise ValueError(kind)
+ACC_TOP = {'#': 15, 'b': 19, 'n': 14, 'x': 6}; ACC_BOT = {'#': 15, 'b': 5, 'n': 14, 'x': 6}
+SIGN_OF = {1: '#', -1: 'b', 0: 'n', 2: 'x'}
+def alter(nm): return nm[1:].count('♯') - nm[1:].count('♭') + 2 * nm.count('𝄪') - 2 * nm.count('𝄫')
+def diat(nm, midi):
+    """the note's staff degree (C4 = 28, as drills' d) from its spelling and its sounding key (60 = middle C)"""
+    L = LET.index(nm[0]); o = (midi - alter(nm) - NAT_PC[nm[0]]) / 12 - 1
+    assert o == int(o), (nm, midi); return int(o) * 7 + L
+CLEF_BOT = {'treble': 30, 'bass': 18}          # the bottom line: E4, G2
+def grand_staff(sig, cols, label, pre=()):
+    """cols: [(i, name, rh_midi)] in order; the left hand the same names an octave lower. One bar (no bar line inside), so an
+    accidental holds to the end; the key signature's notes return with a written (coral) sign. pre: notes already written
+    before (the melodic minor's way up, when its way down is drawn on a line of its own): they set the signs, not drawn."""
+    ks = {(SHARPS if sig > 0 else FLATS)[i]: (1 if sig > 0 else -1) for i in range(abs(sig))}
+    S, SX, STEM = 10, 4.68, 34
+    staffs = {'treble': [], 'bass': []}
+    for clef, shift in (('treble', 0), ('bass', -12)):
+        cur = {}
+        for i, nm, m in pre:
+            d = diat(nm, m + shift); a = alter(nm)
+            if a != cur.get(d, ks.get(nm[0], 0)): cur[d] = a
+        for i, nm, m in cols:
+            d = diat(nm, m + shift); a = alter(nm); assert abs(a) <= 2 and a != -2, nm
+            now = cur.get(d, ks.get(nm[0], 0)); sign = ''
+            if a != now: sign = SIGN_OF[a]; cur[d] = a
+            staffs[clef].append(dict(i=i, nm=nm, m=m + shift, step=d - CLEF_BOT[clef], sign=sign, h='r' if clef == 'treble' else 'l'))
+    # x: clef, key signature, then the notes; a column with a sign gets room for it
+    x0, k = 4, abs(sig); xs = x0 + 46 + k * 14 + (8 if k else 0)
+    x = xs; xcol = []
+    for j in range(len(cols)):
+        has = any(staffs[c][j]['sign'] for c in staffs)
+        x += (34 if has else 16) if j == 0 else (30 + (20 if has else 0))
+        xcol.append(x)
+    xe = x + 26; W = xe + 4
+    def ext(clef):
+        top, bot = -4.0, 44.0
+        acc = '♯' if sig > 0 else '♭'; ksteps = (TS if clef == 'treble' else BS)[acc][:k] if k else []
+        for st in ksteps: top = min(top, 40 - st * 5 - ACC_TOP['#' if sig > 0 else 'b']); bot = max(bot, 40 - st * 5 + ACC_BOT['#' if sig > 0 else 'b'])
+        for n in staffs[clef]:
+            y = 40 - n['step'] * 5; up = n['step'] < 4
+            top = min(top, y - (STEM if up else 5)); bot = max(bot, y + (5 if up else STEM))
+            if n['sign']: top = min(top, y - ACC_TOP[n['sign']]); bot = max(bot, y + ACC_BOT[n['sign']])
+        return top, bot
+    tt, tb = ext('treble'); bt, bb = ext('bass')
+    yT = 8 - tt; gap = max(45, (tb - 40) + 14 - bt); yB = yT + 40 + gap; H = yB + bb + 8
+    P = [f'<svg class="gs" viewBox="0 0 {W:.0f} {H:.0f}" style="max-width:{W * 1.15:.0f}px" role="img" aria-label="{html.escape(label)}">']
+    for Y in (yT, yB):
+        for r in range(5): P.append(f'<line x1="{x0}" y1="{Y + r * S}" x2="{xe:.1f}" y2="{Y + r * S}" stroke="{LINE}" stroke-width="1"/>')
+    P.append(f'<line x1="{x0}" y1="{yT}" x2="{x0}" y2="{yB + 40}" stroke="{N}" stroke-width="1.6"/>')
+    P.append(f'<line x1="{xe - 6:.1f}" y1="{yT}" x2="{xe - 6:.1f}" y2="{yB + 40}" stroke="{N}" stroke-width="1.3"/><line x1="{xe - 1.5:.1f}" y1="{yT}" x2="{xe - 1.5:.1f}" y2="{yB + 40}" stroke="{N}" stroke-width="4"/>')
+    P.append(f'<path d="{CL["treble"]}" transform="translate({x0 + 8} {yT + 3 * S}) scale({.004 * S:.4f} -{.004 * S:.4f})" fill="{N}"/>')
+    P.append(f'<path d="{CL["bass"]}" transform="translate({x0 + 8} {yB + S}) scale({.004 * S:.4f} -{.004 * S:.4f})" fill="{N}"/>')
+    if k:
+        acc = '♯' if sig > 0 else '♭'
+        for j in range(k):
+            xx = x0 + 52 + j * 14
+            P.append(acc_svg('#' if sig > 0 else 'b', xx, yT + 40 - TS[acc][j] * 5, N)); P.append(acc_svg('#' if sig > 0 else 'b', xx, yB + 40 - BS[acc][j] * 5, N))
+    for clef, Y in (('treble', yT), ('bass', yB)):
+        for j, n in enumerate(staffs[clef]):
+            xn = xcol[j]; y = Y + 40 - n['step'] * 5; up = n['step'] < 4
+            g = [f'<g class="sn" data-i="{n["i"]}" data-h="{n["h"]}" data-clef="{clef}" data-step="{n["step"]}" data-acc="{n["sign"]}" data-m="{n["m"]}" data-nm="{n["nm"]}">']
+            g.append(f'<ellipse class="halo" cx="{xn:.1f}" cy="{y:.1f}" rx="12" ry="9.5"/>')
+            ls = list(range(-2, n['step'] - 1, -2)) if n['step'] <= -2 else list(range(10, n['step'] + 1, 2)) if n['step'] >= 10 else []
+            for st in ls: g.append(f'<line x1="{xn - 10:.1f}" y1="{Y + 40 - st * 5}" x2="{xn + 10:.1f}" y2="{Y + 40 - st * 5}" stroke="{N}" stroke-width="1.3"/>')
+            if n['sign']: g.append(acc_svg(n['sign'], xn - 21, y, C))
+            g.append(f'<ellipse class="hd" cx="{xn:.1f}" cy="{y:.1f}" rx="5.8" ry="4.1" transform="rotate(-20 {xn:.1f} {y:.1f})" fill="{N}"/>')
+            sx = xn + SX if up else xn - SX
+            g.append(f'<line class="stm" x1="{sx:.2f}" y1="{y:.1f}" x2="{sx:.2f}" y2="{y - STEM if up else y + STEM:.1f}" stroke="{N}" stroke-width="1.9" stroke-linecap="round"/>')
+            P.append(''.join(g) + '</g>')
+    P.append('</svg>')
+    return ''.join(P)
 
 # ---------------- data for every key (read from the book's generator, never typed here) ----------------
 B3.update(grab(b3, {'BN'}, dict(A)))
@@ -229,8 +326,31 @@ def page(tonic, mode):
         elif name == 'melodic':
             notes_html += '<p class="down">Coming down: the natural minor.</p>'
         notes_html += '</div>'
-    # fingering: one panel per form; in a minor the panels become tabs (Harmonic first); without script they stack
+    # the scale on the staff (hidden until "Write it on the staff"): one panel per form, the shown one follows the tab
     t_rh = 60 + pc(tonic)
+    staff_html = ''
+    for name, steps, rh, lh, note in forms:
+        names = spell(tonic, steps)
+        up = [(i, names[i], t_rh + steps[i]) for i in range(8)]
+        cap = f'{tonic} {mword}' + ('' if mode == 'major' else f', {name}')
+        lab_hands = 'right hand in the treble, left hand an octave lower in the bass'
+        if name == 'melodic':
+            dn_names = spell(tonic, nat)[::-1][1:]; dn_steps = nat[::-1][1:]
+            dn = [(8 + j, dn_names[j], t_rh + dn_steps[j]) for j in range(7)]
+            one = grand_staff(sig, up + dn, f'{cap} on the grand staff, going up ' + ' '.join(names) + ' and coming down ' + ' '.join(dn_names) + f', {lab_hands}')
+            two = (f'<div class="gl">Going up</div>' + grand_staff(sig, up, f'{cap} going up on the grand staff: ' + ' '.join(names) + f', {lab_hands}')
+                   + f'<div class="gl">Coming down</div>' + grand_staff(sig, [(7, names[7], t_rh + steps[7])] + dn, f'{cap} coming down on the grand staff: ' + names[7] + ' ' + ' '.join(dn_names) + f', {lab_hands}', pre=up[:7]))
+            body = f'<div class="g1">{one}</div><div class="g2">{two}</div>'
+            cols = 15
+        else:
+            body = grand_staff(sig, up, f'{cap} on the grand staff: ' + ' '.join(names) + f', {lab_hands}')
+            cols = 8
+        hd = '' if mode == 'major' else f'<h3>{FORM_NAME[name]} minor{" · up and down" if name == "melodic" else ""}</h3>'
+        staff_html += f'<div class="stf" data-form="{name}" data-cols="{cols}">{hd}{body}</div>'
+    staff_note = ('Right hand on the treble staff, left hand an octave lower on the bass staff.'
+                  + ('' if mode == 'major' else ' <b style="color:var(--coral)">Coral</b>: signs the key signature does not give.'))
+    staff_html = (f'<div class="stfw" id="staff" hidden>{staff_html}<p class="small">{staff_note}</p></div>')
+    # fingering: one panel per form; in a minor the panels become tabs (Harmonic first); without script they stack
     fing = ''
     for name, steps, rh, lh, note in forms:
         names = spell(tonic, steps); chg = chg_of(name, steps)
@@ -297,10 +417,12 @@ def page(tonic, mode):
 <p class="lead">{lead}</p>
 {twin_html}<section aria-labelledby="h-notes" class="top"><h2 id="h-notes">The notes</h2>
 <div class="facts"><div class="kside"><div class="ksbox">{keysig(sig, f"Key signature of {tonic} {mword}: {sigtxt}")}</div>
-<dl class="dl"><dt>Key signature</dt><dd>{sigtxt}</dd><dt>Tonic</dt><dd>{tonic}</dd><dt>{rel_word}</dt><dd>{rel_html}</dd></dl></div>
+<dl class="dl"><dt>Key signature</dt><dd>{sigtxt}</dd><dt>Tonic</dt><dd>{tonic}</dd><dt>{rel_word}</dt><dd>{rel_html}</dd></dl>
+<div class="stbw"><button type="button" class="stb" aria-controls="staff" aria-expanded="false" hidden>▶ Write it on the staff</button></div></div>
 <div class="nside">{notes_html}
 <p class="small">{legend}</p></div>
-</div></section>
+</div>
+{staff_html}</section>
 <section aria-labelledby="h-fing"><h2 id="h-fing">Fingering</h2>
 <p class="small" style="margin:0 0 10px">1 = thumb. Press ▶ to hear it; the keys light as they play.</p>
 {fing}
@@ -364,6 +486,15 @@ figure.one{max-width:560px;padding:10px 12px 8px} .hr{font-size:11px;letter-spac
 @media screen{.tabbed .form.off{display:none}}
 @media print{.tabs,.hear,.sf{display:none} .tabbed .ph{display:block}}
 @media(max-width:760px){.kside{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center} .ksbox{margin:0}}
+.stbw{grid-column:1/-1;margin-top:-4px} .stb{font:inherit;font-weight:800;font-size:14px;color:var(--navy);background:#fff;border:1.6px solid var(--navy);border-radius:999px;padding:8px 15px;cursor:pointer;min-height:40px}
+.stb:hover{background:#f1f0f7} .stb[aria-expanded=true]{background:var(--navy);color:#fff}
+.stfw{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px}
+.stfw .stf h3{margin:0 0 4px} .gl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:4px 0 0}
+.gs{display:block;width:100%;height:auto}
+.gs .halo{fill:var(--coral);opacity:0} .gs .sn.lit .halo{opacity:.2} .gs .sn.lit .hd{fill:var(--coral)} .gs .sn.lit .stm{stroke:var(--coral)}
+.stf .g2{display:none} @media(max-width:640px){.stf .g1{display:none} .stf .g2{display:block}}
+@media screen{.stfw .stf.off{display:none}}
+@media(max-width:420px){.stfw{padding:8px 6px 8px;border-radius:10px} .stb{font-size:13.5px;padding:7px 13px}}
 """
 
 # The page's own player (no drills change): the site's piano samples (audio/piano, the same files the Scale finder uses),
@@ -385,7 +516,7 @@ function note(m,t){var g=ctx.createGain();g.connect(out);g.gain.setValueAtTime(.
 var f=near(m),p=bufs[f.n],s=null;
 return Promise.resolve(p).then(function(x){if(!run)return;if(x){s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t,x.on);s.stop(t+LEN+.3);nodes.push(s);}
 else{s=ctx.createOscillator();s.type='triangle';s.frequency.value=440*Math.pow(2,(m-69)/12);s.connect(g);s.start(t);s.stop(t+LEN+.3);nodes.push(s);}});}
-function unlight(){Array.prototype.forEach.call(document.querySelectorAll('.kb .lit,.kb .on'),function(r){r.classList.remove('lit');r.classList.remove('on');});}
+function unlight(){Array.prototype.forEach.call(document.querySelectorAll('.kb .lit,.kb .on,.gs .lit'),function(r){r.classList.remove('lit');r.classList.remove('on');});}
 function stop(){if(!run)return;var b=run.btn;nodes.forEach(function(n){try{n.stop();}catch(e){}});nodes=[];cancelAnimationFrame(run.raf);run=null;unlight();
 b.classList.remove('on');b.textContent=b.getAttribute('data-label');}
 function play(btn){var form=btn.closest('.form'),both=btn.getAttribute('data-what')==='both',t0=+form.getAttribute('data-t');
@@ -401,20 +532,25 @@ seq.forEach(function(o,i){hs.forEach(function(k){note(t0+k[1]+o,start+i*STEP);})
 var last=-1;(function tick(){if(run!==me)return;var i=Math.floor((ctx.currentTime-start)/STEP);
 if(i!==last){unlight();last=i;if(i>=seq.length){stop();return;}
 if(i>=0){var a=+kb.getAttribute('data-base')+seq[i],r=kb.querySelector('rect[data-a="'+a+'"]');if(r)r.classList.add('lit');
-hs.forEach(function(k){var g=kb.querySelector('g.fn[data-h="'+k[0]+'"][data-a="'+a+'"]');if(g)g.classList.add('on');});}}
+hs.forEach(function(k){var g=kb.querySelector('g.fn[data-h="'+k[0]+'"][data-a="'+a+'"]');if(g)g.classList.add('on');});
+var sp=document.querySelector('.stf[data-form="'+form.getAttribute('data-form')+'"]');if(sp){var c=+sp.getAttribute('data-cols')===15||i<8?i:14-i;
+hs.forEach(function(k){Array.prototype.forEach.call(sp.querySelectorAll('g.sn[data-i="'+c+'"][data-h="'+k[0]+'"]'),function(g){g.classList.add('lit');});});}}}
 me.raf=requestAnimationFrame(tick);})();});}
 Array.prototype.forEach.call(document.querySelectorAll('.play'),function(b){b.setAttribute('data-label',b.textContent);
 b.addEventListener('click',function(){var same=run&&run.btn===b;stop();if(!same){play(b);ev('scale_play',{form:b.closest('.form').getAttribute('data-form'),hands:b.getAttribute('data-what')==='both'?'together':'right'});}});});
 var KEY=(document.querySelector('.form[data-key]')||{getAttribute:function(){return '';}}).getAttribute('data-key'),HELD=/noindex/.test((document.querySelector('meta[name=robots]')||{}).content||'');
 function ev(n,p){p=p||{};p.key=KEY;if(HELD)p.held=true;try{if(typeof window.gtag==='function')window.gtag('event',n,p);}catch(e){}}
 Array.prototype.forEach.call(document.querySelectorAll('a[data-ev]'),function(a){a.addEventListener('click',function(){ev(a.getAttribute('data-ev'));});});
+var stb=document.querySelector('.stb'),stw=document.getElementById('staff');
+if(stb&&stw){stb.hidden=false;stb.setAttribute('data-label',stb.textContent);stb.addEventListener('click',function(){var open=stw.hidden;stw.hidden=!open;stb.setAttribute('aria-expanded',open?'true':'false');
+stb.textContent=open?'Hide the staff':stb.getAttribute('data-label');if(open){var on=document.querySelector('.stf:not(.off)');ev('scale_staff',{form:on?on.getAttribute('data-form'):''});try{stw.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}});}
 var box=document.querySelector('.tabbox');
 if(box){var ps=[].slice.call(box.querySelectorAll('.form[id]')),bs=[],tl=document.createElement('div');tl.className='tabs';tl.setAttribute('role','tablist');tl.setAttribute('aria-label','Form of the minor scale');
 ps.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='tab';b.id='tab-'+p.id;b.setAttribute('role','tab');b.setAttribute('aria-controls',p.id);b.textContent=p.getAttribute('data-name');
 p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);b.addEventListener('click',function(){sel(p.id,true);});tl.appendChild(b);bs.push(b);});
 box.insertBefore(tl,box.firstChild);box.classList.add('tabbed');
 function sel(id,user,focus){var i=-1;ps.forEach(function(p,j){if(p.id===id)i=j;});if(i<0)return;stop();
-ps.forEach(function(p,j){p.classList.toggle('off',j!==i);bs[j].setAttribute('aria-selected',j===i?'true':'false');bs[j].tabIndex=j===i?0:-1;});
+ps.forEach(function(p,j){p.classList.toggle('off',j!==i);var sp=document.querySelector('.stf[data-form="'+p.getAttribute('data-form')+'"]');if(sp)sp.classList.toggle('off',j!==i);bs[j].setAttribute('aria-selected',j===i?'true':'false');bs[j].tabIndex=j===i?0:-1;});
 if(focus)bs[i].focus();if(user){try{history.replaceState(null,'','#'+id);}catch(e){}ev('scale_tab',{form:id});}}
 tl.addEventListener('keydown',function(e){var i=bs.indexOf(document.activeElement),n=bs.length,k=e.key,j=k==='ArrowRight'?(i+1)%n:k==='ArrowLeft'?(i+n-1)%n:k==='Home'?0:k==='End'?n-1:-1;if(i<0||j<0)return;e.preventDefault();sel(ps[j].id,true,true);});
 function fromHash(){var h=(location.hash||'').slice(1),ok=null;ps.forEach(function(p){if(p.id===h)ok=h;});return ok;}
