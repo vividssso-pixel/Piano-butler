@@ -209,3 +209,62 @@ WORDS = [
     ]),
   ],
 ]
+
+# ---------------------------------------------------------------- Pronunciation guides for EVERY word above (her 14 Dec 13:32 "발음 표시 전부")
+# Style as the 10 Dec sheet: English-reader spelling, the stressed syllable in capitals, a double consonant written
+# twice across the syllables (stahk-KAH-toh); a word with an abbreviation gets the guide for the full word(s).
+# Stress checked against the Italian IPA of Wiktionary (it) and DiPI (Canepari), see README "Every word said aloud".
+# Changed from the 10 Dec guides: Allegro ah-LEH-groh -> ahl-LEH-groh (the double l, as Allegretto, Allargando);
+# mezzo MET-tsoh -> MED-dzoh (mèzzo "half" has a voiced z in Italian: /ˈmɛddzo/); grazia, grazioso GRAHT-tsyah, graht-TSYOH-zoh
+# (z between vowels is double, /ˈɡrat.t͡sja/); sostenuto soh-steh-NOO-toh (s + consonant starts the syllable, as eh-spres-SEE-voh).
+SAY = {
+  # Speed, slow to fast
+  'Grave': 'GRAH-veh', 'Largo': 'LAR-goh', 'Lento': 'LEN-toh', 'Larghetto': 'lar-GET-toh',
+  'Adagio': 'ah-DAH-joh', 'Adagietto': 'ah-dah-JET-toh', 'Andante': 'ahn-DAHN-teh', 'Andantino': 'ahn-dahn-TEE-noh',
+  'Moderato': 'moh-deh-RAH-toh', 'Allegretto': 'ahl-leh-GRET-toh', 'Allegro moderato': 'ahl-LEH-groh moh-deh-RAH-toh',
+  'Allegro': 'ahl-LEH-groh', 'Vivace': 'vee-VAH-cheh', 'Vivo': 'VEE-voh', 'Presto': 'PREH-stoh',
+  'Prestissimo': 'preh-STEES-see-moh',
+  # Changing speed
+  'accelerando (accel.)': 'aht-cheh-leh-RAHN-doh', 'stringendo (string.)': 'streen-JEN-doh',
+  'ritardando (rit.)': 'ree-tar-DAHN-doh', 'rallentando (rall.)': 'rahl-len-TAHN-doh',
+  'ritenuto (riten.)': 'ree-teh-NOO-toh', 'allargando (allarg.)': 'ahl-lar-GAHN-doh',
+  'più mosso': 'pyoo MOHS-soh', 'meno mosso': 'MEH-noh MOHS-soh', 'a tempo': 'ah TEM-poh',
+  'Tempo primo (Tempo I)': 'TEM-poh PREE-moh', 'l’istesso tempo': 'lee-STES-soh TEM-poh',
+  'Tempo giusto': 'TEM-poh JOO-stoh', 'fermata': 'fer-MAH-tah', 'rubato': 'roo-BAH-toh',
+  # Loud and soft
+  'pianississimo (ppp)': 'pyah-nees-SEES-see-moh', 'pianissimo (pp)': 'pyah-NEES-see-moh', 'piano (p)': 'PYAH-noh',
+  'mezzo-piano (mp)': 'MED-dzoh PYAH-noh', 'mezzo-forte (mf)': 'MED-dzoh FOR-teh', 'forte (f)': 'FOR-teh',
+  'fortissimo (ff)': 'for-TEES-see-moh', 'fortississimo (fff)': 'for-tees-SEES-see-moh',
+  'crescendo (cresc.)': 'kreh-SHEN-doh', 'diminuendo (dim.)': 'dee-mee-noo-EN-doh',
+  'decrescendo (decresc.)': 'deh-kreh-SHEN-doh', 'sforzando (sfz, sf)': 'sfor-TSAHN-doh',
+  'sforzando-piano (sfp)': 'sfor-TSAHN-doh PYAH-noh', 'forte-piano (fp)': 'FOR-teh PYAH-noh',
+  'rinforzando (rfz, rf)': 'reen-for-TSAHN-doh', 'mezza voce': 'MED-dzah VOH-cheh', 'sotto voce': 'SOT-toh VOH-cheh',
+  'calando': 'kah-LAHN-doh', 'morendo': 'moh-REN-doh', 'smorzando (smorz.)': 'smor-TSAHN-doh',
+  'perdendosi': 'per-DEN-doh-see',
+  # Touch
+  'legato': 'leh-GAH-toh', 'legatissimo': 'leh-gah-TEES-see-moh', 'staccato': 'stahk-KAH-toh',
+  'staccatissimo': 'stahk-kah-TEES-see-moh', 'mezzo-staccato (portato)': 'MED-dzoh stahk-KAH-toh · por-TAH-toh',
+  'tenuto': 'teh-NOO-toh', 'marcato': 'mar-KAH-toh', 'non-legato': 'nohn leh-GAH-toh',
+  # Mood and character
+  'affettuoso': 'ahf-fet-too-OH-zoh', 'agitato': 'ah-jee-TAH-toh', 'alla marcia': 'AHL-lah MAR-chah',
+  'amabile': 'ah-MAH-bee-leh', 'animato': 'ah-nee-MAH-toh', 'appassionato': 'ahp-pahs-syoh-NAH-toh',
+  'brillante': 'breel-LAHN-teh', 'calmato': 'kahl-MAH-toh', 'cantabile': 'kahn-TAH-bee-leh',
+  'cantando': 'kahn-TAHN-doh', 'con anima': 'kohn AH-nee-mah', 'con brio': 'kohn BREE-oh',
+  'con fuoco': 'kohn FWOH-koh', 'con grazia': 'kohn GRAHT-tsyah', 'con moto': 'kohn MOH-toh',
+  'deciso': 'deh-CHEE-zoh', 'delicato': 'deh-lee-KAH-toh', 'dolce': 'DOHL-cheh', 'dolcissimo': 'dohl-CHEES-see-moh',
+  'dolente': 'doh-LEN-teh', 'energico': 'eh-NER-jee-koh', 'espressivo (espress.)': 'eh-spres-SEE-voh',
+  'giocoso': 'joh-KOH-zoh', 'grazioso': 'graht-TSYOH-zoh', 'lamentoso': 'lah-men-TOH-zoh',
+  'largamente': 'lar-gah-MEN-teh', 'leggiero': 'led-JEH-roh', 'maestoso': 'mah-eh-STOH-zoh',
+  'marziale': 'mar-TSYAH-leh', 'mesto': 'MEH-stoh', 'misterioso': 'mee-steh-RYOH-zoh',
+  'pastorale': 'pah-stoh-RAH-leh', 'pesante': 'peh-ZAHN-teh', 'risoluto': 'ree-zoh-LOO-toh',
+  'scherzando': 'skair-TSAHN-doh', 'semplice': 'SEM-plee-cheh', 'sonoro': 'soh-NOH-roh',
+  'sostenuto': 'soh-steh-NOO-toh', 'spiritoso': 'spee-ree-TOH-zoh', 'teneramente': 'teh-neh-rah-MEN-teh',
+  'tranquillo': 'trahn-KWEEL-loh',
+  # Little words
+  'assai': 'ahs-SAH-ee', 'ben': 'BEN', 'come prima': 'KOH-meh PREE-mah', 'molto': 'MOHL-toh', 'poco': 'POH-koh',
+  'poco a poco': 'POH-koh ah POH-koh', 'più': 'PYOO', 'meno': 'MEH-noh', 'non troppo': 'nohn TROP-poh',
+  'poi': 'POY', 'quasi': 'KWAH-zee', 'sempre': 'SEM-preh', 'subito': 'SOO-bee-toh',
+  # In the score
+  'attacca': 'aht-TAHK-kah', 'segue': 'SEH-gweh', 'tutti': 'TOOT-tee', 'volti subito (V.S.)': 'VOHL-tee SOO-bee-toh',
+  'm.d. (mano destra)': 'MAH-noh DEH-strah', 'm.s. (mano sinistra)': 'MAH-noh see-NEE-strah',
+}
