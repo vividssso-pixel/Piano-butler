@@ -100,3 +100,31 @@ cut, nothing wider, no page errors; pdffonts all embedded; A4, 2 pages; both pag
 (300 dpi). Page `printables/music-signs-and-symbols.html`: lead, description (the old one ended "…pedals and the.")
 and "On the page" lines updated; pictures re-cut (page-1, page-2 909 x 1287, card signs.jpg 606 x 858); Chromium
 412 / 1280: no sideways scroll, no page errors.
+
+## Words for how to play: every word said aloud (her 14 Dec 13:32 "발음 표시 전부"; Director's note 13:54)
+- Every one of the 119 entries now has a guide (was 56), in the 10 Dec style: English-reader spelling, the stressed
+  syllable in capitals, a double consonant written across the break. The guides live in `content.py` SAY, keyed by the
+  printed word; `build_words()` stops if an entry has none. An abbreviation gets its full word (accel. → accelerando,
+  V.S. → volti subito, m.d. → mano destra); multi-word terms and the little words (ben, più, poi as BEN, PYOO, POY) too;
+  mezzo-staccato (portato) carries both.
+- Changed from the 10 Dec guides: Allegro ah-LEH-groh → ahl-LEH-groh (double l, as Allegretto and Allargando); mezzo
+  MET-tsoh → MED-dzoh (mèzzo "half" has a voiced z, /ˈmɛd.d͡zo/); con grazia, grazioso GRAH-tsyah, grah-TSYOH-zoh →
+  GRAHT-tsyah, graht-TSYOH-zoh (/ˈɡrat.t͡sja/); sostenuto sos-teh- → soh-steh- (s + consonant starts the syllable, as
+  eh-spres-SEE-voh). Asked about by the note and right as they were: Andantino ahn-dahn-TEE-noh (new), Larghetto
+  lar-GET-toh, smorzando smor-TSAHN-doh, perdendosi per-DEN-doh-see. Kept for English readers: smor- (Italian says
+  zmor-), skair- in scherzando.
+- Sources: Wiktionary's Italian entries (IPA, read through kaikki.org, https://kaikki.org/dictionary/Italian/ ; the
+  session could not reach wiktionary.org, treccani.it or dipionline.it), Merriam-Webster (larghetto), and the 10 Dec
+  sheet's 56 guides for consistency (54 unchanged).
+- Fresh reviewer (an agent that did not write the guides): all 119 checked, 24 looked up (pianissimo, fortissimo,
+  smorzare, grazia, grazioso, mezzo, quasi, subito, amabile, cantabile, energico, semplice, segue, andantino,
+  diminuendo, espressivo, maestoso, affettuoso, deciso, pesante, larghetto, smorzando, perdendosi), the rest from
+  knowledge. No wrong stress. Found and fixed: pianississimo pyah-nee-SEES- → pyah-nees-SEES-, fortississimo
+  for-tee-SEES- → for-tees-SEES- (the first double s), grazia / grazioso and sostenuto as above.
+- Layout: the guide 0.68 em (was 0.82), rows 2 px (was 3), column gap 10 px (was 14), line height 1.27 (was 1.35), only
+  on this sheet (`.rs-words.say`); a guide breaks only between its own words. Words scale 1.194 (was 1.188: the words
+  are not smaller); pages 35 and 18 px above the foot; same sections on the same pages.
+- Checked: the kit first reproduced 8a81dd5's how-to-play.pdf pixel for pixel; print-ref-sheets.js no cut, nothing
+  wider, no page errors; keys.pdf identical; pdffonts all embedded; A4, 2 pages; both pages looked at (110 and 300 dpi);
+  printables/italian-music-terms.html "Every word has a guide to saying it aloud" (4 places), Chromium 412 / 1280 no
+  sideways scroll, no page errors.
