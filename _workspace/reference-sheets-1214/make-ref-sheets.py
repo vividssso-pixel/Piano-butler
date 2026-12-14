@@ -20,6 +20,7 @@ import sys, os, re, copy, html
 from bs4 import BeautifulSoup
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import SIGNS, WORDS
+from new_signs import new_glyphs   # drawings for the signs added 14 Dec 13:31
 
 REPO, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -162,6 +163,9 @@ def build_signs():
     glyph['breath'] = glyph['breath'].replace('x="33" y="18"', 'x="33" y="23"')
     # gliss.: the word clear of the line
     glyph['gliss'] = glyph['gliss'].replace('x="34" y="36"', 'x="37" y="40"')
+    # 14 Dec 13:31: the added signs (clefs, staff, key signature, common / cut common time, triplet, multi-bar rest,
+    # phrase mark, tremolo, finger numbers, r.h. / l.h., m.d. / m.s., D.C. al Fine, D.S. al Coda)
+    glyph.update(new_glyphs())
     pages, used = [], []
     for i, secs in enumerate(SIGNS):
         pg, body = shell(doc, i)
