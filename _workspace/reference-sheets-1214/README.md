@@ -53,3 +53,50 @@ after the change only the flats box's area differs (box 460-845 x 486-1087 px at
 pixel-identical; pdffonts all embedded; A4, 1 page. The page key-signatures-chart.html shows the sheet as a picture
 (img/sheets/key-signatures-chart-page-1.jpg, 909 x 1287, and the card keys.jpg, 606 x 858), both re-cut; at 412 / 1280
 no sideways scroll, no page errors. Still HELD.
+
+## Signs: more signs, balanced (Director's note 14 Dec 13:31; her 13:29 "유용하게 쓰일 수 있는 건 추가해도 좋으니 더 리서치해서 많이 나오는 기호들이나 있으면 좋을 것 맞춰서 밸런스 맞게")
+Still HELD (page noindex, nofollow; card hidden; not in the sitemap).
+
+**Research: which signs the theory syllabuses ask for (Grades Preliminary-5), and what the sheet lacked.**
+- AMEB, *2026 Manual of Syllabuses (Music)* (the Mac's `AMEB Syllabus/2026 AMEB Manual of Syllabuses (Music) (digital).pdf`):
+  Theory of Music pp. 30-33 (Gr. 1 signs: tie, slur, barline, double barline; treble and bass clefs; time signatures
+  2/4 3/4 4/4 and C; Gr. 2: pause, repeat sign, accents > ^ -, the semibreve (whole-bar) rest; Gr. 3: MM., 8va,
+  loco, M.D. / M.G., una corda / tre corde, more time signatures incl. 2/2; Gr. 4: upper / lower mordent, turn,
+  trill, acciaccatura, appoggiatura; terms incl. tremolo); Music Craft pp. 17-29 (Prelim: bar lines, double bar lines;
+  Gr. 1: accents, phrasing signs, slurs, ties, repeat signs; Gr. 2: 8va, 8vb, loco, first / second time bars, dal segno,
+  al fine, da capo; Gr. 4: ornaments); Musicianship from p. 37 (the same signs).
+- ABRSM, *Music Theory Grades Qualification Specification*, v1.2, April 2023 (abrsm.org), pp. 16-18, Grades 1-5 signs:
+  crescendo, diminuendo, slur, tie, staccato, accent, pause, metronome indications, repeat marks, common time, strong
+  accent, semi-staccato, staccatissimo, tenuto, 8va, alla breve, multiple-bar rests, volta brackets; p. 17 trill, turn,
+  mordents, acciaccatura, appoggiatura, pedalling signs, m.s. / m.d., arpeggiation; treble and bass clefs (Gr. 1).
+- Trinity College London, *Theory of Music Syllabus, Grades 1-8 from 2009* (online edition April 2026), "Musical words
+  & symbols" per grade: Gr. 1 (p. 13) accents, staccato, slurs, repeat marks, C; Gr. 2 (p. 15) 1st and 2nd time bars,
+  octave signs, pause, phrase marks, tenuto, metronome marks, ¢; Gr. 3 (p. 17) marcato, semi-staccato, triplets;
+  Gr. 4 (p. 19) fp, sfz; Gr. 5 (p. 22) pedal signs, una corda, trills and mordents.
+- The Handbook (*The Piano Butler Handbook (whole).pdf*, printed pages) explains each sign added: pp. 19, 25, 44, 48-50,
+  56, 57, 62, 78 and the glossary pp. 141-145.
+- Common to the boards and missing from the 8a81dd5 sheet: the staff, treble and bass clefs, time signature, common
+  time, cut common time (alla breve), triplet, multi-bar rest (ABRSM; Handbook has none: our own words), key
+  signature, phrase mark, tremolo, finger numbers, r.h. / l.h., m.d. / m.s. (M.D. / M.G.), D.C. al Fine, D.S. al Coda.
+  Sixteen added (86 signs in all). Not added: half pedal (in no board's Grades 1-5 sign list), alto clef (ABRSM / Trinity
+  Gr. 4, not a piano clef), cresc. poco a poco and other written words (the Words sheet's job), pause on a rest or bar
+  line, a key change, grace-note groups, tenuto-staccato.
+
+**Build.** `new_signs.py` draws the 16 in the app's box and style; clefs, C, ¢ and the sharp are Noto Music's outlines
+(SIL OFL) saved as path data by `make-glyph-paths.py` → `glyph_paths.json`, so the print needs no music font.
+`content.py` SIGNS: page 1 Staff and clefs · Hands · Time · Bars and repeats · Sharps and flats · Loud and soft;
+page 2 Touch · Ornaments · Finding your way · Speed · Pedals. Both pages now fit at the same scale (1.00 / 1.00; the old
+sheet was 1.08 with page 2's groups far apart), 18 px above the foot on each page.
+
+**Fresh review** (`review-signs-1214t.md`, an agent that did not build it): 1 blocker, fixed: the bass clef sat half a
+space low (dots on line 4 instead of either side) → raised. Points fixed: time signature card added; key signature
+"they hold until the key signature changes"; double bar line adds "a change of key"; phrase-mark drawing spaced and
+clear of its stems; finger numbers over the noteheads; m.d. / m.s. card shortened; coda = "the sign where the ending
+starts: To Coda jumps here"; "metronome mark (M.M.)"; staff "higher in pitch"; repeat signs gain the Handbook p. 56
+clause "with only the end sign, go back to the start".
+
+**Checked.** Keys and Words PDFs pixel-identical to before at 110 dpi (only signs.pdf changed); print-ref-sheets.js: no
+cut, nothing wider, no page errors; pdffonts all embedded; A4, 2 pages; both pages and every new drawing looked at
+(300 dpi). Page `printables/music-signs-and-symbols.html`: lead, description (the old one ended "…pedals and the.")
+and "On the page" lines updated; pictures re-cut (page-1, page-2 909 x 1287, card signs.jpg 606 x 858); Chromium
+412 / 1280: no sideways scroll, no page errors.
