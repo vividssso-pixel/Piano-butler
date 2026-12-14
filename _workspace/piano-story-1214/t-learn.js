@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const r = [];
-  for (const w of [390, 1280]) { const p = await b.newPage({ viewport: { width: w, height: 900 } }); const errs = [];
+  for (const w of [412, 1280]) { const p = await b.newPage({ viewport: { width: w, height: 900 } }); const errs = [];
     p.on('pageerror', e => errs.push(String(e)));
     await p.goto('http://127.0.0.1:8899/learn/f8-preview.html'); await p.waitForTimeout(2500);
     const fr = p.frames().find(f => f.url().includes('index-preview')); const pg = fr ? await fr.evaluate(() => document.getElementById('pgno').textContent) : null;
