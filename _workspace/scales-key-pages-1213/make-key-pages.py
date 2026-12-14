@@ -26,6 +26,9 @@ python3 make-key-pages.py <scbook.py> <book2.py> <book3.py> <clefs.json> <scales
 import ast, json, re, subprocess, sys, os, html
 
 scb, b2, b3, clefs_f, pdf, root = sys.argv[1:7]
+# 15 Dec (Director's note 10:07, Experiment 1): PB_KEY_PAGES_OPEN=1 writes the OPEN pages: robots index, follow; a title and
+# description per key for search; the GA4 events lose held: true by themselves (they read the robots line). Unset: HELD as before.
+OPEN = os.environ.get('PB_KEY_PAGES_OPEN') == '1'
 slugs = sys.argv[7:]
 
 def grab(path, names, ns):
@@ -311,6 +314,13 @@ def page(tonic, mode):
     mword = 'major' if mode == 'major' else 'minor'
     desc = (f'The {tonic} {mword} scale on the piano: its notes, key signature and fingering for the right hand and the left hand, '
             f'on a keyboard picture{"" if mode == "major" else ", in the natural, harmonic and melodic forms"}. Hear it, play along and print it.')
+    if OPEN:
+        if mode == 'major':
+            desc = (f'The {tonic} major scale on the piano: the notes {" ".join(spell(tonic, MAJ))}, the key signature ({sigtxt}) '
+                    f'and the fingering for each hand. Hear it, play along and print it.')
+        else:
+            desc = (f'The {tonic} minor scale on the piano in its natural, harmonic and melodic forms: the notes, the key signature '
+                    f'({sigtxt}) and the fingering for each hand. Hear it, play along and print it.')
     lead = (f'The notes, key signature and fingering of {tonic} major.' if mode == 'major'
             else f'Natural, harmonic and melodic: the notes, key signature and fingering.')
     nat = FORMS['natural']
@@ -388,6 +398,9 @@ def page(tonic, mode):
     book_n = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout).group(1))
     canon = f'https://thepianobutler.com/printables/scale-{sl}.html'
     tt = f'{title_key}: Piano Notes and Fingering | Piano Butler'
+    if OPEN:
+        said = '' if len(tonic) == 1 else f' ({tonic[0]} {"Sharp" if "♯" in tonic else "Flat"})'
+        tt = f'{title_key}{said} on Piano: Notes and Fingering | Piano Butler'
     ld = json.dumps({"@context": "https://schema.org", "@type": "LearningResource", "name": title_key, "description": desc,
                      "learningResourceType": "Reference", "isAccessibleForFree": True, "inLanguage": "en", "url": canon,
                      "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com"}}, ensure_ascii=False)
@@ -399,7 +412,7 @@ def page(tonic, mode):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="{"index, follow" if OPEN else "noindex, nofollow"}">
 <title>{html.escape(tt)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canon}">
