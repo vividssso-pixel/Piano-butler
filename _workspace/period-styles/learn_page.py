@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""learn/styles-baroque-1-preview.html: a held preview of Styles through time, Baroque 1 (The little signs: ornaments).
+Head and header are learn/f8-preview.html's own (the Learn look, GA); its own small player (no Read & listen file touched):
+the seven clips, the line being said with its phrase lit, the page image with the block being read outlined.
+noindex, nofollow; no link from any page; no sitemap line. GA events carry held: true.
+Usage: learn_page.py <learn dir> <clips.json> <boxes.json>"""
+import sys, re, json
+D, CJ, BJ = sys.argv[1:4]
+s = open(f'{D}/f8-preview.html', encoding='utf-8').read()
+head, rest = s.split('<body>', 1)
+T = 'The little signs: ornaments'; DESC = 'Styles through time, Baroque 1: how to read and play Baroque ornaments, from Bach’s own table for his son, with sound, a myth and viva questions.'
+head = re.sub(r'<!-- held preview of F8.*?-->', '<!-- held preview of Styles through time, Baroque 1 (14 Dec 2026, Director\'s note 18:53): not linked, not in the sitemap -->', head, flags=re.S)
+head = re.sub(r'<title>.*?</title>', f'<title>{T} | Styles through time | Piano Butler</title>', head)
+for p in ('name="description"', 'property="og:description"'): head = re.sub(r'(<meta ' + p + r' content=")[^"]*', r'\g<1>' + DESC, head)
+head = re.sub(r'(<meta property="og:title" content=")[^"]*', r'\g<1>' + T + ' | Piano Butler', head)
+head = re.sub(r'<link rel="canonical"[^>]*>', '', head)
+assert 'noindex, nofollow' in head and 'F8' not in head and 'piano’s story' not in head.lower(), 'template changed'
+CSS = '''<style>.pl{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px;margin:10px 0 18px}
+.pl .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pl .go{border:0;border-radius:999px;background:var(--coral);color:#fff;font:700 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;cursor:pointer}
+.pl .tt{font-weight:700;color:var(--navy);flex:1;min-width:160px}.pl .tm{color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.pl ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}.pl li button{width:100%;text-align:left;border:1px solid var(--line);background:#fbfaf6;border-radius:10px;padding:8px 12px;min-height:44px;font:600 14px Inter,system-ui,sans-serif;color:var(--navy);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.pl li button.on{border-color:var(--coral);background:#fdece5}.pl li button span{color:var(--soft);font-weight:500}
+.cap{margin:12px 0 0;min-height:4.5em;font-size:17px;line-height:1.5}.cap b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}.cap .lit{color:var(--coral)}
+.pgv{position:relative;margin-top:12px;border:1px solid #d9d5c7;box-shadow:0 2px 3px rgba(38,41,107,.08);background:#fff}.pgv img{display:block;width:100%;height:auto}
+.pgv .hl{position:absolute;border:2.5px solid var(--coral);border-radius:6px;transition:all .25s;pointer-events:none}
+.vq{margin:8px 0 0 18px;padding:0}.vq li{margin:6px 0}</style>'''
+head = head.replace('</head>', CSS + '</head>', 1)
+hdr = rest[:rest.index('<main>')]
+clips = json.load(open(CJ, encoding='utf-8')); boxes = json.load(open(BJ))
+data = {'clips': [{'t': c['t'], 'f': 'styles/baroque-1/' + c['f'], 's': c['s'], 'l': [{k: v for k, v in ln.items() if k in ('t0', 't1', 'who', 'text', 'sp', 'cue')} for ln in c['l']]} for c in clips],
+        'boxes': [{k: v['b'] for k, v in p['ids'].items()} for p in boxes]}
+total = sum(c['s'] for c in clips)
+main = ('<main><div class="hd"><a class="mini" href="index.html" title="All lessons" style="--k:#26296b"><span class="ix"><b>XI</b><i>&#9835;</i></span><span class="big">1</span></a>'
+        '<div class="hdt"><div class="kick">Learn · Styles through time · Baroque · 1</div><h1>The little signs: ornaments</h1><p class="by">By Clara Sohyun Park</p></div></div>'
+        '<div class="dlg"><p class="b"><span>The Butler</span>“Season one: <b>Baroque</b>. Episode one: the little signs over the notes, and how Bach himself said to play them.”</p>'
+        '<p class="c"><span>Clara</span>“The second one has extra notes, on the B!”</p>'
+        '<p class="b"><span>The Butler</span>“Those extra notes are an <b>ornament</b>. Listen first, then read its sign.”</p></div>'
+        f'<h2 style="font-family:PF;font-size:24px;margin:28px 0 6px">Listen to the episode</h2><p style="margin:0 0 10px;color:var(--soft);font-size:15px">The Butler and Clara, seven short parts, about {round(total / 60 + .2)} minutes. Press play.</p>'
+        '<div class="pl" id="pl"><div class="row"><button class="go" id="go" aria-label="Play">▶ Play</button><span class="tt" id="tt"></span><span class="tm" id="tm"></span></div>'
+        '<div class="cap" id="cap" aria-live="polite"><b>&nbsp;</b>&nbsp;</div><div class="pgv" id="pgv"><img id="pimg" src="styles/baroque-1/page-1.webp" width="1000" height="1415" alt="Styles through time, Baroque 1, page 1"><div class="hl" id="hl" hidden></div></div>'
+        '<ol id="cl"></ol><audio id="au" preload="none"></audio></div>'
+        '<h2 style="font-family:PF;font-size:24px;margin:28px 0 6px">An examiner might ask</h2><ol class="vq">'
+        '<li><b>Which ornaments are in your Baroque piece, and how do you play them?</b> Name each sign (trill, mordent, turn), play each one slowly, then in time.</li>'
+        '<li><b>Where did you find out how to play them?</b> The composer’s own table (Bach, 1720) and a book of the time (C. P. E. Bach, 1753).</li>'
+        '<li><b>How would you explain Baroque ornaments in a programme note?</b> Signs as shorthand; the player’s decoration; Bach’s table for Friedemann; one line on your own piece.</li></ol>'
+        '<h2 style="font-family:PF;font-size:24px;margin:28px 0 6px">Print it</h2><div class="prt"><a href="styles/baroque-1/baroque-1.pdf" target="_blank" rel="noopener"><span class="pg"><img src="styles/baroque-1/page-1.webp" width="1000" height="1415" alt="Page 1" loading="lazy"></span><b>The two pages</b><span class="c">A4 PDF</span></a></div>'
+        '<p class="note">Every fact in this episode comes from a checked source: Bach’s own table (1720), C. P. E. Bach’s book (1753), libraries and published research.</p><p class="next"><a href="index.html">All lessons</a></p></main>')
+JS = '''<script>var CHK='XI-B1',PB=''' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ''';
+(function(){var au=document.getElementById('au'),go=document.getElementById('go'),tt=document.getElementById('tt'),tm=document.getElementById('tm'),cap=document.getElementById('cap'),img=document.getElementById('pimg'),hl=document.getElementById('hl'),cl=document.getElementById('cl'),ci=0,started=false,lastKey='';
+function ev(n,p){try{if(typeof pbEv==='function')pbEv(n,Object.assign({chapter:CHK,held:true},p||{}))}catch(e){}}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+PB.clips.forEach(function(c,i){var li=document.createElement('li'),b=document.createElement('button');b.innerHTML=(i+1)+'. '+esc(c.t)+' <span>'+fmt(c.s)+'</span>';b.onclick=function(){load(i,true)};li.appendChild(b);cl.appendChild(li)});
+function mark(){[].forEach.call(cl.querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===ci)});tt.textContent=(ci+1)+' of '+PB.clips.length+' · '+PB.clips[ci].t}
+function load(i,play){ci=i;au.src=PB.clips[i].f;mark();show(0);if(play){au.play().catch(function(){})}}
+function show(t){var c=PB.clips[ci],ln=null;for(var k=0;k<c.l.length;k++){if(c.l[k].t0<=t+0.05)ln=c.l[k]}if(!ln)ln=c.l[0];tm.textContent=fmt(t)+' / '+fmt(c.s);
+ var cue=ln.cue||c.l[0].cue,key=ci+':'+c.l.indexOf(ln)+':';
+ if(ln.who==='piano'){var h='<b>Listen</b>♪';}else{var tx=ln.text,sp=ln.sp||[[ln.t0,0,tx.length]],j=0;for(var k=0;k<sp.length;k++){if(sp[k][0]<=t+0.02)j=k}key+=j;var h='<b>'+(ln.who==='B'?'The Butler':'Clara')+'</b>';sp.forEach(function(p,k){var s=esc(tx.slice(p[1],p[2]));h+=(k===j?'<span class="lit">'+s+'</span>':s)})}
+ if(key!==lastKey){cap.innerHTML=h;lastKey=key}
+ if(cue){var src='styles/baroque-1/page-'+cue.p+'.webp';if(img.getAttribute('src')!==src){img.setAttribute('src',src);img.alt='Styles through time, Baroque 1, page '+cue.p}var bx=PB.boxes[cue.p-1][cue.r];if(bx){hl.hidden=false;hl.style.left=(bx[0]*100-0.6)+'%';hl.style.top=(bx[1]*100-0.4)+'%';hl.style.width=(bx[2]*100+1.2)+'%';hl.style.height=(bx[3]*100+0.8)+'%'}else hl.hidden=true}}
+au.addEventListener('timeupdate',function(){show(au.currentTime)});
+au.addEventListener('play',function(){go.textContent='❚❚ Pause';go.setAttribute('aria-label','Pause');if(!started){started=true;ev('chapter_play')}});
+au.addEventListener('pause',function(){go.textContent='▶ Play';go.setAttribute('aria-label','Play')});
+au.addEventListener('ended',function(){if(ci+1<PB.clips.length)load(ci+1,true);else{ev('chapter_done');go.textContent='▶ Play again'}});
+go.onclick=function(){if(!au.src||au.src===location.href)load(ci,true);else if(au.paused)au.play().catch(function(){});else au.pause()};
+mark();show(0);hl.hidden=true;
+document.querySelectorAll('.prt a').forEach(function(a){a.addEventListener('click',function(){ev('print_click',{book:'styles'})})});})();</script></body></html>'''
+out = head + '<body>' + hdr + main + JS
+open(f'{D}/styles-baroque-1-preview.html', 'w', encoding='utf-8').write(out); print('wrote', len(out))
