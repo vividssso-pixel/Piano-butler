@@ -21,6 +21,12 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 
 ## Open
 
+### House rooms, Read & listen inside the room (January plan run, 14 Dec; a fresh reviewer, confirmed by a second measurement)
+Not fixed this run: drills.src.html changed by another window within 24 h (277f242). For Dollhouse.
+- [ ] The Read & listen frame never stops growing: `HbRead` sets the iframe to the reported height + 8, the read page reports its full scrollHeight (which includes the new frame height), so the frame grows about 4 px a second up to the 2600 px cap, leaving a growing blank area under the book (measured in hbr-T2 at 1024 px: 1632, 1645, 1657 ... px every 3 s). Fix: ignore changes under ~20 px or drop the +8; better, the read page reports the height of its content wrapper, not documentElement.scrollHeight.
+- [ ] 15 rooms show a part/number that differs from the Handbook shown under it (the Handbook's order, pp. 39-57, is the right one): the book has Part II · Rhythm 1-6 = T5, T1, T2, T3, T4, T11 and Part III · Bars and time: B1 = 1, T6-T10 = 2-6, B2 = 7, B3 = 8; HB_ROOMS still has 'Part II · Time' / '시간' with T6-T10 as 6-10, T11 as 11, B2 = 2, B3 = 3; Grade 4's hbr-T7 (T12, book '7') the same. Fix the part, num and Korean part fields in HB_ROOMS.
+- [ ] HB_ROOMS lists hbr-n-T8 (Irregular time) among the Grade 1 rooms, but the floor list puts it on Grade 5: move it after hbr-n-L7 so the order agrees (harmless today).
+
 ### Placement test (`drills.html?print=place`, the January PDFs), January final-check read, 10 Dec (fresh reviewer)
 
 All 24 answers right, one right option each, EN and KO match; the PDFs of 4 Dec are still identical in text to today's source.
