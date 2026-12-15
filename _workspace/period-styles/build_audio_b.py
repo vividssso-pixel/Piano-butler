@@ -145,7 +145,7 @@ CLIPS = [
  ('Say it in your own words', [
   ('B', 'Your turn, Clara. In your own words: why does a trill in Bach start on the upper note?', C(2, 'own')),
   ('P', 'Because Bach’s own table starts it there. And his son said always.', C(2, 'own')),
-  ('B', 'He did say always. An examiner might ask: which ornaments are in your Baroque piece, and how do you play them? Name each sign, say where you found out how to play it, and play each one slowly, then in time.', C(2, 'viva')),
+  ('B', 'He did say always.', C(2, 'own')),   # 15 Dec 23:08: the examiner lines out (cut_examiner.py; kept in viva-questions.md)
   ('B', 'Your little task: play a trill on C, starting on D, slowly, then faster. Then start it on C, and listen to the difference.', C(2, 'try')),
   ('piano', TR, C(2, 'try')),
   ('piano', TRC, C(2, 'try')),
