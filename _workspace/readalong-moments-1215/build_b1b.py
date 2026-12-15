@@ -34,8 +34,8 @@ PHR = {(0, 'But first, a riddle.'): [], (0, 'Someone told off'): [], (0, 'Someon
        (6, 'Every note rings'): [], (6, 'Blink and'): [], (6, 'A butler never'): [],
        (7, 'Bar five.'): {2: [], 3: []}, (7, 'Down!'): [], (7, 'I had not'): [], (7, 'Down is always'): [], (7, 'I said:'): {0: [], 1: []}, (7, 'And without'): [], (7, 'Quick, then hold.'): {1: []},
        (8, 'True or not?'): {2: []}, (8, 'True! Everyone knows'): {0: []}, (8, 'Not true. Anna'): {0: [('tn', 'Not true')]}, (8, 'Poor Petzold.'): [], (8, 'Lucky Petzold.'): [],
-       (9, 'He did say always.'): {0: [], 1: [('h-viva', 'An examiner might ask')]}, (9, 'Your little task'): {0: [('try', '=Try it')]}, (9, 'I can hear it!'): [],
-       (10, 'And now, the riddle.'): {0: []}, (10, 'Bach!'): [('c2', 'He meant Bach')], (10, 'So who wrote'): [], (10, 'The answer, after'): [], (10, 'That was a good pause.'): [], (10, 'Thank you, Clara.'): {0: []}, (10, 'The one who wrote'): [],
+       (9, 'He did say always.'): {0: []}, (9, 'Your little task'): {0: [('try', '=Try it')]}, (9, 'I can hear it!'): [],
+       (10, 'And now, the riddle.'): {0: []}, (10, 'Bach!'): [('c2', 'He meant')], (10, 'So who wrote'): [], (10, 'The answer, after'): [], (10, 'That was a good pause.'): [], (10, 'Thank you, Clara.'): {0: []}, (10, 'The one who wrote'): [],
        (10, 'Without signing it. Yes.'): [[('c2', 'an unsigned letter')], []],
        (10, 'One last thing.'): [], (10, 'What’s a suite?'): [], (10, 'That is episode two.'): [], (10, 'You paused!'): [], (10, 'Dramatically.'): []}
 NOTE = {(3, 'A table:'): 'table.trill', (4, 'Thank you.'): 'table.trill', (5, 'Now the right way'): 'table.trill', (5, 'Slowly is how'): 'table.trill',
@@ -77,12 +77,22 @@ MOS = [
  (6, {'k': 'mo-roll', 'h': 'Bar 1: clean, then with the pedal held', 'a': Lx(6, 'The C before it')['sp'][1][0], 'b': Lx(6, 'Blink and')['t1'], 'same': 1,
       'rows': [{'lab': 'clean', 'n': roll(spec('TRILL'), After(6, 'The C before it')['notes'])},
                {'lab': 'pedal held', 'n': roll(spec('PED'), After(6, 'Now with the pedal')['notes'], True), 'ped': [After(6, 'Now with the pedal')['notes'][0], up(After(6, 'Now with the pedal')['notes'])]}]}),
- (7, {'k': 'mo-staff', 'h': 'Bar 5: with the mordent, then without', 'a': Lx(7, 'I said:')['t0'], 'b': Lx(7, 'Quick, then hold.')['t1'],
+ (7, {'k': 'mo-staff', 'h': 'Bar 5: with the mordent, then without', 'a': Lx(7, 'Bar five.')['t0'],   # 15 Dec 23:08: from "Bar five." on (was "I said:")
+      'b': Lx(7, 'Quick, then hold.')['t1'],
       'rows': [{'lab': 'with the mordent', 'w': ['C5', 'mord'], 'n': tune(spec('BAR5'), After(7, 'I said:')['notes'])}, {'lab': 'without', 'n': tune(spec('BAR5P'), After(7, 'And without')['notes'])}]}),
  (9, {'k': 'mo-staff', 'h': 'A trill on C: starting on D, then on C', 'a': Lx(9, 'Your little task')['sp'][1][0], 'b': After(9, 'Your little task', 2)['t1'],
       'rows': [{'lab': 'starting on D', 'w': ['C5', 'tr'], 'n': tune(spec('TR'), After(9, 'Your little task')['notes'])}, {'lab': 'starting on C', 'n': tune(spec('TRC'), After(9, 'Your little task', 2)['notes'])}]}),
 ]
 BX = {int(p['foot']): p['ids'] for p in json.load(open(os.path.join(PSD, 'baroque-1-boxes.json')))}
+# 15 Dec 23:08 (Director's note; her "바 5 이렇게 하는데 어딜 봐야 하는지 예제가 없네 악보를 넣던지"): the engraved bars on p. 2
+# (sc1, sc5). Every line read from a worked example (cue ex1 / ex5) lights its bar on the page, the whole line long; a moment card
+# about bar 1 or bar 5 shows the engraved bar above its notes (moments.js, L.sc).
+SCB = {'ex1': 'sc1', 'ex5': 'sc5'}
+def _ratio(k):
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', open(os.path.join(PSD, 'bars', k + '.svg')).read()).group(1).split()]; return round(vb[3] / vb[2], 4)
+for _cj, _m in MOS:
+    _b = re.match(r'Bar ([15])\b', _m['h'])
+    if _b: _m['sc'] = 'styles/baroque-1/bar%s.svg' % _b.group(1); _m['sr'] = _ratio('bar' + _b.group(1))
 out = []
 KEY = {(ci, find(ci, st)): v for (ci, st), v in PHR.items()}; NK = {(ci, find(ci, st) + 1): v for (ci, st), v in NOTE.items()}
 for ci, c in enumerate(clips):
@@ -105,6 +115,7 @@ for ci, c in enumerate(clips):
                 mk.sort(key=lambda m: m['t'])
         mo = [m for cj, m in MOS if cj == ci and l['t0'] < m['b'] and l['t1'] > m['a']]
         assert len(mo) <= 1, (key, l.get('text'), mo)
+        if cue.get('r') in SCB and p == 2: mk.append({'k': 'blk', 't': l['t0'], 'e': round(l['t1'] + .4, 2), 'p': 2, 'r': [r4(BX[2][SCB[cue['r']]]['b'])]}); mk.sort(key=lambda m: m['t'])
         lines.append({'mk': mk, **({'lens': mo[0]} if mo else {})})
     for cj, Lm in MOS:   # where the card must not sit: the lit lines and the cue blocks of the moment's lines
         if cj != ci: continue

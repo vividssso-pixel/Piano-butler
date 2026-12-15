@@ -74,3 +74,28 @@ applied ("famous" and "the wrong way" off the pedal demo). Not checked: a real p
 For the Director: (1) "Bar five" (27 s) and "True or not?" (25 s) are under the 30 s the note asked; kept apart (one idea
 each). (2) The printed pages are A's (they still say "thick counterpoint" and "famous"); B's audio does not. (3) A second
 pause in the cliffhanger right after the payoff: kept as the closing joke (reviewer: optional cut).
+
+## 15 Dec 23:08: the bars as music, sharper signs, no examiner (Director's note 23:08)
+Her words, listening to version B: "이게 바 5 이렇게 하는데 어딜 봐야 하는지 예제가 없네 악보를 넣던지 해야 할 듯. 그리고 트릴 더 뾰족하게
+다시 그려야 할 듯. 아 그리고 시험관이 이렇게 물어볼거야 이건 빼줘." HELD as before.
+- **Bars 1 and 5 engraved** (`engrave_bars.py` → `bars/bar1.svg`, `bars/bar5.svg`, LilyPond 2.24, grand staff, bar number shown,
+  the sign and its note in coral). Notes read from the Bach-Gesellschaft edition, vol. 3 (Leipzig: Breitkopf und Härtel, 1853),
+  p. 1 (IMSLP #00747, read in her Chrome 15 Dec 2026, read only), and checked against the Mutopia Project encoding of the same
+  edition (SOURCES row MUT): bar 1 RH r16 C4 D E F D E C G4 C5 B4 (short trill) C5, LH r2 r16 C3 D E F D E C; bar 5 RH A4 D4
+  C5. (mordent) D5 B4 A4 G4 F#4 E4 G4 F#4 A4, LH C4 (tied from bar 4) D3 E F# G E F# D G3 B2 C3 D3. Every pitch, rhythm and sign the same in both.
+  On p. 2 under the worked-examples table (ids sc1, sc5), with a caption naming the edition.
+- **Read along**: every line read from a worked example (cue ex1 / ex5) lights its engraved bar on p. 2 the whole line long
+  (A and B); every moment card about bar 1 or bar 5 shows the engraved bar above its notes (moments.js `L.sc`), and B's
+  "Bar five" card now starts at "Bar five." (was "I said:"), so the bar is in front of her the moment the Butler names it.
+- **The signs**: the soft waves are replaced by the engraved music-font shapes (LilyPond's Feta scripts.prallprall for the
+  trill, scripts.mordent, scripts.turn; `bars/feta-ornaments.json`), pointed zigzags like the signs in Bach's table; the same
+  shapes on p. 1, in the moment cards and in the engraved bars. books/read/moments.js (F8) is not touched (it draws no signs).
+- **No examiner**: "An examiner might ask" is out of p. 2 and the Learn page; the Butler's examiner sentence is cut out of A
+  clip 7 (11.84 s) and B clip 10 (12.17 s) by `cut_examiner.py` at its word times (no re-voicing; the pause before the cut kept,
+  10 ms crossfade); later times moved up; A 332 → 320 s, B 468 → 455 s. The questions are kept in `viva-questions.md`.
+  "Say it in your own words" stays.
+- Rebuilt: pages (fit 1.15 / 1.12), page-1/2.webp, both PDFs, b1-parts.json, b1-words.json, b1-read.json, b1b-read.json, the page.
+  One rule changed with the new line breaks: "He meant Bach" → "He meant" (the words now break after "meant").
+- Checks: t-play-ab.js real playback, B at 412 and 1280, A at 412 (rate 2): ALL OK (878 / 881 / 623 samples; every moment seen;
+  one short mark each in B clip 8 and A clip 5 skipped by the sampling, as before); no page errors, no sideways scroll; the
+  bar 5 moment and the trill card looked at (412, 1280). Not checked: a real phone, Safari, her ear at the two joins.

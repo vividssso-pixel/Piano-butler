@@ -3,6 +3,7 @@
 // (audio.currentTime; nothing here makes a sound and nothing is added to the words). One idea per card; navy, coral, cream.
 // Used by Read & listen (books/read/moments.js, loaded once by drawMo) and inlined in learn/styles-baroque-1-preview.html.
 // Source: _workspace/readalong-moments-1215/moments.js
+// 15 Dec 23:08: the ornament signs are the engraved (Feta) shapes; a card may show an engraved bar (L.sc). books/read/moments.js (F8) does not use either and is left as it was.
 (function () {
   var N = '#26296b', C = '#e4572e', CR = '#fffaf2', PALE = '#c9c8d8', SOFT = '#5a5d8f', PEACH = '#f6c2ad';
   var F = 'font-family="Atkinson Hyperlegible,Inter,Arial,sans-serif"';
@@ -87,10 +88,13 @@
   // first show the written note with its sign (as in Bach's table: sign, note, arrow, the notes played)
   var DI = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 }, SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   function pn(s) { var m = /^([A-G])(#?)(\d)$/.exec(s); return { L: m[1], sh: !!m[2], d: +m[3] * 7 + DI[m[1]], midi: (+m[3] + 1) * 12 + SEMI[m[1]] + (m[2] ? 1 : 0) }; }
+  // the three signs (15 Dec 23:08, her "트릴 더 뾰족하게"): the engraved music-font shapes (LilyPond's Feta scripts.prallprall,
+  // scripts.mordent, scripts.turn; _workspace/period-styles/bars/feta-ornaments.json), pointed like the signs in Bach's table,
+  // the same shapes as on the printed page and in the engraved bars
+  var GL = {"tr":{"d":"M319 46c4 6 10 9 17 9c11 0 20 -9 20 -20c0 -4 -2 -8 -4 -11l-23 -35l-33 22zM129 1l-8 -12l-33 22l70 105c4 6 9 9 16 9c6 0 12 -2 16 -7l98 -119l8 12l33 -22l-70 -105c-4 -6 -9 -9 -16 -9c-6 0 -12 2 -16 7zM-80 1l-8 -12l-33 22l70 105c4 6 10 9 17 9 c6 0 11 -2 15 -7l99 -119l8 12l33 -22l-70 -105c-4 -6 -10 -9 -17 -9c-6 0 -11 2 -15 7zM-336 -55c-11 0 -20 9 -20 20c0 6 1 6 97 151c4 6 10 9 17 9c6 0 11 -2 15 -7l98 -119l8 12l33 -22l-70 -105c-4 -6 -9 -9 -16 -9c-6 0 -12 2 -16 7l-98 119c-37 -56 -37 -56 -48 -56z","w":625.0},"mord":{"d":"M20 -147c0 -11 -9 -20 -20 -20s-20 9 -20 20v81l-33 -50c-4 -6 -10 -9 -17 -9c-6 0 -11 2 -15 7l-99 119c-37 -56 -36 -56 -47 -56s-20 9 -20 20c0 6 0 6 96 151c4 6 10 9 17 9c6 0 11 -2 15 -7l98 -119l5 7v141c0 11 9 20 20 20s20 -9 20 -20v-81l33 50c4 6 10 9 17 9 c6 0 11 -2 15 -7l99 -119l8 12l33 -22l-70 -105c-4 -6 -10 -9 -17 -9c-6 0 -11 2 -15 7l-98 119l-5 -7v-141zM215 46c4 6 9 9 16 9c11 0 20 -9 20 -20c0 -4 -1 -8 -3 -11l-23 -35l-33 22z","w":416.7},"turn":{"d":"M137 -132c-133 0 -201 186 -319 186c-33 0 -61 -23 -61 -54s23 -53 50 -57c9 21 28 31 48 31c29 0 54 -22 54 -53c0 -32 -33 -53 -68 -53c-67 0 -114 62 -114 132c0 74 61 132 136 132c133 0 201 -186 319 -186c33 0 61 23 61 54s-23 53 -50 57c-9 -21 -28 -31 -48 -31 c-29 0 -54 22 -54 53c0 32 33 53 68 53c67 0 114 -62 114 -132c0 -74 -61 -132 -136 -132z","w":546.9}}, GW = { tr: 30, mord: 21, turn: 26 };
   function sign(kind, x, y) {
-    if (kind === 'tr') return '<path d="M' + (x - 14) + ' ' + y + ' q3.5 -6 7 0 q3.5 6 7 0 q3.5 -6 7 0 q3.5 6 7 0" fill="none" stroke="' + N + '" stroke-width="2.4"/>';
-    if (kind === 'mord') return '<path d="M' + (x - 14) + ' ' + y + ' q3.5 -6 7 0 q3.5 6 7 0 q3.5 -6 7 0 q3.5 6 7 0" fill="none" stroke="' + N + '" stroke-width="2.4"/><line x1="' + x + '" y1="' + (y - 9) + '" x2="' + x + '" y2="' + (y + 9) + '" stroke="' + N + '" stroke-width="2.4"/>';
-    return '<path d="M' + (x - 12) + ' ' + (y + 1) + ' C' + (x - 12) + ' ' + (y - 8) + ' ' + (x - 4) + ' ' + (y - 8) + ' ' + x + ' ' + y + ' C' + (x + 4) + ' ' + (y + 8) + ' ' + (x + 12) + ' ' + (y + 8) + ' ' + (x + 12) + ' ' + (y - 1) + '" fill="none" stroke="' + N + '" stroke-width="2.4"/><circle cx="' + (x - 12) + '" cy="' + (y + 2) + '" r="2" fill="' + N + '"/><circle cx="' + (x + 12) + '" cy="' + (y - 2) + '" r="2" fill="' + N + '"/>';
+    var g = GL[kind] || GL.turn, k = (GW[kind] || 26) / g.w;
+    return '<path transform="translate(' + x + ' ' + y + ') scale(' + k.toFixed(4) + ' ' + (-k).toFixed(4) + ')" d="' + g.d + '" fill="' + N + '"/>';
   }
   function staff(L, t) {
     var r = L.rows[0]; L.rows.forEach(function (q) { if (t >= q.n[0][0] - (q.pre || 0)) r = q; });
@@ -142,7 +146,7 @@
   function card(host, key, L, t) {
     var o = svg(L, t); if (!o) return null; css();
     var el = host.querySelector(':scope > .mol');
-    if (!el || el.dataset.k !== key) { host.innerHTML = '<div class="mol" data-k="' + key + '"><div class="mh"><b>♪</b> ' + o.head + '</div><div class="mv"></div></div>'; el = host.firstChild; }
+    if (!el || el.dataset.k !== key) { host.innerHTML = '<div class="mol" data-k="' + key + '"><div class="mh"><b>♪</b> ' + o.head + '</div>' + (L.sc ? '<img class="msc" src="' + L.sc + '" alt="' + L.h + '" style="display:block;width:100%;height:auto;aspect-ratio:1/' + (L.sr || .3) + ';margin:2px 0 4px">' : '') + '<div class="mv"></div></div>'; el = host.firstChild; }
     el.querySelector('.mv').innerHTML = o.svg; return el;
   }
   // Read & listen: lensEl is #lens over the page; the lit marks are in #ov2

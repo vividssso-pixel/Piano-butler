@@ -27,10 +27,10 @@ PHR = {(0, 'Welcome to Styles'): {5: [('h-listen', 'Listen first')]}, (0, 'Well 
        (4, 'A hunt, Clara'): {0: [('h-ex', 'Worked examples')], 1: [('ex1', 'with a short trill sign over the B')]}, (4, 'Over the B!'): [('ex1', 'with a short trill sign over the B')], (4, 'Now the Invention.'): {0: []},
        (4, 'The C before it'): {1: [('ex1', 'C before it is already'), ('ex1', 'then on to C.')]},
        (4, 'It’s so quick!'): [], (4, 'Then do not blink.'): {0: []},
-       (5, 'Not everyone liked'): {0: []}, (5, 'Someone didn’t like'): [], (5, 'Who was that?'): [], (5, 'Bach.'): [('c2', 'He meant Bach')],
+       (5, 'Not everyone liked'): {0: []}, (5, 'Someone didn’t like'): [], (5, 'Who was that?'): [], (5, 'Bach.'): [('c2', 'He meant')],
        (5, 'And who wrote the letter?'): [], (5, 'He wrote a letter to his own'): [], (5, 'Without signing it. Yes.'): [('c2', 'an unsigned letter')], (5, 'True! Everyone knows'): {0: []}, (5, 'Not true. Anna'): {0: [('tn', 'Not true')]},
        (5, 'Poor Petzold.'): [], (5, 'Lucky Petzold.'): [],
-       (6, 'He did say always.'): {0: [], 2: [('h-viva', 'An examiner might ask')]}, (6, 'Your little task'): {0: [('try', '=Try it')]},
+       (6, 'He did say always.'): {0: [], 1: []}, (6, 'Your little task'): {0: [('try', '=Try it')]},
        (6, 'I can hear it!'): [], (6, 'Then my work'): []}
 NOTE = {(3, 'Here are three signs'): 'table.trill', (3, 'A very hard-working'): 'table.mordent', (3, 'And the turn,'): 'table.turn'}
 def find(ci, start):
@@ -59,6 +59,15 @@ MOS = [
       'rows': [{'lab': 'starting on D', 'w': ['C5', 'tr'], 'n': tune(spec('TR'), After(6, 'Your little task')['notes'])}, {'lab': 'starting on C', 'n': tune(spec('TRC'), After(6, 'Your little task', 2)['notes'])}]}),
 ]
 BX = {int(p['foot']): p['ids'] for p in json.load(open(os.path.join(PSD, 'baroque-1-boxes.json')))}
+# 15 Dec 23:08 (Director's note; her "바 5 이렇게 하는데 어딜 봐야 하는지 예제가 없네 악보를 넣던지"): the engraved bars on p. 2
+# (sc1, sc5). Every line read from a worked example (cue ex1 / ex5) lights its bar on the page, the whole line long; a moment card
+# about bar 1 or bar 5 shows the engraved bar above its notes (moments.js, L.sc).
+SCB = {'ex1': 'sc1', 'ex5': 'sc5'}
+def _ratio(k):
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', open(os.path.join(PSD, 'bars', k + '.svg')).read()).group(1).split()]; return round(vb[3] / vb[2], 4)
+for _cj, _m in MOS:
+    _b = re.match(r'Bar ([15])\b', _m['h'])
+    if _b: _m['sc'] = 'styles/baroque-1/bar%s.svg' % _b.group(1); _m['sr'] = _ratio('bar' + _b.group(1))
 out = []
 KEY = {(ci, find(ci, st)): v for (ci, st), v in PHR.items()}; NK = {(ci, find(ci, st) + 1): v for (ci, st), v in NOTE.items()}
 for ci, c in enumerate(clips):
@@ -81,6 +90,7 @@ for ci, c in enumerate(clips):
                 mk.sort(key=lambda m: m['t'])
         mo = [m for cj, m in MOS if cj == ci and l['t0'] < m['b'] and l['t1'] > m['a']]
         assert len(mo) <= 1, (key, l.get('text'), mo)
+        if cue.get('r') in SCB and p == 2: mk.append({'k': 'blk', 't': l['t0'], 'e': round(l['t1'] + .4, 2), 'p': 2, 'r': [r4(BX[2][SCB[cue['r']]]['b'])]}); mk.sort(key=lambda m: m['t'])
         lines.append({'mk': mk, **({'lens': mo[0]} if mo else {})})
     for cj, Lm in MOS:   # where the card must not sit: the lit lines and the cue blocks of the moment's lines
         if cj != ci: continue

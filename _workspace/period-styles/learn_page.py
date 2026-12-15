@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""learn/styles-baroque-1-preview.html: a held preview of Styles through time, Baroque 1 (The little signs: ornaments).
+"""learn/styles-baroque-1-preview.html (15 Dec 23:08, Director's note: no "An examiner might ask" section; the engraved bars
+and pointed signs come with the pages and moments.js): a held preview of Styles through time, Baroque 1 (The little signs: ornaments).
 Head and header are learn/f8-preview.html's own (the Learn look, GA); its own small player (no Read & listen file touched):
 the seven clips, the line being said with its phrase lit, the page image with the block being read outlined.
 noindex, nofollow; no link from any page; no sitemap line. GA events carry held: true.
@@ -16,7 +17,7 @@ import sys, re, json, os
 D, CJ, BJ = sys.argv[1:4]; RJ, MJ, CJB, RJB = (sys.argv[4:8] + [None] * 4)[:4]
 s = open(f'{D}/f8-preview.html', encoding='utf-8').read()
 head, rest = s.split('<body>', 1)
-T = 'The little signs: ornaments'; DESC = 'Styles through time, Baroque 1: how to read and play Baroque ornaments, from Bach’s own table for his son, with sound, a myth and viva questions.'
+T = 'The little signs: ornaments'; DESC = 'Styles through time, Baroque 1: how to read and play Baroque ornaments, from Bach’s own table for his son, with sound and a myth.'   # 15 Dec 23:08: the examiner questions out (viva-questions.md)
 head = re.sub(r'<!-- held preview of F8.*?-->', '<!-- held preview of Styles through time, Baroque 1 (14 Dec 2026, Director\'s note 18:53): not linked, not in the sitemap -->', head, flags=re.S)
 head = re.sub(r'<title>.*?</title>', f'<title>{T} | Styles through time | Piano Butler</title>', head)
 for p in ('name="description"', 'property="og:description"'): head = re.sub(r'(<meta ' + p + r' content=")[^"]*', r'\g<1>' + DESC, head)
@@ -53,10 +54,6 @@ main = ('<main><div class="hd"><a class="mini" href="index.html" title="All less
         '<div class="pl" id="pl"><div class="row"><button class="go" id="go" aria-label="Play">▶ Play</button><span class="tt" id="tt"></span><span class="tm" id="tm"></span></div>'
         '<div class="cap" id="cap" aria-live="polite"><b>&nbsp;</b>&nbsp;</div><div class="pgv" id="pgv"><img id="pimg" src="styles/baroque-1/page-1.webp" width="1000" height="1415" alt="Styles through time, Baroque 1, page 1"><div class="hl" id="hl" hidden></div></div>'
         '<ol id="cl"></ol><audio id="au" preload="none"></audio></div>'
-        '<h2 style="font-family:PF;font-size:24px;margin:28px 0 6px">An examiner might ask</h2><ol class="vq">'
-        '<li><b>Which ornaments are in your Baroque piece, and how do you play them?</b> Name each sign (trill, mordent, turn), play each one slowly, then in time.</li>'
-        '<li><b>Where did you find out how to play them?</b> The composer’s own table (Bach, 1720) and a book of the time (C. P. E. Bach, 1753).</li>'
-        '<li><b>How would you explain Baroque ornaments in a programme note?</b> Signs as shorthand; the player’s decoration; Bach’s table for Friedemann; one line on your own piece.</li></ol>'
         '<h2 style="font-family:PF;font-size:24px;margin:28px 0 6px">Print it</h2><div class="prt"><a href="styles/baroque-1/baroque-1.pdf" target="_blank" rel="noopener"><span class="pg"><img src="styles/baroque-1/page-1.webp" width="1000" height="1415" alt="Page 1" loading="lazy"></span><b>The two pages</b><span class="c">A4 PDF</span></a></div>'
         '<p class="note">Every fact in this episode comes from a checked source: Bach’s own table (1720), C. P. E. Bach’s book (1753), libraries and published research.</p><p class="next"><a href="index.html">All lessons</a></p></main>')
 JS = '''<script>var CHK='XI-B1',PB=''' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ''';

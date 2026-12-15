@@ -1,8 +1,9 @@
 # Styles through time, Baroque 1, version B (the bold version): the audio lines and their times
 
 Times in seconds from the start of each clip. Built 15 Dec 2026 (Director's note 17:06; her 17:05-17:06 "B"); version A's lines stay in audio-lines.md.
-Total: 468 s (about 7.8 minutes), 11 clips, 24 sound examples (A: 10).
+Total: 455 s (about 7.6 minutes), 11 clips, 24 sound examples (A: 10).
 
+15 Dec 23:08 (Director's note): the examiner lines cut out of clip 10 (cut_examiner.py); later times moved up.
 
 ## 1. The riddle (41 s, `learn/styles/baroque-1/b/01-the-riddle.mp3`)
 
@@ -142,17 +143,17 @@ Total: 468 s (about 7.8 minutes), 11 clips, 24 sound examples (A: 10).
 | 19.81 | 21.66 | Clara | Poor Petzold. | p. 2 tn |
 | 21.66 | 24.97 | Butler | Lucky Petzold. Now you know his name. | p. 2 tn |
 
-## 10. Say it in your own words (39 s, `learn/styles/baroque-1/b/10-say-it-in-your-own-words.mp3`)
+## 10. Say it in your own words (26 s, `learn/styles/baroque-1/b/10-say-it-in-your-own-words.mp3`)
 
 | from | to | who | line | page area |
 |---|---|---|---|---|
 | 0.20 | 6.28 | Butler | Your turn, Clara. In your own words: why does a trill in Bach start on the upper note? | p. 2 own |
 | 6.28 | 10.67 | Clara | Because Bach’s own table starts it there. And his son said always. | p. 2 own |
-| 10.67 | 24.46 | Butler | He did say always. An examiner might ask: which ornaments are in your Baroque piece, and how do you play them? Name each sign, say where you found out how to play it, and play each one slowly, then in time. | p. 2 viva |
-| 24.46 | 32.93 | Butler | Your little task: play a trill on C, starting on D, slowly, then faster. Then start it on C, and listen to the difference. | p. 2 try |
-| 32.93 | 34.93 | (sound) | TR | p. 2 try |
-| 34.93 | 36.78 | (sound) | TRC | p. 2 try |
-| 36.78 | 38.55 | Clara | I can hear it! | p. 2 try |
+| 10.67 | 12.13 | Butler | He did say always. | p. 2 own |
+| 12.29 | 20.76 | Butler | Your little task: play a trill on C, starting on D, slowly, then faster. Then start it on C, and listen to the difference. | p. 2 try |
+| 20.76 | 22.76 | (sound) |  | p. 2 try |
+| 22.76 | 24.61 | (sound) |  | p. 2 try |
+| 24.61 | 26.38 | Clara | I can hear it! | p. 2 try |
 
 ## 11. The riddle, answered (59 s, `learn/styles/baroque-1/b/11-the-riddle-answered.mp3`)
 
