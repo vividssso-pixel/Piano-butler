@@ -23,6 +23,9 @@ python3 make-key-pages.py <scbook.py> <book2.py> <book3.py> <clefs.json> <scales
   writes <root>/printables/scale-<slug>.html (default: all 28) and <root>/printables/pdf/keys/scale-<slug>.pdf when it does not
   exist yet (a twin the book does not print links to its twin's PDF).
   Needs Python 3.12 or newer (scbook.py has a backslash inside an f-string)."""
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'pdf-viewer-1215'))
+from route import route as _route  # noqa: E402
 import ast, json, re, subprocess, sys, os, html
 
 scb, b2, b3, clefs_f, pdf, root = sys.argv[1:7]
@@ -578,5 +581,6 @@ for s in (slugs or ALL_SLUGS):
     sl, kpdf, pages, folios, h = page(tonic, mode)
     assert sl == s, (sl, s)
     out = os.path.join(root, f'printables/scale-{sl}.html')
+    h = _route(h, os.path.basename(out)[:-5])  # look inside, then download (15 Dec)
     open(out, 'w', encoding='utf-8').write(h)
     print(out, 'PDF pages', pages, 'printed page numbers', folios, kpdf)
