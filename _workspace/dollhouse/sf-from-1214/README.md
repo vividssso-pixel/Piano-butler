@@ -21,8 +21,14 @@ No visible change on the page.
 - Patched build: src dbe37a0f…, app 7c9620b3…, html 4a6169ed… (v=679faf42be).
 - `tests/t.js`: nine arrivals (sheet, key, book, practise, scales-no3, none, from inside drills, `sheet-` alone, a bad `key-<x>`) at 390 and 1280, before and after: exactly one `scale_finder_open` each, the values in the table above; no page errors, no sideways scroll. Screenshots before / after pixel-identical at 390 and 1280.
 
+## Re-guarded 15 Dec 2026 (nightly run)
+drills.src.html changed after 14 Dec: b7a14e1 (the January plan run, 15 Dec 21:01 Sydney: house rooms follow the Handbook). The old guard (277f242's fae95812…) no longer matched, so apply.sh stopped.
+patch.py is unchanged (its one replacement still matches exactly once). New guards: src 25233cb0… (b7a14e1's) → patched 3e0736c0…; build app 7f85c9c6…, html 4c552d69…. The unpatched source builds byte for byte to the committed drills.app.js (3ad2344c…) and drills.html (efcfc1cc…).
+Checks (cloud Chromium, 15 Dec): tests/t.js 36 / 36 OK (nine arrivals at 390 and 1280, before and after, values as in the table); screenshots before / after pixel-identical at 390 and 1280. apply.sh tried on a scratch git copy: commits the three drills files once, a second run stops.
+Why it matters now: the 28 key pages are OPEN since 15 Dec (876394b) and their Scale finder link carries ?from=key-<slug>; until this is applied those arrivals count as 'direct'.
+
 ## To apply (hers)
-`bash _workspace/dollhouse/sf-from-1214/apply.sh`, then push. It stops unless drills.src.html is 277f242's.
+`bash _workspace/dollhouse/sf-from-1214/apply.sh`, then push. It stops unless drills.src.html is b7a14e1's.
 If another drills change lands first, a run re-guards this script.
 
 ## Note for the Director
