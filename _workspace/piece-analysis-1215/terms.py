@@ -88,7 +88,7 @@ t('upbeat', 'Upbeat (anacrusis)', 'Notes before the first full bar.', 'RW; M6', 
 t('triplet', 'Triplet (3)', 'Three equal notes in the time of two, marked 3.', 'SG; RW; B9', sound=SND['triplet'])
 t('triplet3', 'Triplet (3 with a bracket)', 'Three equal notes in the time of two, marked 3: here three crotchets in the time of two.', 'SG; C6', sound=SND['triplet'])
 t('threefour', 'Three against four', 'Two rhythms at once: in each half-bar the right hand plays three notes and the left hand four.', 'RW (polyrhythm); C6', other='a polyrhythm; 3 against 4',
-  facts=[('Where they meet', 'Only at the start of each half-bar.')], sound=SND['threefour'])
+  facts=[('Where they meet', 'At the start of each half-bar, unless one hand rests there: in bar 9 the right hand begins with a rest.')], sound=SND['threefour'])
 t('semiquaver', 'Semiquavers', 'Notes a quarter of a crotchet long: four to a crotchet beat.', 'Handbook dictionary (semiquaver)', other='sixteenth notes')
 
 # ---- loud and soft
