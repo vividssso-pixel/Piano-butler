@@ -3,6 +3,8 @@
 From `_workspace/feedback-inbox.md`, "House rooms, Read & listen inside the room" (the January plan run, 14 Dec, 9f1dfd6; logged for the Dollhouse).
 **Prepared and checked, NOT applied** (drills.html is the live app: she applies).
 
+**SUPERSEDED (nightly run, 15 Dec 23:15 Sydney): do not run apply.sh.** The January plan run fixed the same three things in drills.src.html itself, b7a14e1 (15 Dec 21:01 Sydney: the 15 rooms' part and number as the Handbook, the floors, hbr-n-T8's place, the Read & listen frame no longer grows). apply.sh would stop anyway: its guards name fae95812… / dbe37a0f…, and drills.src.html is now 25233cb0…. Kept for the record; the test build `out/` is removable with her yes.
+
 ## What changes (drills.src.html only; `patch.py`, exact-once replacements)
 1. **The Read & listen frame no longer grows by itself.** The read page (books/read/index.html?embed=1) reports
    `document.documentElement.scrollHeight`, which is never less than the frame's own inner height; the room set the frame to
