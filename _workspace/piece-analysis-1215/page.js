@@ -124,6 +124,6 @@ if(hs){var sv=hs.querySelector('svg'),rh=sv.querySelector('#rh'),lh=sv.querySele
  if(RM){rh.setAttribute('transform','translate('+kx(10)+',118)');lh.setAttribute('transform','translate('+kx(16)+',118)')}else requestAnimationFrame(fr)}
 var tf=document.getElementById('mv-threefour');
 if(tf){var cells=$$('.cell',tf),rn=$$('.rn',tf),ln2=$$('.ln',tf);
- function lit(s){cells.forEach(function(c,i){c.setAttribute('fill',i===s?'#e2e1ec':'#fbfaf6')});rn.forEach(function(c){c.setAttribute('fill',+c.getAttribute('data-i')===s?'#e4572e':'#fff')});ln2.forEach(function(c){c.setAttribute('fill',+c.getAttribute('data-i')===s?'#26296b':'#fff')})}
- if(RM)lit(0);else{var s3=0;setInterval(function(){lit(s3);s3=(s3+1)%12},260)}}
+ function lit(s){cells.forEach(function(c){c.setAttribute('fill',+c.getAttribute('data-i')===s?'#e2e1ec':'#fbfaf6')});rn.forEach(function(c){c.setAttribute('fill',+c.getAttribute('data-i')===s?'#e4572e':'#fff')});ln2.forEach(function(c){c.setAttribute('fill',+c.getAttribute('data-i')===s?'#26296b':'#fff')})}
+ if(RM)lit(0);else{var s3=0,nc=cells.length;setInterval(function(){lit(s3);s3=(s3+1)%nc},260)}}
 })();

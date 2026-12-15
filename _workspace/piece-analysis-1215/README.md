@@ -97,3 +97,30 @@ Fresh reviewer: review-2.md. Not checked: Safari, a real phone, her ear.
 4. The Chopin IMSLP credit is copied as IMSLP prints it (Feldmahler, 2006/2/20, beside index #534803). Rec. keep.
 5. The audio still says "The loudest, most restless part" for bar 41 (the card now says "the start of"). Rec. leave the
    audio until the next re-voicing.
+
+## 16 Dec 2026 (nightly, Director's note 16 Dec 00:37): THE MODEL, on the Mozart page
+The Mozart page is rebuilt as the model piece analysis (recipe: MODEL.md; generator model_page.py + model.js +
+model_mozart.py + model_audio.py; notes rondo/). Still HELD (noindex, nofollow; no sitemap line; no link).
+- Piece by piece: 14 pieces, each with its bars cut from the 1878 scan, ▶ Listen (exactly those bars, lit on the score
+  with a moving line), a moving note picture (right hand coral, left hand navy), Slow (60 %), plain words, More detail, chips.
+- The whole: a map in the order you hear it (A A B A C A Coda; the pieces; keys as colours; Repeat, f, sfp, Pause; bar
+  numbers); ▶ Play the whole Rondo (1:33) lights it and says "Home!" when the tune returns; tap to jump.
+- Sound: every note typed by us from the 1878 edition (rondo/body.ly), checked bar by bar (MODEL.md §1, SOURCES M9),
+  played with the site's piano samples; tempo 104 (Allegretto, no number printed).
+- Storybook audio re-recorded in plain words under the fun rule (model/01-03, 3:06): the 'say home!' game, the pause,
+  play it wrong then right, True or not?.
+- Know your piece: five points, plain, each with a More detail fold. Cards: plain line first (chord and bar added).
+- Chopin page: bar 9's grid fixed (the right hand starts with a REST: an empty dashed circle; the two halves drawn
+  separately; caption and card made true). The Bach page is not changed; note: page.js's grid loop now counts the cells
+  (an inert change for Bach, which has no grid), so Bach's HTML will differ by that line at its next rebuild.
+- make_pages.py skips the Mozart page (MODEL_PAGES).
+- Checks: t-model.js 390 (touch) / 1280 ALL OK (real playback); Chopin grid at 390 / 1280, no errors; fresh reviewer
+  review-3.md (2 note readings, 1 missing cresc., 3 text errors, 7-year-old lines, whole view) all fixed.
+- Not checked: Safari, a real phone, her ear (the samples, the voices).
+### For the Director (16 Dec model)
+1. Tempo 104 crotchets a minute for Allegretto (no number printed). Rec. keep; or 96 if it sounds hurried to her ear.
+2. The storybook clips are a page player only (as before). Rec. keep.
+3. The old Mozart page's numbered circles on the whole score are gone from this page (the score is shown piece by piece;
+   the whole score is in the downloads). Rec. keep for the model; Bach and Chopin get the same when they follow.
+4. Bar 35's last note: the 1878 score prints no accidental, so by the rule it is D♯ (we play D♯); many modern editions
+   print D natural. Rec. follow the edition shown, as built.

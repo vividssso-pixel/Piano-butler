@@ -45,6 +45,7 @@ for Mozart and Chopin, also computed by LilyPond from the Mutopia Project transc
 | M7 | Dynamics and words in AMA: mf (upbeat), p (bar 2), f (bar 4); cresc.; sfp (bar 44); poco f (bar 52); legato (left hand, bar 8 after the repeat sign, where B begins; and bar 60) | AMA (corrected 16 Dec: the earlier "bar 9" was the bar after; checked on the scan by the run and a fresh reviewer) |
 | M7b | The 1878 score's dynamics and words above were read on its pp. 180-181; other editions differ (the Mutopia transcription, from an unnamed edition, has p at the start, mp at bar 44 and no sfp or legato) | AMA vs MUT-M |
 | M8 | The tune's phrases: bars 1-4 and 5-8 | AMA (the slur and the f in bar 4; the same upbeat chords start bar 5) |
+| M9 | Our note-for-note encoding of AMA pp. 180-181 (rondo/body.ly, 16 Dec 2026), checked system by system against the scan by the run (cmp images) and by a fresh reviewer (review-3.md: 3 notes and a missing cresc. fixed). Keys read from those notes: G major bars 8-20 (F♯, G major chords); A minor bars 28-52 (G♯, E and A minor chords); D minor bars 33-34 and 46-47 (left hand D-F and A chords, C♯, B♭); bar 19 chromatic A-A♭-G-F♯; arpeggios of E and A minor bars 36-39; Alberti bass bars 8-11 (C-G-E-G) and 60-67 | AMA; rondo/body.ly |
 
 ## Chopin, Trois Nouvelles Études No. 1 in F minor
 | # | Fact | Source |

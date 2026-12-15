@@ -140,16 +140,25 @@ def hands_svg():
             '<g id="lh"><circle r="13" fill="#26296b"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif">L</text></g></svg>')
 
 def threefour_svg():
-    W = 660; x0, step = 60, 48; cells = ''.join(f'<rect class="cell" data-i="{i}" x="{x0+i*step}" y="20" width="{step-4}" height="90" rx="6" fill="#fbfaf6" stroke="#e2e1ec"/>' for i in range(12))
-    rh = ''.join(f'<circle class="rn" data-i="{i}" cx="{x0+i*step+(step-4)/2}" cy="45" r="14" fill="#fff" stroke="#e4572e" stroke-width="2.5"/>' for i in (0, 4, 8))
-    lh = ''.join(f'<circle class="ln" data-i="{i}" cx="{x0+i*step+(step-4)/2}" cy="88" r="14" fill="#fff" stroke="#26296b" stroke-width="2.5"/>' for i in (0, 3, 6, 9))
-    lab = ('<text x="8" y="50" font-size="14" font-weight="700" fill="#e4572e" font-family="Inter,system-ui,sans-serif">R 3</text>'
-           '<text x="8" y="93" font-size="14" font-weight="700" fill="#26296b" font-family="Inter,system-ui,sans-serif">L 4</text>')
-    return f'<svg viewBox="0 0 {W} 125" role="img" aria-label="Half a bar cut into twelve small steps: the right hand plays on steps 1, 5 and 9; the left hand on steps 1, 4, 7 and 10">{cells}{rh}{lh}{lab}</svg>'
+    # Bar 9 (Bote & Bock [1880] p. 128, checked on the scan, 16 Dec): each half-bar cut into twelve small steps. The right hand's
+    # triplets: first half REST, C, A-flat (the rest is drawn as an empty dashed circle on step 1); second half G, F, B on 1, 5, 9.
+    # The left hand's quavers: F C F A-flat | C A-flat F C on 1, 4, 7, 10 of each half.
+    W = 660; x0, step, gap = 52, 24.5, 14
+    def cx(i): return x0 + i * step + (gap if i >= 12 else 0) + (step - 3) / 2
+    cells = ''.join(f'<rect class="cell" data-i="{i}" x="{cx(i)-(step-3)/2:.1f}" y="22" width="{step-3}" height="88" rx="4" fill="#fbfaf6" stroke="#e2e1ec"/>' for i in range(24))
+    rh = '<circle class="rr" data-i="0" cx="%.1f" cy="45" r="10" fill="none" stroke="#e4572e" stroke-width="2" stroke-dasharray="3 3"/>' % cx(0)
+    rh += ''.join(f'<circle class="rn" data-i="{i}" cx="{cx(i):.1f}" cy="45" r="10" fill="#fff" stroke="#e4572e" stroke-width="2.5"/>' for i in (4, 8, 12, 16, 20))
+    lh = ''.join(f'<circle class="ln" data-i="{i}" cx="{cx(i):.1f}" cy="88" r="10" fill="#fff" stroke="#26296b" stroke-width="2.5"/>' for i in (0, 3, 6, 9, 12, 15, 18, 21))
+    f = 'font-family="Inter,system-ui,sans-serif"'
+    lab = (f'<text x="6" y="50" font-size="14" font-weight="700" fill="#e4572e" {f}>R 3</text>'
+           f'<text x="6" y="93" font-size="14" font-weight="700" fill="#26296b" {f}>L 4</text>'
+           f'<text x="{cx(0)-9:.1f}" y="14" font-size="12" fill="#5f6190" {f}>first half: R rests on step 1</text>'
+           f'<text x="{cx(12)-9:.1f}" y="14" font-size="12" fill="#5f6190" {f}>second half: both on step 1</text>')
+    return (f'<svg viewBox="0 0 {W} 125" role="img" aria-label="Bar 9 in two halves, each cut into twelve small steps. First half: the right hand rests on step 1 and plays on steps 5 and 9; the left hand plays on 1, 4, 7 and 10. Second half: the right hand plays on 1, 5 and 9; the left hand on 1, 4, 7 and 10.">{cells}{rh}{lh}{lab}</svg>')
 
 MOVING = {
  'hands': ('The crossing hands, bars 9-13', hands_svg, 'The pattern, not the notes: the right hand keeps running in the middle; the left hand plays a low note, then crosses over it for a chord on top.'),
- 'threefour': ('Three against four, each half-bar', threefour_svg, 'Half a bar cut into twelve small steps. The right hand plays on steps 1, 5 and 9; the left hand on 1, 4, 7 and 10. They meet only on step 1.'),
+ 'threefour': ('Three against four in bar 9', threefour_svg, 'Each half of bar 9 cut into twelve small steps. The left hand plays on steps 1, 4, 7 and 10. The right hand plays on 5 and 9 in the first half: it starts with a rest (the dashed circle). In the second half it plays on 1, 5 and 9, so the hands meet only on that step 1.'),
 }
 
 JS = open(os.path.join(HERE, 'page.js')).read()
@@ -284,9 +293,12 @@ def page(p, clips, pages_meta):
 </body></html>
 '''
 
+# Pages rebuilt to the model (MODEL.md) have their own generator; this one leaves them alone.
+MODEL_PAGES = {'mozart-rondo-sonata-c-major-k545'}
 if __name__ == '__main__':
     meta = json.load(open(os.path.join(HERE, 'pages-meta.json')))
     for p in PIECES:
+        if p['slug'] in MODEL_PAGES: print(p['slug'], 'skipped: built by model_page.py (MODEL.md)'); continue
         d = f'{SITE}/media/{p["slug"]}'; os.makedirs(d, exist_ok=True)
         if EXD != '-':
             for k, _, _ in p['examples']: shutil.copy(f'{EXD}/{k}.svg', f'{d}/{k}.svg')
