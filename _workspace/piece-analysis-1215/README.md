@@ -47,3 +47,53 @@ the page is noindex.
 3. The Chopin page does not say where it was written (no source read today). Rec. add with a source when the series grows.
 4. Bach's dynamics: the page says the 1890 score prints none and asks the player to choose and explain. Rec. keep.
 5. Storybook audio is a page-only player (not in Read & listen). Rec. as Baroque 1: move later if the series opens.
+
+## 16 Dec 2026 (nightly, Director's note 15 Dec 23:29; her first principle 23:29: cut the reader's time to understanding)
+Still HELD (noindex, nofollow; no sitemap line; no link). What changed on all three pages:
+1. **The whole score on the page.** The public-domain scans (SOURCES.md: BGA 1890, Mozarts Werke 1878, Bote & Bock
+   1880; IMSLP file, scan credit, "Public Domain") shown page by page as images (`analysis/media/<slug>/score-N.webp`),
+   with our layer drawn over them: a bar number on every bar, the parts of the plan (coral tags), and every sign the
+   page explains circled with the number of its card. Tap a circle: its card. Downloads: `score-<slug>.pdf` (title
+   page naming edition, file, credit, licence; then the pages) and `score-<slug>-notes.pdf` (the pages with our
+   numbers, and a list of them).
+   - How the pages were made: the IMSLP PDFs could not be fetched from the cloud workspace or the Mac's shell (no
+     network); they were opened in her Chrome on the IMSLP file host (read only), drawn with pdf.js at full width and
+     captured as screenshots (1228 px wide, about 150 dpi), stitched (overlap checked: mean difference 0.0-1.9 of 255),
+     grey levels 40-215 stretched to 0-255 → `score-pages/*.png`. Chopin pages deskewed 0.1° and 0.4° in make_scores.py.
+   - Systems and bar lines: `tools/bars.py` (vertical runs through both staves), then checked on every system by eye
+     (`tools/render_check.py` draws them) and by a fresh reviewer: every bar number right. Sign boxes measured on grid
+     crops (`tools/grid.py`, `tools/multi.py`). All in `scores.py`.
+2. **Whatever is named lights.** A bar link in the text ({a-b|...} in pieces.py) opens the bars cut from the score,
+   lit; a term opens its card with the circled sign cut from the score. While Listen plays, each line that names a
+   bar or a sign (pieces.LIGHTS, line by line) shows that bit of the score under the caption, and lights it on the
+   full score. Only what is said lights.
+3. **Every term and name a card** (`terms.py`, 84 cards): what it is, other name, metre / tempo / where it sits, a
+   short sound with the site's piano samples (or the piece's own example), and the source in words. Numbered terms
+   (circles) under "Every term and sign"; the rest under "Other signs on the score, names and words".
+4. **The player**: one big "▶ Listen (2:22)" plays the three parts in a row; the parts below to jump; the caption
+   only while playing.
+5. **Calm template** (claude/decision-chapter-template-2026-12-15.md): two box styles (navy border; coral bar); one
+   heading per section; examples and the moving picture folded; "Check yourself" (no "you may be asked"); the
+   five-point tiles and the dashed own-words box gone (own words folded under Check yourself).
+Fixes found on the scans: Mozart legato is in bar 8 (after the repeat) and bar 60, not 9 / 61; Bach's left hand takes
+the treble clef from the last beat of bar 28 (not 29); the bracketed accidentals stand under the signs. SOURCES.md
+rows M6, M7, B12, B13 corrected; licence lines added to the Scores table.
+Build: `python3 make_scores.py score-pages <site>/analysis` then `python3 make_pages.py - <site>/analysis`
+(Python 3.10+, Pillow, reportlab). The audio and the engraved examples are unchanged (no rebuild of clips).
+Checks: `node serve.js <site> 8765 & node t-score.js && node t-lights.js` (cloud Chromium 390 touch / 412 / 1280):
+noindex, no sideways scroll, no exam word, every spot drawn, every term link has a card and every bar link real bars,
+a circle opens its card with a picture, a card's sound plays, a bar link opens its picture, Listen shows the caption,
+every lit audio line shows its picture: ALL OK. The generator from this folder rebuilds the site files byte for byte.
+Fresh reviewer: review-2.md. Not checked: Safari, a real phone, her ear.
+
+### For the Director (16 Dec)
+1. Score images come from screenshots of IMSLP's PD scans at about 150 dpi (no direct download was possible from the
+   run). Readable at 1280 and in the cut-outs; at 390 the page is 760 px wide in a sideways scroller ("Swipe sideways").
+   Rec. keep; a sharper set (300 dpi) needs the PDFs downloaded once on her Mac (her yes for a folder or a download).
+2. The hook trill card says Bach's table plays a trill with a hook from below as B C D C D C (Doppelt-Cadence, from
+   CCARH's transcription of the realisation); the BGA engraving's hook reads as "from below". Rec. her eye on bar 1.
+3. Not every printed mark has a circle: fingering, tenuto, accents, hairpins, slurs and ties, clef changes, sf have
+   cards (Other signs) but no circles, so the score stays calm. Rec. keep.
+4. The Chopin IMSLP credit is copied as IMSLP prints it (Feldmahler, 2006/2/20, beside index #534803). Rec. keep.
+5. The audio still says "The loudest, most restless part" for bar 41 (the card now says "the start of"). Rec. leave the
+   audio until the next re-voicing.
