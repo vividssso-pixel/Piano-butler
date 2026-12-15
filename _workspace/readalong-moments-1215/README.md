@@ -80,3 +80,30 @@ Not checked: a real phone, Safari, her ear.
    beside the new part box. Rec. keep for now (it is every chapter's look); or take it off for F8 alone.
 2. The keyboard card draws an 88-key keyboard with the 61- and 73-key ranges (F1-F6, C1-C7, from the page's own bars); the
    low ends are not said aloud. Rec. keep.
+
+## 15 Dec 13:17: the fun rewrite, one voice per sentence, versioned URLs (Director's note 13:17)
+Her words: 13:15 "논레가토 레가토 발음할 때 사람이 바껴서 되게 어색한데 ... 버틀러랑 나눠져 있어"; 13:16 "유머는 어딨어??"; 13:17
+"전체적으로 유머, 재미가 있어야해 교육적이지만 계속 듣고싶게". The model for claude/fun-rule-2026-12-15.md. All HELD.
+- **Scripts** (`../piano-story-1214/build_audio.py`, `../period-styles/build_audio.py`, CLIPS): the same facts, told with
+  banter (Clara cheeky or literal, the Butler dry with the last word), sound jokes (the harpsichord played gently and as hard
+  as he dares: the same; the fast repeated note "Is it stuck?"), 'True or not?' as a game (Mozart and Cristofori's piano; the
+  Minuet in G), the Scheibe story as a riddle (who wrote the unsigned letter? Scheibe, in his own magazine), running jokes
+  (knees; "He did say always"), a hook in the first seconds of every clip. Every added line checked in SOURCES.md (F8: a
+  table of the fun lines; Baroque 1: rows 15-17). Page text unchanged (pages stay as printed and balanced; Director question).
+- **One voice** (`../piano-story-1214/onevoice.py`): non legato, legato, pianoforte, senza sordino, sostenuto, rubato,
+  una corda are said by the speaker in his or her own voice with an Italian pronunciation in phonemes; no switch to the
+  Italian voice inside a sentence. audio.py itself is unchanged (other chapters are not rebuilt).
+- **Times**: F8 12 clips 662 s (11 min; was 519 s), Baroque 1 7 clips 332 s (5.5 min; was 271 s). PocketSphinx aligned
+  every line (0 not aligned). `audio-lines.md` in both folders lists every line and time.
+- **Highlights and moments**: build_f8.py / build_b1.py now name every rule by (clip, the start of the line's text) and take
+  times from the clips and from the word times build_audio.py writes (`*-wordtimes.json`), so a new recording keeps them.
+  build_f8.py may run again on a built index.html (the drawMo hook is checked, not added twice).
+- **Cache**: every audio URL carries its file's md5 (`?v=` 8 hex; insert.py, period-styles/learn_page.py); learn/f8-preview.html's
+  frame is `index-preview.html?embed=1&v=<md5 of index-preview.html>#F8` (learn_page.py computes it). moments.js unchanged (v=1215).
+- **Fresh review** (scores and fixes in the commit's log line): 14 points; applied all but four lines that are also printed on
+  the pages ("grew stronger", "pedal Debussy as he marks it", "a kind of shorthand", "famous"), kept to match the page.
+- **Checks**: t-play-1215.js at 412 (rate 2): F8 1335 samples, B1 656, ALL OK, every moment seen; the five short marks the
+  sampling skipped lit when played slowly from just before (seek check); prove_same: only F8 differs in both Read & listen
+  files, REG and the rest identical; learn_page.py reproduced the old Baroque page byte for byte apart from the new ?v=;
+  f8-preview and the Baroque page at 412 / 1280: no page errors, no sideways scroll. check_read.py on the Mac.
+  Not checked: a real phone, Safari, her ear (the Italian vowels are written for the voice; she hears whether they land).

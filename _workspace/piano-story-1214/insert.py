@@ -85,10 +85,12 @@ def phrase_marks(l, p, r):
         mk = [{'k': 'hi', 't': l['t0'], 'e': round(l['t1'] + .4, 2), 'p': p, 'r': [[round(v, 4) for v in f['r']] for f in fs]}]
     return mk
 REG = {}
-V = '?v=1214e'
+import hashlib
+def V(f):   # 15 Dec (Director's note 13:17): each clip's URL carries its own file's hash, so a new recording is heard by everyone at once
+    return '?v=' + hashlib.md5(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8]
 used = {}
 for ci, k in enumerate(clips):
-    k['f'] += V
+    k['f'] += V(k['f'])
     for l in k['l']:
         cue = l.get('cue') or {}
         p, r = cue.get('p'), cue.get('r')
