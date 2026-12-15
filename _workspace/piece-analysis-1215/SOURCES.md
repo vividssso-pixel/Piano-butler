@@ -1,0 +1,76 @@
+# Piece analysis: sources (15 Dec 2026)
+
+Every fact on the three held pages and in their audio, with where it was read. All opened on 15 Dec 2026.
+Bar numbers were counted on the cited public-domain score (rendered page by page in her Chrome, read-only) and,
+for Mozart and Chopin, also computed by LilyPond from the Mutopia Project transcriptions of the same notes
+(`count-bars.txt`). Anything that could not be checked was left out (list at the end).
+
+## Scores (the examples are engraved by us from these; nothing is copied from a modern edition)
+| Id | Score | Where |
+|---|---|---|
+| BGA | J. S. Bach, *Fantasie* c-moll, Bach-Gesellschaft Ausgabe Bd. 36 (ed. Ernst Naumann), Leipzig: Breitkopf & Härtel, 1890, pp. 145-147 | IMSLP #03273 |
+| AMA | W. A. Mozart, Sonata in C, K. 545, *Mozarts Werke* Serie 20, Leipzig: Breitkopf & Härtel, 1878, pp. 174-181 (Rondo pp. 180-181) | IMSLP #56442 |
+| BB | F. Chopin, *Trois Nouvelles Études* No. 1, *Oeuvres complètes* Bd. 1 (ed. Karl Klindworth), Berlin: Bote & Bock, [1880], pp. 128-129 | IMSLP #534803 |
+| MUT-M | Mutopia Project, Mozart K. 545 third movement (LilyPond, CC BY-SA; used only to count bars, not copied) | github.com/MutopiaProject, ftp/MozartWA/KV545/K545-3 |
+| MUT-C | Mutopia Project, Chopin Trois Nouvelles Études No. 1, typeset from BB (LilyPond, CC0) | ftp/ChopinFF/B130 |
+
+## Bach, Fantasia in C minor, BWV 906
+| # | Fact | Source |
+|---|---|---|
+| B1 | Autograph headed "Fantasia per il Cembalo di G. S. Bach"; dated between 1726 and 1731; Bach Choir of Bethlehem's copy, at the Morgan Library | Morgan Library record 114170 (themorgan.org/node/1219831) |
+| B2 | Two autographs survive: one with the fantasia alone (dated by watermarks to about 1728-1730), one of about 1738 with the fugue, which is incomplete; the second is a fair copy, nearly without corrections; Schulze links it to Bach's 1738 Dresden visit | en.wikipedia.org "Fantasia and Fugue in C minor, BWV 906" (citing Bach Digital); Deutsche Digitale Bibliothek, SLUB Dresden Mus.2405-T-52, "[ca. 1738]" |
+| B3 | The fugue's manuscript "ends abruptly in the middle of a page" | Netherlands Bach Society, bachvereniging.nl/en/bwv/bwv-906 |
+| B4 | Had it not survived in two manuscripts in Bach's own hand, it might have been attributed to C. P. E. or W. F. Bach; triplets and hand crossings were features of the sons' music | Netherlands Bach Society, as B3 |
+| B5 | Forkel (1802) called it "rather the Allegro of a Sonata" | Forkel, tr. Terry (1920) pp. 127-128, via Wikipedia (as B2) |
+| B6 | Cast in a three-part sonata form; hand-crossing figures and running triplets; highly chromatic | Schulenberg, *The Keyboard Music of J. S. Bach* (2006) pp. 153-154, via Wikipedia (as B2) |
+| B7 | Bach worked in Leipzig from 1723 | Wikipedia (as B2: "during his tenure in Leipzig (1723-1750)") |
+| B8 | Common time; C minor ("C-moll"); 40 bars; repeat signs at the end of bar 16 and bar 40, the second half starts at bar 17; bar 16 ends on G (right hand G, left hand G with B♮ D) | BGA, counted |
+| B9 | Bars 1, 2, 3 open with the same falling shape: A♭ G E♭, C G E♭, C (bar 1); B♭ G E♮, C G E♮, C (bar 2); A♭ F D, B♮ F D, B♮ (bar 3) | BGA p. 145 |
+| B10 | Bars 9-13: quaver chords written on top of the treble staff over running semiquavers, single bass notes below (the hand-crossing figure) | BGA pp. 145-146 |
+| B11 | Bar 17: the falling opening again, from G (G D B♭, G D B♭, G); bar 34: the opening back in C minor (bars 34-35 = bars 1-2) | BGA pp. 146-147 |
+| B12 | Bars 29-32: both staves in the treble clef; the left hand back in the bass clef at the end of bar 32 | BGA p. 147 |
+| B13 | Ornament signs: wavy-line trills; small accidentals in brackets above some signs; a turn sign in bar 37 | BGA |
+| B14 | No dynamics and no tempo word in this score | BGA, read |
+| B15 | Bach's table of ornaments (Clavier-Büchlein for W. F. Bach, 1720): the trill starts on the note above | `_workspace/period-styles/SOURCES.md` (Baroque 1) |
+| B16 | On a harpsichord, pressing harder does not make a note louder | `_workspace/piano-story-1214/SOURCES.md` (F8) |
+
+## Mozart, Sonata in C, K. 545, third movement (Rondo)
+| # | Fact | Source |
+|---|---|---|
+| M1 | Entered in Mozart's own catalogue on 26 June 1788 as "Eine kleine klavier Sonate für anfänger" (a little keyboard sonata for beginners); the same date as Symphony No. 39 | en.wikipedia.org "Piano Sonata No. 16 (Mozart)"; the catalogue is British Library Zweig MS 63 (searcharchives.bl.uk, Verzeichnüss 1784-1791) |
+| M2 | Symphonies 39, 40, 41 entered on 26 June, 25 July and 10 August 1788 | en.wikipedia.org "Mozart's personal catalog of works" |
+| M3 | Who it was written for, and why, is not known | Wikipedia (as M1: "the circumstances of its composition are unknown") |
+| M4 | First published in 1805; nicknamed "Sonata facile" | Wikipedia (as M1); IMSLP lists Mainz: Zulehner, [1805] |
+| M6 | Rondo, Allegretto, 2/4, C major; 73 bars; A: upbeat to bar 1 - bar 8 (with repeat); B: bar 8 - bar 20 (G major from bar 8, F♯; scales climbing back from bar 16); A: upbeat in bar 20 - bar 28; C: bar 28 - bar 52 (A minor, G♯; the turning figure E D♯ F E from bar 29); fermata in bar 52; A: upbeat in bar 52 - bar 60, "poco f"; coda bar 60 - bar 73, "legato" left hand from bar 61 | AMA pp. 180-181, counted; MUT-M bar numbers by LilyPond (count-bars.txt) |
+| M7 | Dynamics and words in AMA: mf (upbeat), p (bar 2), f (bar 4); cresc.; sfp (bar 44); poco f (bar 52); legato (bar 9 left hand; coda) | AMA |
+| M7b | The 1878 score's dynamics and words above were read on its pp. 180-181; other editions differ (the Mutopia transcription, from an unnamed edition, has p at the start, mp at bar 44 and no sfp or legato) | AMA vs MUT-M |
+| M8 | The tune's phrases: bars 1-4 and 5-8 | AMA (the slur and the f in bar 4; the same upbeat chords start bar 5) |
+
+## Chopin, Trois Nouvelles Études No. 1 in F minor
+| # | Fact | Source |
+|---|---|---|
+| C1 | Written in 1839 for the *Méthode des méthodes de piano* of Ignaz Moscheles and François-Joseph Fétis | en.wikipedia.org "Trois nouvelles études" (citing AllMusic); Eigeldinger, "Frédéric Chopin, Sketches for a Piano Method", Dicteco (dicteco.huma-num.fr/en/document/29771) |
+| C2 | The *Méthode des méthodes* was published in November 1840 | Eigeldinger, Dicteco (as C1) |
+| C3 | Chopin meant to write a piano method of his own; only sketches of its beginning survive; George Sand wrote that he promised to write one | Eigeldinger, Dicteco (as C1), citing Sand, *Impressions et souvenirs* (1896) p. 88 |
+| C4 | Heading in BB: "Etudes de Perfection de la Méthode des Méthodes de Moscheles et Fétis" | BB p. 128 |
+| C5 | Andantino; cut time (¢); F minor; 67 bars | BB, counted; MUT-C |
+| C6 | Right hand in crotchet triplets (three to each half-bar), left hand in quavers (four to each half-bar): three against four | BB; Wikipedia (as C1: "3-on-4 polyrhythms") |
+| C7 | Bars 1-4 right hand alone; bars 5-8 left hand alone (the right hand rests after bar 5's first beat); both from bar 9 | BB p. 128 |
+| C8 | Markings: p (bar 1); cresc. and dim. at several places (e.g. cresc. 13, dim. 19, 35, 55, 62); sempre legato (bar 5); sempre legatissimo (bar 13); p (bar 21); dolce (bar 33); f agitato (bar 41); più cresc. (bar 45); rf (bar 49); più f (bar 51); p (bar 57); pp (bar 58); rit. (bar 62); lento, pp (bar 66); fermata (bar 67); Ped. and ✻ in almost every bar | BB, read |
+| C8b | "rit." (bar 62) and "lento" (bar 66) are printed in BB; the Mutopia transcription leaves them out | BB p. 129, read |
+| C9 | Bars 22-24: the tune in repeated pairs of notes (E♭ F, D♭ E♭, C D♭); bars 25-28: the opening's figure a fifth higher (bar 1 B C D♭ B♭ F; bar 25 F♯ G A♭ F C); bar 33: D♭ major (left hand D♭ A♭ D♭ F) | BB; MUT-C |
+| C10 | Small-print alternative notes in the left hand of bars 57-58 | BB |
+| C11 | Chopin (1810-1849) | MUT-C header ("Frédéric Chopin (1810-1849)") |
+
+## Periods
+| # | Fact | Source |
+|---|---|---|
+| P1 | Bach (1685-1750) belongs to the Baroque; Mozart (1756-1791) to the Classical period; Chopin (1810-1849) to the Romantic period | en.wikipedia.org "Baroque music" (c. 1600-1750), "Classical period (music)" (c. 1750-1820), "Romantic music"; the series plan _workspace/period-styles/PLAN.md uses the same seasons |
+| P2 | B2's Schulze link (1738 copy and Bach's Dresden visit) is given on the page as one scholar's view; why Bach wrote the piece is not known | as B2 |
+
+## Left out (could not be checked, or not needed)
+- Why Bach left the fugue unfinished (no source says).
+- For whom Mozart wrote K. 545 (not known; said so).
+- Who first used the name "Sonata facile" (sources differ).
+- A tempo in numbers for any of the three (no composer's metronome mark).
+- Mnemonics for three against four (her rule: no new metaphors; the page counts it instead).
