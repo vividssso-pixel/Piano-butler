@@ -8,9 +8,12 @@ noindex, nofollow; no link from any page; no sitemap line. GA events carry held:
 only the page lines that say it (or the one sign of the table it names), in the Read & listen marker look, in place of the
 old outline round the whole block; and at the moments read.json names, a small card shows the notes on a staff and keys in
 time with the clip's own sound (moments.js, inlined). Without them the page is built as before (byte for byte).
-Usage: learn_page.py <learn dir> <clips.json> <boxes.json> [<read.json> <moments.js>]"""
+15 Dec 17:06 (Director's note; her 17:05 "좀 더 재밌었으면 좋겠는데", 17:06 "B"): with clips-b.json and read-b.json too, the page
+carries both recordings, a small A / B switch above the player, B (the bold version, learn/styles/baroque-1/b/) by default;
+A's files stay as they are so she can compare. Without them the page is built as before.
+Usage: learn_page.py <learn dir> <clips.json> <boxes.json> [<read.json> <moments.js> [<clips-b.json> <read-b.json>]]"""
 import sys, re, json, os
-D, CJ, BJ = sys.argv[1:4]; RJ, MJ = (sys.argv[4:6] + [None, None])[:2]
+D, CJ, BJ = sys.argv[1:4]; RJ, MJ, CJB, RJB = (sys.argv[4:8] + [None] * 4)[:4]
 s = open(f'{D}/f8-preview.html', encoding='utf-8').read()
 head, rest = s.split('<body>', 1)
 T = 'The little signs: ornaments'; DESC = 'Styles through time, Baroque 1: how to read and play Baroque ornaments, from Bach’s own table for his son, with sound, a myth and viva questions.'
@@ -94,6 +97,39 @@ if RJ:   # read along + moments (15 Dec): marks and moment cards on the page vie
          ("au.addEventListener('play',function(){", "function loop(){if(!au.paused){show(au.currentTime);requestAnimationFrame(loop)}}\nau.addEventListener('play',function(){requestAnimationFrame(loop);"),
          ("function load(i,play){ci=i;au.src=PB.clips[i].f;mark();show(0);", "function load(i,play){ci=i;au.src=PB.clips[i].f;mark();mkKey='';show(0);")]
     for x, y in R:
+        assert JS.count(x) == 1, x[:50]; JS = JS.replace(x, y)
+if CJB:   # 15 Dec 17:06: A and B on one page, B by default
+    def merge(cl, rd):
+        for c, r in zip(cl, rd):
+            assert len(r) == len(c['l'])
+            for ln, x in zip(c['l'], r):
+                if x['mk']: ln['mk'] = [{k: m[k] for k in ('k', 't', 'e', 'p', 'r')} for m in x['mk']]
+                if x.get('lens'): ln['lens'] = x['lens']
+        return cl
+    cb = json.load(open(CJB, encoding='utf-8')); rb = json.load(open(RJB, encoding='utf-8')); assert len(rb) == len(cb)
+    dB = merge([{'t': c['t'], 'f': 'styles/baroque-1/' + ver('b/' + c['f']), 's': c['s'], 'l': [{k: v for k, v in ln.items() if k in ('t0', 't1', 'who', 'text', 'sp', 'cue')} for ln in c['l']]} for c in cb], rb)
+    NUM = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split()
+    info = {v: {'n': NUM[len(cl)], 'm': round(sum(c['s'] for c in cl) / 60 + .2)} for v, cl in (('A', data['clips']), ('B', dB))}
+    pb = {'clips': dB, 'boxes': data['boxes'], 'sets': {'A': data['clips'], 'B': dB}, 'info': info}
+    JS = re.sub(r"PB=\{.*?\};\n", lambda m: 'PB=' + json.dumps(pb, ensure_ascii=False, separators=(',', ':')) + ';\n', JS, count=1, flags=re.S)
+    old_i = f'The Butler and Clara, seven short parts, about {round(total / 60 + .2)} minutes. Press play.'
+    assert main.count(old_i) == 1
+    main = main.replace(old_i, f'The Butler and Clara, <span id="pinfo">{info["B"]["n"]} short parts, about {info["B"]["m"]} minutes</span>. Press play.')
+    sw = ('<div class="ab" role="group" aria-label="Version"><span>Version</span><button type="button" data-v="A" aria-pressed="false">A</button>'
+          '<button type="button" data-v="B" aria-pressed="true" class="on">B</button></div>')
+    main = main.replace('<div class="pl" id="pl"><div class="row">', '<div class="pl" id="pl">' + sw + '<div class="row">', 1)
+    head = head.replace('</head>', '<style>.ab{display:flex;gap:6px;align-items:center;margin:0 0 10px;font:600 13px Inter,system-ui,sans-serif;color:var(--soft)}.ab span{margin-right:4px}'
+                        '.ab button{min-width:44px;min-height:36px;border:1px solid var(--line);border-radius:999px;background:#fbfaf6;color:var(--navy);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}'
+                        '.ab button.on{border-color:var(--navy);background:var(--navy);color:#fff}</style></head>', 1)
+    R2 = [("var CHK='XI-B1',", "var CHK='XI-B1',VER='B',"),
+          ("Object.assign({chapter:CHK,held:true},p||{})", "Object.assign({chapter:CHK,held:true,version:VER},p||{})"),
+          ("PB.clips.forEach(function(c,i){", "function build(){cl.innerHTML='';PB.clips.forEach(function(c,i){"),
+          ("li.appendChild(b);cl.appendChild(li)});", "li.appendChild(b);cl.appendChild(li)})}build();"),
+          ("mark();show(0);hl.hidden=true;",
+           "mark();show(0);hl.hidden=true;\n[].forEach.call(document.querySelectorAll('.ab button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(v===VER)return;au.pause();VER=v;PB.clips=PB.sets[v];started=false;"
+           "[].forEach.call(document.querySelectorAll('.ab button'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});"
+           "document.getElementById('pinfo').textContent=PB.info[v].n+' short parts, about '+PB.info[v].m+' minutes';ci=0;au.removeAttribute('src');au.load();build();mkKey='';lastKey='';mark();show(0);go.textContent='▶ Play';ev('version_pick',{version:v})}});")]
+    for x, y in R2:
         assert JS.count(x) == 1, x[:50]; JS = JS.replace(x, y)
 out = head + '<body>' + hdr + main + JS
 open(f'{D}/styles-baroque-1-preview.html', 'w', encoding='utf-8').write(out); print('wrote', len(out))
