@@ -1,5 +1,6 @@
 #!/bin/bash
-# The 22 old-style one-page sheets on the shared sheet template (Library, nightly run 15 Dec 2026; Director's note 20:06).
+# The 22 old-style one-page sheets on the shared sheet template (Library, nightly run 15 Dec 2026; Director's note 20:06;
+# the copyright line of her 16 Dec 00:10 call added by the nightly run of 16 Dec).
 # Run from anywhere:  bash _workspace/sheet-frame-1215/apply.sh
 # Replaces 22 PDFs (printables/pdf/sheets/) and their 44 pictures (printables/img/sheets/<name>-page-1.jpg and <name>.jpg)
 # with the files in out/, and commits those 66 files alone. No page, title, robots line or sitemap changes.
@@ -23,6 +24,8 @@ git add $FILES
 git commit -q -m "Library: the 22 old-style one-page sheets on the shared sheet template (applied from _workspace/sheet-frame-1215; her 15 Dec 17:27, Director's note 20:06)
 
 Running head, double rule with dotted band, the title inside staff lines, the chequered foot with the page plaque.
-Content, foot words and QR unchanged (textcheck.json). 22 PDFs and their 44 pictures; no page, robots line or sitemap changed."
+Content, foot words and QR unchanged (textcheck.json), except the copyright line on 10 sheets, now
+‘© 2026 Piano Butler. All rights reserved.’ (her call 16 Dec 00:10, claude/decision-copyright-line-2026-12-16.md).
+22 PDFs and their 44 pictures; no page, robots line or sitemap changed."
 for f in .git/*.lock; do [ -f "$f" ] && mv "$f" ".git/stale-$(basename $f)-$(date +%s%N)"; done
 echo "Applied and committed: $(git log -1 --format=%h). Push when ready: git push"
