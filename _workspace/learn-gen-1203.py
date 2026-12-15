@@ -45,7 +45,7 @@ exec(open('/tmp/claude-0/gen/dialog.py').read())  # DIALOG (key dialogue per cha
 #  chapter 8 and long before scales). The 'tones' drill, level 1, asks exactly this chapter's question on a plain keyboard.
 #  P10 Major, minor and perfect: intervals level 9 asks about the tonic in major keys (Part V). The Dollhouse made level 11,
 #  'Count the keys: major, minor or perfect?', for exactly this chapter (board request, 5 Dec, commit 70480b8).
-DRILL_OVERRIDE = {'P7': ['tones', 'Half step or whole step?', 1],
+DRILL_OVERRIDE = {'P7': ['tones', 'Tone or semitone?', 1],
                   'P10': ['intervals', 'Count the keys: major, minor or perfect?', 11]}
 OPEN_PARTS = {'Pitch', 'Rhythm', 'Bars and time'}
 # Per-chapter switch (nightly run, 7 Dec; board request from the Learn match table): D2 opens Learn chapter by chapter after her
