@@ -1,0 +1,65 @@
+# The model piece analysis: piece by piece, then the whole (recipe, 16 Dec 2026)
+
+Director's note 16 Dec 00:37; her words 15 Dec 23:30-23:35: seen AND heard ("보이고 들리게"); plain enough for a
+7-year-old ("7살 아이들도 이해할 수 있게"); score + sound + picture together ("같이 있어서 이해도가 확 올라가는 거");
+one piece in full detail first, then the others ("한 곡을 최대로 세세하게 ... 다른 곡에 적용"); small pieces, then the
+whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보는 눈이"). Built first on Mozart K. 545/III:
+`analysis/mozart-rondo-sonata-c-major-k545.html` (HELD). Bach BWV 906 and Chopin's Nouvelle Étude 1 follow this recipe next.
+
+## 1. Type the notes from the edition the page shows (the sound is ours, checked bar by bar)
+1. Write the whole piece in LilyPond, absolute pitches, `rondo/body.ly` (one line per system of the edition, with
+   `\break` where the edition breaks, so the two can be laid side by side). Dynamics, slurs and staccato dots as printed:
+   they become the playback's loudness and note lengths (`\articulate`).
+2. Check it: `rondo/mkcmp.py` puts each system of the scan above our engraving of the same bars (`cmp00.png` …); go
+   through every system by eye, zoom where unsure (score-pages + scores.py bar lines). An automatic notehead reader
+   (the run's `/tmp/heads2.py`, kept as `tools/heads.py`) lists pitches per bar to cross-check; ledger-line notes and
+   accidentals it gets wrong, so the eye and a fresh reviewer decide. Mozart: 4 readings fixed by the run, 3 by the
+   reviewer (bar 29 left hand B-D; bar 35 D♯; bar 44 G♯), cresc. in bar 51 added.
+3. `midi.ly` (with `\articulate`) → MIDI → `rondo/notes.json`: `[beat, length, midi, loudness 0-1, hand 0 right / 1 left]`,
+   beats counted in the score's own beats (no repeats). The page and the audio both play this file with the site's
+   piano samples (`audio/piano`), so every Listen sounds the same.
+
+## 2. Cut the piece into small pieces (model_mozart.py PIECES)
+- In order, each a phrase or a section (Mozart: 14), never more than about 16 beats unless the music is one gesture.
+- For each: `s`, `e` (score beats), a plain title, `bars`, 2-4 `words` (plain), `more` (the adult fold, with source rows),
+  `terms` (its chips). The page builds for each piece:
+  - **the score**: rows of whole bars cut from the scan (≤ 560 px wide, so a phone shows them large enough);
+  - **▶ Listen** plays exactly those beats; the sounding bar lights on the score with a moving line;
+  - **the picture** (a note roll: right hand coral, left hand navy, high is high, long is long) moves with the sound;
+  - **Slow** plays at 60 %;
+  - the words, then "More detail", then the term chips.
+
+## 3. Then the whole (SECTIONS, KEYSPANS, MOMENTS)
+- One map, in the order you HEAR it (repeats unfolded): sections (A B A C A Coda), the pieces' numbers, the keys as
+  colours, the big moments, bar numbers. "▶ Play the whole" lights the section and the piece as it goes and says "Home!"
+  when the tune returns; a tap on the map jumps to that piece.
+- One coral-bar line under it: what the whole shows (Mozart: the tune keeps coming home; the visits make it feel like home).
+
+## 4. Plain words (claude/fun-rule-2026-12-15.md)
+About 12 words a sentence, everyday words, one idea each; every music word a card on first use (chord and bar too); few
+numbers; no new metaphors; the adult wording in the folds. Card = plain line first, "In this piece: bars …", "▶ Hear it
+in the piece" (plays those bars), then the fuller line and the source under "More detail".
+
+## 5. The audio (model_audio.py)
+Three clips, ~1 minute each, Butler and Clara (book voices); the fun lives here: a hook, a guess game ("say home!"),
+the pause before the return, 'play it wrong, then right' (all legato; left hand too loud), True or not?. Music inside the
+clips is `notes.json` rendered with the same samples.
+
+## 6. Checks before anyone sees it
+`t-model.js` (Chromium 390 touch / 1280, real playback): noindex; no sideways scroll; no exam word; every excerpt
+loads; each piece lights one bar and moves the picture; Stop; Slow is slower; the whole lights the parts and the repeat;
+the map jumps; a card opens and plays its bars; every term has a card; Listen first shows its lines; no page errors or
+failed requests. Then a fresh reviewer: every bar against the edition, every fact against SOURCES.md, the page read as
+a 7-year-old, and whether the whole view changes how the piece is seen (review-3.md).
+
+## Build
+Cloud workspace (LilyPond from PyPI `lilypond`, Kokoro + fluidsynth for the voices' chime, Pillow, ffmpeg):
+`cd rondo && cat hdr.txt body.ly > rondo.ly && lilypond --png rondo.ly && lilypond midi.ly && python3 events.py midi.midi ev.json`
+→ notes.json (see README §16 Dec model) · `python3 model_audio.py ../book-v3 <site>` · `python3 model_page.py <site>` ·
+`node serve.js <site> 8765 & node t-model.js`.
+make_pages.py now skips the pages in MODEL_PAGES (they have their own generator).
+
+## For the next pieces
+Bach BWV 906 and Chopin: the same files with a new `model_<piece>.py` (PIECES, SECTIONS, KEYSPANS, MOMENTS, KNOW,
+NEW_TERMS) and the notes typed from BGA 1890 / Bote & Bock 1880 the same way; model_page.py and model.js take the slug
+from that module (today they read model_mozart; make the module a parameter when the second piece starts).
