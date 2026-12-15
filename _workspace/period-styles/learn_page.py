@@ -3,9 +3,14 @@
 Head and header are learn/f8-preview.html's own (the Learn look, GA); its own small player (no Read & listen file touched):
 the seven clips, the line being said with its phrase lit, the page image with the block being read outlined.
 noindex, nofollow; no link from any page; no sitemap line. GA events carry held: true.
-Usage: learn_page.py <learn dir> <clips.json> <boxes.json>"""
+15 Dec (Director's note 10:47; her 10:44 "하이라이트가 같이 읽어주는 느낌이면 더 좋을 것 같아 그때그때 필요한거 예제로 보여주는 것도
+좋고"): with read.json and moments.js (both from _workspace/readalong-moments-1215/) the page reads along: each phrase lights
+only the page lines that say it (or the one sign of the table it names), in the Read & listen marker look, in place of the
+old outline round the whole block; and at the moments read.json names, a small card shows the notes on a staff and keys in
+time with the clip's own sound (moments.js, inlined). Without them the page is built as before (byte for byte).
+Usage: learn_page.py <learn dir> <clips.json> <boxes.json> [<read.json> <moments.js>]"""
 import sys, re, json
-D, CJ, BJ = sys.argv[1:4]
+D, CJ, BJ = sys.argv[1:4]; RJ, MJ = (sys.argv[4:6] + [None, None])[:2]
 s = open(f'{D}/f8-preview.html', encoding='utf-8').read()
 head, rest = s.split('<body>', 1)
 T = 'The little signs: ornaments'; DESC = 'Styles through time, Baroque 1: how to read and play Baroque ornaments, from Bach’s own table for his son, with sound, a myth and viva questions.'
@@ -22,7 +27,10 @@ CSS = '''<style>.pl{border:1px solid var(--line);border-radius:14px;background:#
 .pl li button.on{border-color:var(--coral);background:#fdece5}.pl li button span{color:var(--soft);font-weight:500}
 .cap{margin:12px 0 0;min-height:4.5em;font-size:17px;line-height:1.5}.cap b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}.cap .lit{color:var(--coral)}
 .pgv{position:relative;margin-top:12px;border:1px solid #d9d5c7;box-shadow:0 2px 3px rgba(38,41,107,.08);background:#fff}.pgv img{display:block;width:100%;height:auto}
-.pgv .hl{position:absolute;border:2.5px solid var(--coral);border-radius:6px;transition:all .25s;pointer-events:none}
+.pgv .hl{position:absolute;border:2.5px solid var(--coral);border-radius:6px;transition:all .25s;pointer-events:none}''' + ('' if not RJ else '''
+.pgv .mkl{position:absolute;inset:0;pointer-events:none}.pgv .mkh{position:absolute;border-radius:3px;background:linear-gradient(transparent 30%,rgba(255,206,84,.72) 30%,rgba(255,206,84,.72) 100%);mix-blend-mode:multiply;animation:calmin .3s ease-out both}
+.pgv .mkb{position:absolute;border-radius:2px;box-shadow:0 0 0 3px #ffc440,0 0 10px rgba(255,196,64,.8);animation:calmin .3s ease-out both}
+@keyframes calmin{from{opacity:0}to{opacity:1}}''') + '''
 .vq{margin:8px 0 0 18px;padding:0}.vq li{margin:6px 0}</style>'''
 head = head.replace('</head>', CSS + '</head>', 1)
 hdr = rest[:rest.index('<main>')]
@@ -65,5 +73,24 @@ au.addEventListener('ended',function(){if(ci+1<PB.clips.length)load(ci+1,true);e
 go.onclick=function(){if(!au.src||au.src===location.href)load(ci,true);else if(au.paused)au.play().catch(function(){});else au.pause()};
 mark();show(0);hl.hidden=true;
 document.querySelectorAll('.prt a').forEach(function(a){a.addEventListener('click',function(){ev('print_click',{book:'styles'})})});})();</script></body></html>'''
+if RJ:   # read along + moments (15 Dec): marks and moment cards on the page view, drawn every frame while playing
+    rd = json.load(open(RJ, encoding='utf-8')); assert len(rd) == len(data['clips'])
+    for c, r in zip(data['clips'], rd):
+        assert len(r) == len(c['l'])
+        for ln, x in zip(c['l'], r):
+            if x['mk']: ln['mk'] = [{k: m[k] for k in ('k', 't', 'e', 'p', 'r')} for m in x['mk']]
+            if x.get('lens'): ln['lens'] = x['lens']
+    JS = '<script>' + open(MJ, encoding='utf-8').read() + '</script>' + JS
+    JS = re.sub(r"PB=\{.*?\};\n", lambda m: 'PB=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n', JS, count=1, flags=re.S)
+    main = main.replace('<div class="hl" id="hl" hidden></div></div>', '<div class="hl" id="hl" hidden></div><div class="mkl" id="mkl"></div><div id="moh" style="position:absolute;inset:0;pointer-events:none"></div></div>', 1)
+    R = [("hl=document.getElementById('hl'),", "hl=document.getElementById('hl'),mkl=document.getElementById('mkl'),moh=document.getElementById('moh'),pgv=document.getElementById('pgv'),mkKey='',"),
+         ("var bx=PB.boxes[cue.p-1][cue.r];if(bx){hl.hidden=false;hl.style.left=(bx[0]*100-0.6)+'%';hl.style.top=(bx[1]*100-0.4)+'%';hl.style.width=(bx[2]*100+1.2)+'%';hl.style.height=(bx[3]*100+0.8)+'%'}else hl.hidden=true}}",
+          "hl.hidden=true}\n var act=(ln.mk||[]).filter(function(m){return t>=m.t&&t<m.e&&cue&&m.p===cue.p}),mk2=act.map(function(m){return m.k+m.t}).join('|')+':'+ci;"
+          "if(mk2!==mkKey){mkKey=mk2;mkl.innerHTML=act.map(function(m){return m.r.map(function(r){return m.k==='hi'?'<div class=\"mkh\" style=\"left:'+(r[0]*100-.3)+'%;top:'+(r[1]*100)+'%;width:'+(r[2]*100+.6)+'%;height:'+(r[3]*100)+'%\"></div>':'<div class=\"mkb\" style=\"left:'+(r[0]*100)+'%;top:'+(r[1]*100)+'%;width:'+(r[2]*100)+'%;height:'+(r[3]*100)+'%\"></div>'}).join('')}).join('')}\n"
+          " var L=ln.lens,el=L&&window.MO?MO.card(moh,'mo:'+ci+':'+L.a,L,t):null;if(el)MO.place(el,pgv,L);else if(moh.firstChild)moh.innerHTML=''}"),
+         ("au.addEventListener('play',function(){", "function loop(){if(!au.paused){show(au.currentTime);requestAnimationFrame(loop)}}\nau.addEventListener('play',function(){requestAnimationFrame(loop);"),
+         ("function load(i,play){ci=i;au.src=PB.clips[i].f;mark();show(0);", "function load(i,play){ci=i;au.src=PB.clips[i].f;mark();mkKey='';show(0);")]
+    for x, y in R:
+        assert JS.count(x) == 1, x[:50]; JS = JS.replace(x, y)
 out = head + '<body>' + hdr + main + JS
 open(f'{D}/styles-baroque-1-preview.html', 'w', encoding='utf-8').write(out); print('wrote', len(out))
