@@ -45,6 +45,9 @@ Anything that could not be checked is left out (list at the end). No new metapho
 | 12 | 14 May 1737: Johann Adolph Scheibe, critic, in an unsigned letter in his magazine *Der critische Musicus* (the database's spelling), about "the most eminent of the music makers", meaning Bach | BPMD; DIRST; Chapin |
 | 13 | One complaint: Bach wrote his ornaments out in full notes; this, with his thick counterpoint, hid the beauty of the music | DIRST ("thick counterpoint and written-out ornaments obscured the beauty and perfection of a more natural art") |
 | 14 | True or not: "Bach wrote the Minuet in G major". Not true: Anna Magdalena Bach copied it into her notebook from a suite by Christian Petzold, a musician the Bach family knew well; long thought to be Bach's | NBS ("confidant of the Bachs"; "long been attributed") |
+| 15 | (15 Dec, audio only) C. P. E. Bach's book's title in English: *Essay on the True Art of Playing Keyboard Instruments* | W. J. Mitchell's translation (New York 1949), the title as given in F8's CPEB row (Bilson 1995; The Spectator 1950 review of the translation) and on versuch.cpebach.org (CPEB1) |
+| 16 | (15 Dec, audio only) Bach's table has thirteen signs; three are shown | EXP ("13 ornaments in this order") |
+| 17 | (15 Dec, audio only) The Scheibe story told as a riddle: an unsigned letter in a magazine; about "the most eminent of the music makers", meaning Bach; written by the critic Scheibe in his own magazine | DIRST ("an anonymous letter in Scheibe's Critischer Musikus, written by Scheibe himself"); BPMD (date, issue) |
 
 Note A: "eldest son": Wilhelm Friedemann was J. S. Bach's eldest son: Deutsche Biographie (NDB genealogy, "ältester Sohn" in the ADB entry https://www.deutsche-biographie.de/sfz1706.html, "Joh. Seb. Bach's ältester Sohn"). (The ADB of 1875 also says his birthday was not known; the NDB gives 22 Nov 1710; the age "nine" follows NDB and the Wolff edition's "nine-year-old".)
 Note B: Petzold's post (organist in Dresden, Wikipedia) is not said: only NBS's "confidant of the Bachs" is used ("a musician the Bach family knew well").
@@ -54,3 +57,7 @@ Note B: Petzold's post (organist in Dresden, Wikipedia) is not said: only NBS's 
 - That Scheibe had been Bach's pupil (sources differ; Chapin says "former teacher"; left out).
 - That Baroque trills start "on the beat" and that later (Classical, Romantic) trills start on the main note: not checked in a source this run; left for the Classical season.
 - Couperin's and Rameau's ornament tables (season 1, episode 6).
+
+## 15 Dec 2026: the fun rewrite (Director's note 13:17; claude/fun-rule-2026-12-15.md)
+Every added line is Clara's question, guess or opinion, or a Butler reply that adds no fact, except rows 15-17. "Poor
+Petzold" / "Lucky Petzold. Now you know his name." rest on row 14; "Blink and you miss it" on row 10 (a short trill).

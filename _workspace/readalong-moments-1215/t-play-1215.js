@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 (async () => {
   const [base, W, RATE] = process.argv.slice(2); const rate = +(RATE || 2);
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0, n = 0; const out = [], kinds = {};
-  for (const kind of ['F8', 'B1']) {
+  for (const kind of (process.env.KINDS || 'F8,B1').split(',')) {
     const p = await b.newPage({ viewport: { width: +W, height: 900 } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
     await p.goto(kind === 'F8' ? base + '/books/read/index-preview.html?embed=1#F8' : base + '/learn/styles-baroque-1-preview.html'); await p.waitForTimeout(1500);
     const clips = await p.evaluate(k => k === 'F8' ? CH.find(c => c.k === 'F8').clips : PB.clips, kind); const c0 = i => clips[i].f;

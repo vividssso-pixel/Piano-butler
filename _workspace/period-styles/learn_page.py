@@ -9,7 +9,7 @@ only the page lines that say it (or the one sign of the table it names), in the 
 old outline round the whole block; and at the moments read.json names, a small card shows the notes on a staff and keys in
 time with the clip's own sound (moments.js, inlined). Without them the page is built as before (byte for byte).
 Usage: learn_page.py <learn dir> <clips.json> <boxes.json> [<read.json> <moments.js>]"""
-import sys, re, json
+import sys, re, json, os
 D, CJ, BJ = sys.argv[1:4]; RJ, MJ = (sys.argv[4:6] + [None, None])[:2]
 s = open(f'{D}/f8-preview.html', encoding='utf-8').read()
 head, rest = s.split('<body>', 1)
@@ -35,7 +35,10 @@ CSS = '''<style>.pl{border:1px solid var(--line);border-radius:14px;background:#
 head = head.replace('</head>', CSS + '</head>', 1)
 hdr = rest[:rest.index('<main>')]
 clips = json.load(open(CJ, encoding='utf-8')); boxes = json.load(open(BJ))
-data = {'clips': [{'t': c['t'], 'f': 'styles/baroque-1/' + c['f'], 's': c['s'], 'l': [{k: v for k, v in ln.items() if k in ('t0', 't1', 'who', 'text', 'sp', 'cue')} for ln in c['l']]} for c in clips],
+import hashlib
+def ver(fn):   # 15 Dec (Director's note 13:17): each audio URL carries the file's own hash, so a new recording is heard by everyone at once
+    p = os.path.join(D, 'styles/baroque-1', fn); return fn + ('?v=' + hashlib.md5(open(p, 'rb').read()).hexdigest()[:8] if os.path.exists(p) else '')
+data = {'clips': [{'t': c['t'], 'f': 'styles/baroque-1/' + ver(c['f']), 's': c['s'], 'l': [{k: v for k, v in ln.items() if k in ('t0', 't1', 'who', 'text', 'sp', 'cue')} for ln in c['l']]} for c in clips],
         'boxes': [{k: v['b'] for k, v in p['ids'].items()} for p in boxes]}
 total = sum(c['s'] for c in clips)
 main = ('<main><div class="hd"><a class="mini" href="index.html" title="All lessons" style="--k:#26296b"><span class="ix"><b>XI</b><i>&#9835;</i></span><span class="big">1</span></a>'
