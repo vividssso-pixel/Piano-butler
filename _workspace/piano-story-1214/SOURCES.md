@@ -90,3 +90,32 @@ below was opened on 14 Dec 2026 by this run (the fetched wording is in quotation
 Sketches, not recordings of old instruments (as R33 asks): the harpsichord is FluidR3_GM program 6; every piano sound is the
 book audio's own FluidR3 grand (`audio.py` piano / piano_ped). The fortepiano of Mozart's time is not imitated: its clip
 plays the modern sample lightly and softly. No una corda is simulated (the left-pedal line has no sound).
+
+## 15 Dec 2026: the fun rewrite (Director's note 13:17; claude/fun-rule-2026-12-15.md)
+No new fact. The lines added for fun say nothing the table above does not, or are plainly Clara's guess or opinion that the
+Butler corrects or answers. Checked one by one:
+| Line (clip) | Rests on |
+|---|---|
+| "Is this a piano?" (harpsichord) / "Not quite, Clara. That was a harpsichord." (1) | 1.1, 1.2 |
+| harpsichord played "gently" then "as hard as I dare": the same sound; "That sounded exactly the same!" (1) | 1.2 (the sketch plays the GM harpsichord at one strength both times, as a harpsichord's touch does not change the loudness) |
+| clavichord "So quiet that I shall let you imagine it." (1) | 1.3 (very quiet; no clavichord sound in the book's audio) |
+| "It does what it says on the lid." (1) | 1.5 (the name: soft and loud) |
+| "So they cheated?" / "They were clever, Clara." (2) | 1.6 |
+| "Half? And the other half is silence?" / "Silence, beautifully timed." (2) | 1.7 (held for half their value) |
+| "Bach gave the new piano a bad review?" / "An honest one." (3) | 1.9 (SIM3: Bach found the faults unsatisfactory) |
+| "Made it up on the spot, in front of a king?" / "Then keep practising, Clara." (3) | 1.11 (SIM20: improvised on the king's theme); the reply claims nothing about Bach |
+| "So you played the piano with your knees?" / "Only the dampers." (4) | 2.4 |
+| "True or not? Mozart played on Cristofori's piano." / "True! Mozart played everything." / "Not true." (4) | 2.5, 2.6 (the old Clara mistake, told as a game) |
+| "Jangled?" / "Rattled on, after it should have stopped." (5) | 2.8 (the word's meaning, as fortepiano.eu gives the letter's point) |
+| "Did he like them?" / "Very much. He wrote to his father about them." (5) | 2.8 (MET-V: a letter to his father praising them) |
+| "The piano maker joined in?" / "On his own pianos, Clara. He built them, after all." (5) | 2.1, 2.9; nothing about Stein's playing is claimed |
+| "Did they just keep adding keys?" / "At both ends." (6) | 3.2 |
+| "Eight hundred! Who counted?" / "Someone very patient." (6) | 3.5 |
+| "A grand piano as a present? I usually get socks." (7) | 3.7 (a gift) |
+| "Beethoven's piano, then Liszt's." / "And now a museum's." (7) | 3.8 (not "the second owner": a first draft said so and was cut; Liszt owned it later, BH; now in the Hungarian National Museum) |
+| "Is it stuck?" / "No, Clara. That is the whole point." (8) | 4.1 (a note repeated quickly) |
+| "His first Paris concert, in a piano shop?" / "In Pleyel's rooms ... and Chopin at one of them." (9) | 4.7 (MORGAN: the salons of Pleyel et Cie.; his concert there) |
+| "And the right one makes everything ring." / "It's still ringing!" / "As it should." (10) | 5.4, 5.5 |
+| "At the end? ... No peeking." (11) | 5.7 |
+
+Fresh review (15 Dec, before recording): "Sneaky" about Scheibe (Baroque 1) and "second owner", "history does not say", "never call them a shop" (F8) were cut or rewritten; lines also on the printed pages ("grew stronger", "pedal Debussy as he marks it", "a kind of shorthand", "famous") were kept as printed (reviewed in 7033e5a / 357f1f1); Director question.
