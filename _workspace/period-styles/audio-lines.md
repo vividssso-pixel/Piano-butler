@@ -1,8 +1,9 @@
 # Styles through time, Baroque 1: the audio lines and their times
 
 Times in seconds from the start of each clip. Rebuilt 15 Dec 2026 (the fun rewrite, Director's note 13:17; one voice per sentence).
-Total: 332 s (about 5.5 minutes).
+Total: 320 s (about 5.3 minutes).
 
+15 Dec 23:08 (Director's note): the examiner lines cut out of clip 7 (cut_examiner.py); later times moved up.
 
 ## 1. Listen first (39 s, `learn/styles/baroque-1/01-listen-first.mp3`, page 1)
 
@@ -94,15 +95,15 @@ Total: 332 s (about 5.5 minutes).
 | 66.18 | 68.03 | Clara | Poor Petzold. | p. 2 tn |
 | 68.03 | 71.33 | Butler | Lucky Petzold. Now you know his name. | p. 2 tn |
 
-## 7. Say it in your own words (45 s, `learn/styles/baroque-1/07-say-it-in-your-own-words.mp3`, page 2)
+## 7. Say it in your own words (33 s, `learn/styles/baroque-1/07-say-it-in-your-own-words.mp3`, page 2)
 
 | from | to | who | line | page area |
 |---|---|---|---|---|
 | 0.20 | 6.64 | Butler | Your turn, Clara. Say it in your own words: why does a trill in Bach start on the upper note? | p. 2 own |
 | 6.64 | 11.03 | Clara | Because Bach’s own table starts it there. And his son said always. | p. 2 own |
-| 11.03 | 25.34 | Butler | He did say always. Well said. An examiner might ask: which ornaments are in your Baroque piece, and how do you play them? Name each sign, say where you found out how to play it, and play each one slowly, then in time. | p. 2 viva |
-| 25.34 | 34.89 | Butler | Your little task for next time: play a trill on C, starting on D, slowly, then faster. Then start it on C, and listen to the difference. | p. 2 try |
-| 34.89 | 36.90 | (sound) |  | p. 2 try |
-| 36.90 | 38.75 | (sound) |  | p. 2 try |
-| 38.75 | 40.51 | Clara | I can hear it! | p. 2 try |
-| 40.51 | 44.62 | Butler | Then my work here is done. Until next time, Clara. | p. 2 try |
+| 11.03 | 13.33 | Butler | He did say always. Well said. | p. 2 own |
+| 13.50 | 23.05 | Butler | Your little task for next time: play a trill on C, starting on D, slowly, then faster. Then start it on C, and listen to the difference. | p. 2 try |
+| 23.05 | 25.06 | (sound) |  | p. 2 try |
+| 25.06 | 26.91 | (sound) |  | p. 2 try |
+| 26.91 | 28.67 | Clara | I can hear it! | p. 2 try |
+| 28.67 | 32.78 | Butler | Then my work here is done. Until next time, Clara. | p. 2 try |
