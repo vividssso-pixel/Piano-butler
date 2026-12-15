@@ -1,7 +1,7 @@
 # The old-style one-page sheets on the shared sheet template (Library, nightly run 15 Dec 2026)
 
 Director's note 15 Dec 20:06 (her 17:27 on 'All 24 scales: the fingers': "여기에도 같게 적용해야 하는 거 아녀?"; her yes 20:06).
-PREPARED, NOT APPLIED. Her one step: `bash _workspace/sheet-frame-1215/apply.sh`, then push.
+PREPARED, NOT APPLIED (with the 16 Dec copyright line, §6). Her one step: `bash _workspace/sheet-frame-1215/apply.sh`, then push.
 
 ## 1. Inventory (printables/pdf/sheets, 44 PDFs)
 See `inventory.md`. **22 one-page sheets were in the OLD style** ("THE PIANO BUTLER" head with a thin double rule, a
@@ -89,3 +89,23 @@ Cloud workspace (PyMuPDF, pyzbar, qrcode, Playwright, @fontsource Inter + Playfa
 `python3 analyze.py` → `python3 specs.py` → `node frame.js <keys.html> work/specs.json <fonts.css> work/frames` →
 `python3 compose.py` → `python3 textcheck.py`; pictures with pdftoppm as above. Paths are relative to a work folder holding
 `repo/` (the old PDFs and src/keys.html) and `work/`.
+
+## 6. The copyright line (nightly run 16 Dec 2026; her call 16 Dec 00:10, claude/decision-copyright-line-2026-12-16.md)
+The decision: the foot of every printable carries two lines only, "Free to print again: thepianobutler.com/printables/<page>.html"
+and "© 2026 Piano Butler. All rights reserved.", applied together with this kit. So the kit now carries it:
+- `specs.py`: OLD_C ("© 2026 Piano Butler. Free to print as many copies as you like … Please share the link, not the file.") → NEW_C
+  ("© 2026 Piano Butler. All rights reserved."); it asserts no foot line still says "not the file". `textcheck.py` compares the
+  old foot with the same replacement.
+- 10 sheets had the old line and changed: big-grand-staff, circle-of-fifths-to-colour, grand-staff-paper, manuscript-paper-large /
+  medium / small, one-key-a-day, scale-fingering-chart, staff-and-keyboard-paper, weekly-practice (PDF + 2 pictures each: 30 of the
+  66 files; md5-after.txt updated). The other 12 (planners, technical work) never had a © line: their out/ files are the 15 Dec ones,
+  untouched (a rebuild of them was pixel-identical).
+- The foot is one line shorter, so the body box is 2 pt taller and the content sits 1 pt lower (centred); scales unchanged
+  (papers 1.0000; compose.json).
+Checked (cloud, rebuilt from the Mac's files: the unchanged rebuild first reproduced the 15 Dec pictures pixel for pixel):
+textcheck 22/22 content SAME, foot SAME (with the new line), problems 0; pdftotext: no "not the file" in any of the 22, the new
+line on the 10; QR decoded = before on all 22; 1 page each, fonts embedded; looked at: the 10 as a contact sheet and the feet of the
+fingering chart, manuscript large and weekly practice, before / after. Pictures `Claude outputs/_nightly-1216a/for-her/`.
+Not in this kit (still the old line; listed for later runs): the diary PDFs (printables/pdf/practice-diary.pdf, -booklet,
+my-practice-diary-mini, -booklet; books/practice-diary.pdf), books/pitch-games.pdf, books/rhythm-activities-games.pdf, and the
+generators under _workspace that still write the old line (git grep "share the link, not the file").

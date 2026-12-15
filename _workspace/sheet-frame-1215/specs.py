@@ -1,4 +1,4 @@
-# One frame spec per sheet: title, head label, foot lines (the old foot's words, kept), QR (same address as the old QR).
+# One frame spec per sheet: title, head label, foot lines (the old foot's words, kept, except the © line: her 16 Dec call), QR (same address as the old QR).
 import json, re, io, html
 import qrcode, qrcode.image.svg
 A = json.load(open('work/analysis.json'))
@@ -13,6 +13,11 @@ def bold(t):
     t = html.escape(t)
     for b in BOLD: t = re.sub(b, lambda m: '<b>' + m.group(0) + '</b>', t)
     return t
+# Her call 16 Dec 00:10 (claude/decision-copyright-line-2026-12-16.md): the foot carries two lines only,
+# "Free to print again: <link>" and "© 2026 Piano Butler. All rights reserved." The old long © line is replaced.
+OLD_C = '© 2026 Piano Butler. Free to print as many copies as you like for yourself, your family or your students. Please share the link, not the file.'
+NEW_C = '© 2026 Piano Butler. All rights reserved.'
+def new_copyright(l): return NEW_C if l == OLD_C else l
 specs = {}
 for s, a in A.items():
     logical = []
@@ -20,6 +25,8 @@ for s, a in A.items():
         l = l.strip()
         if re.match(r'(Free to print again|Free at|Every work|The fingers|©)', l) or not logical: logical.append(l)
         else: logical[-1] += ' ' + l
+    logical = [new_copyright(l) for l in logical]
+    assert not any('not the file' in l for l in logical), s
     rows = []
     for i, l in enumerate(logical):
         if l.startswith('©'): rows.append('<span class="ft-c">%s</span>' % html.escape(l))
