@@ -325,6 +325,484 @@ function StudentFeesCard({ student, students, onPatch, chgEd, setChgEd, famPick,
 }
 </script>
 <script type="text/babel">
+/* ===== Studio F19 (her 15 Dec 2026 13:56; Director's note 14:00): Fees & notices in three parts; closed days at once ===== */
+/* Studio F19 (her 15 Dec 13:56): (A) Fees & notices shows one part at a time: "This month" (or "This term"), "Lessons by
+   student", "Settings"; the By month / By term choice stays on top; the part last opened is kept on this device. Layout only.
+   (B) Holidays at once. The teacher's account metadata `studio` gains
+     closed: [{ id, from, to, label }]   every day from..to is a closed day, exactly like a day in the Settings list of days
+                                         with no lesson: off on the Schedule (greyed "Holiday"), not on any invoice, and
+                                         "Lesson anyway" keeps one lesson. Undo takes the whole range out.
+   and a lesson on a date that is in none of the terms (after the first term's first day) is a holiday too: the Schedule
+   shows the week as "Holidays"; "Lesson anyway" keeps one lesson (on the month's invoice, as on a closed day). Before the
+   first term's first day nothing is judged, so a missing older term never greys lessons that are being taught. */
+const stClosedCache = new WeakMap();
+function stRanges(studio) {
+  return (studio && Array.isArray(studio.closed) ? studio.closed : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.from || "")))
+    .map(r => ({ ...r, to: /^\d{4}-\d{2}-\d{2}$/.test(String(r.to || "")) && r.to >= r.from ? r.to : r.from })).sort((a, b) => a.from.localeCompare(b.from));
+}
+// every closed day: the Settings list (public holidays, her own days) and each day of each closed range
+function stClosedDays(studio) {
+  if (!studio) return [];
+  if (typeof studio === "object" && stClosedCache.has(studio)) return stClosedCache.get(studio);
+  const out = (studio.holidays || []).slice(), seen = new Set(out);
+  stRanges(studio).forEach(r => { for (let d = new Date(r.from + "T12:00:00"), n = 0; ymdLocal(d) <= r.to && n < 400; d.setDate(d.getDate() + 1), n++) { const y = ymdLocal(d); if (!seen.has(y)) { seen.add(y); out.push(y); } } });
+  if (typeof studio === "object") stClosedCache.set(studio, out);
+  return out;
+}
+const stRangeAt = (studio, ymd) => stRanges(studio).find(r => ymd >= r.from && ymd <= r.to) || null;
+const stTerms = (studio) => Object.values((studio && studio.terms) || {}).filter(t => t && t.start && t.end && t.end >= t.start);
+// a date on or after the first term's first day that is in no term (the holidays between terms, and after the last term)
+function stOutTerm(studio, ymd) {
+  const ts = stTerms(studio); if (!ts.length || !ymd) return false;
+  return ymd >= ts.map(t => t.start).sort()[0] && !ts.some(t => ymd >= t.start && ymd <= t.end);
+}
+// why a lesson is off (the lesson menu's note)
+const stOffWhy = (studio, ymd) => { const r = stRangeAt(studio, ymd); if (r) return "Closed" + (r.label ? ": " + r.label : ""); if ((studio && studio.holidays || []).includes(ymd)) return "A closed day (Settings)"; return stOutTerm(studio, ymd) ? "Outside your terms" : ""; };
+const stMerge = (m) => ({ ...STUDIO_DEFAULT, ...(m || {}), terms: { ...STUDIO_DEFAULT.terms, ...((m && m.terms) || {}) } });
+const stDayCount = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5) + 1;
+const stShort = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+// read the saved settings, change them, save; every open view hears it ("pb-studio")
+async function stSaveStudio(fn) {
+  let m = {};
+  try { const { data } = await _supabase.auth.getUser(); m = (data && data.user && data.user.user_metadata && data.user.user_metadata.studio) || {}; } catch (e) {}
+  const next = fn({ ...m });
+  const { error } = await _supabase.auth.updateUser({ data: { studio: next } });
+  if (!error) { try { window.dispatchEvent(new CustomEvent("pb-studio", { detail: next })); } catch (e) {} }
+  return error || null;
+}
+// the studio settings (terms, closed days) for views that do not load them themselves
+function useStudioSettings() {
+  const [st, setSt] = useState(null);
+  useEffect(() => {
+    _supabase.auth.getUser().then(({ data }) => { const m = data && data.user && data.user.user_metadata && data.user.user_metadata.studio;
+      setSt(stMerge(m)); }, () => setSt(STUDIO_DEFAULT));
+    const f = (e) => setSt(stMerge(e.detail));   // Studio F19: a range closed or undone elsewhere
+    window.addEventListener("pb-studio", f);
+    return () => window.removeEventListener("pb-studio", f);
+  }, []);
+  return st || STUDIO_DEFAULT;
+}
+const ST_INK = "#26296b", ST_SOFT = "#6d6f9c";
+// the closed ranges, each with Undo (Settings, and under Close days on the Schedule)
+function StClosedRanges({ studio, compact }) {
+  const [busy, setBusy] = useState(null), [err, setErr] = useState("");
+  const list = stRanges(studio);
+  const undo = async (r) => { setBusy(r.id); setErr(""); const e = await stSaveStudio(m => ({ ...m, closed: (Array.isArray(m.closed) ? m.closed : []).filter(x => !x || x.id !== r.id) })); setBusy(null); if (e) setErr("Could not save: " + e.message); };
+  if (!list.length) return <p className="text-xs mt-2" style={{color:ST_SOFT}} data-testid="cr-none">No closed days yet.</p>;
+  return <div className="mt-2" data-testid="cr-list">
+    {list.map(r => <div key={r.id || r.from} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm" style={{borderTop:"1px solid #ecebf3",color:ST_INK}} data-testid="cr-row">
+      <b>{r.label || "Closed"}</b>
+      <span style={{color:ST_SOFT}}>{r.from === r.to ? stShort(r.from) : stShort(r.from) + " to " + stShort(r.to)} · {stDayCount(r.from, r.to)} day{r.from === r.to ? "" : "s"}</span>
+      <button className="pb-act quiet" style={{marginLeft:"auto"}} disabled={busy === r.id} onClick={() => undo(r)} data-testid="cr-undo">{busy === r.id ? "Undoing…" : "Undo"}</button>
+    </div>)}
+    {err ? <p className="text-xs" style={{color:"#b8421f"}}>{err}</p> : null}
+  </div>;
+}
+// "Close days" on the Schedule: a first and a last day and a label; every lesson in it is off at once
+function StClosePanel({ studio, onClose }) {
+  const [from, setFrom] = useState(""), [to, setTo] = useState(""), [label, setLabel] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const end = to || from, bad = !from || end < from;
+  const save = async () => {
+    if (bad) return; setBusy(true); setMsg("");
+    const r = { id: "cd" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), from, to: end, label: label.trim().slice(0, 40) };
+    const e = await stSaveStudio(m => ({ ...m, closed: (Array.isArray(m.closed) ? m.closed : []).concat([r]) }));
+    setBusy(false);
+    if (e) { setMsg("Could not save: " + e.message); return; }
+    setMsg("Closed: " + (r.label || "these days") + ", " + (r.from === r.to ? stShort(r.from) : stShort(r.from) + " to " + stShort(r.to)) + "."); setFrom(""); setTo(""); setLabel("");
+  };
+  const lab = { display: "block", fontSize: 11, fontWeight: 700, color: ST_SOFT, marginBottom: 3 };
+  const inp = { padding: "6px 8px", fontSize: 13 };
+  return <div className="card p-4 mb-3 no-print" data-testid="cd-panel">
+    <div className="flex items-center justify-between gap-2 mb-2"><b style={{color:ST_INK}}>Close days</b><button className="pb-act quiet" onClick={onClose} data-testid="cd-close">Done</button></div>
+    <p className="text-xs mb-3" style={{color:ST_SOFT}}>Every lesson from the first day to the last is off at once: greyed on the Schedule and not on any invoice. “Lesson anyway” on one lesson still keeps it.</p>
+    <div className="flex flex-wrap items-end gap-3">
+      <label><span style={lab}>First day</span><input type="date" className="input" style={inp} value={from} onChange={e => setFrom(e.target.value)} data-testid="cd-from"/></label>
+      <label><span style={lab}>Last day <span style={{fontWeight:400}}>(blank: one day)</span></span><input type="date" className="input" style={inp} value={to} min={from || undefined} onChange={e => setTo(e.target.value)} data-testid="cd-to"/></label>
+      <label style={{flex:"1 1 180px"}}><span style={lab}>Label (optional)</span><input className="input w-full" style={inp} value={label} maxLength={40} placeholder="Christmas break" onChange={e => setLabel(e.target.value)} data-testid="cd-label"/></label>
+    </div>
+    <div className="flex flex-wrap gap-2 mt-2">{["Christmas break", "Public holiday", "Studio closed"].map(t => <button key={t} type="button" className="pb-act quiet" style={{fontSize:12}} onClick={() => setLabel(t)}>{t}</button>)}</div>
+    <div className="flex flex-wrap items-center gap-3 mt-3">
+      <button className="btn-primary text-xs py-2 px-4" disabled={bad || busy} style={bad ? {opacity:.5} : null} onClick={save} data-testid="cd-save">{from ? "Close " + stDayCount(from, bad ? from : end) + " day" + (stDayCount(from, bad ? from : end) === 1 ? "" : "s") : "Close these days"}</button>
+      {from && end < from ? <span className="text-xs" style={{color:"#b8421f"}}>The last day is before the first.</span> : null}
+      {msg ? <span className="text-xs" style={{color: /^Could/.test(msg) ? "#b8421f" : "#2e8a6e"}} data-testid="cd-msg">{msg}</span> : null}
+    </div>
+    <div className="mt-3"><span style={lab}>Closed days</span><StClosedRanges studio={studio}/></div>
+  </div>;
+}
+// the shown week's bands: a closed range that touches it (with Undo), or "Holidays" when the week is outside every term
+function StWeekBands({ studio, dates, lessonDates }) {
+  const [busy, setBusy] = useState(null);
+  const rs = stRanges(studio).filter(r => dates.some(d => d >= r.from && d <= r.to));
+  // the whole week outside every term; or, in a term's first or last week, only the days that have a lesson
+  const out0 = dates.filter(d => stOutTerm(studio, d)), out = out0.length === dates.length ? out0 : out0.filter(d => (lessonDates || []).includes(d)), allOut = out.length === dates.length;
+  const band = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 12px", background: "#f0f0f3", borderLeft: "4px solid #b9bacb", borderRadius: 10, padding: "8px 12px", marginBottom: 8, fontSize: 13, color: "#5c5e86" };
+  const undo = async (r) => { setBusy(r.id); await stSaveStudio(m => ({ ...m, closed: (Array.isArray(m.closed) ? m.closed : []).filter(x => !x || x.id !== r.id) })); setBusy(null); };
+  if (!rs.length && !out.length) return null;
+  return <div className="no-print" data-testid="week-bands">
+    {rs.map(r => <div key={r.id || r.from} style={band} data-testid="cd-band">
+      <b style={{color:ST_INK}}>Closed{r.label ? ": " + r.label : ""}</b>
+      <span>{r.from === r.to ? stShort(r.from) : stShort(r.from) + " to " + stShort(r.to)} · lessons off, not on the invoice</span>
+      <button className="pb-act quiet" style={{marginLeft:"auto",fontSize:12}} disabled={busy === r.id} onClick={() => undo(r)} data-testid="cd-undo">{busy === r.id ? "Undoing…" : "Undo"}</button>
+    </div>)}
+    {out.length ? <div style={band} data-testid="hol-band">
+      <b style={{color:ST_INK}}>{allOut ? "Holidays" : "Holidays, part of this week"}</b>
+      <span>{allOut ? "This week is outside your terms" : out.map(stShort).join(", ") + (out.length === 1 ? " is" : " are") + " outside your terms"}: lessons are off and not on the invoice. Tap a lesson for “Lesson anyway”.</span>
+    </div> : null}
+  </div>;
+}
+// Studio F19: "Add a term" under the terms in Settings (Term 4, 2026 and any year)
+function StAddTerm({ terms, onAdd }) {
+  const y0 = String(new Date().getFullYear());
+  const [y, setY] = useState(y0), [n, setN] = useState("4"), [a, setA] = useState(""), [b, setB] = useState("");
+  const k = /^\d{4}$/.test(y) ? y + "-T" + n : "", have = !!(k && terms[k]), ok = k && !have && a && b && b >= a;
+  const inp = { padding: "5px 8px", fontSize: 12 };
+  return <div className="flex flex-wrap items-center gap-2 text-sm mt-2" style={{color:ST_INK}} data-testid="add-term">
+    <span style={{width:100,flex:"none",whiteSpace:"nowrap",color:ST_SOFT}}>Add a term</span>
+    <select className="input" style={{...inp,width:"auto"}} value={n} onChange={e => setN(e.target.value)} aria-label="Term number" data-testid="at-n">{["1", "2", "3", "4"].map(x => <option key={x} value={x}>Term {x}</option>)}</select>
+    <input className="input" style={{...inp,width:72}} inputMode="numeric" maxLength={4} value={y} onChange={e => setY(e.target.value.replace(/\D/g, ""))} aria-label="Year" data-testid="at-y"/>
+    <input type="date" className="input" style={{...inp,width:150,flex:"none"}} value={a} onChange={e => setA(e.target.value)} aria-label="New term first day" data-testid="at-a"/>
+    <span style={{color:"#9a9cc0"}}>to</span>
+    <input type="date" className="input" style={{...inp,width:150,flex:"none"}} value={b} min={a || undefined} onChange={e => setB(e.target.value)} aria-label="New term last day" data-testid="at-b"/>
+    <button type="button" className="pb-act" disabled={!ok} style={ok ? null : {opacity:.5}} onClick={() => { if (!ok) return; onAdd(k, { start: a, end: b }); setA(""); setB(""); }} data-testid="at-add">Add</button>
+    {have ? <span className="text-xs" style={{color:ST_SOFT}}>{feeTermLabel(k)} is already there: change its days above.</span> : a && b && b < a ? <span className="text-xs" style={{color:"#b8421f"}}>The last day is before the first.</span> : null}
+  </div>;
+}
+// Studio F19: the three parts' buttons
+const FEES_TAB_KEY = "pb_fees_tab_v1";
+function FeesTabs({ tab, setTab, byMonth }) {
+  return <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Fees and notices" data-testid="fees-tabs" style={{borderBottom:"1.5px solid rgba(38,41,107,.14)",paddingBottom:10}}>
+    {[["month", byMonth ? "This month" : "This term"], ["lessons", "Lessons by student"], ["settings", "Settings"]].map(([k, t]) =>
+      <button key={k} role="tab" aria-selected={tab === k} className="pb-act" style={tab === k ? {background:ST_INK,color:"#fff",borderColor:ST_INK} : null} onClick={() => setTab(k)} data-testid={"fees-tab-" + k}>{t}</button>)}
+  </div>;
+}
+// Studio F19: the month buttons and the month box (as By month had them), now also on "This month"
+function FeeMonthPick({ studio, ym, setYm, label }) {
+  const t1 = (Object.values(studio.terms || {}).map(t => t.start).sort()[0] || todayStr()).slice(0, 7);
+  const next = (m) => { const d = new Date(m + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); return ymdLocal(d).slice(0, 7); };
+  const quick = [t1, next(t1)];
+  return (
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <b style={{color:"#26296b",marginRight:6}}>{label}</b>
+        {quick.map(m => <button key={m} className="pb-act" aria-pressed={m === ym} style={m === ym ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setYm(m)} data-testid={"month-" + m}>{feeMonthLabel(m, studio)}</button>)}
+        <input type="month" className="input" style={{width:"auto",padding:"5px 8px",fontSize:13}} value={ym} onChange={e => e.target.value && setYm(e.target.value)} aria-label="Any month" data-testid="month-pick"/>
+      </div>
+  );
+}
+
+function FeesByMonth({ students, studio, overrides, ym, setYm }) {
+  const real = students.filter(s => !s.test);
+  const oneoffIn = (s) => sxAdds(s).some(a => a.kind !== "makeup" && a.date.slice(0, 7) === ym);   // Studio F11: a Waiting student with a one-off lesson
+  const active = real.filter(s => !s.paused && (s.lessonDay || oneoffIn(s))).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides), c: feeCalcMonth(s, ym, studio, overrides) }))
+    .sort((a, b) => a.s.name.localeCompare(b.s.name));
+  const other = real.filter(s => s.paused || (!s.lessonDay && !oneoffIn(s))).sort((a, b) => a.name.localeCompare(b.name));
+  const tot = (f, k) => feeCents(active.filter(f).reduce((a, x) => a + x.c[k || "total"], 0));
+  const payName = (p) => p === "cash" ? "Cash" : p === "transfer" ? "Bank" : "—";
+  const rate = (x) => x.r.d2.length || (x.s.lessonsPerWeek == 2 && x.s.lessonDay2) ? <>{feeMoney(x.r.r1)} /<br/>{feeMoney(x.r.r2)}</> : feeMoney(x.r.r1);
+  const th = { textAlign: "left", fontSize: 10, letterSpacing: ".06em", textTransform: "uppercase", color: "#6d6f9c", padding: "6px 4px", borderBottom: "1.5px solid #26296b" };
+  const td = { padding: "6px 4px", borderBottom: "1px solid #eeece4", fontSize: 13, color: "#26296b", verticalAlign: "top" };
+  const num = { ...td, textAlign: "right", whiteSpace: "nowrap" };
+  return (
+    <div className="card p-4 mb-5" data-testid="fees-month">
+      <FeeMonthPick studio={studio} ym={ym} setYm={setYm} label="By month"/>
+      <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>{feeMonthLabel(ym, studio)}: each student's weekly lessons in this month inside your terms (public holidays out, weeks skipped on the Schedule out) × their rate, with their GST and any extra lines. Nothing is sent.</p>
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm mb-3" style={{color:"#26296b"}} data-testid="month-totals">
+        <span>Bank transfer <b data-testid="month-bank">{feeMoney(tot(x => x.s.payBy === "transfer"))}</b></span>
+        <span>Cash <b data-testid="month-cash">{feeMoney(tot(x => x.s.payBy === "cash"))}</b></span>
+        {active.some(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash" && x.r.amount) ? <span>Not set <b data-testid="month-unset">{feeMoney(tot(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash"))}</b></span> : null}
+        <span>All <b data-testid="month-all">{feeMoney(tot(() => true))}</b></span>
+        {active.some(x => x.s.notConfirmed) ? <span data-testid="month-notconf-line">Confirmed <b data-testid="month-confirmed">{feeMoney(tot(x => !x.s.notConfirmed))}</b> · Not confirmed <b data-testid="month-notconf">{feeMoney(tot(x => x.s.notConfirmed))}</b></span> : null}
+        <span style={{color:"#6d6f9c"}}>{active.reduce((a, x) => a + x.c.lessons, 0)} lessons</span>
+        <span style={{color:"#6d6f9c",flexBasis:"100%"}} data-testid="month-gst">Ex GST {feeMoney(tot(() => true, "exGst"))} · GST {feeMoney(tot(() => true, "gst"))} · Total {feeMoney(tot(() => true))}</span>
+      </div>
+      <div style={{overflowX:"auto"}}>
+        <table style={{width:"100%",borderCollapse:"collapse"}} data-testid="month-table">
+          <thead><tr><th style={th}>Student</th><th style={{...th,textAlign:"right"}}>Lessons</th><th style={{...th,textAlign:"right"}}>Rate</th><th style={{...th,textAlign:"right"}}>Amount</th><th style={th}>Pays</th></tr></thead>
+          <tbody>
+            {active.map(x => (
+              <tr key={x.s.id} data-testid="month-row" data-student={x.s.id}>
+                <td style={td}>{x.s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{x.s.lessonDay}{x.r.d2.length || x.s.lessonsPerWeek == 2 && x.s.lessonDay2 ? " + " + x.s.lessonDay2 : ""}{x.s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{x.s.notConfirmed ? " · Not confirmed" : ""}{x.c.off && x.c.off.length ? <span data-testid="month-off"> · {x.c.off.length} not charged</span> : null}{x.c.extras.some(e => e.own != null) ? <span data-testid="month-items"> · items {feeMoney(x.c.extras.filter(e => e.own != null).reduce((a, e) => a + e.amount, 0))}</span> : null}{x.c.extras.some(e => e.auto === "visit") ? <span data-testid="month-visits"> · <HOUSE size={9}/> {x.c.extras.filter(e => e.auto === "visit").reduce((a, e) => a + e.n, 0)} home visit{x.c.extras.filter(e => e.auto === "visit").reduce((a, e) => a + e.n, 0) === 1 ? "" : "s"} {feeMoney(x.c.extras.filter(e => e.auto === "visit").reduce((a, e) => a + e.amount, 0))}</span> : null}</div></td>
+                <td style={num} data-testid="month-lessons">{x.c.split ? x.c.lines[0].n + " + " + x.c.lines[1].n : x.c.inv.lessonsSet == null && x.r.d2.length ? x.r.d1.length + " + " + x.r.d2.length : x.c.lessons}</td>
+                <td style={num}>{x.r.r1 || x.r.r2 ? rate(x) : <span style={{color:"#b8421f"}}>not set</span>}</td>
+                <td style={{...num,fontWeight:700}} data-testid="month-amount">{feeMoney(x.c.total)}{x.c.gstMode !== "none" ? <div style={{fontSize:11,fontWeight:400,color:"#8a8cb0"}}>{feeGstNote(x.c)}</div> : null}</td>
+                <td style={td}>{payName(x.s.payBy)}</td>
+              </tr>
+            ))}
+            {other.map(s => (
+              <tr key={s.id} data-testid="month-row-zero" style={{opacity:.65}}>
+                <td style={td}>{s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{s.paused ? "Paused" : "Waiting: no lesson time yet"}</div></td>
+                <td style={num}>0</td><td style={num}>{s.fee ? feeMoney(s.fee) : ""}</td><td style={num}>{feeMoney(0)}</td><td style={td}>{payName(s.payBy)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+function StudioDetails({ studio, onSave, saved }) {
+  const [d, setD] = useState(studio);
+  const sig = JSON.stringify({ ...studio, closed: 0 });   // Studio F19: a closed range undone below keeps what she is typing
+  useEffect(() => { setD(studio); }, [sig]);
+  const set = (k, v) => setD(x => ({ ...x, [k]: v }));
+  const setTerm = (k, f, v) => setD(x => ({ ...x, terms: { ...x.terms, [k]: { ...x.terms[k], [f]: v } } }));
+  const lab = "block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wide";
+  return (
+    <details className="card p-4 mb-5" data-testid="studio-details" open>
+      <summary className="font-bold cursor-pointer" style={{color:"#26296b"}}>Studio details <span className="text-xs font-normal" style={{color:"#6d6f9c"}}>· on every invoice{!(studio.bsb && studio.account) ? " · add your bank details" : ""}</span></summary>
+      <div className="mt-3" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:12}}>
+        <div><label className={lab}>Business name</label><input className="input w-full" value={d.business} onChange={e=>set("business", e.target.value)} data-testid="sd-business"/></div>
+        <div><label className={lab}>ABN</label><input className="input w-full" value={d.abn} onChange={e=>set("abn", e.target.value)}/></div>
+        <div><label className={lab}>Bank account name</label><input className="input w-full" value={d.bankName} onChange={e=>set("bankName", e.target.value)}/></div>
+        <div><label className={lab}>BSB</label><input className="input w-full" value={d.bsb} onChange={e=>set("bsb", e.target.value)} inputMode="numeric" data-testid="sd-bsb"/></div>
+        <div><label className={lab}>Account number</label><input className="input w-full" value={d.account} onChange={e=>set("account", e.target.value)} inputMode="numeric" data-testid="sd-account"/></div>
+        <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> New students: GST added on top (10%)<span className="text-xs" style={{color:"#9a9cc0",display:"block",width:"100%"}}>Each student's GST is set in Edit student.</span></label>
+      </div>
+      <p className={lab + " mt-4"}>Terms (first and last day)</p>
+      <div style={{display:"grid",gap:8}}>
+        {Object.keys(d.terms).sort().map(k => (
+          <div key={k} className="flex flex-wrap items-center gap-2 text-sm" style={{color:"#26296b"}}>
+            <span style={{width:100,flex:"none",whiteSpace:"nowrap"}}>{feeTermLabel(k)}</span>
+            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12,width:150,flex:"none"}} value={d.terms[k].start} onChange={e=>setTerm(k, "start", e.target.value)} aria-label={feeTermLabel(k) + " first day"}/>
+            <span style={{color:"#9a9cc0"}}>to</span>
+            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12,width:150,flex:"none"}} value={d.terms[k].end} onChange={e=>setTerm(k, "end", e.target.value)} aria-label={feeTermLabel(k) + " last day"}/>
+            {!STUDIO_DEFAULT.terms[k] ? <button type="button" className="text-xs underline" style={{color:"#9a9cc0"}} onClick={() => setD(x => { const t = { ...x.terms }; delete t[k]; return { ...x, terms: t }; })} data-testid="term-remove">Remove</button> : null}
+          </div>
+        ))}
+        <StAddTerm terms={d.terms} onAdd={(k, t) => setD(x => ({ ...x, terms: { ...x.terms, [k]: t } }))}/>
+        <p className="text-xs" style={{color:"#9a9cc0"}}>A lesson outside every term is a holiday on the Schedule and not on the invoice. Save studio details after adding a term.</p>
+      </div>
+      <label className={lab + " mt-4"}>Days with no lesson (public holidays and your closed days; YYYY-MM-DD, commas)</label>
+      <input className="input w-full" style={{fontSize:12}} value={(d.holidays || []).join(", ")} onChange={e=>set("holidays", e.target.value.split(/[\s,]+/).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))} data-testid="sd-holidays"/>
+      <div className="flex items-center gap-3 mt-4">
+        <button className="btn-primary text-xs py-2 px-4" onClick={() => onSave(d)} data-testid="sd-save">Save studio details</button>
+        {saved ? <span className="text-xs" style={{color: saved === "Saved" ? "#2e8a6e" : "#b8421f"}} data-testid="sd-saved">{saved}</span> : null}
+      </div>
+    </details>
+  );
+}
+function FeesView({ students, logs, onPatch, overrides }) {
+  const [studio, setStudio] = useState(null);
+  const [saved, setSaved] = useState("");
+  const [links, setLinks] = useState({});
+  const [key, setKey] = useState(null);
+  const [mode, setMode] = useState("month");   // Studio F10: invoices by month unless she switches to By term
+  const [ym, setYm] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const [kidsOpen, setKidsOpen] = useState({});   // Studio F15: a family's children's own cards shown
+  // Studio F17: By day (the default), A-Z or the cards as before; the choice is kept on this device only
+  const [tView, setTView] = useState(() => { try { const v = localStorage.getItem(FT_VIEW_KEY); return v === "az" || v === "cards" ? v : "day"; } catch (e) { return "day"; } });
+  const [tFilter, setTFilter] = useState("all");
+  const [tOpen, setTOpen] = useState(null);
+  const pickView = (v) => { setTView(v); setTOpen(null); try { localStorage.setItem(FT_VIEW_KEY, v); } catch (e) {} };
+  // Studio F19: one part at a time; the last one opened is kept on this device
+  const [fTab, setFTab] = useState(() => { try { const v = localStorage.getItem(FEES_TAB_KEY); return v === "lessons" || v === "settings" ? v : "month"; } catch (e) { return "month"; } });
+  const pickTab = (v) => { setFTab(v); try { localStorage.setItem(FEES_TAB_KEY, v); } catch (e) {} };
+  useEffect(() => { const f = (e) => setStudio(x => x ? { ...x, closed: (e.detail || {}).closed } : x); window.addEventListener("pb-studio", f); return () => window.removeEventListener("pb-studio", f); }, []);
+  useEffect(() => {
+    const merge = (m) => ({ ...STUDIO_DEFAULT, ...(m || {}), terms: { ...STUDIO_DEFAULT.terms, ...((m && m.terms) || {}) } });
+    _supabase.auth.getUser().then(({ data }) => setStudio(merge(data && data.user && data.user.user_metadata && data.user.user_metadata.studio)), () => setStudio(merge(null)));
+    _supabase.from("student_links").select("student_id,token,active").then(({ data }) => { const m = {}; (data || []).forEach(r => { if (r.active) m[r.student_id] = r.token; }); setLinks(m); }, () => {});
+  }, []);
+  if (!studio) return <p className="text-sm text-slate-400">Loading…</p>;
+  const keys = Object.keys(studio.terms).sort();
+  const curTerm = key || keys.find(k => studio.terms[k].end >= todayStr()) || keys[keys.length - 1];
+  const curYm = ym || feeDefaultYm(studio), byMonth = mode === "month";
+  const cur = byMonth ? curYm : curTerm;   // the invoices' key: "YYYY-MM" or "YYYY-Tn"
+  const saveStudio = async (next0) => {
+    const next = { ...next0, closed: studio.closed };   // Studio F19: the closed ranges are saved where they are made
+    setStudio(next);
+    const { error } = await _supabase.auth.updateUser({ data: { studio: next } });
+    setSaved(error ? "Could not save: " + error.message : "Saved"); setTimeout(() => setSaved(""), 2500);
+    if (!error) { try { window.dispatchEvent(new CustomEvent("pb-studio", { detail: next })); } catch (e) {} }
+  };
+  const list = students.filter(s => !s.paused);
+  const rows = list.map(s => ({ s, c: byMonth ? feeCalcMonth(s, cur, studio, overrides) : feeCalc(s, cur, studio, logs) }));
+  const real = rows.filter(r => !r.s.test && r.c.fee > 0);
+  const fams = feeFamilies(rows), famOf = {}; fams.forEach(g => g.kids.forEach(r => { famOf[r.s.id] = g; }));   // Studio F15
+  const sum = (f, k) => feeCents(real.filter(f).reduce((a, r) => a + r.c[k || "total"], 0));
+  const today = todayStr();
+  const patchInv = (s, p) => onPatch(s, (base) => ({ invoices: { ...(base.invoices || {}), [cur]: { ...(((base.invoices || {})[cur]) || {}), ...p } } }));
+  const copy = (id, text) => { const done = () => { setCopied(id); setTimeout(() => setCopied(null), 1500); }; try { navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy:", text)); } catch (e) { window.prompt("Copy:", text); } };
+  const bankMissing = !(studio.bsb && studio.account);
+  const exportCsv = () => {
+    const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const head = ["Invoice", "Student", "Parent", byMonth ? "Month" : "Term", "Lessons", "Fee per lesson", "Extras", "Subtotal", "GST", "GST type", "Total", "Sent", "Paid", "Paid by", "Family"].concat(byMonth ? ["Not charged"] : []);
+    const lines = rows.filter(r => !r.s.test && r.c.fee > 0).map(({ s, c }) => [c.inv.no || "", s.name, s.payer || "", feeTermLabel(cur), c.split ? c.lines.map(x => x.n).join(" + ") : c.lessons, c.split ? c.lines.map(x => x.rate.toFixed(2)).join(" / ") : c.fee.toFixed(2),
+      c.extras.map(x => x.label + " " + (+x.amount).toFixed(2)).join("; "), c.sub.toFixed(2), c.gst.toFixed(2), c.gstMode === "add" ? "added" : c.gstMode === "incl" ? "included" : "none", c.total.toFixed(2), c.inv.sentAt || "", c.inv.paidAt || "", c.inv.paidAt ? (c.inv.paidBy === "cash" ? "cash" : "bank transfer") : "", famOf[s.id] ? famOf[s.id].name : ""].concat(byMonth ? [(c.off || []).join(" ")] : []).map(q).join(","));
+    const url = URL.createObjectURL(new Blob(["\ufeff" + [head.map(q).join(",")].concat(lines).join("\r\n")], { type: "text/csv" }));
+    const a = document.createElement("a"); a.href = url; a.download = "clara-music-fees-" + cur + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  // Studio F16: her own item on a student's month invoice; a date left off or put back
+  const addItem = (s, line) => onPatch(s, (base) => { const iv = ((base.invoices || {})[cur]) || {}; return { invoices: { ...(base.invoices || {}), [cur]: { ...iv, extras: (iv.extras || []).concat([line]) } } }; });
+  const removeItem = (s, j) => onPatch(s, (base) => { const iv = ((base.invoices || {})[cur]) || {}; return { invoices: { ...(base.invoices || {}), [cur]: { ...iv, extras: (iv.extras || []).filter((_, k) => k !== j) } } }; });
+  const toggleOff = (s, d) => onPatch(s, (base) => { const iv = ((base.invoices || {})[cur]) || {}, o = Array.isArray(iv.off) ? iv.off : [];
+    return { invoices: { ...(base.invoices || {}), [cur]: { ...iv, off: o.includes(d) ? o.filter(x => x !== d) : o.concat([d]).sort() } } }; });
+  // one student's invoice card (inFam: inside a family, so its own send and paid buttons are on the family card)
+  const oneCard = ({ s, c }, inFam) => {
+        const inv = c.inv, no = inv.no || feeNextNo(students, cur), first = firstNameOf(s.name);
+        const link = links[s.id] ? lessonLinkUrl(links[s.id]) : "";
+        const paid = !!inv.paidAt, sent = !!inv.sentAt, overdue = sent && !paid && today >= c.first, isOpen = open === s.id;
+        const text = feeMsg("invoice", s, c, cur, studio, no, link);
+        const fixNo = () => { if (!inv.no) patchInv(s, { no }); };   // Studio F10: opening or copying fixes the number, never "Sent"
+        const markSent = () => patchInv(s, { no, sentAt: today, total: c.total });
+        const per = byMonth ? "this month" : "this term", gstWord = c.gstMode === "add" ? " + GST" : c.gstMode === "incl" ? " (incl. GST)" : "";
+        const ready = c.fee > 0 && c.lessons > 0;
+        return (
+          <div key={s.id} className="card p-4 mb-3" data-testid="fee-row" data-student={s.id} style={{borderLeft:"4px solid " + (paid ? "#2e8a6e" : overdue ? "#e4572e" : sent ? "#26296b" : "#dcdcea")}}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <b style={{color:"#26296b"}}>{s.name}</b>
+              {s.test ? <span className="text-xs" style={{color:"#9a9cc0"}}>test · not in the totals</span> : null}
+              <span className="text-xs px-2 py-0.5 rounded-full font-bold" data-testid="fee-status" style={paid ? {background:"#e8f4ee",color:"#2e8a6e"} : overdue ? {background:"#fdece5",color:"#b8421f"} : sent ? {background:"#eeeef6",color:"#26296b"} : {background:"#f6f6fb",color:"#6d6f9c"}}>
+                {paid ? "Paid " + fmtShort(inv.paidAt) + (inv.paidBy === "cash" ? " · cash" : "") : overdue ? "Overdue · sent " + fmtShort(inv.sentAt) : sent ? "Sent " + fmtShort(inv.sentAt) : "Not sent"}
+              </span>
+              {sent || paid ? <span className="text-xs" style={{color:"#9a9cc0"}}>{inv.no}</span> : null}
+              <span style={{marginLeft:"auto",fontWeight:800,color:"#26296b",textAlign:"right"}} data-testid="fee-total">{ready ? feeMoney(c.total) : "—"}</span>
+              {ready && c.gstMode !== "none" ? <span className="text-xs" style={{flexBasis:"100%",textAlign:"right",color:"#6d6f9c"}} data-testid="fee-gst">{feeGstNote(c)}</span> : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" style={{color:"#4a4d86"}}>
+              <span>$</span>
+              <input key={"f" + s.fee} type="number" min="0" step="0.5" defaultValue={s.fee || ""} placeholder="fee" aria-label={"Fee per lesson for " + s.name} className="input" style={{width:84,padding:"5px 8px"}} data-testid="fee-input"
+                onBlur={e => { const v = e.target.value === "" ? "" : +e.target.value; if (v !== (s.fee || "")) onPatch(s, { fee: v }); }}/>
+              <span>a lesson ×</span>
+              {c.split ? <>
+              <input key={"l1" + c.lines[0].n} type="number" min="0" step="1" defaultValue={c.lines[0].n} aria-label={"Lessons " + per + " on " + c.lines[0].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[0].n) patchInv(s, { lessonsSet1: v === c.lines[0].auto ? null : v }); }}/>
+              <span>lessons ({c.lines[0].day})</span>
+              <span style={{flexBasis:"100%",height:0}}/>
+              <span data-testid="fee-rate2">{feeMoney(c.lines[1].rate)} a lesson ×</span>
+              <input key={"l2" + c.lines[1].n} type="number" min="0" step="1" defaultValue={c.lines[1].n} aria-label={"Lessons " + per + " on " + c.lines[1].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons2"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[1].n) patchInv(s, { lessonsSet2: v === c.lines[1].auto ? null : v }); }}/>
+              <span>lessons ({c.lines[1].day}){gstWord}</span>
+              <span className="text-xs" style={{color:"#9a9cc0"}} data-testid="fee-split-note">
+                the 2nd rate is set in the student's form{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{c.lines.some(x => x.set) ? " · set by hand (the count was " + c.lines.map(x => x.auto).join(" + ") + ")" : ""}
+              </span>
+              </> : <>
+              <input key={"l" + c.lessons} type="number" min="0" step="1" defaultValue={c.lessons} aria-label={"Lessons " + per + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
+                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lessons) patchInv(s, { lessonsSet: v === c.auto ? null : v }); }}/>
+              <span>lessons{gstWord}</span>
+              <span className="text-xs" style={{color:"#9a9cc0"}}>
+                {s.lessonDay}{s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{inv.lessonsSet != null ? " · set by hand (the count was " + c.auto + ")" : ""}
+              </span>
+              </>}
+            </div>
+            {byMonth ? <FeeDateChips s={s} c={c} onToggle={d => toggleOff(s, d)}/> : null}
+            {c.extras.map((x, i) => x.auto ? (
+              <div key={"v" + i} className="flex flex-wrap items-center gap-2 text-sm mt-1" style={{color:"#4a4d86"}} data-testid={x.auto === "visit" ? "fee-visit" : "fee-charge"}>
+                {x.auto === "visit" ? <HOUSE size={11} color="#26296b"/> : null}<span>{x.label}</span><b>{+x.amount < 0 ? "-" : "+"}{feeMoney(Math.abs(+x.amount))}</b>
+                <span className="text-xs" style={{color:"#9a9cc0"}}>{byMonth && x.dates && x.dates.length ? x.dates.map(d => fmtShort(d)).join(", ") + " · " : ""}{x.auto === "visit" ? "from the Schedule; " : ""}an extra charge on the student's page</span>
+              </div>
+            ) : (
+              <div key={i} className="flex items-center gap-2 text-sm mt-1" style={{color:"#4a4d86"}} data-testid="fee-extra">
+                <span>{x.label}</span><b>{+x.amount < 0 ? "-" : "+"}{feeMoney(Math.abs(+x.amount))}</b>
+                <button className="text-xs underline" style={{color:"#9a9cc0"}} onClick={() => { if (x.own != null) { removeItem(s, x.own); return; } const nv = c.extras.filter(y => y.auto).length; patchInv(s, { extras: (inv.extras || []).filter(y => y && y.label && +y.amount).filter((_, j) => j !== i - nv) }); }} aria-label={"Remove " + x.label}>remove</button>
+              </div>
+            ))}
+            {byMonth ? <FeeAddItem kids={[{ s, c }]} month={feeTermLabel(cur)} onAdd={addItem}/> : null}
+            {inFam ? <p className="text-xs mt-2" style={{color:"#6d6f9c"}} data-testid="fee-in-family">In the {famOf[s.id] ? famOf[s.id].name : String(s.family || "").trim()} family’s invoice: send it and mark it paid on the family card.</p> : null}
+            {!c.fee ? <p className="text-xs mt-2" style={{color:"#b8421f"}} data-testid="fee-need">Set the fee per lesson to make this invoice.</p> : null}
+            {ready && !inFam && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {s.mobile ? <a className="pb-act primary" href={feeSms(s, text)} onClick={fixNo} data-testid="fee-text">Text invoice</a> : null}
+                {s.email ? <a className="pb-act" href={feeMail(s, "Piano lessons, " + feeTermLabel(cur) + ": invoice " + no, text)} onClick={fixNo} data-testid="fee-email">Email invoice</a> : null}
+                <button className="pb-act" onClick={() => { fixNo(); feeOpenInvoice(s, c, cur, studio, no); }} data-testid="fee-print">Invoice (print / PDF)</button>
+                <button className="pb-act quiet" onClick={() => { fixNo(); copy("i" + s.id, text); }} data-testid="fee-copy">{copied === "i" + s.id ? "Copied" : "Copy text"}</button>
+                {!sent && !paid ? <button className="pb-act" onClick={markSent} data-testid="fee-mark-sent">Mark sent</button> : null}
+                {sent && !paid ? <button className="pb-act quiet" onClick={() => patchInv(s, { sentAt: null, total: null })} data-testid="fee-unsent">Undo sent</button> : null}
+                {sent && !paid && s.mobile ? <a className="pb-act" href={feeSms(s, feeMsg(today > c.first ? "pause" : "reminder", s, c, cur, studio, no))} data-testid="fee-remind">{today > c.first ? "Text: lessons pause" : "Text reminder"}</a> : null}
+                {!paid ? <>
+                  <button className="pb-act" onClick={() => patchInv(s, { no, sentAt: inv.sentAt || today, total: c.total, paidAt: today, paidBy: "transfer" })} data-testid="fee-paid">Paid</button>
+                  <button className="pb-act" onClick={() => patchInv(s, { no, sentAt: inv.sentAt || today, total: c.total, paidAt: today, paidBy: "cash" })} data-testid="fee-paid-cash">Paid (cash)</button>
+                </> : <>
+                  {s.mobile ? <a className="pb-act quiet" href={feeSms(s, feeMsg("receipt", s, c, cur, studio, no))} data-testid="fee-receipt">Text receipt</a> : null}
+                  <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null })} data-testid="fee-unpaid">Undo paid</button>
+                  <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null, sentAt: null, total: null })} data-testid="fee-unpaid-unsent">Undo paid and sent</button>
+                </>}
+              </div>
+            )}
+            {ready && !inFam && bankMissing && s.payBy !== "cash" ? <p className="text-xs mt-2" style={{color:"#b8421f"}}>Add your bank details in Settings (Studio details) before sending.</p> : null}
+            {ready && !inFam && !s.mobile && !s.email ? <p className="text-xs mt-2" style={{color:"#6d6f9c"}}>Add a mobile or email under Contact to send with one tap.</p> : null}
+            <button className="text-xs underline mt-2" style={{color:"#6d6f9c"}} onClick={() => setOpen(isOpen ? null : s.id)} data-testid="fee-contact-toggle">{isOpen ? "Hide contact" : "Contact" + (s.mobile || s.email ? ": " + [s.payer, s.mobile, s.email].filter(Boolean).join(" · ") : " (add)")}</button>
+            {isOpen && (
+              <div className="mt-2" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8}} data-testid="fee-contact">
+                {[["payer", "Parent's name", "text"], ["mobile", "Mobile", "tel"], ["email", "Email", "email"]].map(([k, ph, type]) => (
+                  <input key={k + (s[k] || "")} type={type} className="input" style={{padding:"6px 10px",fontSize:13}} defaultValue={s[k] || ""} placeholder={ph} aria-label={ph} data-testid={"fc-" + k}
+                    onBlur={e => { const v = e.target.value.trim(); if (v !== (s[k] || "")) onPatch(s, { [k]: v }); }}/>
+                ))}
+                <select className="input" style={{padding:"6px 10px",fontSize:13}} value={s.payBy || ""} onChange={e => onPatch(s, { payBy: e.target.value })} aria-label="Pays by" data-testid="fc-payby">
+                  <option value="">Pays by: not set yet</option><option value="transfer">Pays by bank transfer</option><option value="cash">Pays in cash</option>
+                </select>
+                {!byMonth ? <form className="flex flex-wrap items-center gap-2" style={{gridColumn:"1 / -1"}} data-testid="fee-extra-form"
+                  onSubmit={e => { e.preventDefault(); const f = e.target, label = f.elements.label.value.trim(), amount = +f.elements.amount.value; if (!label || !amount) return; patchInv(s, { extras: (inv.extras || []).concat([{ label: label.slice(0, 60), amount }]) }); f.reset(); }}>
+                  <span className="text-xs" style={{color:"#6d6f9c"}}>Extra line on {byMonth ? "this month’s" : "this term’s"} invoice:</span>
+                  <input name="label" className="input" style={{padding:"6px 10px",fontSize:13,width:170}} placeholder="Books, sibling discount…" aria-label="Extra line"/>
+                  <input name="amount" type="number" step="0.01" className="input" style={{padding:"6px 10px",fontSize:13,width:96}} placeholder="25 or -20" aria-label="Amount (a minus for a discount)"/>
+                  <button className="pb-act" type="submit" data-testid="fee-extra-add">Add</button>
+                  <span className="text-xs" style={{color:"#9a9cc0"}}>{c.gstMode === "add" ? "before GST; " : ""}a minus is a discount</span>
+                </form> : null}
+              </div>
+            )}
+          </div>
+        );
+  };
+  const famBlock = (g) => <React.Fragment key={"fam-" + g.fam}>
+        <FeeFamilyCard g={g} cur={cur} byMonth={byMonth} studio={studio} students={students} onPatch={onPatch} copy={copy} copied={copied} bankMissing={bankMissing} addItem={addItem}
+          kidsOpen={!!kidsOpen[g.fam]} onToggleKids={() => setKidsOpen(x => ({ ...x, [g.fam]: !x[g.fam] }))}/>
+        {kidsOpen[g.fam] ? <div style={{marginLeft:14}} data-testid="fam-kids">{g.kids.map(r => oneCard(r, true))}</div> : null}
+      </React.Fragment>;
+  const tItems = byMonth && rows.length ? feeTableItems(rows, fams, famOf, today) : [];   // Studio F17
+  return (
+    <div data-testid="fees">
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <b style={{color:"#26296b"}}>Invoices</b>
+        <div className="flex" role="tablist" aria-label="Invoices by month or by term" style={{border:"1.5px solid rgba(38,41,107,.14)",borderRadius:999,padding:2}} data-testid="fees-mode">
+          {[["month", "By month"], ["term", "By term"]].map(([m, t]) => <button key={m} role="tab" aria-selected={mode === m} className="pb-act" style={mode === m ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : {borderColor:"transparent"}} onClick={() => setMode(m)} data-testid={"fees-mode-" + m}>{t}</button>)}
+        </div>
+      </div>
+      <FeesTabs tab={fTab} setTab={pickTab} byMonth={byMonth}/>
+      {fTab === "lessons" ? <FeesByMonth students={students} studio={studio} overrides={overrides} ym={curYm} setYm={setYm}/> : null}
+      {fTab === "settings" ? <>
+      <StudioDetails studio={studio} onSave={saveStudio} saved={saved}/>
+      <div className="card p-4 mb-5" data-testid="closed-card"><b style={{color:"#26296b"}}>Closed days</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· made with Close days on the Schedule; every lesson in them is off and not on any invoice</span><StClosedRanges studio={studio}/></div>
+      <NoticeBox students={list} studio={studio}/>
+      </> : null}
+      {fTab === "month" ? <>
+      {byMonth ? (
+      <div className="mb-1" data-testid="fees-month-head">
+        <FeeMonthPick studio={studio} ym={curYm} setYm={setYm} label="Month"/>
+      </div>
+      ) : (
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Term">
+          {keys.map(k => <button key={k} className="pb-act" aria-pressed={k === curTerm} style={k === curTerm ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setKey(k)} data-testid={"term-" + k}>{feeTermLabel(k)}</button>)}
+        </div>
+        <span className="text-xs" style={{color:"#6d6f9c"}}>{fmtShort(studio.terms[curTerm].start)} to {fmtShort(studio.terms[curTerm].end)}</span>
+      </div>
+      )}
+      <div className="card p-4 mb-5 flex flex-wrap gap-x-8 gap-y-2 text-sm" style={{color:"#26296b"}} data-testid="fees-totals">
+        <span>{byMonth ? "Month total" : "Term total"} <b data-testid="fees-total">{feeMoney(sum(() => true))}</b></span>
+        <span>Paid <b style={{color:"#2e8a6e"}}>{feeMoney(sum(r => r.c.inv.paidAt))}</b></span>
+        <span>Sent, not paid <b style={{color:"#b8421f"}}>{feeMoney(sum(r => r.c.inv.sentAt && !r.c.inv.paidAt))}</b></span>
+        <span>Not sent yet <b>{real.filter(r => !r.c.inv.sentAt && !r.c.inv.paidAt && r.c.lessons > 0).length}</b></span>
+        <span style={{color:"#6d6f9c"}} data-testid="fees-gst">Ex GST {feeMoney(sum(() => true, "exGst"))} · GST {feeMoney(sum(() => true, "gst"))}</span>
+        <button className="text-xs underline" style={{color:"#6d6f9c",marginLeft:"auto"}} onClick={exportCsv} data-testid="fees-csv">Download this {byMonth ? "month" : "term"} as a spreadsheet (CSV)</button>
+      </div>
+      {rows.length === 0 && <p className="text-sm text-slate-400">No students yet.</p>}
+      {byMonth && rows.length ? <FeeViewBar view={tView} setView={pickView} filter={tFilter} setFilter={(k) => { setTFilter(k); setTOpen(null); }} items={tItems}/> : null}
+      {byMonth && rows.length && tView !== "cards" ? (
+        <FeeTable items={tItems} view={tView} filter={tFilter} openKey={tOpen} setOpen={setTOpen} renderOpen={x => x.g ? famBlock(x.g) : oneCard(x.r, false)}/>
+      ) : <>
+      {fams.map(famBlock)}
+      {rows.filter(r => !famOf[r.s.id]).map(r => oneCard(r, false))}
+      </>}
+      <p className="text-xs mt-4" style={{color:"#9a9cc0"}}>{byMonth ? "The lesson count is this student’s lesson days in the month that fall inside your terms, without the days listed under Studio details and the weeks skipped on the Schedule. “Sent” is marked only by Mark sent." : "The lesson count is this student’s lesson day inside the term, without the days listed under Studio details."} Change a count by hand when it should differ.</p>
+      </> : null}
+    </div>
+  );
+}
+
+</script>
+<script type="text/babel">
 const { useState, useEffect, useMemo, useCallback } = React;
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -3361,7 +3839,7 @@ const sxDur = (s, wk, slot) => {
   return f && +f[1] ? +f[1] : sxBaseDur(s, slot);
 };
 const sxAdds = (s) => (sxOf(s).add || []).filter(a => a && a.date && a.time);
-const sxClosed = (studio, ymd) => !!(studio && ymd && (studio.holidays || []).includes(ymd));
+const sxClosed = (studio, ymd) => !!(studio && ymd && stClosedDays(studio).includes(ymd));   // Studio F19: closed ranges too
 const sxSetW = (s, wk, slot, patch) => {
   const sc = sxOf(s), w = { ...(sc.w || {}) }, k = wk + "/" + slot, v = { ...(w[k] || {}), ...patch };
   Object.keys(v).forEach(x => { if (v[x] == null || v[x] === "") delete v[x]; });
@@ -3402,13 +3880,13 @@ function sxWeekLessons(students, overrides, studio, weekKey, dateOf, weekOffset)
       const ov = feeOverride(o, s.id, slot, weekKey), wkKey = weekKey + "/" + s.id + "/" + slot;
       const moved = !!(ov && !ov.skip);
       const day = moved ? ov.day : regDay, time = moved ? ov.time : ((slot === 2 ? s.lessonTime2 : s.lessonTime) || "09:00");
-      const date = dateOf(day), w = sxW(s, weekKey, slot), closed = sxClosed(studio, date);
+      const date = dateOf(day), w = sxW(s, weekKey, slot), closed = sxClosed(studio, date) || stOutTerm(studio, date);   // Studio F19: outside every term
       const fortnightly = slot === 1 && s.lessonsPerWeek === "fortnightly";
       const st = closed && !(w && w.st === "anyway") ? "holiday" : w && w.st === "cant" ? "cant" : moved ? "moved" : closed ? "anyway" : "";
       out.push({ student: s, slotIdx: slot, kind: "regular", day, date, time, dur: sxDur(s, weekKey, slot),
         overrideKey: wkKey, effKey: ov && ov.fromWeek ? "from/" + ov.fromWeek + "/" + s.id + "/" + slot : wkKey, exact: !!o[wkKey],
         isOverridden: moved, skipped: !!(ov && ov.skip), fortnightly, fortActive: !fortnightly || isFortnightWeek(s.startDate, weekOffset || 0),
-        st, notConf: !!s.notConfirmed, durSet: !!(w && +w.dur), wk: weekKey, visit: fvOn(s, w), visitFee: fvFee(s, w), visitSet: !!(w && (w.visit || (w.visitFee !== undefined && w.visitFee !== null && w.visitFee !== ""))) });
+        st, why: closed ? stOffWhy(studio, date) : "", notConf: !!s.notConfirmed, durSet: !!(w && +w.dur), wk: weekKey, visit: fvOn(s, w), visitFee: fvFee(s, w), visitSet: !!(w && (w.visit || (w.visitFee !== undefined && w.visitFee !== null && w.visitFee !== ""))) });
     });
     sxAdds(s).forEach(a => {
       if (!dates.has(a.date)) return;
@@ -3421,15 +3899,6 @@ function sxWeekLessons(students, overrides, studio, weekKey, dateOf, weekOffset)
   return out;
 }
 const sxOff = (x) => x && (x.st === "holiday" || x.st === "cant");
-// the studio settings (terms, closed days) for views that do not load them themselves
-function useStudioSettings() {
-  const [st, setSt] = useState(null);
-  useEffect(() => {
-    _supabase.auth.getUser().then(({ data }) => { const m = data && data.user && data.user.user_metadata && data.user.user_metadata.studio;
-      setSt({ ...STUDIO_DEFAULT, ...(m || {}), terms: { ...STUDIO_DEFAULT.terms, ...((m && m.terms) || {}) } }); }, () => setSt(STUDIO_DEFAULT));
-  }, []);
-  return st || STUDIO_DEFAULT;
-}
 const SxTag = ({ st, notConf, small }) => {
   const b = { display: "inline-block", fontSize: small ? 10 : 11, fontWeight: 800, padding: small ? "0 6px" : "1px 7px", borderRadius: 99, whiteSpace: "nowrap", lineHeight: 1.45, marginRight: 4 };
   const L = st && SX_LOOK[st];
@@ -3651,9 +4120,9 @@ function SlotMenu({ item, studio, onClose, onOpenStudent, onMove, onPatch, onDel
   // Studio F14: this lesson at home or at the studio; back to the student's usual when it matches
   const setVisitW = (on) => patch(b => sxSetW(b, wk, slot, on ? { visit: on === !!s.visit ? null : "yes" } : { visit: s.visit ? "no" : null, visitFee: null }));
   const setVisitAdd = (on) => patch(b => sxEditItem(b, item.addId, { visit: on === !!s.visit ? undefined : (on ? "yes" : "no") }));
-  const note = item.st === "holiday" ? "A closed day (Studio details): not on the invoice." : item.st === "cant" ? "Still on the month's invoice (the family's absence)." :
+  const note = item.st === "holiday" ? (item.why || "A closed day") + ": not on the invoice." : item.st === "cant" ? "Still on the month's invoice (the family's absence)." :
     item.st === "makeup" ? "Not on the invoice: it replaces a lesson." + (item.item && item.item.for ? " For " + fmtShort(item.item.for) + "." : "") :
-    item.st === "oneoff" ? "On the month's invoice at the 1st rate." : item.st === "anyway" ? "A closed day, taught anyway: on the invoice." : "";
+    item.st === "oneoff" ? "On the month's invoice at the 1st rate." : item.st === "anyway" ? (item.why || "A closed day") + ", taught anyway: on the invoice." : "";
   const field = (k, type, label, extra) => (<label className="text-xs" style={{color:"#6d6f9c",flex:1}}>{label}
     <input type={type} className="input" style={{padding:"6px 8px",fontSize:13,marginTop:3}} value={fd[k] ?? ""} onChange={e => setFd(p => ({ ...p, [k]: type === "number" ? e.target.value : e.target.value }))} data-testid={"sm-f-" + k} {...(extra || {})}/></label>);
   return (
@@ -3736,7 +4205,7 @@ function feeMonthSlot(s, slot, ym, studio, overrides) { return feeMonthSlotW(s, 
 function feeMonthSlotW(s, slot, ym, studio, overrides) {
   const day = slot === 2 ? s.lessonDay2 : s.lessonDay;
   if (!day || (slot === 2 && !(s.lessonsPerWeek == 2))) return [];
-  const terms = Object.values(studio.terms || {}), hol = studio.holidays || [];
+  const terms = Object.values(studio.terms || {}), hol = stClosedDays(studio);   // Studio F19: closed ranges too
   const inTerm = (ymd) => terms.some(t => t && t.start && t.end && ymd >= t.start && ymd <= t.end);
   const fort = slot === 1 && s.lessonsPerWeek === "fortnightly", startMon = s.startDate ? feeMonday(new Date(s.startDate + "T12:00:00")) : null;
   const first = new Date(ym + "-01T12:00:00"), out = [];
@@ -3746,7 +4215,7 @@ function feeMonthSlotW(s, slot, ym, studio, overrides) {
     const reg = new Date(mon); reg.setDate(mon.getDate() + ((FEE_DAYS.indexOf(day) + 6) % 7));
     const regYmd = ymdLocal(reg);
     if (s.startDate && regYmd < s.startDate) continue;
-    if (!inTerm(regYmd)) continue;
+    if (!inTerm(regYmd) && !(stOutTerm(studio, regYmd) && (sxW(s, wk, slot) || {}).st === "anyway")) continue;   // Studio F19: outside the terms, unless "Lesson anyway"
     if (fort && startMon && Math.round((feeMonday(reg) - startMon) / 6048e5) % 2 !== 0) continue;
     const ov = feeOverride(overrides, s.id, slot, wk);
     if (ov && ov.skip) continue;
@@ -3805,77 +4274,20 @@ const feeMonthLabel = (ym, studio) => {
   const late = Object.values(studio.terms || {}).some(t => t && t.start && t.start.slice(0, 7) === ym && t.start.slice(8) > "15");
   return (late ? "Late " : "") + name;
 };
-function FeesByMonth({ students, studio, overrides, ym, setYm }) {
-  const t1 = (Object.values(studio.terms || {}).map(t => t.start).sort()[0] || todayStr()).slice(0, 7);
-  const next = (m) => { const d = new Date(m + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); return ymdLocal(d).slice(0, 7); };
-  const quick = [t1, next(t1)];
-  const real = students.filter(s => !s.test);
-  const oneoffIn = (s) => sxAdds(s).some(a => a.kind !== "makeup" && a.date.slice(0, 7) === ym);   // Studio F11: a Waiting student with a one-off lesson
-  const active = real.filter(s => !s.paused && (s.lessonDay || oneoffIn(s))).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides), c: feeCalcMonth(s, ym, studio, overrides) }))
-    .sort((a, b) => a.s.name.localeCompare(b.s.name));
-  const other = real.filter(s => s.paused || (!s.lessonDay && !oneoffIn(s))).sort((a, b) => a.name.localeCompare(b.name));
-  const tot = (f, k) => feeCents(active.filter(f).reduce((a, x) => a + x.c[k || "total"], 0));
-  const payName = (p) => p === "cash" ? "Cash" : p === "transfer" ? "Bank" : "—";
-  const rate = (x) => x.r.d2.length || (x.s.lessonsPerWeek == 2 && x.s.lessonDay2) ? <>{feeMoney(x.r.r1)} /<br/>{feeMoney(x.r.r2)}</> : feeMoney(x.r.r1);
-  const th = { textAlign: "left", fontSize: 10, letterSpacing: ".06em", textTransform: "uppercase", color: "#6d6f9c", padding: "6px 4px", borderBottom: "1.5px solid #26296b" };
-  const td = { padding: "6px 4px", borderBottom: "1px solid #eeece4", fontSize: 13, color: "#26296b", verticalAlign: "top" };
-  const num = { ...td, textAlign: "right", whiteSpace: "nowrap" };
-  return (
-    <div className="card p-4 mb-5" data-testid="fees-month">
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <b style={{color:"#26296b",marginRight:6}}>By month</b>
-        {quick.map(m => <button key={m} className="pb-act" aria-pressed={m === ym} style={m === ym ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setYm(m)} data-testid={"month-" + m}>{feeMonthLabel(m, studio)}</button>)}
-        <input type="month" className="input" style={{width:"auto",padding:"5px 8px",fontSize:13}} value={ym} onChange={e => e.target.value && setYm(e.target.value)} aria-label="Any month" data-testid="month-pick"/>
-      </div>
-      <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>{feeMonthLabel(ym, studio)}: each student's weekly lessons in this month inside your terms (public holidays out, weeks skipped on the Schedule out) × their rate, with their GST and any extra lines. Nothing is sent.</p>
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm mb-3" style={{color:"#26296b"}} data-testid="month-totals">
-        <span>Bank transfer <b data-testid="month-bank">{feeMoney(tot(x => x.s.payBy === "transfer"))}</b></span>
-        <span>Cash <b data-testid="month-cash">{feeMoney(tot(x => x.s.payBy === "cash"))}</b></span>
-        {active.some(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash" && x.r.amount) ? <span>Not set <b data-testid="month-unset">{feeMoney(tot(x => x.s.payBy !== "transfer" && x.s.payBy !== "cash"))}</b></span> : null}
-        <span>All <b data-testid="month-all">{feeMoney(tot(() => true))}</b></span>
-        {active.some(x => x.s.notConfirmed) ? <span data-testid="month-notconf-line">Confirmed <b data-testid="month-confirmed">{feeMoney(tot(x => !x.s.notConfirmed))}</b> · Not confirmed <b data-testid="month-notconf">{feeMoney(tot(x => x.s.notConfirmed))}</b></span> : null}
-        <span style={{color:"#6d6f9c"}}>{active.reduce((a, x) => a + x.c.lessons, 0)} lessons</span>
-        <span style={{color:"#6d6f9c",flexBasis:"100%"}} data-testid="month-gst">Ex GST {feeMoney(tot(() => true, "exGst"))} · GST {feeMoney(tot(() => true, "gst"))} · Total {feeMoney(tot(() => true))}</span>
-      </div>
-      <div style={{overflowX:"auto"}}>
-        <table style={{width:"100%",borderCollapse:"collapse"}} data-testid="month-table">
-          <thead><tr><th style={th}>Student</th><th style={{...th,textAlign:"right"}}>Lessons</th><th style={{...th,textAlign:"right"}}>Rate</th><th style={{...th,textAlign:"right"}}>Amount</th><th style={th}>Pays</th></tr></thead>
-          <tbody>
-            {active.map(x => (
-              <tr key={x.s.id} data-testid="month-row" data-student={x.s.id}>
-                <td style={td}>{x.s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{x.s.lessonDay}{x.r.d2.length || x.s.lessonsPerWeek == 2 && x.s.lessonDay2 ? " + " + x.s.lessonDay2 : ""}{x.s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{x.s.notConfirmed ? " · Not confirmed" : ""}{x.c.off && x.c.off.length ? <span data-testid="month-off"> · {x.c.off.length} not charged</span> : null}{x.c.extras.some(e => e.own != null) ? <span data-testid="month-items"> · items {feeMoney(x.c.extras.filter(e => e.own != null).reduce((a, e) => a + e.amount, 0))}</span> : null}{x.c.extras.some(e => e.auto === "visit") ? <span data-testid="month-visits"> · <HOUSE size={9}/> {x.c.extras.filter(e => e.auto === "visit").reduce((a, e) => a + e.n, 0)} home visit{x.c.extras.filter(e => e.auto === "visit").reduce((a, e) => a + e.n, 0) === 1 ? "" : "s"} {feeMoney(x.c.extras.filter(e => e.auto === "visit").reduce((a, e) => a + e.amount, 0))}</span> : null}</div></td>
-                <td style={num} data-testid="month-lessons">{x.c.split ? x.c.lines[0].n + " + " + x.c.lines[1].n : x.c.inv.lessonsSet == null && x.r.d2.length ? x.r.d1.length + " + " + x.r.d2.length : x.c.lessons}</td>
-                <td style={num}>{x.r.r1 || x.r.r2 ? rate(x) : <span style={{color:"#b8421f"}}>not set</span>}</td>
-                <td style={{...num,fontWeight:700}} data-testid="month-amount">{feeMoney(x.c.total)}{x.c.gstMode !== "none" ? <div style={{fontSize:11,fontWeight:400,color:"#8a8cb0"}}>{feeGstNote(x.c)}</div> : null}</td>
-                <td style={td}>{payName(x.s.payBy)}</td>
-              </tr>
-            ))}
-            {other.map(s => (
-              <tr key={s.id} data-testid="month-row-zero" style={{opacity:.65}}>
-                <td style={td}>{s.name}<div style={{fontSize:11,color:"#8a8cb0"}}>{s.paused ? "Paused" : "Waiting: no lesson time yet"}</div></td>
-                <td style={num}>0</td><td style={num}>{s.fee ? feeMoney(s.fee) : ""}</td><td style={num}>{feeMoney(0)}</td><td style={td}>{payName(s.payBy)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
 function feeCalc(s, key, studio, logs) {
   const term = studio.terms[key] || {}, inv = (s.invoices || {})[key] || {};
-  const dates = feeLessonDates(s, term, studio.holidays);
+  const dates = feeLessonDates(s, term, stClosedDays(studio));
   const keys = Object.keys(studio.terms).sort(), prev = studio.terms[keys[keys.indexOf(key) - 1]];
   const credits = prev ? (logs || []).filter(l => String(l.studentId) === String(s.id) && l.type === "cancelled" && l.reason === "teacher" && l.date >= prev.start && l.date <= prev.end).length : 0;
   const auto = Math.max(0, dates.length - credits);
   const lessons = inv.lessonsSet != null ? +inv.lessonsSet : auto;
-  const chT = chgTermLines(s, term, studio.holidays);   // Studio F18
+  const chT = chgTermLines(s, term, stClosedDays(studio));   // Studio F18
   const extras = chT.lines.concat((inv.extras || []).filter(x => x && x.label && +x.amount)), extraSum = extras.reduce((a, x) => a + (+x.amount), 0);
   const fee = +s.fee || 0, extras_ = extras;
   // Studio F9: two weekly lessons at two rates -> one line per slot (as the By month card prices them)
   const twice = s.lessonsPerWeek == 2 && !!s.lessonDay2, fee2 = twice ? (s.fee2 === "" || s.fee2 == null ? fee : +s.fee2 || 0) : fee;
   if (twice && fee2 !== fee) {
-    const [d1, d2] = feeSlotDates(s, term, studio.holidays);
+    const [d1, d2] = feeSlotDates(s, term, stClosedDays(studio));
     const cl = prev ? (logs || []).filter(l => String(l.studentId) === String(s.id) && l.type === "cancelled" && l.reason === "teacher" && l.date >= prev.start && l.date <= prev.end) : [];
     const on2 = (l) => { const dn = FEE_DAYS[new Date(String(l.date).slice(0, 10) + "T12:00:00").getDay()]; return dn === s.lessonDay2 && dn !== s.lessonDay; };
     const c2 = cl.filter(on2).length, c1 = cl.length - c2;
@@ -3997,43 +4409,6 @@ function feeOpenInvoice(s, c, key, studio, no, fam) {
     + '<p class="pol">Studio policy: fees are paid once a ' + (c.kind === "month" ? 'month' : 'term') + ', in full, before the ' + (c.kind === "month" ? 'month' : 'term') + '’s first lesson. A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students. A lesson the teacher cancels ' + (c.kind === "month" ? 'is not charged' : 'comes off the next term’s invoice') + '. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
     + '</div></body></html>');
   w.document.close();
-}
-function StudioDetails({ studio, onSave, saved }) {
-  const [d, setD] = useState(studio);
-  useEffect(() => { setD(studio); }, [studio]);
-  const set = (k, v) => setD(x => ({ ...x, [k]: v }));
-  const setTerm = (k, f, v) => setD(x => ({ ...x, terms: { ...x.terms, [k]: { ...x.terms[k], [f]: v } } }));
-  const lab = "block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wide";
-  return (
-    <details className="card p-4 mb-5" data-testid="studio-details" open={!(studio.bsb && studio.account)}>
-      <summary className="font-bold cursor-pointer" style={{color:"#26296b"}}>Studio details <span className="text-xs font-normal" style={{color:"#6d6f9c"}}>· on every invoice{!(studio.bsb && studio.account) ? " · add your bank details" : ""}</span></summary>
-      <div className="mt-3" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:12}}>
-        <div><label className={lab}>Business name</label><input className="input w-full" value={d.business} onChange={e=>set("business", e.target.value)} data-testid="sd-business"/></div>
-        <div><label className={lab}>ABN</label><input className="input w-full" value={d.abn} onChange={e=>set("abn", e.target.value)}/></div>
-        <div><label className={lab}>Bank account name</label><input className="input w-full" value={d.bankName} onChange={e=>set("bankName", e.target.value)}/></div>
-        <div><label className={lab}>BSB</label><input className="input w-full" value={d.bsb} onChange={e=>set("bsb", e.target.value)} inputMode="numeric" data-testid="sd-bsb"/></div>
-        <div><label className={lab}>Account number</label><input className="input w-full" value={d.account} onChange={e=>set("account", e.target.value)} inputMode="numeric" data-testid="sd-account"/></div>
-        <label className="flex items-center gap-2 text-sm" style={{color:"#26296b",alignSelf:"end",paddingBottom:8}}><input type="checkbox" checked={!!d.gst} onChange={e=>set("gst", e.target.checked)} style={{accentColor:"#26296b"}} data-testid="sd-gst"/> New students: GST added on top (10%)<span className="text-xs" style={{color:"#9a9cc0",display:"block",width:"100%"}}>Each student's GST is set in Edit student.</span></label>
-      </div>
-      <p className={lab + " mt-4"}>Terms (first and last day)</p>
-      <div style={{display:"grid",gap:8}}>
-        {Object.keys(d.terms).sort().map(k => (
-          <div key={k} className="flex flex-wrap items-center gap-2 text-sm" style={{color:"#26296b"}}>
-            <span style={{width:100,flex:"none",whiteSpace:"nowrap"}}>{feeTermLabel(k)}</span>
-            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12,width:150,flex:"none"}} value={d.terms[k].start} onChange={e=>setTerm(k, "start", e.target.value)} aria-label={feeTermLabel(k) + " first day"}/>
-            <span style={{color:"#9a9cc0"}}>to</span>
-            <input type="date" className="input" style={{padding:"5px 8px",fontSize:12,width:150,flex:"none"}} value={d.terms[k].end} onChange={e=>setTerm(k, "end", e.target.value)} aria-label={feeTermLabel(k) + " last day"}/>
-          </div>
-        ))}
-      </div>
-      <label className={lab + " mt-4"}>Days with no lesson (public holidays and your closed days; YYYY-MM-DD, commas)</label>
-      <input className="input w-full" style={{fontSize:12}} value={(d.holidays || []).join(", ")} onChange={e=>set("holidays", e.target.value.split(/[\s,]+/).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))} data-testid="sd-holidays"/>
-      <div className="flex items-center gap-3 mt-4">
-        <button className="btn-primary text-xs py-2 px-4" onClick={() => onSave(d)} data-testid="sd-save">Save studio details</button>
-        {saved ? <span className="text-xs" style={{color: saved === "Saved" ? "#2e8a6e" : "#b8421f"}} data-testid="sd-saved">{saved}</span> : null}
-      </div>
-    </details>
-  );
 }
 // Studio F6: one notice to every family. Email goes once, to all parents in Bcc (nobody sees another family's address).
 // Texts go one family at a time (one group text would show every number and send replies to all).
@@ -4185,215 +4560,6 @@ function FeeTable({ items, view, filter, openKey, setOpen, renderOpen }) {
     </div>
   );
 }
-function FeesView({ students, logs, onPatch, overrides }) {
-  const [studio, setStudio] = useState(null);
-  const [saved, setSaved] = useState("");
-  const [links, setLinks] = useState({});
-  const [key, setKey] = useState(null);
-  const [mode, setMode] = useState("month");   // Studio F10: invoices by month unless she switches to By term
-  const [ym, setYm] = useState(null);
-  const [open, setOpen] = useState(null);
-  const [copied, setCopied] = useState(null);
-  const [kidsOpen, setKidsOpen] = useState({});   // Studio F15: a family's children's own cards shown
-  // Studio F17: By day (the default), A-Z or the cards as before; the choice is kept on this device only
-  const [tView, setTView] = useState(() => { try { const v = localStorage.getItem(FT_VIEW_KEY); return v === "az" || v === "cards" ? v : "day"; } catch (e) { return "day"; } });
-  const [tFilter, setTFilter] = useState("all");
-  const [tOpen, setTOpen] = useState(null);
-  const pickView = (v) => { setTView(v); setTOpen(null); try { localStorage.setItem(FT_VIEW_KEY, v); } catch (e) {} };
-  useEffect(() => {
-    const merge = (m) => ({ ...STUDIO_DEFAULT, ...(m || {}), terms: { ...STUDIO_DEFAULT.terms, ...((m && m.terms) || {}) } });
-    _supabase.auth.getUser().then(({ data }) => setStudio(merge(data && data.user && data.user.user_metadata && data.user.user_metadata.studio)), () => setStudio(merge(null)));
-    _supabase.from("student_links").select("student_id,token,active").then(({ data }) => { const m = {}; (data || []).forEach(r => { if (r.active) m[r.student_id] = r.token; }); setLinks(m); }, () => {});
-  }, []);
-  if (!studio) return <p className="text-sm text-slate-400">Loading…</p>;
-  const keys = Object.keys(studio.terms).sort();
-  const curTerm = key || keys.find(k => studio.terms[k].end >= todayStr()) || keys[keys.length - 1];
-  const curYm = ym || feeDefaultYm(studio), byMonth = mode === "month";
-  const cur = byMonth ? curYm : curTerm;   // the invoices' key: "YYYY-MM" or "YYYY-Tn"
-  const saveStudio = async (next) => {
-    setStudio(next);
-    const { error } = await _supabase.auth.updateUser({ data: { studio: next } });
-    setSaved(error ? "Could not save: " + error.message : "Saved"); setTimeout(() => setSaved(""), 2500);
-  };
-  const list = students.filter(s => !s.paused);
-  const rows = list.map(s => ({ s, c: byMonth ? feeCalcMonth(s, cur, studio, overrides) : feeCalc(s, cur, studio, logs) }));
-  const real = rows.filter(r => !r.s.test && r.c.fee > 0);
-  const fams = feeFamilies(rows), famOf = {}; fams.forEach(g => g.kids.forEach(r => { famOf[r.s.id] = g; }));   // Studio F15
-  const sum = (f, k) => feeCents(real.filter(f).reduce((a, r) => a + r.c[k || "total"], 0));
-  const today = todayStr();
-  const patchInv = (s, p) => onPatch(s, (base) => ({ invoices: { ...(base.invoices || {}), [cur]: { ...(((base.invoices || {})[cur]) || {}), ...p } } }));
-  const copy = (id, text) => { const done = () => { setCopied(id); setTimeout(() => setCopied(null), 1500); }; try { navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy:", text)); } catch (e) { window.prompt("Copy:", text); } };
-  const bankMissing = !(studio.bsb && studio.account);
-  const exportCsv = () => {
-    const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const head = ["Invoice", "Student", "Parent", byMonth ? "Month" : "Term", "Lessons", "Fee per lesson", "Extras", "Subtotal", "GST", "GST type", "Total", "Sent", "Paid", "Paid by", "Family"].concat(byMonth ? ["Not charged"] : []);
-    const lines = rows.filter(r => !r.s.test && r.c.fee > 0).map(({ s, c }) => [c.inv.no || "", s.name, s.payer || "", feeTermLabel(cur), c.split ? c.lines.map(x => x.n).join(" + ") : c.lessons, c.split ? c.lines.map(x => x.rate.toFixed(2)).join(" / ") : c.fee.toFixed(2),
-      c.extras.map(x => x.label + " " + (+x.amount).toFixed(2)).join("; "), c.sub.toFixed(2), c.gst.toFixed(2), c.gstMode === "add" ? "added" : c.gstMode === "incl" ? "included" : "none", c.total.toFixed(2), c.inv.sentAt || "", c.inv.paidAt || "", c.inv.paidAt ? (c.inv.paidBy === "cash" ? "cash" : "bank transfer") : "", famOf[s.id] ? famOf[s.id].name : ""].concat(byMonth ? [(c.off || []).join(" ")] : []).map(q).join(","));
-    const url = URL.createObjectURL(new Blob(["\ufeff" + [head.map(q).join(",")].concat(lines).join("\r\n")], { type: "text/csv" }));
-    const a = document.createElement("a"); a.href = url; a.download = "clara-music-fees-" + cur + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
-  };
-  // Studio F16: her own item on a student's month invoice; a date left off or put back
-  const addItem = (s, line) => onPatch(s, (base) => { const iv = ((base.invoices || {})[cur]) || {}; return { invoices: { ...(base.invoices || {}), [cur]: { ...iv, extras: (iv.extras || []).concat([line]) } } }; });
-  const removeItem = (s, j) => onPatch(s, (base) => { const iv = ((base.invoices || {})[cur]) || {}; return { invoices: { ...(base.invoices || {}), [cur]: { ...iv, extras: (iv.extras || []).filter((_, k) => k !== j) } } }; });
-  const toggleOff = (s, d) => onPatch(s, (base) => { const iv = ((base.invoices || {})[cur]) || {}, o = Array.isArray(iv.off) ? iv.off : [];
-    return { invoices: { ...(base.invoices || {}), [cur]: { ...iv, off: o.includes(d) ? o.filter(x => x !== d) : o.concat([d]).sort() } } }; });
-  // one student's invoice card (inFam: inside a family, so its own send and paid buttons are on the family card)
-  const oneCard = ({ s, c }, inFam) => {
-        const inv = c.inv, no = inv.no || feeNextNo(students, cur), first = firstNameOf(s.name);
-        const link = links[s.id] ? lessonLinkUrl(links[s.id]) : "";
-        const paid = !!inv.paidAt, sent = !!inv.sentAt, overdue = sent && !paid && today >= c.first, isOpen = open === s.id;
-        const text = feeMsg("invoice", s, c, cur, studio, no, link);
-        const fixNo = () => { if (!inv.no) patchInv(s, { no }); };   // Studio F10: opening or copying fixes the number, never "Sent"
-        const markSent = () => patchInv(s, { no, sentAt: today, total: c.total });
-        const per = byMonth ? "this month" : "this term", gstWord = c.gstMode === "add" ? " + GST" : c.gstMode === "incl" ? " (incl. GST)" : "";
-        const ready = c.fee > 0 && c.lessons > 0;
-        return (
-          <div key={s.id} className="card p-4 mb-3" data-testid="fee-row" data-student={s.id} style={{borderLeft:"4px solid " + (paid ? "#2e8a6e" : overdue ? "#e4572e" : sent ? "#26296b" : "#dcdcea")}}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <b style={{color:"#26296b"}}>{s.name}</b>
-              {s.test ? <span className="text-xs" style={{color:"#9a9cc0"}}>test · not in the totals</span> : null}
-              <span className="text-xs px-2 py-0.5 rounded-full font-bold" data-testid="fee-status" style={paid ? {background:"#e8f4ee",color:"#2e8a6e"} : overdue ? {background:"#fdece5",color:"#b8421f"} : sent ? {background:"#eeeef6",color:"#26296b"} : {background:"#f6f6fb",color:"#6d6f9c"}}>
-                {paid ? "Paid " + fmtShort(inv.paidAt) + (inv.paidBy === "cash" ? " · cash" : "") : overdue ? "Overdue · sent " + fmtShort(inv.sentAt) : sent ? "Sent " + fmtShort(inv.sentAt) : "Not sent"}
-              </span>
-              {sent || paid ? <span className="text-xs" style={{color:"#9a9cc0"}}>{inv.no}</span> : null}
-              <span style={{marginLeft:"auto",fontWeight:800,color:"#26296b",textAlign:"right"}} data-testid="fee-total">{ready ? feeMoney(c.total) : "—"}</span>
-              {ready && c.gstMode !== "none" ? <span className="text-xs" style={{flexBasis:"100%",textAlign:"right",color:"#6d6f9c"}} data-testid="fee-gst">{feeGstNote(c)}</span> : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" style={{color:"#4a4d86"}}>
-              <span>$</span>
-              <input key={"f" + s.fee} type="number" min="0" step="0.5" defaultValue={s.fee || ""} placeholder="fee" aria-label={"Fee per lesson for " + s.name} className="input" style={{width:84,padding:"5px 8px"}} data-testid="fee-input"
-                onBlur={e => { const v = e.target.value === "" ? "" : +e.target.value; if (v !== (s.fee || "")) onPatch(s, { fee: v }); }}/>
-              <span>a lesson ×</span>
-              {c.split ? <>
-              <input key={"l1" + c.lines[0].n} type="number" min="0" step="1" defaultValue={c.lines[0].n} aria-label={"Lessons " + per + " on " + c.lines[0].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
-                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[0].n) patchInv(s, { lessonsSet1: v === c.lines[0].auto ? null : v }); }}/>
-              <span>lessons ({c.lines[0].day})</span>
-              <span style={{flexBasis:"100%",height:0}}/>
-              <span data-testid="fee-rate2">{feeMoney(c.lines[1].rate)} a lesson ×</span>
-              <input key={"l2" + c.lines[1].n} type="number" min="0" step="1" defaultValue={c.lines[1].n} aria-label={"Lessons " + per + " on " + c.lines[1].day + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons2"
-                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lines[1].n) patchInv(s, { lessonsSet2: v === c.lines[1].auto ? null : v }); }}/>
-              <span>lessons ({c.lines[1].day}){gstWord}</span>
-              <span className="text-xs" style={{color:"#9a9cc0"}} data-testid="fee-split-note">
-                the 2nd rate is set in the student's form{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{c.lines.some(x => x.set) ? " · set by hand (the count was " + c.lines.map(x => x.auto).join(" + ") + ")" : ""}
-              </span>
-              </> : <>
-              <input key={"l" + c.lessons} type="number" min="0" step="1" defaultValue={c.lessons} aria-label={"Lessons " + per + " for " + s.name} className="input" style={{width:64,padding:"5px 8px"}} data-testid="fee-lessons"
-                onBlur={e => { const v = e.target.value === "" ? null : +e.target.value; if (v !== c.lessons) patchInv(s, { lessonsSet: v === c.auto ? null : v }); }}/>
-              <span>lessons{gstWord}</span>
-              <span className="text-xs" style={{color:"#9a9cc0"}}>
-                {s.lessonDay}{s.lessonsPerWeek === "fortnightly" ? ", fortnightly" : ""}{c.lateStart ? " · from " + fmtShort(s.startDate) : ""}{c.credits ? " · " + c.credits + " you cancelled last term taken off" : ""}{inv.lessonsSet != null ? " · set by hand (the count was " + c.auto + ")" : ""}
-              </span>
-              </>}
-            </div>
-            {byMonth ? <FeeDateChips s={s} c={c} onToggle={d => toggleOff(s, d)}/> : null}
-            {c.extras.map((x, i) => x.auto ? (
-              <div key={"v" + i} className="flex flex-wrap items-center gap-2 text-sm mt-1" style={{color:"#4a4d86"}} data-testid={x.auto === "visit" ? "fee-visit" : "fee-charge"}>
-                {x.auto === "visit" ? <HOUSE size={11} color="#26296b"/> : null}<span>{x.label}</span><b>{+x.amount < 0 ? "-" : "+"}{feeMoney(Math.abs(+x.amount))}</b>
-                <span className="text-xs" style={{color:"#9a9cc0"}}>{byMonth && x.dates && x.dates.length ? x.dates.map(d => fmtShort(d)).join(", ") + " · " : ""}{x.auto === "visit" ? "from the Schedule; " : ""}an extra charge on the student's page</span>
-              </div>
-            ) : (
-              <div key={i} className="flex items-center gap-2 text-sm mt-1" style={{color:"#4a4d86"}} data-testid="fee-extra">
-                <span>{x.label}</span><b>{+x.amount < 0 ? "-" : "+"}{feeMoney(Math.abs(+x.amount))}</b>
-                <button className="text-xs underline" style={{color:"#9a9cc0"}} onClick={() => { if (x.own != null) { removeItem(s, x.own); return; } const nv = c.extras.filter(y => y.auto).length; patchInv(s, { extras: (inv.extras || []).filter(y => y && y.label && +y.amount).filter((_, j) => j !== i - nv) }); }} aria-label={"Remove " + x.label}>remove</button>
-              </div>
-            ))}
-            {byMonth ? <FeeAddItem kids={[{ s, c }]} month={feeTermLabel(cur)} onAdd={addItem}/> : null}
-            {inFam ? <p className="text-xs mt-2" style={{color:"#6d6f9c"}} data-testid="fee-in-family">In the {famOf[s.id] ? famOf[s.id].name : String(s.family || "").trim()} family’s invoice: send it and mark it paid on the family card.</p> : null}
-            {!c.fee ? <p className="text-xs mt-2" style={{color:"#b8421f"}} data-testid="fee-need">Set the fee per lesson to make this invoice.</p> : null}
-            {ready && !inFam && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {s.mobile ? <a className="pb-act primary" href={feeSms(s, text)} onClick={fixNo} data-testid="fee-text">Text invoice</a> : null}
-                {s.email ? <a className="pb-act" href={feeMail(s, "Piano lessons, " + feeTermLabel(cur) + ": invoice " + no, text)} onClick={fixNo} data-testid="fee-email">Email invoice</a> : null}
-                <button className="pb-act" onClick={() => { fixNo(); feeOpenInvoice(s, c, cur, studio, no); }} data-testid="fee-print">Invoice (print / PDF)</button>
-                <button className="pb-act quiet" onClick={() => { fixNo(); copy("i" + s.id, text); }} data-testid="fee-copy">{copied === "i" + s.id ? "Copied" : "Copy text"}</button>
-                {!sent && !paid ? <button className="pb-act" onClick={markSent} data-testid="fee-mark-sent">Mark sent</button> : null}
-                {sent && !paid ? <button className="pb-act quiet" onClick={() => patchInv(s, { sentAt: null, total: null })} data-testid="fee-unsent">Undo sent</button> : null}
-                {sent && !paid && s.mobile ? <a className="pb-act" href={feeSms(s, feeMsg(today > c.first ? "pause" : "reminder", s, c, cur, studio, no))} data-testid="fee-remind">{today > c.first ? "Text: lessons pause" : "Text reminder"}</a> : null}
-                {!paid ? <>
-                  <button className="pb-act" onClick={() => patchInv(s, { no, sentAt: inv.sentAt || today, total: c.total, paidAt: today, paidBy: "transfer" })} data-testid="fee-paid">Paid</button>
-                  <button className="pb-act" onClick={() => patchInv(s, { no, sentAt: inv.sentAt || today, total: c.total, paidAt: today, paidBy: "cash" })} data-testid="fee-paid-cash">Paid (cash)</button>
-                </> : <>
-                  {s.mobile ? <a className="pb-act quiet" href={feeSms(s, feeMsg("receipt", s, c, cur, studio, no))} data-testid="fee-receipt">Text receipt</a> : null}
-                  <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null })} data-testid="fee-unpaid">Undo paid</button>
-                  <button className="pb-act quiet" onClick={() => patchInv(s, { paidAt: null, paidBy: null, sentAt: null, total: null })} data-testid="fee-unpaid-unsent">Undo paid and sent</button>
-                </>}
-              </div>
-            )}
-            {ready && !inFam && bankMissing && s.payBy !== "cash" ? <p className="text-xs mt-2" style={{color:"#b8421f"}}>Add your bank details in Studio details before sending.</p> : null}
-            {ready && !inFam && !s.mobile && !s.email ? <p className="text-xs mt-2" style={{color:"#6d6f9c"}}>Add a mobile or email under Contact to send with one tap.</p> : null}
-            <button className="text-xs underline mt-2" style={{color:"#6d6f9c"}} onClick={() => setOpen(isOpen ? null : s.id)} data-testid="fee-contact-toggle">{isOpen ? "Hide contact" : "Contact" + (s.mobile || s.email ? ": " + [s.payer, s.mobile, s.email].filter(Boolean).join(" · ") : " (add)")}</button>
-            {isOpen && (
-              <div className="mt-2" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8}} data-testid="fee-contact">
-                {[["payer", "Parent's name", "text"], ["mobile", "Mobile", "tel"], ["email", "Email", "email"]].map(([k, ph, type]) => (
-                  <input key={k + (s[k] || "")} type={type} className="input" style={{padding:"6px 10px",fontSize:13}} defaultValue={s[k] || ""} placeholder={ph} aria-label={ph} data-testid={"fc-" + k}
-                    onBlur={e => { const v = e.target.value.trim(); if (v !== (s[k] || "")) onPatch(s, { [k]: v }); }}/>
-                ))}
-                <select className="input" style={{padding:"6px 10px",fontSize:13}} value={s.payBy || ""} onChange={e => onPatch(s, { payBy: e.target.value })} aria-label="Pays by" data-testid="fc-payby">
-                  <option value="">Pays by: not set yet</option><option value="transfer">Pays by bank transfer</option><option value="cash">Pays in cash</option>
-                </select>
-                {!byMonth ? <form className="flex flex-wrap items-center gap-2" style={{gridColumn:"1 / -1"}} data-testid="fee-extra-form"
-                  onSubmit={e => { e.preventDefault(); const f = e.target, label = f.elements.label.value.trim(), amount = +f.elements.amount.value; if (!label || !amount) return; patchInv(s, { extras: (inv.extras || []).concat([{ label: label.slice(0, 60), amount }]) }); f.reset(); }}>
-                  <span className="text-xs" style={{color:"#6d6f9c"}}>Extra line on {byMonth ? "this month’s" : "this term’s"} invoice:</span>
-                  <input name="label" className="input" style={{padding:"6px 10px",fontSize:13,width:170}} placeholder="Books, sibling discount…" aria-label="Extra line"/>
-                  <input name="amount" type="number" step="0.01" className="input" style={{padding:"6px 10px",fontSize:13,width:96}} placeholder="25 or -20" aria-label="Amount (a minus for a discount)"/>
-                  <button className="pb-act" type="submit" data-testid="fee-extra-add">Add</button>
-                  <span className="text-xs" style={{color:"#9a9cc0"}}>{c.gstMode === "add" ? "before GST; " : ""}a minus is a discount</span>
-                </form> : null}
-              </div>
-            )}
-          </div>
-        );
-  };
-  const famBlock = (g) => <React.Fragment key={"fam-" + g.fam}>
-        <FeeFamilyCard g={g} cur={cur} byMonth={byMonth} studio={studio} students={students} onPatch={onPatch} copy={copy} copied={copied} bankMissing={bankMissing} addItem={addItem}
-          kidsOpen={!!kidsOpen[g.fam]} onToggleKids={() => setKidsOpen(x => ({ ...x, [g.fam]: !x[g.fam] }))}/>
-        {kidsOpen[g.fam] ? <div style={{marginLeft:14}} data-testid="fam-kids">{g.kids.map(r => oneCard(r, true))}</div> : null}
-      </React.Fragment>;
-  const tItems = byMonth && rows.length ? feeTableItems(rows, fams, famOf, today) : [];   // Studio F17
-  return (
-    <div data-testid="fees">
-      <FeesByMonth students={students} studio={studio} overrides={overrides} ym={curYm} setYm={setYm}/>
-      <div className="flex flex-wrap items-center gap-3 mb-3">
-        <b style={{color:"#26296b"}}>Invoices</b>
-        <div className="flex" role="tablist" aria-label="Invoices by month or by term" style={{border:"1.5px solid rgba(38,41,107,.14)",borderRadius:999,padding:2}} data-testid="fees-mode">
-          {[["month", "By month"], ["term", "By term"]].map(([m, t]) => <button key={m} role="tab" aria-selected={mode === m} className="pb-act" style={mode === m ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : {borderColor:"transparent"}} onClick={() => setMode(m)} data-testid={"fees-mode-" + m}>{t}</button>)}
-        </div>
-      </div>
-      {byMonth ? (
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4" data-testid="fees-month-head">
-        <span className="text-sm" style={{color:"#26296b"}}><b>{feeTermLabel(cur)}</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· the month chosen in By month above</span></span>
-      </div>
-      ) : (
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Term">
-          {keys.map(k => <button key={k} className="pb-act" aria-pressed={k === curTerm} style={k === curTerm ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => setKey(k)} data-testid={"term-" + k}>{feeTermLabel(k)}</button>)}
-        </div>
-        <span className="text-xs" style={{color:"#6d6f9c"}}>{fmtShort(studio.terms[curTerm].start)} to {fmtShort(studio.terms[curTerm].end)}</span>
-      </div>
-      )}
-      <div className="card p-4 mb-5 flex flex-wrap gap-x-8 gap-y-2 text-sm" style={{color:"#26296b"}} data-testid="fees-totals">
-        <span>{byMonth ? "Month total" : "Term total"} <b data-testid="fees-total">{feeMoney(sum(() => true))}</b></span>
-        <span>Paid <b style={{color:"#2e8a6e"}}>{feeMoney(sum(r => r.c.inv.paidAt))}</b></span>
-        <span>Sent, not paid <b style={{color:"#b8421f"}}>{feeMoney(sum(r => r.c.inv.sentAt && !r.c.inv.paidAt))}</b></span>
-        <span>Not sent yet <b>{real.filter(r => !r.c.inv.sentAt && !r.c.inv.paidAt && r.c.lessons > 0).length}</b></span>
-        <span style={{color:"#6d6f9c"}} data-testid="fees-gst">Ex GST {feeMoney(sum(() => true, "exGst"))} · GST {feeMoney(sum(() => true, "gst"))}</span>
-        <button className="text-xs underline" style={{color:"#6d6f9c",marginLeft:"auto"}} onClick={exportCsv} data-testid="fees-csv">Download this {byMonth ? "month" : "term"} as a spreadsheet (CSV)</button>
-      </div>
-      <StudioDetails studio={studio} onSave={saveStudio} saved={saved}/>
-      <NoticeBox students={list} studio={studio}/>
-      {rows.length === 0 && <p className="text-sm text-slate-400">No students yet.</p>}
-      {byMonth && rows.length ? <FeeViewBar view={tView} setView={pickView} filter={tFilter} setFilter={(k) => { setTFilter(k); setTOpen(null); }} items={tItems}/> : null}
-      {byMonth && rows.length && tView !== "cards" ? (
-        <FeeTable items={tItems} view={tView} filter={tFilter} openKey={tOpen} setOpen={setTOpen} renderOpen={x => x.g ? famBlock(x.g) : oneCard(x.r, false)}/>
-      ) : <>
-      {fams.map(famBlock)}
-      {rows.filter(r => !famOf[r.s.id]).map(r => oneCard(r, false))}
-      </>}
-      <p className="text-xs mt-4" style={{color:"#9a9cc0"}}>{byMonth ? "The lesson count is this student’s lesson days in the month that fall inside your terms, without the days listed under Studio details and the weeks skipped on the Schedule. “Sent” is marked only by Mark sent." : "The lesson count is this student’s lesson day inside the term, without the days listed under Studio details."} Change a count by hand when it should differ.</p>
-    </div>
-  );
-}
-
 // Studio F7: what the office needs today, worked out from the Fees tab's own numbers. Nothing shows when nothing is due.
 function StudioOffice({ students, logs, onOpenFees }) {
   const [studio, setStudio] = useState(null);
@@ -5515,6 +5681,7 @@ function FitPick({ pick, students, byDay, onClose, onOpenStudent, onAddHere }) {
 function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent, onPatch, onSetLength }) {
   const [weekOffset, setWeekOffset] = React.useState(0);
   const studio = useStudioSettings();   // Studio F11: closed days
+  const [closeOn, setCloseOn] = React.useState(false);   // Studio F19
   const [menu, setMenu] = React.useState(null);   // Studio F11: the lesson menu
   const [fitIds, setFitIds] = React.useState(null);   // Studio F12: fitting times (null = off; else the chosen students' ids)
   const [fitPick, setFitPick] = React.useState(null), [availFor, setAvailFor] = React.useState(null);
@@ -5869,7 +6036,8 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
       </div>
 
       {/* ── Studio F12: fitting times ── */}
-      <div style={{display:"flex", justifyContent:"flex-end", marginBottom:10}} className="no-print">
+      <div style={{display:"flex", justifyContent:"flex-end", flexWrap:"wrap", gap:8, marginBottom:10}} className="no-print">
+        <button className="pb-act" data-testid="cd-toggle" aria-pressed={closeOn ? "true" : "false"} style={closeOn ? {background:"#26296b", color:"#fff", borderColor:"#26296b"} : null} onClick={() => setCloseOn(x => !x)}>Close days</button>
         <button className="pb-act" data-testid="fit-toggle" aria-pressed={fitOn ? "true" : "false"}
           style={fitOn ? {background:"#26296b", color:"#fff", borderColor:"#26296b"} : null}
           onClick={() => { setFitPick(null); setFitIds(fitOn ? null : students.filter(s => !s.test && (!s.lessonDay || s.notConfirmed) && fitHas(s)).sort((a, b) => (a.lessonDay ? 1 : 0) - (b.lessonDay ? 1 : 0) || a.name.localeCompare(b.name)).map(s => s.id)); }}>
@@ -5877,6 +6045,8 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
         </button>
       </div>
       {fitOn ? <FitPanel students={students} ids={fitIds} setIds={setFitIds} onEdit={setAvailFor}/> : null}
+      {closeOn ? <StClosePanel studio={studio} onClose={() => setCloseOn(false)}/> : null}
+      <StWeekBands studio={studio} dates={DAYS_ORDER.map(d => ymdLocal(weekDates[d]))} lessonDates={Object.values(byDay).flat().filter(x => x.kind === "regular").map(x => x.date)}/>
 
       {/* ── Weekly calendar grid ── */}
       <div className="card overflow-hidden" style={{marginBottom: unscheduled.length ? 24 : 0}}>
