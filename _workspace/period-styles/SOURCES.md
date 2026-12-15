@@ -61,3 +61,16 @@ Note B: Petzold's post (organist in Dresden, Wikipedia) is not said: only NBS's 
 ## 15 Dec 2026: the fun rewrite (Director's note 13:17; claude/fun-rule-2026-12-15.md)
 Every added line is Clara's question, guess or opinion, or a Butler reply that adds no fact, except rows 15-17. "Poor
 Petzold" / "Lucky Petzold. Now you know his name." rest on row 14; "Blink and you miss it" on row 10 (a short trill).
+
+## 15 Dec 2026 17:06: version B, the bold version (Director's note 17:06; her 17:05-17:06 "B")
+Same facts as rows 1-17; the structure changes (riddle first and answered at the end; guess games; 'play it wrong' demos;
+the Butler's dramatic pause as a running gag; a cliffhanger). Script: build_audio_b.py (clips_b.txt). The fresh review's
+fixes (17:50) are applied: the riddle promises the twist, not a name; "wrong" only "for Bach" / "in Bach's table"; the pedal demo
+described as a sound only; "counterpoint" not said; the cliffhanger from NBS, not a list of dances.
+| # | Fact or line | Source |
+|---|---|---|
+| 18 | The riddle: "In 1737, someone wrote in a magazine that Bach's music hid its own beauty"; "someone who wrote a letter to his own magazine, without signing it"; answered at the end: the critic Johann Adolph Scheibe | rows 12, 13, 17 (DIRST, BPMD) |
+| 19 | The 'wrong' demos, each said against Bach's table only: the trill started on its main note C ("the wrong way, for Bach"; the table starts above: EXP; "always": CPEB5); the mordent upside down (the table's Mordant goes down: EXP); the turn backwards (Bach's cadence sign starts above: EXP); bar 1 under a held pedal (said only as what is heard: "every note rings into the next") | EXP, CPEB5, MUT; the pedal line describes the sound, no claim about instruments or history |
+| 20 | Practise a trill slowly, then faster | the episode's own task (A, "Your little task"), not a historical claim |
+| 21 | Cliffhanger: "Petzold's minuet came from a suite" | NBS ("copied two minuets … from an extensive suite by Christian Petzold"); episode two (suites) is PLAN.md's plan, said as a teaser only |
+Not said in B (was in A): "with his thick counterpoint" (B says "this, the letter said, hid the beauty of the music", row 13 shortened).
