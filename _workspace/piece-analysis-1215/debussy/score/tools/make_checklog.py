@@ -1,3 +1,5 @@
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 FB=[3,4,4,3, 3,3,3,3,2, 2,2,2,2,2, 2,2,2,2,2, 2,2,2,2,2, 3,4,2,2,3]
 PAGES=[(14,4),(15,5),(16,5),(17,5),(18,5),(19,5)]   # printed page, systems
 loc={}; b=1; sysn=0
@@ -40,7 +42,7 @@ rows=['# Check log: Mutopia encoding (m.ly) against the Fromont first edition, b
 import glob,os
 for b in range(1,73):
     pg,s,n=loc[b]
-    f=[os.path.basename(x) for x in glob.glob('/home/claude/cdl/score/scans/fromont-sys%02d-*'%n)]
+    f=[os.path.basename(x) for x in glob.glob(CDL+'/scans/fromont-sys%02d-*'%n)]
     rows.append('| %d | p. %d, system %d | %s | ✓ | %s |'%(b,pg,s,f[0] if f else '-',NOTE[b]))
-open('/home/claude/cdl/score/check-log.md','w').write('\n'.join(rows)+'\n')
+open(CDL+'/check-log.md','w').write('\n'.join(rows)+'\n')
 print(len(rows))

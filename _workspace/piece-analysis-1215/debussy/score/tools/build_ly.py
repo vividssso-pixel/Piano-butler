@@ -1,6 +1,8 @@
 # Generate clair.ly, clair-fromont-breaks.ly and work/clair-midi.ly from work/body.ly (+ pedal.json if present)
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, os
-D='/home/claude/cdl/score'
+D=CDL+''
 body=open(D+'/work/body.ly').read().replace('\\myExplicitPageBreak','')
 defs=r'''\version "2.24.0"
 \include "english.ly"

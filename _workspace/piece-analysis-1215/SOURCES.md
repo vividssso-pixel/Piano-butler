@@ -101,3 +101,21 @@ Facts read by part A of the run (debussy/score/sources-facts.md, sources-diff.md
 | D6 | Claude Debussy, born 22 Aug 1862, Saint-Germain-en-Laye; died 25 Mar 1918, Paris | Encyclopaedia Britannica, summary "Claude Debussy" |
 | D7 | Suite bergamasque: four pieces in this order; the title of Clair de lune from Verlaine's poem (citing Paul Roberts, *Images*, 1996) | Wikipedia, "Suite bergamasque" (Structure) |
 | D8 | OUR readings, not facts from a source, and said so on the page: the sections (A 1-14, A′ 15-26, B 27-42, C 43-50, A 51-65, coda 66-72, read from the notes: bars 51-58 bring back the opening tune over arpeggios, 59-62 are nearly bars 9-12, 66 brings back the figure of 27); the speed (42 big beats a minute) and rubato, with give-and-take inside each two-bar phrase (tempo.md); the legato pedalling (pedal.md); the loudness numbers (check-notes.md); the count words "1 & a, 2 & a, 3 & a" and "and" halfway through a duplet (the Handbook's p. 52 6/8 words extended to 9/8, and counting.md's duplet proposal; shown on the page as "Suggested count (her yes pending)") | debussy/score/*.md |
+
+## Changes of 16 Dec 2026, evening (her 19:20: "추천 소스들은 공신력있는곳에서?"; run of 21:01)
+Rule from now on: every background fact from a primary or scholarly source (the composer's own catalogue or manuscript,
+first editions, Grove/Oxford, Henle/Bärenreiter prefaces, national libraries); Wikipedia only as a pointer. The pages
+show short names (cite.py) and a Sources list at the foot; no row code is shown.
+- **D6** now: Debussy, 1862-1918, from the Bibliothèque nationale de France authority record (catalogue.bnf.fr ark:/12148/cb13893072d, read through its SRU API 16 Dec). Britannica dropped.
+- **D7** dropped (Wikipedia). The suite's order stays on D1 (the 1905 contents).
+- **D5 / D4 wording:** the page no longer says the title comes "from" Verlaine's poem as a fact. It says the suite "is
+  often linked" with Verlaine's *Fêtes galantes*, and that a more recent idea points to Albert Giraud's *Pierrot
+  lunaire* (1884): both as stated by Lesure's Henle preface (D4).
+- **D8** count words: now "1 + a 2 + a 3 + a" (said "and"), the slow count 1 to 9; shown as the page's own suggestion, no "pending".
+- **MB** (new): Mozart, 1756-1791, BnF authority record ark:/12148/cb14027233b (SRU, 16 Dec).
+- **M1, M2, M3, M4** not confirmed from a scholarly source (Wikipedia only; the British Library and Mozarteum pages could
+  not be read): **left out** of the Mozart page and cut from its clips 1 and 3 (the catalogue, 1788, "for beginners",
+  the symphonies, 1805, "Sonata facile"). The page keeps only what the 1878 edition shows (#AMA: the number 545).
+  To bring them back: read the NMA foreword (Serie IX/25) or the Köchel catalogue online.
+- **P1** dropped as a dated fact: the 'Classical' card names no dates and rests on our sheet "The periods of music" (PE).
+- Bach and Chopin pages (parked): row codes removed from what a reader sees; their facts still need this pass before they are shown.

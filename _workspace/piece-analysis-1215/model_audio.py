@@ -4,6 +4,10 @@ words under the fun rule (claude/fun-rule-2026-12-15.md) with the book's own voi
 Kokoro bm_george 0.98 the Butler, bf_isabella 1.06 Clara, en-gb). The music inside the clips is OUR encoding of the 1878
 score (rondo/notes.json, typed from Mozarts Werke Serie 20, pp. 180-181, checked bar by bar), played with the site's own
 piano samples (audio/piano), the same sound as the page's Listen buttons.
+TIES (her 16 Dec 20:59, MODEL.md §7): a tied note is ONE note-on held for the whole tied length; a slur never
+re-strikes; a repeated note without a tie is struck again. The notes.json read here already holds each tie chain as one
+note (make_notes.py step 2b; checked by tools/tie_check.py), so render every entry once and never split or re-strike it.
+ROLLS: a chord under a wavy line sounds bottom to top, 0.04 beats a note (debussy_page.py ROLL_STEP; no clip excerpt has one today).
 Usage: model_audio.py <book-v3 dir> <site dir>   -> <site>/analysis/media/<slug>/model/*.mp3 + clips.json
 Script lines: ('B'|'P', text) · ('bars', s, e[, how]) plays score beats s-e ('smooth' = every note joined, 'loudleft' =
 left hand too loud: the 'play it wrong' demos) · ('pause', seconds). Every fact has its SOURCES.md row in a comment."""
@@ -74,14 +78,7 @@ CLIPS = [
   ('B', 'And four bars answer it.'),
   ('bars', bb(4, 2), bb(8, 2)),                                             # M8: bars 5-8
   ('P', 'The first one stops in the air. The second one lands!'),
-  ('B', 'Exactly. Landing on the home note sounds finished.'),
-  ('P', 'Who wrote it?'),
-  ('B', 'Mozart. In June seventeen eighty-eight, he wrote it into his own list of works.'),   # M1
-  ('B', 'He called it a little keyboard sonata for beginners.'),                              # M1
-  ('P', 'For beginners! Then it is for me.'),
-  ('B', 'On the very same day, he wrote a whole symphony into that list.'),                   # M1
-  ('P', 'A symphony and a beginners’ piece, on one day? When did he sleep?'),
-  ('B', 'His list does not say.')]),                                                          # M2 (the list gives dates only)
+  ('B', 'Exactly. Landing on the home note sounds finished.')]),   # the catalogue story (M1-M3) cut 16 Dec: not yet confirmed in a scholarly source
  ('The plan', [
   ('B', 'This piece is a rondo. A rondo has one tune that keeps coming home.'),               # M6
   ('B', 'Let us play a game. Every time the tune comes home, say: home!'),
@@ -116,12 +113,7 @@ CLIPS = [
   ('P', 'The left hand is shouting!'),
   ('B', 'It should be quieter than the tune. Like this.'),
   ('bars', bb(4, 2), bb(6, 2)),
-  ('P', 'Now I can hear the tune.'),
-  ('B', 'True or not? Mozart wrote this sonata for one of his pupils.'),
-  ('P', 'True! For beginners means a pupil.'),
-  ('B', 'Not known. His list says for beginners. It does not say for whom.'),                 # M3
-  ('P', 'So the honest answer is: nobody knows.'),
-  ('B', 'The honest answer. The best kind.')]),
+  ('P', 'Now I can hear the tune.')]),   # the catalogue story (M1-M3) cut 16 Dec: not yet confirmed in a scholarly source
 ]
 
 def mp3(w, path):

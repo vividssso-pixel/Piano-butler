@@ -17,3 +17,16 @@ Result: 1493 notes (RH 644, LH 849).
 **C. By eye.** `out/check/sysNN-barsAA-BB.png`: each of the 29 Fromont systems engraved from `clair-fromont-breaks.ly`, with a piano roll of `notes.json` for the same bars under it (coral = RH, navy = LH, bar lines and big beats marked). All 29 made; looked at closely: systems 3 (b8-11), 6 (b18-20), 13 (b35-36), 20 (b49-50), 25 (b59-61), 29 (b70-72); every note in the roll has its note in the engraving, lengths follow ties, the b59 bass is held, the b9 F3-A♭3 sounds once (LH).
 
 Rebuild everything: `tools/build_all.sh`.
+
+
+## 16 Dec 2026, evening (run of 21:01)
+- **Bar 22, left hand:** the low dotted-minim octave is **C2-C3**, not A♭ (her 20:56). Fromont 1905 (D1) and
+  Schirmer (D2) both show C (read on the scans: the lower head on the 2nd ledger line below the bass staff).
+  Fixed in work/body.ly, work/body-raw.ly and tools/make_clair.py.
+- **Ties folded in the data** (her 20:59: a tied note is heard once): make_notes.py step 2b reads every Tie from
+  clair.ly (../../tools/ties.ly) and drops a second note-on under a tie. Two were found and folded: bar 33 right hand
+  G♭5 (beat 97.0) and bar 49 left hand G♭4 (beat 146.0) (work/tie-drop.json). Result: **1491 notes**; check A: 72 of
+  72 bars match, 1491 = 1491 (the folded notes listed as known). `../../tools/tie_check.py`: 115 tied notes, all one note-on.
+- **Rolls** (her 20:57): the 12 Arpeggio signs of clair.ly are read by ../../tools/rolls_of.py and rolled in the page's
+  sound (0.04 beats a note, bottom up): bars 25-26 (four chords, both hands), 55 and 57 (left hand), 72 (both hands).
+- Build on the Mac: tools/build_local.sh (LilyPond 2.26).

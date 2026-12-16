@@ -45,6 +45,8 @@ rep(146, "<bf df gf>_(", "<bf df gf>")                                         #
 rep(147, "<ef gf bf>) |", "<ef gf bf> |")
 rep(254, '\\dimTextDim s2.\\>a,,4.\\!', 's2.^\\markup\\italic"dim." a,,4.')   # b42: plain "dim." (no dashed line)
 rep(317, "f16_\\( af c f af c \\cu\\hideNotes af'4.\\) \\unHideNotes\\cl r4.", "f16( af c f af c) r4. r4.")   # b51 LH upper: rests on beats 2-3 (no hidden note)
+# --- 16 Dec 21:00 (her 20:56 "이거 왼손 c였던거 같은데"): bar 22 bass is C2-C3 in Fromont AND Schirmer (Mutopia: A-flat) ---
+rep(135, '\\stemDown <af, af,>2. s4. |', '\\stemDown <c, c,>2. s4. |')   # b22 LH octave C (relative to the B-flat3 before it)
 # ottava: Fromont prints 8va only in 25-26 and 51-54
 for n,old in [(228,'\\ottava #1'),(243,'\\ottava #0'),(248,'\\ottava #1'),(250,'\\ottava #0'),(294,'\\ottava #1'),(299,'\\ottava #0'),(405,'\\ottava #1')]:
     rep(n, old, '')
@@ -52,5 +54,8 @@ for n,old in [(228,'\\ottava #1'),(243,'\\ottava #0'),(248,'\\ottava #1'),(250,'
 i=[k for k,l in enumerate(src) if "<df, af'>8[ \\cu <f' af> \\cl \\clef treble <f' af>]~<f af>2. |" in l]
 assert len(i)==1, i
 src[i[0]]=src[i[0]].replace("<df, af'>8[", "\\once\\hide NoteHead \\once\\hide Dots <df, af'>8[")
-open('/home/claude/cdl/score/work/body-raw.ly','w').write('\n'.join(src))
+# display fixes from the two read-throughs of 16 Dec 2026 (slurs, clef places, rests; no pitch changes)
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from proof_fixes_1216 import apply as _proof_fixes
+open('/home/claude/cdl/score/work/body-raw.ly','w').write(_proof_fixes('\n'.join(src)))
 print('ok')

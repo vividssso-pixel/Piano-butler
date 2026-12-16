@@ -15,6 +15,8 @@ from PIL import Image
 SITE = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import model_debussy as M
+import cite as C
+SRCUSED = []
 E = html.escape
 SLUG = M.SLUG; MD = f'{SITE}/analysis/media/{SLUG}/model'; os.makedirs(MD, exist_ok=True)
 if __name__ == '__main__':
@@ -30,6 +32,18 @@ CSS0 = re.search(r"CSS = r'''(.*?)'''", open(os.path.join(HERE, 'make_pages.py')
 CSSM = re.search(r"CSS = CSS0 \+ r'''(.*?)'''", open(os.path.join(HERE, 'model_page.py')).read(), re.S).group(1)
 NOTES = M.J('notes.json')
 NOTES = [[round(n[0], 4), round(n[1], 4), int(n[2]), round(float(n[3]), 3), int(n[4])] for n in NOTES]
+# Rolled chords (her 16 Dec 20:57, bars 25-26): every chord with a wavy line in our engraving (tools/arpeggios.ly logs
+# them from LilyPond) sounds rolled, bottom to top, quickly: note k of the chord starts ROLL_STEP * k beats late
+# (n[5]); the picture and the practice keys light in the same order. The written beat n[0] stays (names, bars, grids).
+ROLL_STEP = 0.04            # beats: about 57 ms a note at 42 beats a minute
+sys.path.insert(0, os.path.join(HERE, 'tools'))
+from rolls_of import rolls_of
+ROLLS = rolls_of(os.path.join(M.DATA, 'clair.ly'), 0.375)
+for (rb, _), ms in ROLLS:
+    for k, m in enumerate(ms):
+        hit = [n for n in NOTES if abs(n[0] - rb) < 1e-3 and n[2] == m]
+        assert hit, ('rolled note not in notes.json', rb, m)
+        if k: hit[0][4:] = [hit[0][4], round(ROLL_STEP * k, 4)]
 END = M.END
 
 # ---------- the tempo clock (score beat -> seconds) ----------
@@ -148,7 +162,7 @@ def strip_html(rows, cls='exs'):
 
 # ---------- cards ----------
 def card(k):
-    n = M.NEW_TERMS[k]; c = {'name': n['name'], 'kid': n['kid'], 'what': n['what'], 'src': re.sub(r'#(D[0-9]+)', r'source list \1', n['src']), 'where': n['where']}
+    n = M.NEW_TERMS[k]; c = {'name': n['name'], 'kid': n['kid'], 'what': n['what'], 'src': C.cite(n['src'], SRCUSED), 'where': n['where']}
     if n.get('other'): c['other'] = n['other']
     if n['piece']: c['bars'] = list(n['piece'])
     return c
@@ -160,7 +174,7 @@ def mark(s):
         if k not in USED: USED.append(k)
         return f'<button type="button" class="tm" data-t="{k}">{txt}</button>'
     s = re.sub(r'\[([a-z0-9]+)\|([^\]]+)\]', tm, s)
-    s = re.sub(r'#(D[0-9]+)', r'source list \1', s)
+    s = C.cite(s, SRCUSED)
     return s
 
 CSS = CSS0 + CSSM.replace('{SCALE_WIDE}', str(SCALE_WIDE)).replace('{SCALE_PHONE}', str(SCALE_PHONE)) + r'''
@@ -195,7 +209,7 @@ def piece_html(n, p):
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
-            f'<div class="chips">{chips}</div><p class="topr"><a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
+            f'<div class="chips">{chips}</div><p class="topr"><a class="rlink" href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
 
 def rhythm_html(i, r):
     s, e = r['span']; rows = rows_for('r' + str(i + 1), s, e); r['rows'] = rows
@@ -205,8 +219,7 @@ def rhythm_html(i, r):
     chips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(card(k)["name"])}</button>' for k in r['terms'])
     b0, b1 = int(s // 3) + 1, int((e - 1e-6) // 3) + 1
     lab = f'bar {b0}' if b0 == b1 else f'bars {b0}-{b1}'
-    cnt = (f'<p class="sm">{E(M.COUNT_NOTE)} The word to say lights up.</p>' if M.COUNT else
-           '<p class="todo">TODO (waiting for counting.md): her counting words go here, lit in time. Not invented.</p>')
+    cnt = f'<p class="sm">{E(M.COUNT_NOTE)} The word to say lights up.</p>'
     return (f'<div class="rz" id="{r["id"]}" data-s="{s}" data-e="{e}"><span class="no">Rhythm {i + 1} · {E(lab)}</span><h3>{E(r["title"])}</h3>'
             f'<p class="goal">{E(r["goal"])}</p><ul class="words">{words}</ul>'
             + strip_html(rows) +
@@ -245,16 +258,17 @@ def build():
             'count': M.COUNT,
             'sections': [{'l': l, 's': s, 'e': e, 'n': nm} for l, s, e, k, nm, go in sec_items], 'pend': W}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    if 'D8' not in SRCUSED: SRCUSED.append('D8')
     js = open(os.path.join(HERE, 'debussy.js')).read()
     qh = ''.join(f'<details><summary>{E(q)}</summary><ul>{"".join("<li>" + E(x) + "</li>" for x in a)}</ul></details>' for q, a in M.QS)
-    prov = ' PROVISIONAL DATA (part B, from the Mutopia encoding; tempo, pedal, loudness and rhythm spans are placeholders)' if M.PROVISIONAL else ''
+    if M.PROVISIONAL: raise SystemExit('the score data set is missing: no page is built from the provisional data')
     listen = (f'''<section class="box listen" aria-label="Listen first">
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
 <p class="sm">The Butler and Clara play the music and talk you through it, in {len(clips)} short parts.</p>
 <ol class="parts" id="parts">{parts}</ol>
 <div class="cap" id="cap" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="prog"><i></i></div></div>
 </section>''' if clips else '<!-- Listen first: clips not built yet -->')
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: Clair de lune on THE MODEL (16 Dec 2026, her yes 16:20): not linked, not in the sitemap.{prov} --><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: not linked, not in the sitemap. --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(M.TITLE)} | Piano Butler</title>
 <meta name="description" content="{E(M.DESC)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(M.TITLE)}"><meta property="og:description" content="{E(M.DESC)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
@@ -271,13 +285,14 @@ def build():
 
 {listen}
 
-<h2 id="rhythm">The rhythm, made easy</h2>
-<p>The score can look hard. The rhythm is simpler than it looks. Four short steps, before the pieces: press ▶ and watch the grid. Try all three speeds. The free, floating feeling sits on a steady count.</p>
-<p class="lg">In the grid:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Each bar has three big beats. Each big beat is split into small cells.</p>
-{rhythm}
-
 <h2 id="know">Know your piece</h2>
 {know}
+
+<h2 id="rhythm">Rhythm: how to count it</h2>
+<p>The whole piece is in 9/8. The score can look hard, but the rhythm is simpler than it looks. Four short steps: press ▶ and watch the grid. Try all three speeds.</p>
+<p class="bar"><span class="lb">How to count</span>Slowly, count every small beat: 1 2 3 4 5 6 7 8 9. At speed, count the three big beats: 1 + a 2 + a 3 + a (say “and” for +).</p>
+<p class="lg">In the grid:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Each bar has three big beats. Each big beat is split into small cells.</p>
+{rhythm}
 
 <h2 id="pieces">Piece by piece</h2>
 <p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. Tap a bar on the score to play from there.</p>
@@ -296,9 +311,13 @@ def build():
 <div class="ph"></div>
 </div></div>
 <p class="keyl"><span>Colours are keys:</span>{keyl}</p>
-<p class="sm">The map runs in the order you hear it, left to right. The boxes 1 to {len(M.PIECES)} are the pieces above. The small numbers along the bottom are bar numbers: the piece has 72 bars, with no repeats. Tap a part or a box to go to its piece. While the whole piece plays, a tap jumps the sound there. The parts A, A′, B, C and their names are our reading of the music (source list D8).</p>
+<p class="sm">The map runs in the order you hear it, left to right. The boxes 1 to {len(M.PIECES)} are the pieces above. The small numbers along the bottom are bar numbers: the piece has 72 bars, with no repeats. Tap a part or a box to go to its piece. While the whole piece plays, a tap jumps the sound there. The parts A, A′, B, C and their names are our reading of the music.</p>
 <p class="now" id="now" aria-live="polite"></p>
 <div class="bar"><span class="lb">What the whole shows</span>{E(M.WHOLE_LINE)}</div>
+
+<h2 id="practise">Practise it</h2>
+<p>Now play it yourself, phrase by phrase: each phrase lit on the score, one hand or both, slowly or at speed, with a steady count.</p>
+<p class="topr"><a href="{SLUG}-practice.html">Open practice mode →</a></p>
 
 <h2 id="terms">Every word on this page</h2>
 <p class="sm">Tap a word for its card: what it means, where it is in the piece, and its sound.</p>
@@ -311,7 +330,8 @@ def build():
 <p>The score on this page is our own engraving. Every note comes from the first edition (E. Fromont, Paris, 1905, plate E. 1404 F.; public domain): we started from a public-domain encoding of it (Mutopia), checked and corrected it bar by bar against a scan of that edition and a second public-domain source, and engraved it with LilyPond. Each bar is cut at its own bar lines.</p>
 <p>The sound: the page plays those notes with our piano samples. The sustain pedal and the small stretches of time (rubato) are our suggestion: the 1905 edition prints no pedal marks and no metronome number. Base speed: {M.BASE:g} big beats a minute. The Butler and Clara are computer voices.</p>
 </div></details>
-<p class="note">Facts are checked against the sources listed for this page; nothing is guessed.</p>
+{C.sources_html(SRCUSED, card_srcs=[c.get('src','') for c in cards.values()])}
+<p class="note">Every fact on this page comes from the sources above; what could not be confirmed is left out.</p>
 </main>
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
 <script type="application/json" id="data">{J(data)}</script>

@@ -67,7 +67,7 @@ function card(k,from){var c=CARDS[k];if(!c)return;var h='<h3 id="shh">'+(c.n?'<s
   else c.sound.forEach(function(s,i){h+='<button type="button" class="play" data-s="'+i+'" aria-pressed="false">▶ '+esc(s[0])+'</button>'});h+='</div>';if(c.note)h+='<p class="nt">'+esc(c.note)+'</p>'}
  var keys=spotsOf(k).length?[k]:[],bars=c.peek?range(c.peek):[];
  if(keys.length||bars.length)h+='<p class="nt" style="margin:10px 0 0">On the score'+(keys.length&&c.n?': circle '+c.n:'')+'</p><div class="pk" id="spk"></div>';
- h+='<p class="src">Source: '+esc(c.src)+'</p>';openSheet(h);
+ if(c.src)h+='<p class="src">Source: '+esc(c.src)+'</p>';openSheet(h);
  if(keys.length||bars.length)peek($('#spk'),bars,keys);
  $$('.snd .play',shc).forEach(function(b){b.addEventListener('click',function(){if(b.getAttribute('aria-pressed')==='true'){sndStop();return}sndStop();
   b.setAttribute('aria-pressed','true');b.setAttribute('data-l',b.textContent);b.textContent='■ Stop';
