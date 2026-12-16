@@ -25,7 +25,7 @@ for Mozart and Chopin, also computed by LilyPond from the Mutopia Project transc
 | B6 | Cast in a three-part sonata form; hand-crossing figures and running triplets; highly chromatic | Schulenberg, *The Keyboard Music of J. S. Bach* (2006) pp. 153-154, via Wikipedia (as B2) |
 | B7 | Bach worked in Leipzig from 1723 | Wikipedia (as B2: "during his tenure in Leipzig (1723-1750)") |
 | B8 | Common time; C minor ("C-moll"); 40 bars; repeat signs at the end of bar 16 and bar 40, the second half starts at bar 17; bar 16 ends on G (right hand G, left hand G with B♮ D) | BGA, counted |
-| B9 | Bars 1, 2, 3 open with the same falling shape: A♭ G E♭, C G E♭, C (bar 1); B♭ G E♮, C G E♮, C (bar 2); A♭ F D, B♮ F D, B♮ (bar 3) | BGA p. 145 |
+| B9 | Bars 1, 2, 3 open with the same falling shape: C G E♭, C G E♭, C (bar 1; corrected 16 Dec by the fresh reviewer, was "A♭ G E♭"); B♭ G E♮, C G E♮, C (bar 2); A♭ F D, B♮ F D, B♮ (bar 3) | BGA p. 145 |
 | B10 | Bars 9-13: quaver chords written on top of the treble staff over running semiquavers, single bass notes below (the hand-crossing figure) | BGA pp. 145-146 |
 | B11 | Bar 17: the falling opening again, from G (G D B♭, G D B♭, G); bar 34: the opening back in C minor (bars 34-35 = bars 1-2) | BGA pp. 146-147 |
 | B12 | From the last beat of bar 28 to the end of bar 32 both staves are in the treble clef (corrected 16 Dec: the clef stands before bar 28's last left-hand note); the left hand back in the bass clef at the end of bar 32 | BGA p. 147 |

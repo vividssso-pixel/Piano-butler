@@ -191,3 +191,29 @@ NEW_TERMS = {
                   what='A broken chord spread over a wide range, up or down.',
                   src='bars 36-39 of the 1878 score', piece=(bb(36), bb(40)), where='Bars 36-39'),
 }
+
+# ---- page parameters (16 Dec 2026: the generator takes the piece as a module; text moved here unchanged) ----
+BPB, PICK = 2, 1                      # two crotchet beats a bar; one beat of upbeat before bar 1
+NOTES_FILE = 'rondo/notes.json'
+PADS = ((46, 27), (36, 20))           # p. 180: keep 'Allegretto.', not 'RONDO.'; above the plate line; p. 181: not the page number
+HOLDS = [(bb(52), 2)]                 # the rest under the pause in bar 52 lasts 1 + 2 beats
+HEARD = [(0, REPEAT[1]), (0, REPEAT[1]), (REPEAT[1], END)]   # the first A twice, then the rest
+RULER = [1, 20, 40, 60, 73]
+PAGE = dict(
+ held_note='THE MODEL piece analysis (16 Dec 2026, Director\'s note 16 Dec 00:37)',
+ title='Mozart: Rondo from Sonata in C K. 545 — analysis, piece by piece, with score and sound',
+ desc='Mozart’s Rondo from the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, then the whole piece on one map.',
+ period_term='classical', period='Classical', h1='Rondo from the Sonata in C, K. 545', by='Wolfgang Amadeus Mozart (1756-1791)',
+ lead='A tune that keeps running home.',
+ listen_sub='The Butler and Clara play the tune and talk you through it, in three short parts.',
+ pieces_intro='Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound.',
+ whole_btn='▶ Play the whole Rondo', home='A',
+ map_note='The map runs in the order you hear it. The boxes 1 to 14 are the pieces above. The small numbers along the bottom are bar numbers. The score has 73 bars, but you hear 81: the first 8 bars are played twice (the repeat), so bar 1 shows twice. Tap a part or a box to go to its piece.',
+ whole_shows='The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.',
+ always_cards=['sonata', 'movement', 'rondo', 'coda', 'classical', 'mozartlist', 'allegretto', 'key', 'major', 'minor', 'alberti', 'cadence', 'scale', 'chromatic', 'arpeggio'],
+ qs=[('What is a rondo? Show it in this piece.', ['One tune keeps coming home, with other music in between.', 'Here: A, B, A, C, A, then the coda. The tune is A.']),
+     ('Where does the music visit other keys?', ['B visits G major (bars 8-20).', 'C visits A minor (bars 28-52), passing through D minor.']),
+     ('Mozart called it a sonata “for beginners”. Is it easy?', ['Those are his own words, in his list of works (June 1788).', 'The notes lie well under the hands. The hard part is evenness: steady fast notes, light dots, a quiet left hand.'])],
+ credit_html=f'''<p>The score is the public-domain 1878 edition: Mozarts Werke, Serie 20 (Breitkopf &amp; Härtel), pp. 180-181, from the scan at IMSLP (#56442, PDF scanned by PL-LZu; Public Domain).</p>
+<p><a href="media/{SLUG}/score-{SLUG}.pdf">Download the score (PDF)</a> · <a href="media/{SLUG}/score-{SLUG}-notes.pdf">With our bar numbers (PDF)</a></p>
+<p>The sound: we typed every note of that edition ourselves, bar by bar, and checked it against the scan. The page plays those notes with our piano samples. Tempo: {TEMPO} beats a minute (the score asks only for Allegretto). The Butler and Clara are computer voices.</p>''')

@@ -1,0 +1,7 @@
+% MIDI: tempo for "Andantino." in alla breve taken as minim = 60 (crotchet = 120): an assumption, the edition prints no number.
+#(define (pbVolume s) (cond ((equal? s "rf") 0.86) ((not (string? s)) 0.90) (else (default-dynamic-absolute-volume s))))
+\score { \articulate \new PianoStaff << \new Staff = "u" \rh \new Staff = "d" \lh >>
+  \midi { \tempo 2 = 60
+    \context { \Score dynamicAbsoluteVolumeFunction = #pbVolume }
+    \context { \Voice \remove "Dynamic_performer" }
+    \context { \Score \consists "Dynamic_performer" } } }

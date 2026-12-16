@@ -8,7 +8,8 @@ function ev(n,p){p=p||{};p.piece=PIECE;if(HELD)p.held=true;if(window.pbEv)pbEv(n
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function barOf(b){return b<1?0:Math.floor((b-1)/2)+1}
+var BPB=D.bpb||2,PICK=D.pick===undefined?1:D.pick;
+function barOf(b){return b<PICK?0:Math.floor((b-PICK)/BPB)+1}
 function barsLabel(s,e){var a=barOf(s),z=barOf(e-0.001);return a===z?(a===0?'the upbeat':'bar '+a):(a===0?'the upbeat to bar '+z:'bars '+a+'-'+z)}
 /* ---------- sound ---------- */
 var FILES=[];[2,3,4,5,6].forEach(function(o){[['C',0],['Ds',3],['Fs',6],['A',9]].forEach(function(x){FILES.push({n:x[0]+o,m:(o+1)*12+x[1]})})});FILES.push({n:'C7',m:96});
@@ -48,8 +49,8 @@ function stopAll(){if(cur){var c=cur;cur=null;c.stop();if(c.clear)c.clear()}if(a
 /* ---------- the pieces ---------- */
 var NOTEH={};
 function drawRoll(svg,p){var W=640,H=150,ns=D.notes.filter(function(n){return n[0]>=p.s&&n[0]<p.e}),lo=127,hi=0;ns.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});
- lo-=2;hi+=2;var span=p.e-p.s,h='';for(var b=Math.ceil(p.s);b<p.e;b++){var x=(b-p.s)/span*(W-20)+10;var bar=(b>=1&&(b-1)%2===0);h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="6" y2="'+(H-6)+'" stroke="'+(bar?'#c9c8dc':'#eeedf4')+'" stroke-width="'+(bar?1.2:1)+'"/>'}
- ns.forEach(function(n,i){var x=(n[0]-p.s)/span*(W-20)+10,w=Math.max(3,n[1]/span*(W-20)-1.5),y=H-8-(n[2]-lo)/(hi-lo)*(H-16);
+ lo-=2;hi+=2;var span=p.e-p.s,h='';for(var b=Math.ceil(p.s);b<p.e;b++){var x=(b-p.s)/span*(W-20)+10;var bar=(b>=PICK&&(b-PICK)%BPB===0);h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="6" y2="'+(H-6)+'" stroke="'+(bar?'#c9c8dc':'#eeedf4')+'" stroke-width="'+(bar?1.2:1)+'"/>'}
+ ns.forEach(function(n,i){var L=n[1];if(D.rollcap){for(var k=i+1;k<ns.length;k++)if(ns[k][4]===n[4]&&ns[k][0]>n[0]+1e-6){L=Math.min(L,ns[k][0]-n[0]);break}}/* pedal-held notes drawn at their written length (Chopin, reviewer 16 Dec) */var x=(n[0]-p.s)/span*(W-20)+10,w=Math.max(3,L/span*(W-20)-1.5),y=H-8-(n[2]-lo)/(hi-lo)*(H-16);
   h+='<rect class="nt" data-b="'+n[0]+'" data-d="'+n[1]+'" x="'+x.toFixed(1)+'" y="'+(y-3.5).toFixed(1)+'" width="'+w.toFixed(1)+'" height="7" rx="2" fill="'+(n[4]?'#26296b':'#e4572e')+'" opacity=".55"/>'});
  h+='<line class="rph" x1="10" x2="10" y1="2" y2="'+(H-2)+'" stroke="#e4572e" stroke-width="2.5" opacity="0"/>';svg.innerHTML=h;
  return{rects:$$('.nt',svg),ph:svg.querySelector('.rph'),W:W,span:span}}
@@ -73,22 +74,24 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
  function upd(){var best=null;D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.5)best=p.id});a.setAttribute('href',base+(best?'#'+best:''))}
  addEventListener('scroll',upd,{passive:true});addEventListener('hashchange',upd);upd()})();
 /* ---------- the whole piece ---------- */
-var wb=document.getElementById('wplay'),map=document.getElementById('map'),now=document.getElementById('now');
-if(wb&&map){var mph=map.querySelector('.ph'),secB=$$('.mrow.sec button',map),pcB=$$('.mrow.pcs button',map);
- function mclear(){lastSec=-1;mph.style.display='none';secB.concat(pcB).forEach(function(b){b.classList.remove('on')});now.textContent=''}
- var lastSec=-1;
- function mlight(b,seg){var x=seg===0?b:b+(D.repeat[1]-D.repeat[0]);mph.style.display='block';mph.style.left=(x/D.pend*100)+'%';var si=-1,pname='',pn=0;
-  secB.forEach(function(el,i){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on)si=i});
-  pcB.forEach(function(el){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on){pn=+el.getAttribute('data-i')+1;pname=D.pieces[pn-1].t}});
-  var S=si>=0?D.sections[si]:null,home=S&&S.l==='A'&&si>1&&D.sections[si-1].l!=='A';
-  now.textContent=(home?'Home! ':'')+'Now: '+(S?S.l+': '+S.n:'')+' · '+pn+'. '+pname+' · '+(barOf(b)===0?'upbeat':'bar '+barOf(b));lastSec=si}
- wb.addEventListener('click',function(){if(cur&&cur.owner===wb){stopAll();return}
-  var c=play([[D.repeat[0],D.repeat[1]],[D.repeat[0],D.repeat[1]],[D.repeat[1],D.end]],1,wb,mlight,null);c.clear=mclear;ev('model_whole_play',{})});
- $$('.mrow button',map).forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go')})}})})}
+var HEARD=D.heard||[[0,D.end]],HOFF=[],hx=0;HEARD.forEach(function(h){HOFF.push(hx);hx+=h[1]-h[0]});
+var MAPS=[['wplay','map','now'],['wplay0','map0','now0']].map(function(ids){var b=document.getElementById(ids[0]),m=document.getElementById(ids[1]);return b&&m?{b:b,m:m,now:document.getElementById(ids[2]),ph:m.querySelector('.ph'),sec:$$('.mrow.sec button',m),pc:$$('.mrow.pcs button',m)}:null}).filter(Boolean);
+if(MAPS.length){
+ function mclear(){MAPS.forEach(function(M){M.ph.style.display='none';M.sec.concat(M.pc).forEach(function(b){b.classList.remove('on')});if(M.now)M.now.textContent=''})}
+ function mlight(b,seg){var x=HOFF[seg]+b-HEARD[seg][0];var line='';
+  MAPS.forEach(function(M,mi){M.ph.style.display='block';M.ph.style.left=(x/D.pend*100)+'%';var si=-1,pname='',pn=0;
+   M.sec.forEach(function(el,i){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on)si=i});
+   M.pc.forEach(function(el){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on){pn=+el.getAttribute('data-i')+1;pname=D.pieces[pn-1].t}});
+   var S=si>=0?D.sections[si]:null,home=D.home&&S&&S.l===D.home&&si>1&&D.sections[si-1].l!==D.home;
+   line=(home?'Home! ':'')+'Now: '+(S?S.l+': '+S.n:'')+' · '+pn+'. '+pname+' · '+(barOf(b)===0?'upbeat':'bar '+barOf(b))});
+  MAPS.forEach(function(M){if(M.now)M.now.textContent=(cur&&cur.owner===M.b)?line:''})}
+ MAPS.forEach(function(M){M.b.addEventListener('click',function(){if(cur&&cur.owner===M.b){stopAll();return}
+  var c=play(HEARD,1,M.b,mlight,null);c.clear=mclear;ev('model_whole_play',{where:M.m.id})});
+  $$('.mrow button',M.m).forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go'),where:M.m.id})}})})})}
 /* ---------- Listen first: the storybook clips ---------- */
 var go=document.getElementById('go'),capEl=document.getElementById('cap'),who=document.getElementById('who'),txt=document.getElementById('txt'),pb=capEl?capEl.querySelector('.prog i'):null,
     parts=$$('#parts button'),au=new Audio(),ci=-1;au.preload='none';
-function setUI(){var on=!au.paused;go.setAttribute('aria-pressed',on?'true':'false');go.textContent=on?'■ Pause':'▶ Listen first ('+go.getAttribute('data-d')+')';
+function setUI(){var on=!au.paused;go.setAttribute('aria-pressed',on?'true':'false');go.textContent=on?'■ Pause':'▶ Listen with the Butler and Clara ('+go.getAttribute('data-d')+')';
  parts.forEach(function(b,i){b.setAttribute('aria-current',i===ci?'true':'false')});capEl.classList.toggle('on',on||ci>=0&&au.currentTime>0)}
 if(go){go.setAttribute('data-d',(go.textContent.match(/\(([^)]+)\)/)||[0,''])[1]);
  function playPart(i){if(cur)stopAll();ci=i;au.src='media/'+PIECE+'/model/'+CLIPS[i].f;au.play();ev('analysis_play',{clip:i+1})}
