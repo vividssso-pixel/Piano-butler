@@ -6,6 +6,14 @@ one piece in full detail first, then the others ("한 곡을 최대로 세세하
 whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보는 눈이"). Built first on Mozart K. 545/III:
 `analysis/mozart-rondo-sonata-c-major-k545.html` (HELD). Bach BWV 906 and Chopin's Nouvelle Étude 1 follow this recipe next.
 
+## 0. The whole at a glance, at the top (her 16 Dec 13:51, Director's note 13:52)
+Right under the title and the one-line lead: one line ("This is the whole piece. We'll go through it piece by piece,
+then put it back together."), a compact copy of the map (sections and piece boxes only: no keys row, no markers, no bar
+numbers), and "▶ Listen to the whole piece first (m:ss)", which plays the whole and lights both maps. A tap on a box
+goes to its piece. The big map (keys, markers, bar numbers, "What the whole shows") stays at the END: the payoff.
+Order of the page: the whole at a glance → Listen with the Butler and Clara → Know your piece → the pieces → the whole
+with new eyes. The storybook button is "▶ Listen with the Butler and Clara", so the two buttons are not both "first".
+
 ## 1. Type the notes from the edition the page shows (the sound is ours, checked bar by bar)
 1. Write the whole piece in LilyPond, absolute pitches, `rondo/body.ly` (one line per system of the edition, with
    `\break` where the edition breaks, so the two can be laid side by side). Dynamics, slurs and staccato dots as printed:
@@ -74,7 +82,17 @@ Cloud workspace (LilyPond from PyPI `lilypond`, Kokoro + fluidsynth for the voic
 `node serve.js <site> 8765 & node t-model.js`.
 make_pages.py now skips the pages in MODEL_PAGES (they have their own generator).
 
-## For the next pieces
-Bach BWV 906 and Chopin: the same files with a new `model_<piece>.py` (PIECES, SECTIONS, KEYSPANS, MOMENTS, KNOW,
-NEW_TERMS) and the notes typed from BGA 1890 / Bote & Bock 1880 the same way; model_page.py and model.js take the slug
-from that module (today they read model_mozart; make the module a parameter when the second piece starts).
+## For the next pieces (16 Dec: done for Bach and Chopin)
+One module per piece: `model_mozart.py`, `model_bach.py`, `model_chopin.py`; `python3 model_page.py <site> model_<piece>`.
+A module gives: SLUG, NOTES_FILE, BPB (crotchet beats a bar), PICK (beats before bar 1), TEMPO, SLOW, END, HEARD (the
+score-beat segments in the order you hear them: repeats unfolded, e.g. Bach [(0,64),(0,64),(64,160),(64,160)]), HOLDS,
+KEYS, SECTIONS, KEYSPANS (colour only keys a source or the notes name for sure; grey 'on the way' otherwise), MOMENTS
+(a 4th field 'all' marks every heard occurrence), RULER (bar numbers), PIECES, KNOW, NEW_TERMS, KID / CARD_BARS /
+CARD_WHERE (the cards' plain line, bars and place), PAGE (title, lead, button and map texts, questions, credit),
+PRACTICE (the practice mode exists only for Mozart so far), ROLL_WRITTEN (draw written lengths when the sound is
+pedalled, Chopin). The notes: `<piece>/body.ly` typed from the edition shown, every system laid beside the scan
+(`<piece>/cmp*.png`), `<piece>/ENCODING.md` listing every uncertain reading; then a fresh reviewer per page
+(review-bach-6.md, review-chopin-6.md).
+**Own sources (her 16 Dec 14:16-14:20, claude/decision-piece-list-and-own-sources-2026-12-16.md):** new pieces get
+score strips cut from OUR engraving (`<piece>/body.ly` → LilyPond SVG/PNG), checked against two public-domain sources,
+not scans of an edition; the three model pages move to our engraving at their next polish.

@@ -1,0 +1,25 @@
+\version "2.24.0"
+% J. S. Bach, Fantasia in C minor, BWV 906 (the Fantasia only).
+% Typed by Piano Butler (16 Dec 2026) from Johann Sebastian Bach's Werke, Bach-Gesellschaft edition, vol. 36
+% (Breitkopf & Haertel, 1890), pp. 145-147 (Public Domain), bar by bar; system breaks as in that edition so the two
+% can be laid side by side. Absolute pitches. Hand-crossing notes (LH printed on the upper staff) are written in the
+% lh part with \toU ... \toD (staff change), so the engraving matches the print and notes.json keeps the hand.
+\header { tagline = ##f }
+\paper { indent = 0 paper-width = 210\mm paper-height = 297\mm ragged-last-bottom = ##t ragged-bottom = ##t system-system-spacing = #'((basic-distance . 34) (minimum-distance . 34) (padding . 14) (stretchability . 0)) }
+global = { \key c \minor \time 4/4 }
+toU = \change Staff = "u"
+toD = \change Staff = "d"
+% editorial accidental printed in brackets above an ornament (BGA prints e.g. "(#)" over a mordent)
+ornAcc = #(define-event-function (acc) (string?) #{ ^\markup \tiny \concat { "(" \musicglyph #acc ")" } #})
+% ornaments as printed in BGA (the MIDI file midi.ly redefines these for playback):
+cad = -\downprall   % hooked trill sign (curve + zigzag), bars 1, 2, 17, 18, 34, 35, 37
+trl = -\prallprall  % long zigzag over the quarter in bar 8
+mor = -\mordent
+pra = -\prall
+tur = -\turn
+#(set-global-staff-size 17)
+\layout { \context { \Score \override TupletBracket.bracket-visibility = #'if-no-beam \override NonMusicalPaperColumn.line-break-permission = ##f } }
+% T { ... } = sixteenth-note triplets, grouped by the quaver (BGA prints the "3" only on the first groups)
+T = #(define-music-function (m) (ly:music?) #{ \tuplet 3/2 8 { $m } #})
+sharpA = "accidentals.sharp"
+natA = "accidentals.natural"
