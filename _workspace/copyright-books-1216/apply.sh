@@ -4,6 +4,7 @@
 #   "Free for personal and classroom use. Share the link, not the file. © Piano Butler"  ->  "© 2026 Piano Butler. All rights reserved."
 # Run from the repo root: bash _workspace/copyright-books-1216/apply.sh   (then push)
 set -e
+echo "SUPERSEDED by _workspace/copyright-books-1216b (177b3f8: a plain zero in 2026, as 88fec4c). Run that kit's apply.sh instead."; exit 1
 cd "$(git rev-parse --show-toplevel)"
 K=_workspace/copyright-books-1216
 m() { md5 -q "$1" 2>/dev/null || md5sum "$1" | cut -d' ' -f1; }
