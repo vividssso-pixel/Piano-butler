@@ -56,15 +56,19 @@ function drawRoll(svg,p){var W=640,H=150,ns=D.notes.filter(function(n){return n[
 D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var svg=el.querySelector('.roll'),r=drawRoll(svg,p),btn=el.querySelector('.play'),slow=el.querySelector('.slow');
  var exs=$$('.ex',el);
  function clear(){exs.forEach(function(x){x.querySelector('.lt').style.display='none';x.querySelector('.ph').style.display='none'});r.ph.setAttribute('opacity','0');r.rects.forEach(function(x){x.setAttribute('opacity','.55')})}
- function light(b){var hit=false;p.rows.forEach(function(row,i){var x=exs[i],lt=x.querySelector('.lt'),ph=x.querySelector('.ph'),on=null;
+ function light(b){if(b>=p.e)b=p.e-1e-6;var hit=false;p.rows.forEach(function(row,i){var x=exs[i],lt=x.querySelector('.lt'),ph=x.querySelector('.ph'),on=null;
    row.bars.forEach(function(br){if(b>=br[0]&&b<br[1])on=br});
    if(on&&!hit){hit=true;var w=row.w;lt.style.display='block';lt.style.left=(on[2]/w*100)+'%';lt.style.width=((on[3]-on[2])/w*100)+'%';
     var f=(b-on[0])/(on[1]-on[0]),px=on[2]+14+(on[3]-on[2]-20)*f;ph.style.display='block';ph.style.left=(px/w*100)+'%'}
    else{lt.style.display='none';ph.style.display='none'}});
   var x=(b-p.s)/r.span*(r.W-20)+10;var rw=svg.parentNode;if(rw.scrollWidth>rw.clientWidth+1){var sx=x/r.W*rw.scrollWidth-rw.clientWidth*0.35;if(Math.abs(rw.scrollLeft-sx)>rw.clientWidth*0.3)rw.scrollLeft=Math.max(0,sx)}r.ph.setAttribute('x1',x.toFixed(1));r.ph.setAttribute('x2',x.toFixed(1));r.ph.setAttribute('opacity','1');
   r.rects.forEach(function(rc){var s=+rc.getAttribute('data-b'),d=+rc.getAttribute('data-d');rc.setAttribute('opacity',b>=s&&b<s+d?'1':(b>=s+d?'.3':'.55'))})}
+ function go(from){var rate=slow.getAttribute('aria-pressed')==='true'?D.slow:1;var c=play([[from,p.e]],rate,btn,light,null);c.clear=clear;return rate}
  btn.addEventListener('click',function(){if(cur&&cur.owner===btn){stopAll();return}
-  var rate=slow.getAttribute('aria-pressed')==='true'?D.slow:1;var c=play([[p.s,p.e]],rate,btn,light,null);c.clear=clear;ev('model_piece_play',{part:p.id,slow:rate<1})});
+  var rate=go(p.s);ev('model_piece_play',{part:p.id,slow:rate<1})});
+ /* tap a bar on the score: play from that bar at once, also while playing (her 14:21; Director's note 15:03) */
+ exs.forEach(function(x,i){x.addEventListener('click',function(e){var row=p.rows[i],r=x.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*row.w,b=row.bars[0][0];
+  row.bars.forEach(function(br){if(px>=br[2]-14)b=br[0]});go(b);ev('model_piece_jump',{part:p.id,bar:barOf(b)})})});
  slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');slow.textContent=on?'Slow ✓':'Slow';
   if(cur&&cur.owner===btn){stopAll();btn.click()}});
  });
@@ -82,9 +86,16 @@ if(wb&&map){var mph=map.querySelector('.ph'),secB=$$('.mrow.sec button',map),pcB
   pcB.forEach(function(el){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on){pn=+el.getAttribute('data-i')+1;pname=D.pieces[pn-1].t}});
   var S=si>=0?D.sections[si]:null,home=S&&S.l==='A'&&si>1&&D.sections[si-1].l!=='A';
   now.textContent=(home?'Home! ':'')+'Now: '+(S?S.l+': '+S.n:'')+' · '+pn+'. '+pname+' · '+(barOf(b)===0?'upbeat':'bar '+barOf(b));lastSec=si}
- wb.addEventListener('click',function(){if(cur&&cur.owner===wb){stopAll();return}
-  var c=play([[D.repeat[0],D.repeat[1]],[D.repeat[0],D.repeat[1]],[D.repeat[1],D.end]],1,wb,mlight,null);c.clear=mclear;ev('model_whole_play',{})});
- $$('.mrow button',map).forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go')})}})})}
+ /* heard time x (the repeat unfolded) -> the segments still to play; seg index 0 = first time through, so mlight's offsets hold */
+ function wholeFrom(x){var RL=D.repeat[1]-D.repeat[0];if(x<RL)return[[x,D.repeat[1]],[D.repeat[0],D.repeat[1]],[D.repeat[1],D.end]];
+  if(x<2*RL)return[[D.repeat[1],D.repeat[1]],[x-RL,D.repeat[1]],[D.repeat[1],D.end]];return[[D.repeat[1],D.repeat[1]],[D.repeat[1],D.repeat[1]],[x-RL,D.end]]}
+ function wplay(x){var c=play(wholeFrom(x),1,wb,mlight,null);c.clear=mclear}
+ wb.addEventListener('click',function(){if(cur&&cur.owner===wb){stopAll();return}wplay(0);ev('model_whole_play',{})});
+ $$('.mrow button',map).forEach(function(b){b.addEventListener('click',function(){
+  if(cur&&cur.owner===wb){wplay(+b.getAttribute('data-s'));ev('model_whole_jump',{part:b.getAttribute('data-go')});return}
+  var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go')})}})})}
+/* the compact map at the top (Director's note 15:03): a box goes to its piece */
+$$('#tmap button').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_topmap_go',{part:b.getAttribute('data-go')})}})});
 /* ---------- Listen first: the storybook clips ---------- */
 var go=document.getElementById('go'),capEl=document.getElementById('cap'),who=document.getElementById('who'),txt=document.getElementById('txt'),pb=capEl?capEl.querySelector('.prog i'):null,
     parts=$$('#parts button'),au=new Audio(),ci=-1;au.preload='none';

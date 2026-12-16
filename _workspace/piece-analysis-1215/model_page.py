@@ -90,6 +90,11 @@ def bar_segments(b):
         out.append((i, x0, x1, bs, be, b))
     return out
 SEGS = [seg for b in range(0, 74) for seg in bar_segments(b)]
+# A clef change printed at the very end of the bar before belongs to the next bar's notes: a strip that starts at that
+# bar line starts at the clef (reviewer 16 Dec: phrase 10 began bar 36 with no bass clef). Scan x of the clef's left edge,
+# measured on mozart-1.png (bar 35 ends at 714; the bass clef stands at 690-710, nothing else in that space).
+LEADIN = {36: 686}
+BEATX = json.load(open(os.path.join(HERE, 'rondo', 'beatx.json')))   # x of beat 2 in each bar of the scan (tools/beatx.py)
 def valley(page, ya, yb):
     """The emptiest row between two systems (fewest dark pixels; the middle one of a tie): cut there, so a slur arching
     up from the system below or a 'legato' under the system above stays with its own system."""
@@ -132,6 +137,30 @@ def rows_for(pid, s, e):
         ink = [y for y in range(H_) if sum(1 for x in range(W_) if px[x, y] < 140) >= 4]   # rows with real ink, not specks
         YB[si] = (max(Y0, Y0 + ink[0] - 6), min(Y1, Y0 + ink[-1] + 7)) if ink else (Y0, Y1)   # never past the band
     out = []
+    # A chunk starts and ends where its notes do (Director's note 16 Dec 15:03; her 13:53 "엇 다음것에 붙어있네"): a bar
+    # cut at beat 2 is cut on the scan between the last note of beat 1 and the first of beat 2 (rondo/beatx.json,
+    # tools/beatx.py), so nothing of the bar before or after shows.
+    def cutx(b):
+        # the emptiest scan column between beat 1's last notes and beat 2's first (staff lines only), so a clef change,
+        # an accidental or a repeat sign stays with the beat it belongs to; a tie: the one nearest the middle
+        v = BEATX[str(b)]
+        if len(v) > 4: return v[4]   # a cut set by eye (tools/beatx.py OVERRIDE)
+        sy = MOZART['systems'][v[0]]; px = SC[sy['page']].load(); lo, hi = v[2] + 7, v[1] - 7
+        if hi <= lo: return int(round((v[1] + v[2]) / 2))
+        ink = lambda x: sum(1 for y in range(sy['y0'] - 30, sy['y1'] + 30) if px[x, y] < 140)
+        mid = (v[1] + v[2]) / 2
+        return min(range(lo, hi + 1), key=lambda x: (ink(x), abs(x - mid)))
+    segs2 = []
+    for g in segs:
+        si, x0, x1, bs, be, b = g
+        if s > bs:
+            assert s == M.bb(b, 2) and b in range(1, 74) and BEATX[str(b)][1], ('start inside bar', pid, b, s)
+            x0, bs = cutx(b), s
+        if e < be and e < M.END:   # the end of the piece keeps its last bar whole (the final rest)
+            assert e == M.bb(b, 2) and BEATX[str(b)][1], ('end inside bar', pid, b, e)
+            x1, be = cutx(b), e
+        segs2.append((si, x0, x1, bs, be, b))
+    segs = segs2
     for n, g in enumerate(segs):
         sy = MOZART['systems'][g[0]]; im = SC[sy['page']]
         first = g[1] == sy['xs'][0]
@@ -141,8 +170,9 @@ def rows_for(pid, s, e):
             cols = im.crop((20, sy['y0'], g[1], sy['y1'])); cw, ch = cols.size; cp = cols.load()
             inkx = [x for x in range(cw) if sum(1 for y in range(ch) if cp[x, y] < 140) >= 3]
             X0 = 20 + inkx[0] - 4 if inkx else 40
+        elif n == 0 and g[5] in LEADIN and g[3] == M.bb(g[5]): X0 = LEADIN[g[5]]   # bring the clef change printed at the end of the bar before
         else: X0 = g[1] - 1
-        X1 = g[2] - 1 if cont else min(im.width, g[2] + 5)
+        X1 = g[2] - 1 if cont else (g[2] if g[2] not in sy['xs'] else min(im.width, g[2] + 5))   # a cut inside a bar ends exactly there
         Y0, Y1 = YB[g[0]]
         crop = im.crop((X0, Y0, X1, Y1)); fn = f'{pid}-{n + 1}.webp'
         crop.save(f'{MD}/{fn}', 'WEBP', quality=82)
@@ -197,6 +227,8 @@ details.more>div{font-size:15px;color:var(--soft);padding:2px 0 6px}
 .mrow.ruler{height:18px}.mrow.ruler span{position:absolute;font-size:11px;color:var(--soft);transform:translateX(-50%)}.mrow.ruler span:first-child{transform:none}.mrow.ruler span:last-child{transform:translateX(-100%)}
 .maph{position:relative}.maph .ph{position:absolute;top:0;bottom:0;width:3px;background:var(--coral);border-radius:2px;display:none;pointer-events:none}
 .keyl{font-size:13.5px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 8px}.keyl i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:5px;vertical-align:middle;border:1px solid var(--line)}
+.exs .ex{cursor:pointer}
+.tmap{margin:12px 0 4px;padding:12px 12px 10px}.tmap .mrow.sec button{min-height:40px;font-size:15px}.tmap .mrow.pcs button{min-height:40px}.tmap p{margin:8px 0 0;font-size:15px}
 .maph{margin:0 -4px}@media(max-width:520px){.map{padding:12px 8px}.mrow{gap:1px}.mrow.sec button{font-size:14px;padding:0;text-overflow:clip}.mrow.pcs button{font-size:10.5px;letter-spacing:-.3px;text-overflow:clip}.mrow.mom span{font-size:10.5px}}
 .now{font-weight:700;min-height:1.6em;margin:6px 0}
 .sh .kid{font-size:18px;font-weight:600}.sh .snd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -282,7 +314,8 @@ def build():
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
 <h1>Rondo from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
-<p class="lead">A tune that keeps running home. First we take it apart, piece by piece. Then we put it back together.</p>
+<div class="box map tmap" id="tmap" aria-label="The whole piece at a glance"><div class="maph"><div class="mrow sec">{secs}</div><div class="mrow pcs">{pcs}</div></div>
+<p>This is the whole piece. We’ll go through it piece by piece, then put it back together.</p></div>
 
 <section class="box listen" aria-label="Listen first">
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
@@ -295,7 +328,7 @@ def build():
 {know}
 
 <h2 id="pieces">Piece by piece</h2>
-<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound.</p>
+<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. Tap a bar on the score to play from there.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
 {pieces}
 
@@ -311,7 +344,7 @@ def build():
 <div class="ph"></div>
 </div></div>
 <p class="keyl"><span>Colours are keys:</span>{keyl}</p>
-<p class="sm">The map runs in the order you hear it. The boxes 1 to 14 are the pieces above. The small numbers along the bottom are bar numbers. The score has 73 bars, but you hear 81: the first 8 bars are played twice (the repeat), so bar 1 shows twice. Tap a part or a box to go to its piece.</p>
+<p class="sm">The map runs in the order you hear it. The boxes 1 to 14 are the pieces above. The small numbers along the bottom are bar numbers. The score has 73 bars, but you hear 81: the first 8 bars are played twice (the repeat), so bar 1 shows twice. Tap a part or a box to go to its piece. While the whole piece plays, a tap jumps the sound there.</p>
 <p class="now" id="now" aria-live="polite"></p>
 <div class="bar"><span class="lb">What the whole shows</span>The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
 
