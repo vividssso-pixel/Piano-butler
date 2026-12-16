@@ -8,7 +8,7 @@ for(const [w,touch] of [[390,true],[1280,false]]){const W=`[${w}]`;const ctxB=aw
  const p=await ctxB.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/googletagmanager/,r=>r.abort());
  await p.goto(U,{waitUntil:'load'});await p.waitForTimeout(500);
  ok(await p.$eval('meta[name=robots]',m=>m.content)==='noindex, nofollow',W+' noindex');
- const items=await p.evaluate(()=>JSON.parse(document.getElementById('data').textContent).order);ok(items.length===27,W+' 27 items (14 pieces, 13 joins)');
+ const items=await p.evaluate(()=>JSON.parse(document.getElementById('data').textContent).order);ok(items.length===35,W+' 35 items (18 phrases, 17 joins)');
  for(const id of items){await p.evaluate(id=>{location.hash='';},id);await p.click(`#route [data-go="${id}"]`);await p.waitForTimeout(120);
   const r=await p.evaluate(()=>{const D=JSON.parse(document.getElementById('data').textContent);const id=location.hash.slice(1),it=D.items.find(x=>x.id===id);
    const imgs=[...document.querySelectorAll('#exs img')];const bars=it.rows.map(x=>x.bar);
