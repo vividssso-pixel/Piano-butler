@@ -23,9 +23,18 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
 - In order, each a phrase or a section (Mozart: 14), never more than about 16 beats unless the music is one gesture.
 - For each: `s`, `e` (score beats), a plain title, `bars`, 2-4 `words` (plain), `more` (the adult fold, with source rows),
   `terms` (its chips). The page builds for each piece:
-  - **the score**: rows of whole bars cut from the scan (≤ 560 px wide, so a phone shows them large enough);
+  - **the score, as ONE strip** (her 16 Dec 10:42, Director's note 10:44): one tile per bar, cut at the bar lines
+    (`rows_for`), every tile of a piece at the same scale, so every staff is the same height; tiles touch, in bar order,
+    no bar twice; a new line only where the edition's own system breaks (`.sb`); on a phone the tiles wrap at bar
+    lines and never shrink (CSS `--s`: wide = min(0.9, 680 / the piece's longest system line), phone 0.76). Rows above
+    and below a system end at the emptiest scan row between it and its neighbour (`valley`), so the next line's slurs
+    and the last line's 'legato' stay out; the page's title, page number and plate line are kept out by tighter pads
+    at a page's first and last system. The light and the moving line start after the clefs at a system's start
+    (`CLEFW`). Checked by `t-strip.js` (every piece's bars = its heading, one scale, no gaps, breaks only at system
+    breaks, one lit tile while playing) at 390 / 412 / 768 / 1280;
   - **▶ Listen** plays exactly those beats; the sounding bar lights on the score with a moving line;
   - **the picture** (a note roll: right hand coral, left hand navy, high is high, long is long) moves with the sound;
+    on a phone a long piece's picture keeps 24 px a beat and scrolls with the moving line (`.rollw`);
   - **Slow** plays at 60 %;
   - the words, then "More detail", then the term chips.
 
@@ -34,6 +43,12 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
   colours, the big moments, bar numbers. "▶ Play the whole" lights the section and the piece as it goes and says "Home!"
   when the tune returns; a tap on the map jumps to that piece.
 - One coral-bar line under it: what the whole shows (Mozart: the tune keeps coming home; the visits make it feel like home).
+
+- **Pauses are heard**: a fermata gets its time (`HOLDS`, beat → extra beats; model.js `W` / `Wi` warp the clock for
+  every Listen, card and the whole), and the Listen labels count it. Mozart: the rest under the pause in bar 52 lasts
+  3 beats. The clock also allows for the device's output delay (`ctx.outputLatency`).
+- **The map's words say what each row is**: boxes = the pieces; small numbers = bar numbers of the score; say how many
+  bars the score has and how many you hear (Mozart: 73 and 81, bars 1-8 twice) and show bar 1 at both starts.
 
 ## 4. Plain words (claude/fun-rule-2026-12-15.md)
 About 12 words a sentence, everyday words, one idea each; every music word a card on first use (chord and bar too); few
@@ -49,7 +64,7 @@ clips is `notes.json` rendered with the same samples.
 `t-model.js` (Chromium 390 touch / 1280, real playback): noindex; no sideways scroll; no exam word; every excerpt
 loads; each piece lights one bar and moves the picture; Stop; Slow is slower; the whole lights the parts and the repeat;
 the map jumps; a card opens and plays its bars; every term has a card; Listen first shows its lines; no page errors or
-failed requests. Then a fresh reviewer: every bar against the edition, every fact against SOURCES.md, the page read as
+failed requests. Then `t-strip.js` and `t-hold.js`. Then a fresh reviewer (review-4.md is the pass of 16 Dec): every bar against the edition, every fact against SOURCES.md, the page read as
 a 7-year-old, and whether the whole view changes how the piece is seen (review-3.md).
 
 ## Build
