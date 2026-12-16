@@ -124,3 +124,61 @@ model_mozart.py + model_audio.py; notes rondo/). Still HELD (noindex, nofollow; 
    the whole score is in the downloads). Rec. keep for the model; Bach and Chopin get the same when they follow.
 4. Bar 35's last note: the 1878 score prints no accidental, so by the rule it is D♯ (we play D♯); many modern editions
    print D natural. Rec. follow the edition shown, as built.
+
+## Clair de lune (16 Dec)
+Library room, nightly rooms run fired by the Director (her yes 16 Dec 16:20-16:21, "리듬설명도 곁들면 좋을 듯. 리듬이 어렵게 보일 수
+있으니"). Debussy, Clair de lune, on THE MODEL. HELD: robots noindex, nofollow; no link from any page; not in sitemap.xml; GA
+events carry held: true (same events as the Mozart page, plus model_rhythm_play).
+- Pages: `analysis/debussy-clair-de-lune.html`, `analysis/debussy-clair-de-lune-practice.html`; media
+  `analysis/media/debussy-clair-de-lune/model/` (one webp tile per bar, the three clips, clips.json).
+- Generator (NEW files; the Mozart generator is not touched, its pages rebuild byte for byte): `model_debussy.py` (the
+  piece: PIECES with one goal each, PHRASES, SECTIONS, KEYSPANS, MOMENTS, RHYTHM_PARTS, KNOW, cards), `debussy_page.py`,
+  `debussy.js` (engine: piano samples, sustain pedal, rubato clock; the line follows the engraving's note columns; the
+  rhythm grids), `debussy_practice.py` + `debussy-practice.js` (from practice.js: phrases, joins, loop, 60/80/100 % of a
+  STEADY count, with the pedal), `debussy_audio.py` (three clips, gap table GAP, respelling table RESPELL),
+  `t-debussy.js`, `t-rhythm.js`, `debussy/tools/` (engrave.py + logx.ly: LilyPond logs every bar line and note column
+  after line breaking, so tiles are cut at our own bar lines; pics.js; contact.py; midi_notes.py).
+- Score data: `debussy/score/` = part A's folder (clair.ly, clair-fromont-breaks.ly = the Fromont system breaks the page
+  uses, notes.json, pedal.json, tempo.json, tempo-steady.json, rhythm.json, counting.md, sources-*.md, pedal.md, tempo.md,
+  check-*.md, scans). `debussy/prov/` = part B's provisional set (from the Mutopia encoding), used only if score/ lacks its data files.
+- Build (cloud: Python 3.13, LilyPond 2.25, Kokoro, ffmpeg, Chromium):
+  `python3 debussy_audio.py ../book-v3 <site>` · `python3 debussy_page.py <site>` (engraves into
+  debussy/eng-score/ the first time; PB_REENGRAVE=1 to redo) · `python3 debussy_practice.py <site>` ·
+  `node serve.js <site> 8765 & node t-debussy.js && node t-rhythm.js` · `node debussy/tools/pics.js <out>`.
+- Rhythm layer, placed after Listen first and before the pieces (the very first piece is the floating, tied rhythm:
+  the reader needs the 9/8 count before meeting it): 1 three big beats of three (bar 20), 2 the floating tune (bars 1-2),
+  3 two in the time of three (bar 3), 4 the flowing arpeggios (bars 27-28); spans from rhythm.json; Slow (steady, 60 %), As
+  written (steady 42), With rubato (tempo.json); a quiet tick on each big beat; the count words under the cells
+  (counting.md: the Handbook's "1 & a" extended to 9/8, "and" halfway in a duplet; marked on the page as a suggestion).
+### For the Director (Clair de lune)
+1. Count words "1 & a, 2 & a, 3 & a" for 9/8: the Handbook prints them for 6/8 (p. 52); part A marks the 9/8 extension
+   a proposal for her yes. Six-cell grids (duplets, arpeggios) show the same words on every other cell, nothing new.
+2. Sections are our reading (SOURCES D8): A 1-14, A′ 15-26, B 27-42, C 43-50, A 51-65 (59-62 nearly = 9-12), coda 66-72
+   (the brief's guess was A 51-58, coda 59-72). Rec. keep; a cited analysis could confirm.
+3. Speed 42 big beats a minute with rubato, and the pedalling, are ours (no metronome, no pedal marks in 1905); the
+   engraving marks the pedal "our suggestion". Practice plays a steady count.
+4. "con sordina": the card gives the literal meaning (with the mute) and says what Debussy wanted is not known from our
+   sources (many pianists use the soft pedal).
+
+### Fresh review (review-cdl.md, 16 Dec evening): what changed
+- Fixed: B1 piece 3 (bar 9: deep D♭ bass on the downbeat, the opening thirds at bar 1's height from beat 2; retitled "The first
+  tune, fuller"); B2 piece 11, the card and the legend (four sharps = C♯ minor or E major; a real new key, no "only the spelling");
+  P1 floating wording on piece 1 and Rhythm 2 (only the first notes start off the beat and are tied over; later ones start on a
+  beat); P2 Rhythm 3 "Two in the time of three" (first note on the beat, the second halfway); P3/P4 count words per grid, the
+  duplet's second note says "and" (counting.md proposal), and the page says "Suggested count (her yes pending)"; P5 duplet card
+  (bars 3, 8, 13-18 ...; 19/21/23 are 6-note groups in Fromont) and piece 5/6 wording; P6 "began the set about 1890"; P7 one
+  rolled chord at the end; P8 key-signature card; P9 clip 2's wrong-way demo now puts every note of bars 1-2 on a big beat, struck
+  again on each beat, nothing after the excerpt, and the lines are true ("the first notes", "the beat hardly lands"); P10 tempo.json
+  now has give-and-take inside every two-bar phrase (tools/make_tempo.py SWAY), so With rubato differs audibly in all four grids
+  (t-rhythm.js measures up to 170-400 ms per beat); P11 legato pedalling (tools/pedal.py: lift at the new bass, down 1/12 beat
+  later; pedal.md); P12 engraving: b24 slur on the right hand, b51 left-hand rests (no hidden note), b19 "peu à peu cresc. et
+  animé", b42 plain "dim.", pedal label from bar 1 (A's tools/make_clair.py + build_ly.py, build_all.sh rebuilt, check_notes:
+  72/72 bars, 1493 = 1493); P13 the lit bar scrolls into view while a piece plays; P14 the Analysis/Practice switch is no longer
+  sticky; P15 map labels fit at 390; P16 the moving line spans the staves only (clear of the pedal bracket and label); P17 clip 1
+  keeps to moonlight (Verlaine line and the invented intro gone; the soft example is now bars 51-52, ppp).
+- Not changed, for the Director: P12 b72 rest and b51 right-hand rest: our engraving writes a dotted-crotchet rest where
+  Fromont prints crotchet + quaver rest (same length; consistent with our bars 52-58). The clef changes at b6/b24 are placed
+  by LilyPond at the left hand's next note (display only, no sound change). Taste items left: the grids at 390 start scrolled
+  to the left (they follow the light once playing); Rhythm 1 draws the held bass under the chord blocks.
+- Checks after the fixes: t-debussy.js ALL OK (adds: lit bar on screen, line on the staves, switch not sticky, map labels whole),
+  t-rhythm.js ALL OK (adds: With rubato differs from As written), Mozart pages rebuilt byte for byte from the untouched generator.
