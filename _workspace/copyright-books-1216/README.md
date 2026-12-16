@@ -1,5 +1,7 @@
 # The copyright line in the two activity books (nightly run, 16 Dec 2026)
 
+**SUPERSEDED by `_workspace/copyright-books-1216b` (177b3f8)**: a second run fired at the same time did the same job with a plain zero in "2026" (Atkinson Hyperlegible draws a slashed zero; the plain zero is her earlier call, 88fec4c). This kit's apply.sh now stops at once. Use 1216b.
+
 Her call of 16 Dec 00:10 (claude/decision-copyright-line-2026-12-16.md): the old line
 "… Share the link, not the file. © Piano Butler" goes. This kit does the last two PDFs the
 board listed under "The copyright line, the rest", both linked from the live app
