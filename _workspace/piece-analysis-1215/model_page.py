@@ -157,6 +157,11 @@ def held(s, e): return sum(x for h, x in HOLDS if s <= h < e)
 # ---------- page ----------
 CSS = CSS0 + r'''
 .sm{font-size:14.5px;color:var(--soft)}
+.modes{display:inline-flex;border:1.5px solid var(--navy);border-radius:999px;overflow:hidden;margin:2px 0 14px}
+.modes a,.modes span{font:700 14.5px Inter,system-ui,sans-serif;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;color:var(--navy);text-decoration:none}
+.modes .on{background:var(--navy);color:#fff}
+.modes{position:sticky;top:8px;z-index:5;background:#fff}
+.topr{font-size:14.5px;margin:2px 0 4px}.topr a{color:var(--coral);font-weight:700}
 .know{margin:0 0 6px}.know h3{font-size:17px;margin:18px 0 4px}
 details.more{margin:4px 0 0}details.more>summary{font-size:14px;color:var(--soft);cursor:pointer;min-height:32px;padding:4px 0}
 details.more>div{font-size:15px;color:var(--soft);padding:2px 0 6px}
@@ -219,7 +224,7 @@ def piece_html(n, p):
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
-            f'<div class="chips">{chips}</div></article>')
+            f'<div class="chips">{chips}</div><p class="topr"><a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
 
 def build():
     pieces = ''.join(piece_html(i + 1, p) for i, p in enumerate(M.PIECES))
@@ -274,6 +279,7 @@ def build():
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
 <main>
+<div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
 <h1>Rondo from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
 <p class="lead">A tune that keeps running home. First we take it apart, piece by piece. Then we put it back together.</p>

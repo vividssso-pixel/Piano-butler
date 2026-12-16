@@ -68,6 +68,10 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
  slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');slow.textContent=on?'Slow ✓':'Slow';
   if(cur&&cur.owner===btn){stopAll();btn.click()}});
  });
+/* ---------- the Practice switch opens the piece you are reading (16 Dec) ---------- */
+(function(){var a=document.querySelector('.modes a[href$="-practice.html"]');if(!a)return;var base=a.getAttribute('href');
+ function upd(){var best=null;D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.5)best=p.id});a.setAttribute('href',base+(best?'#'+best:''))}
+ addEventListener('scroll',upd,{passive:true});addEventListener('hashchange',upd);upd()})();
 /* ---------- the whole piece ---------- */
 var wb=document.getElementById('wplay'),map=document.getElementById('map'),now=document.getElementById('now');
 if(wb&&map){var mph=map.querySelector('.ph'),secB=$$('.mrow.sec button',map),pcB=$$('.mrow.pcs button',map);
