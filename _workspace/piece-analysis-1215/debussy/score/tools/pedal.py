@@ -1,4 +1,6 @@
 # Our pedal (sustain) suggestion: change points per bar, in quavers (0-8). 'h' = half change (bass is still held by the fingers)
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json
 P = {
  1:[0], 2:[0], 3:[0], 4:[0], 5:[0,6], 6:[0,6], 7:[0,6], 8:[0,6], 9:[0], 10:[0], 11:[0], 12:[0], 13:[0], 14:[0,'4.5h'],
@@ -23,6 +25,6 @@ for i,(q,h) in enumerate(pts):
     e = nq if i+1<len(pts) else end
     s0 = q + LIFT if i else q
     ranges.append([round(s0/3,4), round(e/3,4)])
-json.dump(ranges, open('/home/claude/cdl/score/pedal.json','w'))
-json.dump({'changes':[[b,str(c)] for b in P for c in P[b]]}, open('/home/claude/cdl/score/work/pedal-spec.json','w'))
+json.dump(ranges, open(CDL+'/pedal.json','w'))
+json.dump({'changes':[[b,str(c)] for b in P for c in P[b]]}, open(CDL+'/work/pedal-spec.json','w'))
 print(len(ranges), ranges[:4], ranges[-2:])

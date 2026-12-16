@@ -1,8 +1,10 @@
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, sys
-sys.path.insert(0,'/home/claude/cdl/score/tools')
+sys.path.insert(0,CDL+'/tools')
 from midilist import load
-N=json.load(open('/home/claude/cdl/score/notes.json'))
-raw=load('/home/claude/cdl/score/work/clair-midi.midi')
+N=json.load(open(CDL+'/notes.json'))
+raw=load(CDL+'/work/clair-midi.midi')
 tr=sorted({r[4] for r in raw}); V={tr[0]:'RH upper',tr[1]:'RH lower',tr[2]:'LH upper',tr[3]:'LH lower'}
 NAMES=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','C♭']   # D-flat major spelling (B = C♭)
 def nm(p,bar=None):
@@ -68,6 +70,6 @@ out={
  'arpeggio':{'what':'flowing left-hand semiquavers, 6 to a big beat (sometimes 5 and a quaver)','grouping':'6 semiquavers per big beat',
    'bars_with_6_semiquavers_in_a_LH_big_beat':arp,'main_spans':[[27,36],[37,42],[66,71]],'examples':[[27,28],[66,67]]},
 }
-json.dump(out,open('/home/claude/cdl/score/rhythm.json','w'),ensure_ascii=False,indent=1)
+json.dump(out,open(CDL+'/rhythm.json','w'),ensure_ascii=False,indent=1)
 print(len(floating),'floating;',len(dup),'duplet beats;',list(arp)[:40])
 for f in floating: print(f['bar'],f['pos_quavers'],f['len_quavers'],f['pitch'],f['held_over_big_beat'])

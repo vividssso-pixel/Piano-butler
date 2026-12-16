@@ -23,6 +23,8 @@ window.PB_CLOCK=CLK;
 function pedalEnd(b){for(var i=0;i<D.pedal.length;i++){var p=D.pedal[i];if(b>=p[0]-1e-6&&b<p[1])return p[1]}return null}
 var NEXT={};(function(){var by={};D.notes.forEach(function(n,i){(by[n[2]]=by[n[2]]||[]).push(i)});
  Object.keys(by).forEach(function(m){var l=by[m];l.sort(function(a,b){return D.notes[a][0]-D.notes[b][0]});for(var k=0;k<l.length;k++)NEXT[l[k]]=k+1<l.length?D.notes[l[k+1]][0]:1e9})})();
+/* a rolled chord (a wavy line before it): its notes start one after another, bottom to top; n[5] = the delay in beats */
+function ON(n){return n[0]+(n[5]||0)}
 function soundEnd(i,usePedal){var n=D.notes[i],e=n[0]+n[1];if(usePedal!==false){var pe=pedalEnd(e-1e-4);if(pe!==null&&pe>e)e=pe}return Math.min(e,NEXT[i])}
 /* ---------- sound ---------- */
 var FILES=[];[2,3,4,5,6].forEach(function(o){[['C',0],['Ds',3],['Fs',6],['A',9]].forEach(function(x){FILES.push({n:x[0]+o,m:(o+1)*12+x[1]})})});FILES.push({n:'C7',m:96});
@@ -59,8 +61,8 @@ function play(s,e,opt,owner,onTick,onEnd){stopAll();ensure();opt=opt||{};var clk
  load(idx.map(function(i){return D.notes[i][2]})).then(function(){if(cur!==me)return;var t0=ctx.currentTime+.12,s0=clk.sec(s);me.t0=t0;
   function T(b){return t0+(clk.sec(b)-s0)/rate}
   var pe=pedalEnd(e-1e-4),cap=(pe!==null?Math.max(e,pe):e);
-  idx.forEach(function(i){var n=D.notes[i],en=Math.min(soundEnd(i),cap+.0);var len=Math.max(.06,(T(en)-T(n[0]))*.98);
-   voice(n[2],T(n[0]),len,n[4]===1?n[3]*.78:n[3],nodes)});
+  idx.forEach(function(i){var n=D.notes[i],on=ON(n),en=Math.min(soundEnd(i),cap+.0);var len=Math.max(.06,(T(en)-T(on))*.98);
+   voice(n[2],T(on),len,n[4]===1?n[3]*.78:n[3],nodes)});
   if(opt.ticks)for(var b=Math.ceil(s-1e-6);b<e-1e-6;b++)click(T(b),b%BPB===0,nodes);
   var total=(clk.sec(e)-s0)/rate;
   function tick(){if(cur!==me)return;var el=(ctx.currentTime-lat()-t0);if(el>=total+.15){var f=onEnd;finish(me);if(f)f();return}
@@ -84,8 +86,8 @@ function tapBeat(row){return row.bars[0][0]}   /* a tap plays from the start of 
 /* ---------- the pieces ---------- */
 function drawRoll(svg,p){var W=640,H=150,ns=D.notes.filter(function(n){return n[0]>=p.s&&n[0]<p.e}),lo=127,hi=0;ns.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});
  lo-=2;hi+=2;var span=p.e-p.s,h='';for(var b=Math.ceil(p.s);b<p.e;b++){var x=(b-p.s)/span*(W-20)+10;var bar=(b%BPB===0);h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="6" y2="'+(H-6)+'" stroke="'+(bar?'#c9c8dc':'#eeedf4')+'" stroke-width="'+(bar?1.2:1)+'"/>'}
- ns.forEach(function(n){var x=(n[0]-p.s)/span*(W-20)+10,w=Math.max(3,Math.min(n[1],p.e-n[0])/span*(W-20)-1.5),y=H-8-(n[2]-lo)/(hi-lo)*(H-16);
-  h+='<rect class="nt" data-b="'+n[0]+'" data-d="'+n[1]+'" x="'+x.toFixed(1)+'" y="'+(y-3.5).toFixed(1)+'" width="'+w.toFixed(1)+'" height="7" rx="2" fill="'+(n[4]?'#26296b':'#e4572e')+'" opacity=".55"/>'});
+ ns.forEach(function(n){var x=(ON(n)-p.s)/span*(W-20)+10,w=Math.max(3,Math.min(n[1]-(n[5]||0),p.e-ON(n))/span*(W-20)-1.5),y=H-8-(n[2]-lo)/(hi-lo)*(H-16);
+  h+='<rect class="nt" data-b="'+ON(n)+'" data-d="'+(n[1]-(n[5]||0))+'" x="'+x.toFixed(1)+'" y="'+(y-3.5).toFixed(1)+'" width="'+w.toFixed(1)+'" height="7" rx="2" fill="'+(n[4]?'#26296b':'#e4572e')+'" opacity=".55"/>'});
  h+='<line class="rph" x1="10" x2="10" y1="2" y2="'+(H-2)+'" stroke="#e4572e" stroke-width="2.5" opacity="0"/>';svg.innerHTML=h;
  return{rects:$$('.nt',svg),ph:svg.querySelector('.rph'),W:W,span:span}}
 D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var svg=el.querySelector('.roll'),r=drawRoll(svg,p),btn=el.querySelector('.play'),slow=el.querySelector('.slow');
@@ -116,8 +118,10 @@ D.rhythm.forEach(function(R){var el=document.getElementById(R.id);if(!el)return;
  blocks.forEach(function(o,i){var x=10+(o.b-R.s)*C*cw+1.5,w=Math.max(6,o.l*C*cw-3),y=lane[o.h][0];
   h+='<rect class="bk" data-b="'+o.b+'" data-l="'+o.l+'" x="'+x.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+(lane[o.h][1]-6)+'" rx="5" fill="'+(o.h?'#26296b':'#e4572e')+'" opacity=".5"/>'});
  h+='<rect class="gph" x="10" y="20" width="'+cw+'" height="106" fill="none" stroke="#e4572e" stroke-width="3" rx="4" opacity="0"/>';
- /* the count line: her words (counting.md), one under each cell, lit in time; none until they exist */
- var words=[];if(D.count){var cw0=D.count[R.id]||D.count[String(C)];if(cw0){for(var k2=0;k2<nb*C;k2++)words.push(cw0[k2%cw0.length])}}
+ /* the count line: one word under each cell, lit in time */
+ /* the count words: slowly every small beat (1-9), at speed the big beats (1 + a); swapped when the speed changes */
+ function wordsFor(m){var set=D.count&&D.count[m==='slow'?'slow':'fast'],cw0=set&&set[R.id],w=[];if(cw0)for(var k2=0;k2<nb*C;k2++)w.push(cw0[k2%cw0.length]);return w}
+ var words=wordsFor('steady');
  words.forEach(function(wd,k){h+='<text class="cw" data-k="'+k+'" x="'+(10+k*cw+cw/2)+'" y="148" text-anchor="middle" font-size="'+(k%C===0?15:13)+'" font-weight="'+(k%C===0?800:600)+'" fill="'+(k%C===0?'#26296b':'#8d8fb3')+'" font-family="Inter,system-ui,sans-serif">'+esc(wd)+'</text>'});
  svg.innerHTML=h;var gph=svg.querySelector('.gph'),bks=$$('.bk',svg);
  var spans=$$('text.cw',svg);spans.forEach(function(t){t.setAttribute('data-f',t.getAttribute('fill'))});
@@ -125,7 +129,8 @@ D.rhythm.forEach(function(R){var el=document.getElementById(R.id);if(!el)return;
  function light(b){var k=Math.max(0,Math.min(nb*C-1,Math.floor((b-R.s)*C+1e-6)));gph.setAttribute('x',10+k*cw);gph.setAttribute('opacity','1');var gw=svg.parentNode;if(gw.scrollWidth>gw.clientWidth+1){var gx=(10+k*cw)/W*gw.scrollWidth-gw.clientWidth*.35;if(Math.abs(gw.scrollLeft-gx)>gw.clientWidth*.3)gw.scrollLeft=Math.max(0,gx)}el.setAttribute('data-cell',k);el.setAttribute('data-beat',b.toFixed(3));
   bks.forEach(function(r){var s=+r.getAttribute('data-b'),l=+r.getAttribute('data-l');r.setAttribute('opacity',b>=s&&b<s+l?'1':(b>=s+l?'.3':'.5'))});
   spans.forEach(function(s,i){var on=i===k;s.classList.toggle('on',on);s.setAttribute('fill',on?'#e4572e':s.getAttribute('data-f'))});lightRows(R.rows,exs,b)}
- var mode='steady';$$('.spd button',el).forEach(function(sb){sb.addEventListener('click',function(){mode=sb.getAttribute('data-v');$$('.spd button',el).forEach(function(o){o.setAttribute('aria-pressed',o===sb?'true':'false')});
+ var mode='steady';function setWords(){var w=wordsFor(mode);spans.forEach(function(t,i){t.textContent=w[i]||'';var big=i%C===0;t.setAttribute('data-f',big?'#26296b':'#8d8fb3');if(!t.classList.contains('on'))t.setAttribute('fill',t.getAttribute('data-f'))})}
+ $$('.spd button',el).forEach(function(sb){sb.addEventListener('click',function(){mode=sb.getAttribute('data-v');setWords();$$('.spd button',el).forEach(function(o){o.setAttribute('aria-pressed',o===sb?'true':'false')});
   if(cur&&cur.owner===btn){stopAll();start()}})});
  function start(from){var o=mode==='slow'?{clock:'steady',rate:D.slow,ticks:true}:mode==='steady'?{clock:'steady',rate:1,ticks:true}:{clock:'rubato',rate:1,ticks:true};
   var c=play(typeof from==='number'?from:R.s,R.e,o,btn,light,null);c.clear=clear;c.mode=mode;ev('model_rhythm_play',{part:R.id,mode:mode})}
