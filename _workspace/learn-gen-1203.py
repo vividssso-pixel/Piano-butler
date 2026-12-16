@@ -80,7 +80,7 @@ def fixnav(x):
 GA = """<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){try{gtag('event',n,p||{})}catch(e){}}</script>"""
 BOLD = lambda x: re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', x)
 FRAME_JS = """
-addEventListener('message',e=>{const d=e.data||{};const f=document.getElementById('rl');if(d.pb==='read-h'&&f)f.style.height=Math.max(500,d.h+4)+'px';if(d.pb==='read-play')pbEv('chapter_play',{chapter:CHK});if(d.pb==='read-done'){pbEv('chapter_done',{chapter:CHK});try{const K='pb_learn_done_v1',m=JSON.parse(localStorage.getItem(K)||'{}');m[CHK]=m[CHK]||Date.now();localStorage.setItem(K,JSON.stringify(m))}catch(e){}document.getElementById('chk').scrollIntoView({behavior:'smooth',block:'start'});}});
+addEventListener('message',e=>{const d=e.data||{};const f=document.getElementById('rl');if(d.pb==='read-h'&&f){const o=f.getBoundingClientRect().height,n=Math.max(500,d.h+2);if(n>o+2||n<o-40)f.style.height=n+'px';}if(d.pb==='read-play')pbEv('chapter_play',{chapter:CHK});if(d.pb==='read-done'){pbEv('chapter_done',{chapter:CHK});try{const K='pb_learn_done_v1',m=JSON.parse(localStorage.getItem(K)||'{}');m[CHK]=m[CHK]||Date.now();localStorage.setItem(K,JSON.stringify(m))}catch(e){}document.getElementById('chk').scrollIntoView({behavior:'smooth',block:'start'});}});
 (function(){const f=document.getElementById('dr');if(!f)return;
 const tidy=()=>{let doc;try{doc=f.contentDocument}catch(e){return}if(!doc||!doc.body)return;
  const cards=[...doc.querySelectorAll('.pb-main .card')];
