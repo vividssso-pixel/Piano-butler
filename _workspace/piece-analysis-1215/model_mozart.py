@@ -135,6 +135,42 @@ PIECES = [
   terms=['coda', 'legato', 'alberti', 'dyn'], pic='roll'),
 ]
 
+# PRACTICE in PHRASES (Director's note 16 Dec 15:03; her 13:53 "프레이징마다 나눠지면 더 좋을 것 같아", "엇 다음것에 붙어있네"):
+# each chunk is one whole phrase, from its first note (an upbeat belongs to the phrase it leads into) to its cadence;
+# its score strip, picture and sound hold exactly its own notes (model_page.rows_for cuts a bar at beat 2 on the scan).
+# A piece above that holds two phrases is split (the returns of A, the coda); ids keep the piece's id for its first
+# phrase, so "Practise this piece" links still land. Read from rondo/notes.json: the phrases land on C on beat 1 of bars
+# 8, 28 and 60 and on the second quaver of bar 64; the questions run down to G inside beat 1 of bars 4, 24 and 56; the
+# coda's second phrase runs straight into the loud falling C chord of bar 68 (no landing of its own: cut at bar 68);
+# the big waves end on the E of bar 40, beat 1 (the slur from bar 38 ends there), and the quiet echoes start on beat 2.
+# Titles: the piece's own title; a piece of two or three phrases adds (1 of 2) etc. (reviewer 16 Dec: one name per place).
+PHRASES = [
+ dict(id='p1', piece='p1', s=0, e=bb(4, 2)),
+ dict(id='p2', piece='p2', s=bb(4, 2), e=bb(8, 2)),
+ dict(id='p3', piece='p3', s=bb(8, 2), e=bb(12, 2)),
+ dict(id='p4', piece='p4', s=bb(12, 2), e=bb(16, 2)),
+ dict(id='p5', piece='p5', s=bb(16, 2), e=bb(20, 2)),
+ dict(id='p6', piece='p6', s=bb(20, 2), e=bb(24, 2)),
+ dict(id='p6b', piece='p6', s=bb(24, 2), e=bb(28, 2)),
+ dict(id='p7', piece='p7', s=bb(28, 2), e=bb(32, 2)),
+ dict(id='p8', piece='p8', s=bb(32, 2), e=bb(36)),
+ dict(id='p9', piece='p9', s=bb(36), e=bb(40, 2)),
+ dict(id='p10', piece='p10', s=bb(40, 2), e=bb(44)),
+ dict(id='p11', piece='p11', s=bb(44), e=bb(48)),
+ dict(id='p12', piece='p12', s=bb(48), e=bb(52, 2)),
+ dict(id='p13', piece='p13', s=bb(52, 2), e=bb(56, 2)),
+ dict(id='p13b', piece='p13', s=bb(56, 2), e=bb(60, 2)),
+ dict(id='p14', piece='p14', s=bb(60, 2), e=bb(64, 2)),
+ dict(id='p14b', piece='p14', s=bb(64, 2), e=bb(68)),
+ dict(id='p14c', piece='p14', s=bb(68), e=END),
+]
+_PT = {}
+for _p in PHRASES: _PT.setdefault(_p['piece'], []).append(_p)
+for _k, _l in _PT.items():
+    _t = next(x['title'] for x in PIECES if x['id'] == _k)
+    for _i, _p in enumerate(_l): _p['title'] = _t if len(_l) == 1 else f'{_t} ({_i + 1} of {len(_l)})'
+assert PHRASES[0]['s'] == 0 and PHRASES[-1]['e'] == END and all(a['e'] == b['s'] for a, b in zip(PHRASES, PHRASES[1:]))
+
 # The five 'Know your piece' points (claude/whole-plan-2026-12-14.md), in plain words, each with its fold
 KNOW = [
  ('Who and when', ['Wolfgang Amadeus Mozart wrote this music. He lived from 1756 to 1791.',

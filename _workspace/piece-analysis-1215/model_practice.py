@@ -2,8 +2,8 @@
 """PRACTICE MODE of the model piece analysis (16 Dec 2026; her 11:3x "그런 기능이 붙으면 ... 음이름도 보여주는 기능 등 다각도로",
 her picks: note names + keyboard, one hand at a time + speed steps, joins, practice log + the route; names C D E;
 "분석모드 연습모드 이렇게 가져갈 수 있겠다"). The 'Practice Puzzle' idea of Aug 2026 (_workspace/lesson-tools/puzzle.html:
-pieces, seams, not yet / got it / comfortable, the trail) built on the analysis data: the pieces are the analysis's
-pieces, the joins are cut at their edges, every bar and note comes from the same files (scores.py, rondo/notes.json).
+pieces, seams, not yet / got it / comfortable, the trail) built on the analysis data: the chunks are PHRASES
+(model_mozart.PHRASES, Director's note 16 Dec 15:03), the joins are cut at their edges, every bar and note comes from the same files (scores.py, rondo/notes.json).
 Writes analysis/<slug>-practice.html, HELD (noindex, nofollow; no sitemap line; linked only from the held analysis page).
 Usage: model_practice.py <site dir>   (run model_page.py first: it writes the piece tiles this page shares)"""
 import sys, os, json, html, re
@@ -20,17 +20,18 @@ def bar_label(s, e):
     return f'the upbeat to bar {z}' if a == 0 else f'bars {a}-{z}'
 def MP_bar(b): return 0 if b < 1 else int((b - 1) // 2) + 1
 
-ITEMS = []
-for i, p in enumerate(M.PIECES):
-    ITEMS.append({'id': p['id'], 'kind': 'piece', 'n': i + 1, 'sec': p['sec'], 't': p['title'], 'bars': p['bars'],
-                  's': p['s'], 'e': p['e'], 'rows': MP.rows_for(p['id'], p['s'], p['e'])})
+SECOF = {p['id']: p['sec'] for p in M.PIECES}
+ITEMS = []   # the practice chunks are PHRASES (Director's note 16 Dec 15:03), not the analysis's pieces
+for i, p in enumerate(M.PHRASES):
+    ITEMS.append({'id': p['id'], 'kind': 'piece', 'n': i + 1, 'sec': SECOF[p['piece']], 'piece': p['piece'], 't': p['title'],
+                  'bars': bar_label(p['s'], p['e']), 's': p['s'], 'e': p['e'], 'rows': MP.rows_for('ph-' + p['id'], p['s'], p['e'])})   # own tile files: an analysis piece may hold two phrases
 JOINS = []
-for i in range(len(M.PIECES) - 1):
-    a, b = M.PIECES[i], M.PIECES[i + 1]
+for i in range(len(M.PHRASES) - 1):
+    a, b = M.PHRASES[i], M.PHRASES[i + 1]
     s, e = max(a['s'], a['e'] - 2), min(b['e'], b['s'] + 2)      # one bar's worth each side of the join
     jid = f'j{i + 1}'
-    JOINS.append({'id': jid, 'kind': 'join', 'n': i + 1, 'from': a['id'], 'to': b['id'], 't': f'From piece {i + 1} into piece {i + 2}',
-                  'bars': bar_label(s, e), 's': s, 'e': e, 'rows': MP.rows_for(jid, s, e),
+    JOINS.append({'id': jid, 'kind': 'join', 'n': i + 1, 'from': a['id'], 'to': b['id'], 'piece': a['piece'], 't': f'From phrase {i + 1} into phrase {i + 2}',
+                  'bars': bar_label(s, e), 's': s, 'e': e, 'rows': MP.rows_for('ph-' + jid, s, e),
                   'note': 'the second time through: go straight on' if a['e'] == M.REPEAT[1] else ''})
 
 CSS = MP.CSS + r'''
@@ -77,15 +78,15 @@ def build():
     eng = open(os.path.join(HERE, 'model.js')).read()
     eng = eng[eng.index('/* ---------- sound ---------- */'):eng.index('function play(')]
     js = open(os.path.join(HERE, 'practice.js')).read().replace('/*ENGINE*/', eng)
-    title = 'Practise Mozart’s Rondo from K. 545, piece by piece'
+    title = 'Practise Mozart’s Rondo from K. 545, phrase by phrase'
     route = ''
     for i, p in enumerate(ITEMS):
-        route += f'<button type="button" class="nd" data-go="{p["id"]}" aria-label="Piece {i + 1}: {E(p["t"])}">{i + 1}</button>'
+        route += f'<button type="button" class="nd" data-go="{p["id"]}" aria-label="Phrase {i + 1}: {E(p["t"])}">{i + 1}</button>'
         if i < len(JOINS):
-            route += f'<button type="button" class="jn" data-go="{JOINS[i]["id"]}" aria-label="The join from piece {i + 1} into piece {i + 2}"></button>'
+            route += f'<button type="button" class="jn" data-go="{JOINS[i]["id"]}" aria-label="The join from phrase {i + 1} into phrase {i + 2}"></button>'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: practice mode of THE MODEL piece analysis (16 Dec 2026): linked only from the held analysis page, not in the sitemap --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} | Piano Butler</title>
-<meta name="description" content="Mozart’s Rondo, K. 545, in fourteen small pieces and the joins between them: hear each one with its bars lit, one hand or both, slower or at speed, with the note names and the keys, and keep track of how each one is going.">
+<meta name="description" content="Mozart’s Rondo, K. 545, in eighteen phrases and the joins between them: hear each one with its bars lit, one hand or both, slower or at speed, with the note names and the keys, and keep track of how each one is going.">
 <link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}-practice.html">
 <style>{CSS}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
@@ -93,8 +94,8 @@ def build():
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
 <main>
 <div class="modes" role="navigation" aria-label="Mode"><a href="{SLUG}.html" id="toA">Analysis</a><span class="on" aria-current="page">Practice</span></div>
-<h1>Practise the Rondo, piece by piece</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791), Sonata in C, K. 545</p>
-<p class="lead">Fourteen small pieces, and the joins between them. Learn one, then the join, then the next.</p>
+<h1>Practise the Rondo, phrase by phrase</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791), Sonata in C, K. 545</p>
+<p class="lead">Eighteen phrases, and the joins between them. A phrase is one musical sentence, from its first note to where it lands. Learn one, then the join, then the next. Tap a bar on the score to play from there.</p>
 <div class="route" id="route">{route}</div>
 <p class="rkey"><span><i></i>not started</span><span><i style="background:#fbe0d8;border-color:#e4572e"></i>not yet</span><span><i style="background:#e4572e;border-color:#e4572e"></i>got it</span><span><i style="background:#26296b;border-color:#26296b"></i>comfortable</span></p>
 
@@ -124,4 +125,4 @@ def build():
 if __name__ == '__main__':
     h = build()
     open(f'{SITE}/analysis/{SLUG}-practice.html', 'w').write(h)
-    print('wrote', len(h), 'bytes;', len(ITEMS), 'pieces,', len(JOINS), 'joins')
+    print('wrote', len(h), 'bytes;', len(ITEMS), 'phrases,', len(JOINS), 'joins')

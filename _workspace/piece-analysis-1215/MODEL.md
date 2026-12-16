@@ -4,7 +4,7 @@ Director's note 16 Dec 00:37; her words 15 Dec 23:30-23:35: seen AND heard ("보
 7-year-old ("7살 아이들도 이해할 수 있게"); score + sound + picture together ("같이 있어서 이해도가 확 올라가는 거");
 one piece in full detail first, then the others ("한 곡을 최대로 세세하게 ... 다른 곡에 적용"); small pieces, then the
 whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보는 눈이"). Built first on Mozart K. 545/III:
-`analysis/mozart-rondo-sonata-c-major-k545.html` (HELD). Bach BWV 906 and Chopin's Nouvelle Étude 1 follow this recipe next.
+`analysis/mozart-rondo-sonata-c-major-k545.html` (HELD). Next on this recipe (her 16 Dec 14:16-14:20, claude/decision-piece-list-and-own-sources-2026-12-16.md): Chopin's Nocturne Op. 9 No. 2 and Für Elise, famous pieces first, our own engraving and sound. Bach BWV 906 and Chopin's Nouvelle Étude 1 are NOT to be rebuilt.
 
 ## 1. Type the notes from the edition the page shows (the sound is ours, checked bar by bar)
 1. Write the whole piece in LilyPond, absolute pitches, `rondo/body.ly` (one line per system of the edition, with
@@ -32,16 +32,28 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
     at a page's first and last system. The light and the moving line start after the clefs at a system's start
     (`CLEFW`). Checked by `t-strip.js` (every piece's bars = its heading, one scale, no gaps, breaks only at system
     breaks, one lit tile while playing) at 390 / 412 / 768 / 1280;
+  - **a strip holds exactly the chunk's own notes** (Director's note 16 Dec 15:03; her 13:53 "엇 다음것에 붙어있네"): where a
+    chunk starts or ends inside a bar (an upbeat, a phrase that lands on beat 1), the bar is cut on the scan between
+    beat 1's last notes and beat 2's first, at the emptiest column (staff lines only), so a clef change, an accidental or
+    a repeat sign stays with its beat. `tools/beatx.py` → `rondo/beatx.json`: noteheads (tools/heads.py) grouped into
+    columns and matched to the bar's onsets in notes.json; where they do not match, the gap nearest the middle; then
+    EVERY cut bar looked at on a contact sheet (bar, cut line) and the wrong ones set by eye in OVERRIDE (Mozart: bars 5,
+    29, and 64, whose beat 2 opens with the left hand's bass clef). The piece's last bar stays whole;
   - **▶ Listen** plays exactly those beats; the sounding bar lights on the score with a moving line;
+  - **tap a bar on the score** and the sound plays from that bar at once, also while playing (the old sound stops, the
+    light follows; touch and mouse; her 14:21 "구간 클릭하면 바로 안넘어가네");
   - **the picture** (a note roll: right hand coral, left hand navy, high is high, long is long) moves with the sound;
     on a phone a long piece's picture keeps 24 px a beat and scrolls with the moving line (`.rollw`);
   - **Slow** plays at 60 %;
   - the words, then "More detail", then the term chips.
 
 ## 3. Then the whole (SECTIONS, KEYSPANS, MOMENTS)
-- One map, in the order you HEAR it (repeats unfolded): sections (A B A C A Coda), the pieces' numbers, the keys as
+- **The compact map at the top** (Director's note 16 Dec 15:03; her veto open): under the title, the sections and the
+  piece boxes only, one line "This is the whole piece. We'll go through it piece by piece, then put it back together.",
+  then ▶ Listen first; a box goes to its piece.
+- One map at the end, in the order you HEAR it (repeats unfolded): sections (A B A C A Coda), the pieces' numbers, the keys as
   colours, the big moments, bar numbers. "▶ Play the whole" lights the section and the piece as it goes and says "Home!"
-  when the tune returns; a tap on the map jumps to that piece.
+  when the tune returns; a tap on the map goes to that piece; while the whole plays, a tap jumps the sound there (the repeat counted).
 - One coral-bar line under it: what the whole shows (Mozart: the tune keeps coming home; the visits make it feel like home).
 
 - **Pauses are heard**: a fermata gets its time (`HOLDS`, beat → extra beats; model.js `W` / `Wi` warp the clock for
@@ -49,6 +61,14 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
   3 beats. The clock also allows for the device's output delay (`ctx.outputLatency`).
 - **The map's words say what each row is**: boxes = the pieces; small numbers = bar numbers of the score; say how many
   bars the score has and how many you hear (Mozart: 73 and 81, bars 1-8 twice) and show bar 1 at both starts.
+
+## 3b. Practice mode, in PHRASES (model_practice.py + practice.js; Director's note 16 Dec 15:03)
+- The practice chunks are `PHRASES` in model_<piece>.py, not the analysis's pieces: one whole phrase each, from its
+  first note (an upbeat belongs to the phrase it leads into) to its cadence, read from notes.json (Mozart: 18; the
+  returns of A and the coda split into their phrases; a piece's first phrase keeps the piece's id so "Practise this
+  piece" links land). Strip, picture and sound hold exactly the phrase's notes (the cut above).
+- A join after each phrase: one bar's worth each side, cut the same way.
+- Tap a bar on the score: plays from there at once (Loop then starts again from the phrase's start).
 
 ## 4. Plain words (claude/fun-rule-2026-12-15.md)
 About 12 words a sentence, everyday words, one idea each; every music word a card on first use (chord and bar too); few
@@ -64,17 +84,19 @@ clips is `notes.json` rendered with the same samples.
 `t-model.js` (Chromium 390 touch / 1280, real playback): noindex; no sideways scroll; no exam word; every excerpt
 loads; each piece lights one bar and moves the picture; Stop; Slow is slower; the whole lights the parts and the repeat;
 the map jumps; a card opens and plays its bars; every term has a card; Listen first shows its lines; no page errors or
-failed requests. Then `t-strip.js` and `t-hold.js`. Then a fresh reviewer (review-4.md is the pass of 16 Dec): every bar against the edition, every fact against SOURCES.md, the page read as
+failed requests. Then `t-strip.js`, `t-hold.js`, `t-practice.js` and `t-phrase.js` (every chunk's strip = its own beats, picture = its own
+notes; tap to jump while stopped and while playing, practice and analysis; the whole map jumps while playing; the top map
+under the title, a box goes to its piece; 390 touch / 1280 mouse). Then a fresh reviewer (review-4.md is the pass of 16 Dec): every bar against the edition, every fact against SOURCES.md, the page read as
 a 7-year-old, and whether the whole view changes how the piece is seen (review-3.md).
 
 ## Build
 Cloud workspace (LilyPond from PyPI `lilypond`, Kokoro + fluidsynth for the voices' chime, Pillow, ffmpeg):
 `cd rondo && cat hdr.txt body.ly > rondo.ly && lilypond --png rondo.ly && lilypond midi.ly && python3 events.py midi.midi ev.json`
-→ notes.json (see README §16 Dec model) · `python3 model_audio.py ../book-v3 <site>` · `python3 model_page.py <site>` ·
+→ notes.json (see README §16 Dec model) · `python3 model_audio.py ../book-v3 <site>` · `python3 tools/beatx.py` · `python3 model_page.py <site>` · `python3 model_practice.py <site>` ·
 `node serve.js <site> 8765 & node t-model.js`.
 make_pages.py now skips the pages in MODEL_PAGES (they have their own generator).
 
 ## For the next pieces
-Bach BWV 906 and Chopin: the same files with a new `model_<piece>.py` (PIECES, SECTIONS, KEYSPANS, MOMENTS, KNOW,
-NEW_TERMS) and the notes typed from BGA 1890 / Bote & Bock 1880 the same way; model_page.py and model.js take the slug
+Nocturne Op. 9 No. 2 and Für Elise (not Bach BWV 906, not the Nouvelle Étude): the same files with a new `model_<piece>.py` (PIECES, PHRASES, SECTIONS, KEYSPANS, MOMENTS, KNOW,
+NEW_TERMS), a `beatx.json` for its scan (or engraving) and the notes typed from the edition the page shows, the same way (our own engraving and sound: claude/decision-piece-list-and-own-sources-2026-12-16.md); model_page.py and model.js take the slug
 from that module (today they read model_mozart; make the module a parameter when the second piece starts).
