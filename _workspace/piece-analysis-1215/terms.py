@@ -7,7 +7,8 @@ and its source. Definitions are the site's own checked reference sheets, word fo
   OR = sheet "Ornaments" (printables/ornaments-chart.html)   KP = sheet "Kinds of pieces"
   FT = sheet "Form and texture"   RW = sheet "Rhythm words"   PE = sheet "The periods of music"
   EXP = Bach's own table of ornaments, 1720 (CCARH transcription; _workspace/period-styles/SOURCES.md)
-  B1..C11, M1..M8, P1 = rows of _workspace/piece-analysis-1215/SOURCES.md.
+  B1..C11, M1..M8, P1 = rows of _workspace/piece-analysis-1215/SOURCES.md; cite.py turns codes into sources' names
+  on the Mozart model page (no code reaches the reader).
 A sound is a list of (midi, start beat, length in beats, loudness 0-1) played at 'bpm' with the site's piano samples
 (audio/piano), or {'ex': id} for one of the page's own engraved examples. A list of two sounds is a comparison."""
 
@@ -89,7 +90,7 @@ t('triplet', 'Triplet (3)', 'Three equal notes in the time of two, marked 3.', '
 t('triplet3', 'Triplet (3 with a bracket)', 'Three equal notes in the time of two, marked 3: here three crotchets in the time of two.', 'SG; C6', sound=SND['triplet'])
 t('threefour', 'Three against four', 'Two rhythms at once: in each half-bar the right hand plays three notes and the left hand four.', 'RW (polyrhythm); C6', other='a polyrhythm; 3 against 4',
   facts=[('Where they meet', 'At the start of each half-bar, unless one hand rests there: in bar 9 the right hand begins with a rest.')], sound=SND['threefour'])
-t('semiquaver', 'Semiquavers', 'Notes a quarter of a crotchet long: four to a crotchet beat.', 'Handbook dictionary (semiquaver)', other='sixteenth notes')
+t('semiquaver', 'Semiquavers', 'Notes a quarter of a crotchet long: four to a crotchet beat.', 'Piano Butler Handbook, dictionary (semiquaver)', other='sixteenth notes')
 
 # ---- loud and soft
 t('dyn', 'Loud and soft: p · mf · f · pp', 'p piano: soft · mf mezzo-forte: half loud · f forte: loud · pp pianissimo: very soft.', 'WH; SG', other='dynamics', sound=SND['dyn'])
@@ -134,11 +135,11 @@ t('mordent', 'Mordent', 'The note, the one below, the note: on C, C B C.', 'OR (
 
 # ---- texture, period, keys
 t('crossing', 'Crossing hands', 'One hand passes over the other to play on the far side.', 'B10', facts=[('Here', 'Bars 9-13: the left hand plays a low note, then crosses over the right hand for chords on top.')])
-t('broken', 'Broken chords', 'The notes of a chord played one after another.', 'Handbook dictionary (arpeggio, broken chord); C6', other='arpeggio', sound=[('A broken chord, up and down', 100, seq([41, 48, 53, 56, 60, 56, 53, 48], 0, .5, .5, .5))])
+t('broken', 'Broken chords', 'The notes of a chord played one after another.', 'Piano Butler Handbook, dictionary (arpeggio, broken chord); C6', other='arpeggio', sound=[('A broken chord, up and down', 100, seq([41, 48, 53, 56, 60, 56, 53, 48], 0, .5, .5, .5))])
 t('phrase', 'Phrase', 'A musical sentence.', 'SG (phrase mark: “one musical sentence”); M8', facts=[('Here', 'Bars 1-4 ask, bars 5-8 answer.')])
 t('accomp', 'Tune and accompaniment', 'The tune on top, a pattern underneath.', 'FT (melody and accompaniment)')
 t('baroque', 'Baroque', 'Music of about 1600-1750: several independent lines at once (counterpoint).', 'PE; P1', facts=[('Composers', 'Vivaldi, Bach, Handel, Scarlatti.')])
-t('classical', 'Classical', 'Music of about 1750-1820: a clear tune with a light accompaniment.', 'PE; P1', facts=[('Composers', 'Haydn, Mozart, Clementi, Beethoven.')])
+t('classical', 'Classical', 'Music of the time of Haydn and Mozart: a clear tune with a light accompaniment.', 'PE', facts=[('Composers', 'Haydn, Mozart, Clementi, Beethoven.')])
 t('romantic', 'Romantic', 'Music of about 1820-1900: long, singing melodies full of feeling.', 'PE; P1', facts=[('Composers', 'Schubert, Chopin, Schumann, Clara Schumann.')])
 t('harpsichord', 'Harpsichord (cembalo)', 'A keyboard instrument in which a quill plucks the string; pressing harder does not make a note louder.', 'F8 SOURCES 1.2; B16', other='cembalo (Italian); clavicembalo',
   facts=[('Here', 'Bach’s heading: “Fantasia per il Cembalo”, a fantasia for the harpsichord.')])

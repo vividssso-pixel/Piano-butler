@@ -35,12 +35,12 @@ ef2. ef4. |
 df2. c4. |
 af8 gf af gf4. f4.\) ~ |
 ef2. ef4. |
-\clef bass df2. c4. |
-\clef bass bf2. a4. |
+df2. c4. |
+bf2. a4. |
 f8\( f gf f bf f ef f ef ~ |
 df2.~df4. |
-bf2.^~bf4. |
-af2. gf4. |
+\clef bass bf2.^~bf4. |
+\clef bass af2. gf4. |
 ef8 df ef df4. c4. |
 bf2. af4.|
 af2. gf4. |
@@ -50,14 +50,14 @@ s4. \stemNeutral\tieNeutral <f' af>4. <df f>\) ~ |
 s8*9 |
 s8*9 \clef treble |
 \stemNeutral \once\override Beam.positions = #'(3 . 3.5)
-<df, af'>8 \cu <f' af> \cl \clef treble <f' af>~<f af>2. |
+<df, af'>8_( \cu <f' af> \cl \clef treble <f' af>~<f af>2.) |
 \stemUp\tieUp <df f>8\( ef f ef2.\) ~ |
 r8 <gf' bf>4~<gf bf>2. |
 \clef bass r8 <df gf bf df>4 ~ <df gf bf df>2. |
 \clef bass \stemDown <gf,, df'>2. s4. |
 ef8\( <df df,> <ef ef,> <af df, af>4. <f df f,>\) ~|
 s8 af4 s2. |
-r8 <f af>4 <df' f>4. <af df> |
+r8 <f af>4( <df' f>4. <af df>) |
 <f df'>2. s4. |
 f8\( ef f ef4. df\) ~ |
 r8 <gf bf>4~<gf bf>2. |
@@ -85,14 +85,14 @@ lhDown= \relative c' \lhDownGrey
 <ef bf' ef>-- <df bf' df>-- <df bf' df>-- |
 s8*9 |
 \tieNeutral
-\tuplet 2/3 {r8\pp \clef treble <f gf bf>--~} <f gf bf> <ef gf bf>-- <ef gf bf>--
+\tuplet 2/3 {r8\pp \clef treble <f gf bf>--_(~} <f gf bf> <ef gf bf>-- <ef gf bf>--
 <ef gf bf>-- <df gf bf>-- <df gf bf>-- |
 <ef ef,>2. s4. |
 <df bf' df>8-- <c gf' bf c>-- <c gf' bf c>--
 \tuplet 2/3 {<c gf' bf c>-- <df bf' df>--} <bf gf' bf>4.--)|
 s8*9 |
 <df gf bf>8-- <c gf' bf>-- <c gf' bf>--
-\tuplet 2/3 {<c gf' bf>-- <df gf bf>--} <bf df gf>4.--|
+\tuplet 2/3 {<c gf' bf>-- <df gf bf>--} <bf df gf>4.--)|
 s8*9 |
 \tuplet 2/3 {r8 <f' bf f'>--\(~} <f bf f'> <gf bf gf'> <f bf f'>
 <ef bf' ef> <f bf f'> <ef bf' ef> |
@@ -111,28 +111,28 @@ s8*9 |
 \tuplet 6/9 { <bf gf' bf>8[( <gf gf'>
 <af ef' af> <c c'> <bf gf' bf> <gf gf'>]) } |
 s8*9^\markup\italic"peu à peu cresc. et animé" |
-r8*9/6 \stemDown \tuplet 6/9 {gf8[ af c bf gf] } |
+r8*9/6 \stemDown \tuplet 6/9 {gf8[_( af c bf gf]) } |
 << { \clef bass <af af,>2. s4.}
 {s4*9/6 \stemUp <c' ef>4*9/6 <ef gf>4*9/6 } >> |
-r8 <gf c ef gf>-- <gf c ef gf>--
-<gf c ef gf>-- <gf c ef gf>-- <af c ef af>-- <gf c ef gf>4.-- |
+r8 <gf c ef gf>--( <gf c ef gf>--
+<gf c ef gf>-- <gf c ef gf>-- <af c ef af>-- <gf c ef gf>4.--) |
 s8*9 |
-\stemUp r8 \stemNeutral <gf c ef>--_( <gf c ef>--
-<gf c ef>-- <gf c ef>-- <af c ef>-- <gf c ef>4.--) |
+\stemUp r8 \stemNeutral <gf c ef>^( <gf c ef>
+<gf c ef> <gf c ef> <af c ef> <gf c ef>4.) |
 \stemDown <a,, a,>2. s4. |
 \stemUp
 r8*9/6 \tuplet 6/9 {<gf gf'>8[( <af af'> <df df'> <bf bf'> <gf gf'>]) } |
 s8*9/6 df''4. s8*9/6 gf4*9/6 |
-\stemUp r8*9/6 \stemDown \tuplet 6/9 {gf8[ af df bf gf] } |
+\stemUp r8*9/6 \stemDown \tuplet 6/9 {gf8[_( af df bf gf]) } |
 << { <bf bf,>2. s4.}
 {s8*9/6 \stemUp <bf' df>4. s8*9/6 <df gf>4*9/6 } >> |
 \stemNeutral
-r8 <gf bf ef gf>-- <gf bf ef gf>--
-<gf bf ef gf>-- <gf bf ef gf>-- <af c f af>-- <gf bf ef gf>4.-- |
+r8 <gf bf ef gf>--( <gf bf ef gf>--
+<gf bf ef gf>-- <gf bf ef gf>-- <af c f af>-- <gf bf ef gf>4.--) |
 s8*9 |
-\stemUp r8 \stemNeutral <gf bf ef>--_( <gf bf ef>--
+\stemUp r8 \stemNeutral <gf bf ef>--^( <gf bf ef>--
 <gf bf ef>-- <gf bf ef>-- <af c f>-- <gf bf ef>4.--) |
-\stemDown <af, af,>2. s4. |
+\stemDown <c, c,>2. s4. |
 \stemUp
 r8*9/6 \tuplet 6/9 {<gf gf'>8[( <af af'> <ef' ef'> <df df'> <bf bf'>]) } |
 s8*9/6 <bf, df>4.*9/6 <gf' bf>4*9/6 |
@@ -143,8 +143,8 @@ s8*9/6 <bf, df>4.*9/6 <gf' bf>4*9/6 |
 r8 <bf gf' bf>( <bf gf' bf> <bf gf' bf> <bf gf' bf>
 <c af' c> <bf gf' bf> <df bf' df> <ef bf' ef>) |
 s8*9 |
-\stemUp r8 \clef treble <bf df gf> <bf df gf> <bf df gf> <bf df gf>
-<c ef af> <bf df gf> <df gf bf> <ef gf bf> |
+\stemUp r8 <bf df gf> <bf df gf> <bf df gf> <bf df gf>
+<c ef af> <bf df gf> \clef treble <df gf bf> <ef gf bf> |
 \stemDown <ef, ef,>2. s4. |
 \stemNeutral
 \ottava #1 <af df af'>2.--\arpeggio <af df af'>4.--\arpeggio |
@@ -199,7 +199,7 @@ af4. gf \stemUp f \stemDown |
 gf4.( ~ gf8*3/2[ f d ef] |
 s4. gf'16 gf, bf f' gf, bf d gf, bf ef gf, bf |
 ef,,16( bf' ef gf bf ef) s2. |
-\stemUp ef4. \stemDown gf''8*3/2[ f d ef] |
+\stemUp ef4. \stemDown gf''8*3/2[( f d ef]) |
 bf'2. af4.) |
 s8*9 |
 \clef treble \stemNeutral d16\( gf bf\cu bf gf' bf\)\cl
@@ -209,12 +209,12 @@ d4. ef af, |
 s8 \once\override TextScript.outside-staff-priority = ##f
 s1^\markup\italic"cresc." |
 \clef bass df,,,16\( af' df f\cu af df\)\cl
-af,\( c f af\cu c f\)\cl cf,\( ff af\cu cf ff af\)\cl |
+af, c f af\cu c f\cl cf, ff af\cu cf ff af\cl |
 df,4. f af |
 <f, af>2.( <gs b>4 gs8) |
 s8*9 |
-df,,,16\( af' df f\cu af df\)\cl
-af,\( c f af\cu c f\)\cl b,,\( e gs\cu b gs' e\)\cl |
+df,,,16 af' df f\cu af df\cl
+af, c f af\cu c f\cl b,, e gs\cu b gs' e\cl |
 df,4. f gs |
 }
 rhUp = {\rhUp \relative c' \rhUpRed}
@@ -333,21 +333,21 @@ ef2._- ef4._- |
 \ottava #0
 r8 <gf bf>\( <af c> bf ef bf af bf af ~ |
 s4. gf' f ~ |
-df,16 ef gf bf df ef r4. <c, ef f af c>4.\arpeggio |
+df,16( ef gf bf df ef) r4. <c, ef f af c>4.\arpeggio |
 \slurDown df2.( c4.) |
 af8 <ef gf> <f af> <ef gf>4. <f a,>\) ~ |
 f8 s1 |
 \clef bass
-c,16 gf' bf c ef gf bf4. <c, ef> |
+c,16( gf' bf c ef gf) bf4. <c, ef> |
 c,2.( f4.) |
 f8\( <df f> <ef gf> f bf f ef f ef ~ |
 s4. df df |
 \clef treble
-af16 bf df f af bf r4. <gf, bf df ef>4.\arpeggio |
+af16( bf df f af bf) r4. <gf, bf df ef>4.\arpeggio |
 af2.( gf4.) |
 ef8 <bf df> <c ef> <bf df>4. <af c>4. |
 s8*9 |
-f16( af bf df f af) r4. \clef bass <gf, c>4. |
+\clef bass f16( af bf df f af) r4. <gf, c>4. |
 f2. \tuplet 2/3{ef8 af,} |
 \barNumberCheck#59
 \ottava #0
@@ -388,21 +388,21 @@ lhDown= {\lhDown \relative c' \lhDownGrey }
 \parallelMusic #'(rhUpRed rhDownGreen lhUpBlue lhDownGrey)
 {
 \barNumberCheck#66
-r4\pp^\markup\italic"morendo jusqu'à la fin" s8 r4 s8 r4 s8 |
+s4^\pp^\markup\italic"morendo jusqu'à la fin" s8 s4 s8 s4 s8 |
 s8*9 |
 \slurDown\phrasingSlurDown\stemNeutral
 df16\( af' df f\cu af df\)\cl f,,\( c' f\cu af c f\)\cl df,,\( af' df f\cu af df\)\cl |
 df4. f df |
-r4 s8 cf4.( df) |
+r4 r8 cf4.( df) |
 s4 s8 af4. ff |
 f,,16\( c'f \cu af c f\)\cl\stemUp af,,\(ff' af cf ff gf af4.\) |
 f4. af2. |
-r4 s8 r4 s8 r4 s8 |
+s8*9 |
 s8*9 |
 \stemNeutral
 df,,16\( af' df f\cu af df\)\cl f,,\( c' f\cu af c f\)\cl df,,\( af' df f\cu af df\)\cl |
 df4. f df |
-r4 s8  cf'4.( df) |
+s4.  cf'4.( df) |
 s4 s8 af'2. |
 f,,16\( c' f\cu af c f\)\cl\stemUp\clef treble af,,\(cf ff af cf ff~ff4.\) |
 f4. af2. |

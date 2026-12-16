@@ -7,6 +7,10 @@ by name; natural turn gaps from the GAP table below, measured after the build), 
 2026-12-16.md (the speaker says every word; names and terms respelled: RESPELL, from _workspace/pronunciation-1216/
 respell.py where it has them). Music inside the clips: the score data's notes.json with the site's piano samples
 (audio/piano), the sustain pedal (pedal.json) and the rubato clock (tempo.json), the same sound as the page.
+TIES (her 16 Dec 20:59, MODEL.md §7): a tied note is ONE note-on held for the whole tied length; a slur never
+re-strikes; a repeated note without a tie is struck again. The notes.json read here already holds each tie chain as one
+note (make_notes.py step 2b; checked by tools/tie_check.py), so render every entry once and never split or re-strike it.
+ROLLS: a chord under a wavy line sounds bottom to top, 0.04 beats a note (debussy_page.py ROLL_STEP; no clip excerpt has one today).
 Usage: debussy_audio.py <book-v3 dir> <site dir>   -> <site>/analysis/media/<slug>/model/*.mp3, clips.json, gaps.json"""
 import sys, os, re, json, subprocess, numpy as np, soundfile as sf
 BV3, SITE = sys.argv[1:3]

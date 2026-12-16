@@ -94,7 +94,7 @@ function open(id,quiet){if(!ITEMS[id])id=D.order[0];stop();st.id=id;item=ITEMS[i
  $('toA').href=PIECE+'.html#'+item.piece;
  try{history.replaceState(null,'','#'+id)}catch(e){}if(!quiet)ev('practice_open',{item:id})}
 $('play').addEventListener('click',function(){if(st.run)stop();else start()});
-/* tap a bar on the score: playback jumps there at once, also while playing (her 14:21; Director's note 15:03) */
+/* tap a bar on the score: playback jumps there at once, also while playing  */
 $('exs').addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('.ex');if(!x)return;var i=tiles.indexOf(x);if(i<0)return;
  var row=item.rows[i],r=x.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*row.w,b=row.bars[0][0];
  row.bars.forEach(function(br){if(px>=br[2]-14)b=br[0]});start(b);ev('practice_jump',{item:item.id,bar:barOf(b)})});

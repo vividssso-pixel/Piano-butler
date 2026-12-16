@@ -66,7 +66,7 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
  function go(from){var rate=slow.getAttribute('aria-pressed')==='true'?D.slow:1;var c=play([[from,p.e]],rate,btn,light,null);c.clear=clear;return rate}
  btn.addEventListener('click',function(){if(cur&&cur.owner===btn){stopAll();return}
   var rate=go(p.s);ev('model_piece_play',{part:p.id,slow:rate<1})});
- /* tap a bar on the score: play from that bar at once, also while playing (her 14:21; Director's note 15:03) */
+ /* tap a bar on the score: play from that bar at once, also while playing  */
  exs.forEach(function(x,i){x.addEventListener('click',function(e){var row=p.rows[i],r=x.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*row.w,b=row.bars[0][0];
   row.bars.forEach(function(br){if(px>=br[2]-14)b=br[0]});go(b);ev('model_piece_jump',{part:p.id,bar:barOf(b)})})});
  slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');slow.textContent=on?'Slow ✓':'Slow';
@@ -94,7 +94,7 @@ if(wb&&map){var mph=map.querySelector('.ph'),secB=$$('.mrow.sec button',map),pcB
  $$('.mrow button',map).forEach(function(b){b.addEventListener('click',function(){
   if(cur&&cur.owner===wb){wplay(+b.getAttribute('data-s'));ev('model_whole_jump',{part:b.getAttribute('data-go')});return}
   var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go')})}})})}
-/* the compact map at the top (Director's note 15:03): a box goes to its piece */
+/* the compact map at the top: a box goes to its piece */
 $$('#tmap button').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_topmap_go',{part:b.getAttribute('data-go')})}})});
 /* ---------- Listen first: the storybook clips ---------- */
 var go=document.getElementById('go'),capEl=document.getElementById('cap'),who=document.getElementById('who'),txt=document.getElementById('txt'),pb=capEl?capEl.querySelector('.prog i'):null,

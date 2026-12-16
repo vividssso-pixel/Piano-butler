@@ -1,7 +1,9 @@
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import glob
-D='/home/claude/cdl/score/'
+D=CDL+'/'
 N=json.load(open(D+'notes.json'))
 FROMONT_BARS=[3,4,4,3, 3,3,3,3,2, 2,2,2,2,2, 2,2,2,2,2, 2,2,2,2,2, 3,4,2,2,3]
 pages=sorted(glob.glob(D+'out/hi-fromont-breaks-p-*.png'), key=lambda s:int(s.split('-')[-1][:-4]))

@@ -187,8 +187,11 @@ SRCN = [('WH', 'Piano Butler sheet “Words for how to play”'), ('SG', 'Piano 
         ('BGA', 'the 1890 Bach-Gesellschaft score'), ('AMA', 'the 1878 Mozarts Werke score'), ('BB', 'the 1880 Bote & Bock score')]
 def src_words(s):
     for a, b in SRCN: s = re.sub(r'\b' + a + r'\b', b, s)
-    s = re.sub(r'\b([BMCP][0-9]+b?)\b', r'source list row \1', s)
-    return s.replace('F8 SOURCES', 'The piano’s story, source list').replace('period-styles SOURCES', 'Baroque 1, source list')
+    # no internal row code on a page (16 Dec): codes of SOURCES.md rows are dropped from the card's source line
+    s = re.sub(r'\b[BMCP][0-9]+b? \(([^)]*)\)', r'\1', s)   # a row code with its source named: keep the name
+    s = re.sub(r'(?:[;,]\s*)?\b[BMCP][0-9]+b?\b', '', s)
+    s = s.replace('F8 SOURCES 1.2', 'Piano Butler sheet “The piano’s story”').replace('; period-styles SOURCES row 1', '').replace('; period-styles SOURCES 1', '')
+    return s.strip(' ;,')
 
 def card_data(p):
     keys = list(dict.fromkeys(p['nums'] + p['names'] + re.findall(r'\[([a-z0-9]+)\|', json.dumps(p, ensure_ascii=False))))
@@ -233,7 +236,7 @@ def page(p, clips, pages_meta):
     first = f'<div class="sx"><svg class="pg" data-p="0" viewBox="0 0 {pages_meta[0]["w"]} {pages_meta[0]["h"]}" role="img" aria-label="Page {p["pages_print"].split("-")[0]} of the score"></svg></div>'
     rest = ''.join(f'<div class="sx"><svg class="pg" data-p="{i}" viewBox="0 0 {pages_meta[i]["w"]} {pages_meta[i]["h"]}" role="img" aria-label="The next page of the score"></svg></div>' for i in range(1, n_pages))
     imsl = p['imslp']
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{held}<!-- held sample of Piece analysis (15 Dec 2026, Director's note 16:55; revised 16 Dec, note 15 Dec 23:29): not linked, not in the sitemap --><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{held}<!-- HELD: not linked, not in the sitemap. --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(p['title'])} | Piano Butler</title>
 <meta name="description" content="{E(p['desc'])}"><link rel="canonical" href="https://thepianobutler.com/analysis/{slug}.html">
 <meta property="og:title" content="{E(p['title'])}"><meta property="og:description" content="{E(p['desc'])}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">

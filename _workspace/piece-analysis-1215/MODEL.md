@@ -89,7 +89,44 @@ notes; tap to jump while stopped and while playing, practice and analysis; the w
 under the title, a box goes to its piece; 390 touch / 1280 mouse). Then a fresh reviewer (review-4.md is the pass of 16 Dec): every bar against the edition, every fact against SOURCES.md, the page read as
 a 7-year-old, and whether the whole view changes how the piece is seen (review-3.md).
 
+## 7. Standing rules (her 16 Dec 19:20-20:59, run of 21:01, on Clair de lune)
+- **The standard page order.** 1) title, the compact map, ▶ Listen first; 2) Know your piece; 3) Rhythm: how to count
+  it (the time signature named for the whole piece); 4) the pieces, each with a small "↑ Rhythm: how to count it" link
+  back; 5) the whole map lit, "What the whole shows"; 6) Practise it. Then Every word, Check yourself, the score and
+  sound fold, and **Sources** at the foot.
+- **Two independent read-throughs against the source before she sees a page.** Two fresh reviewers who did not type
+  the notes each read the scans bar by bar against our engraving (every bar, both hands, accidentals, ties, rests,
+  markings, clef changes, 8va), one front to back, one back to front; every difference is checked on a second
+  public-domain edition before it is changed. Their reports stay next to the run (Clair de lune:
+  `_workspace/clair-de-lune-fixes-1216/proof-A.md`, `proof-B.md`). Example: bar 22's low octave is C (Fromont 1905
+  and Schirmer agree); ours had A♭ until 16 Dec.
+- **Ties: one note-on.** A tied note is struck once and held for the whole tied length; a slur never re-strikes; a
+  repeated note without a tie is struck again. The picture draws a tied note as one long bar. The rule lives in the
+  data (`debussy/score/tools/make_notes.py` step 2b folds tie chains read from LilyPond's own Tie grobs,
+  `tools/ties.ly` + `tools/ties.py`), so every Listen, practice loop, rhythm grid and clip gets it.
+  Check: `python3 tools/tie_check.py <score.ly> <notes.json> <beat length in whole notes: Clair de lune 0.375, Mozart 0.25> [offset] [label]` lists every tie
+  and fails on a second note-on (Clair de lune 115 tied notes, Mozart Rondo none: both OK).
+- **Rolled chords.** Every chord with a wavy line sounds rolled, bottom to top, quickly (`ROLL_STEP` 0.04 beats a note;
+  `n[5]` is the note's offset, `ON(n)` its sounding start in the page and practice engines, so its keys light one after
+  another). The rolls are read from LilyPond's Arpeggio grobs (`tools/arpeggios.ly`, `tools/rolls_of.py`), never typed
+  by hand, and checked against the scan (Clair de lune: bars 25-26 both hands, 55 and 57 left hand, 72 both hands).
+  The term card's plain line: "A wavy line before a chord means: play its notes one after another, very fast, from
+  the bottom up (arpeggiato)."
+- **Counting.** Slow counts every small beat (in 9/8: 1 2 3 4 5 6 7 8 9). As written and with rubato count the big
+  beats with their small ones: 1 + a 2 + a 3 + a ('+' written, said "and"; never '&'). The line on the page:
+  "Slowly, count every small beat. At speed, count the three big beats."
+- **No internal text on a page.** No row codes (M1, C8, D7 …), no "her yes", "Director", "pending", "TODO" in anything
+  a reader sees, the HTML comments included. `cite.py` turns codes into short source names and stops the build on an
+  unknown code; a page whose data is provisional does not build.
+- **Facts from primary or scholarly sources only**: the composer's manuscript or catalogue, first editions,
+  Grove/Oxford, Henle/Bärenreiter prefaces, national libraries (BnF). Wikipedia only as a pointer to them, never the
+  source. The page names the real source and lists every one used under **Sources** at its foot. A fact that cannot be
+  confirmed that way is left out (Mozart, 16 Dec: the catalogue entry, the date and the "for beginners" story are out,
+  in the text and the clips, until read in the NMA foreword or the Köchel catalogue).
+
 ## Build
+Clair de lune on the Mac: `debussy/score/tools/build_local.sh` (LilyPond 2.26, from `work/body.ly`; reproduces the
+committed outputs byte for byte), then `PB_REENGRAVE=1 python3 debussy_page.py <repo>` and `python3 debussy_practice.py <repo>`.
 Cloud workspace (LilyPond from PyPI `lilypond`, Kokoro + fluidsynth for the voices' chime, Pillow, ffmpeg):
 `cd rondo && cat hdr.txt body.ly > rondo.ly && lilypond --png rondo.ly && lilypond midi.ly && python3 events.py midi.midi ev.json`
 → notes.json (see README §16 Dec model) · `python3 model_audio.py ../book-v3 <site>` · `python3 tools/beatx.py` · `python3 model_page.py <site>` · `python3 model_practice.py <site>` ·

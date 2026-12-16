@@ -1,9 +1,11 @@
 # notes.json from LilyPond's MIDI of the midi-only version of clair.ly (work/clair-midi.ly)
 # [beat, length, midi, loudness 0-1, hand]  beat = dotted-crotchet beats from bar 1 beat 0; hand 0 = right, 1 = left
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, sys
-sys.path.insert(0,'/home/claude/cdl/score/tools')
+sys.path.insert(0,CDL+'/tools')
 from midilist import load
-W='/home/claude/cdl/score/work/'
+W=CDL+'/work/'
 raw=load(W+'clair-midi.midi')          # (start_q, len_q, midi, vel, track, name), quavers
 names={}
 for s,d,p,v,t,n in raw: names[t]=n
@@ -41,6 +43,29 @@ for k,ns in sorted(g.items()):
     out.append(best)
     log.append('bar %d q%.2f midi %d: %d copies -> kept %s (%s)'%(b,k[0]%9,k[1],len(ns),'RH' if best['h']==0 else 'LH',why))
 notes=sorted(out,key=lambda n:(n['q'],n['p']))
+# 2b) a tie is ONE note-on (her 16 Dec 20:59 "타이도 플레이할 때 첫번째음빼고 들리면 안돼"): LilyPond joins a tie inside one
+#     voice, but where another voice shares the tied-to head (b33 RH G-flat5, b49 LH G-flat4) that voice's note would
+#     strike the key again. Every engraved tie (tools/ties.ly) -> the note at the tied-to head is dropped and the note
+#     that started the tie is held to the end of the chain. Listed in work/tie-drop.json (check_notes.py allows them).
+sys.path.insert(0, _os.path.join(CDL, '..', '..', 'tools'))
+from ties import ties_of
+TIES = ties_of(CDL+'/clair.ly', 1/8)          # in quavers, as q
+targets = {(round(b, 3), p) for a, b, p in TIES}
+nxt = {(round(a, 3), p): round(b, 3) for a, b, p in TIES}
+dropped = []
+keep = []
+for n in notes:
+    if (round(n['q'], 3), n['p']) in targets:
+        dropped.append([round(n['q'] / 3, 4), n['p']]); log.append('bar %d q%.2f midi %d: tied-to head, not struck again' % (bar(n['q']), n['q'] % 9, n['p'])); continue
+    keep.append(n)
+for n in keep:                                  # hold the first note to the end of its tie chain
+    k = (round(n['q'], 3), n['p'])
+    if k in nxt:
+        e = nxt[k]
+        while (e, n['p']) in nxt: e = nxt[(e, n['p'])]
+        n['d'] = max(n['d'], round(e - n['q'], 4) + min(x['d'] for x in notes if round(x['q'], 3) == e and x['p'] == n['p']) if any(round(x['q'], 3) == e and x['p'] == n['p'] for x in notes) else n['d'])
+notes = keep
+json.dump(dropped, open(W + 'tie-drop.json', 'w'))
 # 3) loudness from the printed dynamics (our mapping, see check-notes.md)
 def dyn(q):
     b=q/9+1  # bar as real number
@@ -55,6 +80,6 @@ res=[]
 for n in notes:
     l=dyn(n['q'])+VOICE_ADJ[n['v']]
     res.append([round(n['q']/3,4), round(n['d']/3,4), n['p'], round(max(.05,min(1,l)),3), n['h']])
-json.dump(res,open('/home/claude/cdl/score/notes.json','w'),separators=(',',':'))
+json.dump(res,open(CDL+'/notes.json','w'),separators=(',',':'))
 open(W+'dedupe-log.txt','w').write('\n'.join(log)+'\n')
 print(len(raw),'midi notes ->',len(res),'notes;', len(log),'log lines')

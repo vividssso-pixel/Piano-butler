@@ -6,7 +6,11 @@ Writes <outdir>/sys-N.png (one system each, cropped to its ink), <outdir>/system
  [{png, w, h, bars:[bar numbers], bx:[x of each bar's left line ... and the last right line], cols:[[beat, xl, xr], ...],
    x0: x where the system's first bar's notes may begin (after clef/key/time)}]
 Beats are dotted crotchets (3 per 9/8 bar, bar 1 = beat 0)."""
-import sys, os, re, json, subprocess, shutil, lilypond
+import sys, os, re, json, subprocess, shutil
+try:
+    import lilypond; LP = lilypond.executable()
+except ImportError:
+    LP = shutil.which('lilypond')          # a Mac with LilyPond installed
 from PIL import Image
 src, out = sys.argv[1:3]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +31,7 @@ t += (f'\n\\paper {{ #(set-paper-size "a4") line-width = {LW}\\mm left-margin = 
       )
 w = os.path.join(out, '_ly'); shutil.rmtree(w, ignore_errors=True); os.makedirs(w)
 open(f'{w}/e.ly', 'w').write(t)
-r = subprocess.run([lilypond.executable(), '-dno-point-and-click', f'-dresolution={DPI}', '--png', '-o', 'e', 'e.ly'], cwd=w, capture_output=True, text=True)
+r = subprocess.run([LP, '-dno-point-and-click', f'-dresolution={DPI}', '--png', '-o', 'e', 'e.ly'], cwd=w, capture_output=True, text=True)
 if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
 warn = [l for l in r.stderr.split('\n') if 'warning' in l]
 print('lilypond warnings:', len(warn)); [print(' ', x) for x in warn[:10]]

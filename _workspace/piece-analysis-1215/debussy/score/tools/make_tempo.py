@@ -1,4 +1,6 @@
 # tempo.json (with our rubato) and tempo-steady.json; beats = dotted crotchets, 3 per bar, 216 in all
+import os as _os
+CDL=_os.environ.get('CDL_SCORE', _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json
 BASE=42.0
 # keyframes: (bar as real number, bpm) -- linear in between.  bar 1.0 = first beat, 73.0 = end
@@ -34,8 +36,8 @@ def make(rubato):
         mp.append([k+1, round(t,4)])
     return {'base_bpm':BASE,'map':mp}
 r=make(True); s=make(False)
-json.dump(r,open('/home/claude/cdl/score/tempo.json','w'))
-json.dump(s,open('/home/claude/cdl/score/tempo-steady.json','w'))
+json.dump(r,open(CDL+'/tempo.json','w'))
+json.dump(s,open(CDL+'/tempo-steady.json','w'))
 print('rubato total %.1f s, steady %.1f s'%(r['map'][-1][1], s['map'][-1][1]))
 # per-section average for tempo.md
 secs=[(1,14),(15,18),(19,24),(25,26),(27,36),(37,40),(41,42),(43,50),(51,58),(59,65),(66,72)]

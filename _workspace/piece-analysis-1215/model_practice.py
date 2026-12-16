@@ -84,7 +84,7 @@ def build():
         route += f'<button type="button" class="nd" data-go="{p["id"]}" aria-label="Phrase {i + 1}: {E(p["t"])}">{i + 1}</button>'
         if i < len(JOINS):
             route += f'<button type="button" class="jn" data-go="{JOINS[i]["id"]}" aria-label="The join from phrase {i + 1} into phrase {i + 2}"></button>'
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: practice mode of THE MODEL piece analysis (16 Dec 2026): linked only from the held analysis page, not in the sitemap --><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: not linked, not in the sitemap. --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="Mozart’s Rondo, K. 545, in eighteen phrases and the joins between them: hear each one with its bars lit, one hand or both, slower or at speed, with the note names and the keys, and keep track of how each one is going.">
 <link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}-practice.html">

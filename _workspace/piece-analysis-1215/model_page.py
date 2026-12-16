@@ -9,6 +9,8 @@ from PIL import Image
 SITE = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import model_mozart as M
+import cite as C
+SRCUSED = []
 from terms import T
 from scores import MOZART
 E = html.escape
@@ -38,7 +40,7 @@ KID = {  # plain words for the cards from terms.py (her 23:31: a 7-year-old must
  'coda': 'The ending part of a piece.',
  'sonata': 'A piece in several parts, for one or two players.',
  'movement': 'One of the parts of a sonata. Each part is a piece of its own.',
- 'classical': 'The time of Mozart, about 1750 to 1820: clear tunes, tidy phrases.',
+ 'classical': 'The time of Haydn and Mozart: clear tunes, tidy phrases.',
  'mozartlist': 'The notebook where Mozart wrote down each new piece and its date.',
  'allegretto': 'Fairly fast: a little slower than allegro.',
  'allegro': 'Fast and lively.',
@@ -55,10 +57,10 @@ WHERE = {'upbeat': 'Before bar 1', 'staccato': 'The chords in bars 1-2', 'slur':
          'semiquaver': 'The runs in bars 2-4', 'dyn': 'mf before bar 1, p in bar 2, f in bar 4', 'hairpin': 'Bar 46', 'clefchange': 'Bars 12-14, left hand'}
 def card(k):
     if k in M.NEW_TERMS:
-        n = M.NEW_TERMS[k]; c = {'name': n['name'], 'kid': n['kid'], 'what': n['what'], 'src': n['src'], 'where': n['where']}
+        n = M.NEW_TERMS[k]; c = {'name': n['name'], 'kid': n['kid'], 'what': n['what'], 'src': C.cite(n['src'], SRCUSED), 'where': n['where']}
         if n['piece']: c['bars'] = list(n['piece'])
         return c
-    t = T[k]; c = {'name': t['name'], 'kid': KID.get(k, t['what']), 'what': t['what'], 'src': t['src'], 'other': t.get('other', ''),
+    t = T[k]; c = {'name': t['name'], 'kid': KID.get(k, t['what']), 'what': t['what'], 'src': C.cite(t['src'], SRCUSED), 'other': t.get('other', ''),
                    'facts': t.get('facts', [])}
     if k in WHERE: c['where'] = WHERE[k]
     if k in PIECEX: c['bars'] = list(PIECEX[k])
@@ -74,7 +76,7 @@ def mark(s):
         if k not in USED: USED.append(k)
         return f'<button type="button" class="tm" data-t="{k}">{txt}</button>'
     s = re.sub(r'\[([a-z0-9]+)\|([^\]]+)\]', tm, s)
-    s = re.sub(r'#(M[0-9]+b?|P[0-9]+)', r'source list \1', s)
+    s = C.cite(s, SRCUSED)
     return s
 
 # ---------- score excerpts: rows of whole bars cut from the 1878 scan ----------
@@ -286,7 +288,7 @@ def build():
     clips = json.load(open(f'{MD}/clips.json'))
     csec = sum(c['s'] for c in clips)
     parts = ''.join(f'<li><button type="button" data-i="{i}">{i + 1}. {E(c["t"])} · {c["s"] // 60}:{c["s"] % 60:02d}</button></li>' for i, c in enumerate(clips))
-    for k in ['sonata', 'movement', 'rondo', 'coda', 'classical', 'mozartlist', 'allegretto', 'key', 'major', 'minor', 'alberti', 'cadence', 'scale', 'chromatic', 'arpeggio']:
+    for k in ['sonata', 'movement', 'rondo', 'coda', 'classical', 'allegretto', 'key', 'major', 'minor', 'alberti', 'cadence', 'scale', 'chromatic', 'arpeggio']:
         if k not in USED: USED.append(k)
     cards = {k: card(k) for k in USED}
     allchips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
@@ -300,9 +302,9 @@ def build():
     desc = 'Mozart’s Rondo from the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, then the whole piece on one map.'
     qs = [('What is a rondo? Show it in this piece.', ['One tune keeps coming home, with other music in between.', 'Here: A, B, A, C, A, then the coda. The tune is A.']),
           ('Where does the music visit other keys?', ['B visits G major (bars 8-20).', 'C visits A minor (bars 28-52), passing through D minor.']),
-          ('Mozart called it a sonata “for beginners”. Is it easy?', ['Those are his own words, in his list of works (June 1788).', 'The notes lie well under the hands. The hard part is evenness: steady fast notes, light dots, a quiet left hand.'])]
+          ('Is this Rondo easy to play?', ['The notes lie well under the hands. The hard part is evenness: steady fast notes, light dots, a quiet left hand.'])]
     qh = ''.join(f'<details><summary>{E(q)}</summary><ul>{"".join("<li>" + E(x) + "</li>" for x in a)}</ul></details>' for q, a in qs)
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: THE MODEL piece analysis (16 Dec 2026, Director's note 16 Dec 00:37): not linked, not in the sitemap --><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: not linked, not in the sitemap. --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="{E(desc)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
@@ -348,6 +350,10 @@ def build():
 <p class="now" id="now" aria-live="polite"></p>
 <div class="bar"><span class="lb">What the whole shows</span>The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
 
+<h2 id="practise">Practise it</h2>
+<p>Now play it yourself, phrase by phrase: each phrase lit on the score, one hand or both, slowly or at speed.</p>
+<p class="topr"><a href="{SLUG}-practice.html">Open practice mode →</a></p>
+
 <h2 id="terms">Every word on this page</h2>
 <p class="sm">Tap a word for its card: what it means, where it is in the piece, and its sound.</p>
 <div class="chips">{allchips}</div>
@@ -360,7 +366,8 @@ def build():
 <p><a href="media/{SLUG}/score-{SLUG}.pdf">Download the score (PDF)</a> · <a href="media/{SLUG}/score-{SLUG}-notes.pdf">With our bar numbers (PDF)</a></p>
 <p>The sound: we typed every note of that edition ourselves, bar by bar, and checked it against the scan. The page plays those notes with our piano samples. Tempo: {M.TEMPO} beats a minute (the score asks only for Allegretto). The Butler and Clara are computer voices.</p>
 </div></details>
-<p class="note">Facts are checked against the sources listed for this page; nothing is guessed.</p>
+{C.sources_html(SRCUSED, card_srcs=[c.get('src','') for c in cards.values()])}
+<p class="note">Every fact on this page comes from the sources above; what could not be confirmed is left out.</p>
 </main>
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
 <script type="application/json" id="data">{J(data)}</script>

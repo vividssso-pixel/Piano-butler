@@ -6,7 +6,8 @@ pedal.json, tempo.json, rhythm.json, counting.md). Until those exist the build u
 set made from the Mutopia encoding of the same edition), and every page says so in a comment.
 
 Times are in dotted-crotchet beats of the score: three in a 9/8 bar, bar 1 starts at beat 0, bar b at 3 * (b - 1).
-Markup: [key|words] opens the term card `key`. #D1 etc. are SOURCES.md rows. Plain words (fun rule, her 15 Dec 23:31):
+Markup: [key|words] opens the term card `key`. #D1 etc. are SOURCES.md rows; cite.py turns them into the real source's
+name on the page and lists them under Sources (never a code on the page). Plain words (fun rule, her 15 Dec 23:31):
 about 12 words a sentence, one idea each, every music word a card; 'more' is the fold for adults.
 """
 import os, json
@@ -95,10 +96,11 @@ PIECES = [
  dict(id='p7', sec='A′', title='The top, then quiet', s=bb(23), e=bb(27), bars='bars 23-26',
   goal='The climb reaches the top with big rolled chords, then fades.',
   words=['The climb goes on, higher and higher.',
-         'At the top: big chords, rolled from the bottom up. A wavy line means roll.',
+         'At the top: big [rolled|rolled chords], with a wavy line before each one.',
+         'A wavy line before a chord means: play its notes one after another, very fast, from the bottom up (arpeggiato).',
          'Then the words [dim|dim. molto]: get much softer.'],
   more='Bars 25-26: arpeggiated chords (wavy lines) under an octave sign, marked dim. molto (#D1).',
-  terms=['arpeggio', 'dim', 'octave'], pic='roll'),
+  terms=['rolled', 'dim', 'octave'], pic='roll'),
  dict(id='p8', sec='B', title='The water starts to flow', s=bb(27), e=bb(31), bars='bars 27-30',
   goal='The left hand starts flowing notes, like water, under a slow tune.',
   words=['[unpocomosso|un poco mosso]: a little more moving.',
@@ -157,9 +159,9 @@ PIECES = [
  dict(id='p16', sec='A', title='Home, and floating on', s=bb(55), e=bb(59), bars='bars 55-58',
   goal='The tune keeps floating on, with soft rolled chords below.',
   words=['The tune floats on, high and soft.',
-         'Below it, soft rolled chords and flowing notes.'],
+         'Below it, soft [rolled|rolled chords] and flowing notes.'],
   more='Bars 55-58 (#D1): the melody continues in thirds and sixths; rolled chords in the left hand in bars 55 and 57.',
-  terms=['arpeggio', 'tie'], pic='roll'),
+  terms=['rolled', 'arpeggio', 'tie'], pic='roll'),
  dict(id='p17', sec='A', title='High up, as before', s=bb(59), e=bb(63), bars='bars 59-62',
   goal='These bars are almost bars 9-12 again: music you have heard comes back.',
   words=['Listen: you have heard this before.',
@@ -176,9 +178,9 @@ PIECES = [
   goal='The flowing notes come back and the piece fades to nothing.',
   words=['[morendo|morendo jusqu’à la fin]: dying away, to the end.',
          'The flowing notes of the middle part come back, very soft.',
-         'One last soft rolled chord, and the moonlight is gone.'],
+         'One last soft [rolled|rolled chord], and the moonlight is gone.'],
   more='pp, morendo jusqu’à la fin at bar 66 (#D1); the left-hand arpeggio figure of bar 27 returns; the piece ends on two arpeggiated D♭ chords in bars 71-72... (#D1).',
-  terms=['morendo', 'pp', 'arpeggio', 'coda'], pic='roll'),
+  terms=['morendo', 'pp', 'arpeggio', 'rolled', 'coda'], pic='roll'),
 ]
 PIECES[11]['more'] = 'f in bar 41, dim. in bar 42 (#D1); the five flats of D♭ major return at bar 43.'
 PIECES[18]['more'] = 'pp, morendo jusqu’à la fin at bar 66 (#D1); the left-hand arpeggio figure of bar 27 returns; the piece ends on one rolled D♭ major chord in both hands (#D1).'
@@ -247,23 +249,25 @@ for _r in RHYTHM_PARTS:
 # has no words for duplets or for six semiquavers in a beat, so the six-cell grids show the same quaver words on every
 # other cell and a dot between: nothing is invented.
 _CM = os.path.join(DATA, 'counting.md')
-_Q3 = ['1', '&', 'a', '2', '&', 'a', '3', '&', 'a']
-_Q6 = ['1', '·', '&', '·', 'a', '·', '2', '·', '&', '·', 'a', '·', '3', '·', '&', '·', 'a', '·']
-# per rhythm part: the word under each cell of one bar. Duplet bar 3: beat 1 is three quavers (1 & a); beats 2 and 3 are
-# duplets: the beat number on the first note and "and" exactly halfway (counting.md's proposal "1 — and").
-COUNT = ({'r1': _Q3, 'r2': _Q3, 'r3': _Q6[:6] + ['2', '·', '·', 'and', '·', '·', '3', '·', '·', 'and', '·', '·'], 'r4': _Q6}
-         if os.path.exists(_CM) and '1 & a' in open(_CM).read() else None)
-COUNT_NOTE = 'Suggested count (her yes pending): 1 & a, 2 & a, 3 & a; say “and” for &.'
+_F3 = ['1', '+', 'a', '2', '+', 'a', '3', '+', 'a']                       # at speed: the three big beats, "+" said "and"
+_S3 = [str(k) for k in range(1, 10)]                                    # slowly: every small beat, 1 to 9
+def _six(w): return [x for v in w for x in (v, '·')]                    # six-cell grids: a word on every other cell
+# per rhythm part and speed: the word under each cell of one bar. Bar 3 (duplets): beat 1 three quavers; beats 2 and 3 two
+# even notes, the second exactly halfway ("+" there, as the text says: count "and").
+COUNT = {'fast': {'r1': _F3, 'r2': _F3, 'r4': _six(_F3),
+                  'r3': _six(_F3[:3]) + ['2', '·', '·', '+', '·', '·', '3', '·', '·', '+', '·', '·']},
+         'slow': {'r1': _S3, 'r2': _S3, 'r3': _six(_S3), 'r4': _six(_S3)}}
+COUNT_NOTE = 'Slowly, count every small beat. At speed, count the three big beats. Say “and” for +.'
 
 KNOW = [
  ('Who and when', ['Claude Debussy wrote it. He lived from 1862 to 1918.',
                    'He began the set of pieces about 1890. It was printed in 1905, fifteen years later.',
                    'At first it had another name: “Promenade sentimentale”, a sentimental walk.'],
-  'Debussy, born 22 Aug 1862, died 25 Mar 1918 (#D6). Lesure (Henle preface): Debussy dated the suite 1890 on the galley proofs; the final version went to Fromont in April 1905 and was printed in June 1905, plate E. 1404 F.; the third piece was first entitled “Promenade sentimentale” (#D4, #D1). When Clair de lune itself, as distinct from the suite, was written, and how much of the first version was kept: not known (#D4).'),
+  'Debussy lived from 1862 to 1918 (#D6). Lesure: Debussy dated the suite 1890 on the galley proofs; the final version went to Fromont in April 1905 and was printed in June 1905, plate E. 1404 F.; the third piece was first entitled “Promenade sentimentale” (#D4, #D1). When Clair de lune itself, as distinct from the suite, was written, and how much of the first version was kept: not known (#D4).'),
  ('What it is', ['A piece for piano, called [clair|Clair de lune]: French for moonlight.',
                  'It is the third of four pieces in a set called Suite bergamasque.',
-                 'The name comes from a poem by Paul Verlaine.'],
-  'Suite bergamasque: Prélude, Menuet, Clair de lune, Passepied (#D1, #D7). The title is that of Verlaine’s poem “Clair de lune” in Fêtes galantes (1869), whose second line has “masques et bergamasques”: people in masks dancing bergamasques (#D5, #D7).'),
+                 'It is often linked with poems by Paul Verlaine.'],
+  'Suite bergamasque: Prélude, Menuet, Clair de lune, Passepied (#D1). The usual view links the suite with Verlaine’s poems, Fêtes galantes (1869); one of them is called “Clair de lune”, and its second line has “masques et bergamasques”: people in masks dancing bergamasques. Another idea, more recent, points to Albert Giraud’s Pierrot lunaire (1884) instead (#D4, #D5).'),
  ('How it moves', ['It is in [ninee|9/8]: three big beats in each bar.',
                    'The tune often starts just after the beat, so it seems to float.',
                    'In the middle, flowing notes run like water.'],
@@ -278,9 +282,9 @@ def T(name, kid, what, src, where, piece=None, other=''):
     return dict(name=name, kid=kid, what=what, src=src, where=where, piece=piece, other=other)
 NEW_TERMS = {
  'compound': T('Compound time', 'Time where each big beat splits into three small beats.',
-   'A metre whose beat is a dotted note, divided into three: 6/8, 9/8, 12/8.', 'Piano Butler Learn (time signatures); the 1905 score: 9/8 (#D1)', 'The whole piece is in 9/8', (bb(20), bb(21))),
+   'A metre whose beat is a dotted note, divided into three: 6/8, 9/8, 12/8.', 'Piano Butler Learn (time signatures); #D1: 9/8', 'The whole piece is in 9/8', (bb(20), bb(21))),
  'ninee': T('Nine-eight (9/8)', 'Nine quavers in a bar, felt as three big beats of three.',
-   'Time signature 9/8: three dotted-crotchet beats in a bar, each divided into three quavers.', 'the 1905 score (#D1)', 'At the start of the piece, and every bar', (0, bb(2))),
+   'Time signature 9/8: three dotted-crotchet beats in a bar, each divided into three quavers.', '#D1', 'At the start of the piece, and every bar', (0, bb(2))),
  'dottedbeat': T('Dotted crotchet beat', 'The big beat here is a crotchet with a dot: three quavers long.',
    'In compound time the beat is a dotted crotchet (crotchet + quaver = three quavers).', 'Piano Butler Learn (note values)', 'Every big beat of the piece', (bb(20), bb(21))),
  'tie': T('Tie', 'A curved line joining two same notes: play once, hold for both.',
@@ -288,45 +292,47 @@ NEW_TERMS = {
  'syncopation': T('Syncopation', 'A note that starts off the beat and is held over it.',
    'Accent or onset placed between beats, often held across the next beat, so the beat is felt less.', 'Piano Butler Learn (rhythm)', 'The tune in bars 1-4', (0, bb(3))),
  'duplet': T('Duplet', 'Two even notes in the time of three. The first is on the beat, the second exactly halfway.',
-   'Two notes of equal length occupying the time normally divided into three (marked 2), common in compound time.', 'the 1905 score: bars 3, 8, 13-18 and later (#D1); bars 19, 21, 23 are a 6-note group over the whole bar instead', 'Bars 3, 8, 13-18, 30, 33, 41, 53, 58, 65', (bb(3), bb(4))),
+   'Two notes of equal length occupying the time normally divided into three (marked 2), common in compound time.', '#D1: bars 3, 8, 13-18 and later; bars 19, 21, 23 are a 6-note group over the whole bar instead', 'Bars 3, 8, 13-18, 30, 33, 41, 53, 58, 65', (bb(3), bb(4))),
  'rubato': T('Rubato', 'Stretching the time a little, then catching up.',
    'Flexible tempo: some notes a little longer, others a little shorter, around a steady pulse.', 'Piano Butler Learn (tempo words)', 'From bar 15 (Tempo rubato); the whole piece is played with some', (bb(15), bb(17))),
  'temporubato': T('Tempo rubato', 'Words over bar 15: the time may bend a little.',
-   'Tempo rubato: “robbed time”, a flexible tempo.', 'the 1905 score, bar 15 (#D1)', 'Bar 15', (bb(15), bb(17))),
+   'Tempo rubato: “robbed time”, a flexible tempo.', '#D1, bar 15', 'Bar 15', (bb(15), bb(17))),
  'arpeggio': T('Arpeggio', 'The notes of a chord played one at a time, not together.',
-   'A broken chord. A wavy line before a chord means: roll it quickly from the bottom up.', 'the 1905 score: bars 27-42 (left hand), wavy lines in bars 25-26 (#D1)', 'Bars 27-42 and 66-71 (flowing); bars 25-26 (rolled chords)', (bb(27), bb(29))),
+   'A broken chord: its notes one after another. A rolled chord (a wavy line before it) is the quickest kind.', '#D1: bars 27-42 (left hand)', 'Bars 27-42 and 66-71', (bb(27), bb(29))),
+ 'rolled': T('Rolled chord (arpeggiato)', 'A wavy line before a chord means: play its notes one after another, very fast, from the bottom up (arpeggiato).',
+   'Arpeggiato: the chord is spread from its lowest note to its highest, quickly; the notes are held. On this page every chord with a wavy line sounds rolled, and its notes light one after another.', '#D1: wavy lines in bars 25-26 (both hands), 55 and 57 (left hand), 72 (both hands)', 'Bars 25-26, 55, 57 and 72', (bb(25), bb(27)), other='arpeggiated chord, spread chord'),
  'pedal': T('Sustain pedal', 'The right-hand pedal: notes keep ringing after you let go.',
-   'The damper pedal lifts all the dampers, so strings keep sounding until the pedal is released.', 'Piano Butler Learn (the pedals); the 1905 score prints no pedal marks (#D1)', 'Everywhere here: our suggestion, as you hear on this page', (bb(27), bb(29))),
- 'pp': T('pp (pianissimo)', 'Very soft.', 'pp = pianissimo, very soft.', 'the 1905 score, bar 1 (#D1)', 'Bars 1, 15, 27, 43, 59 and 66', (0, bb(3))),
- 'ppp': T('ppp', 'Softer still: as soft as you can.', 'ppp = pianississimo, extremely soft.', 'the 1905 score, bar 51 (#D1)', 'Bar 51: the softest mark of the piece', (bb(51), bb(53))),
- 'f': T('f (forte)', 'Loud.', 'f = forte, loud.', 'the 1905 score, bar 41 (#D1)', 'Bar 41: the only f of the piece', (bb(41), bb(42))),
- 'cresc': T('cresc.', 'Get louder, little by little.', 'crescendo: gradually louder.', 'the 1905 score, bars 19, 35, 37 (#D1)', 'Bars 19-24, 35-40', (bb(35), bb(37))),
- 'dim': T('dim. (diminuendo)', 'Get softer, little by little.', 'diminuendo: gradually softer. molto = very much.', 'the 1905 score, bars 25 and 42 (#D1)', 'Bars 25-26 (dim. molto), bar 42', (bb(25), bb(27))),
+   'The damper pedal lifts all the dampers, so strings keep sounding until the pedal is released.', 'Piano Butler Learn (the pedals); the first edition prints no pedal marks (#D1)', 'Everywhere here: our suggestion, as you hear on this page', (bb(27), bb(29))),
+ 'pp': T('pp (pianissimo)', 'Very soft.', 'pp = pianissimo, very soft.', '#D1, bar 1', 'Bars 1, 15, 27, 43, 59 and 66', (0, bb(3))),
+ 'ppp': T('ppp', 'Softer still: as soft as you can.', 'ppp = pianississimo, extremely soft.', '#D1, bar 51', 'Bar 51: the softest mark of the piece', (bb(51), bb(53))),
+ 'f': T('f (forte)', 'Loud.', 'f = forte, loud.', '#D1, bar 41', 'Bar 41: the only f of the piece', (bb(41), bb(42))),
+ 'cresc': T('cresc.', 'Get louder, little by little.', 'crescendo: gradually louder.', '#D1, bars 19, 35, 37', 'Bars 19-24, 35-40', (bb(35), bb(37))),
+ 'dim': T('dim. (diminuendo)', 'Get softer, little by little.', 'diminuendo: gradually softer. molto = very much.', '#D1, bars 25 and 42', 'Bars 25-26 (dim. molto), bar 42', (bb(25), bb(27))),
  'hairpin': T('Hairpin', 'A long wedge: opening means louder, closing means softer.',
-   'Crescendo and diminuendo signs.', 'the 1905 score, bars 13-14 (#D1)', 'Bars 13-14', (bb(13), bb(15))),
+   'Crescendo and diminuendo signs.', '#D1, bars 13-14', 'Bars 13-14', (bb(13), bb(15))),
  'consordina': T('con sordina', 'Words under the first bar. In Italian they mean “with the mute”: play it muted, very softly.',
-   'Italian: with the mute. Exactly what Debussy wanted the pianist to do here (many pianists take it as the soft pedal) is not known from our sources.', 'the 1905 score, bar 1 (#D1)', 'Under bar 1', (0, bb(2))),
- 'andante': T('Andante', 'At a walking pace.', 'Andante: at a walking pace. Here: “Andante très expressif”, very expressive.', 'the 1905 score, bar 1 (#D1)', 'Over bar 1', (0, bb(3))),
- 'anime': T('animé', 'Livelier: moving on a little.', 'peu à peu cresc. et animé: little by little, louder and livelier (French).', 'the 1905 score, bar 19 (#D1)', 'Bar 19', (bb(19), bb(21))),
- 'enanimant': T('En animant', 'Getting livelier.', 'En animant (French): becoming more animated.', 'the 1905 score, bar 37 (#D1)', 'Bar 37', (bb(37), bb(39))),
- 'unpocomosso': T('un poco mosso', 'A little more moving.', 'un poco mosso (Italian): a little more moving, a little faster.', 'the 1905 score, bar 27 (#D1)', 'Bar 27', (bb(27), bb(29))),
- 'calmato': T('Calmato', 'Calm.', 'Calmato (Italian): calmed, quiet.', 'the 1905 score, bar 43 (#D1)', 'Bar 43', (bb(43), bb(45))),
- 'morendo': T('morendo', 'Dying away: softer and slower, to nothing.', 'morendo jusqu’à la fin: dying away to the end.', 'the 1905 score, bar 66 (#D1)', 'Bar 66 to the end', (bb(66), bb(69))),
- 'atempo': T('a Tempo', 'Back to the speed from before.', 'a Tempo 1° (primo): back to the first tempo.', 'the 1905 score, bar 51 (#D1)', 'Bar 51', (bb(51), bb(53))),
+   'Italian: with the mute. Exactly what Debussy wanted the pianist to do here is not known from our sources.', '#D1, bar 1', 'Under bar 1', (0, bb(2))),
+ 'andante': T('Andante', 'At a walking pace.', 'Andante: at a walking pace. Here: “Andante très expressif”, very expressive.', '#D1, bar 1', 'Over bar 1', (0, bb(3))),
+ 'anime': T('animé', 'Livelier: moving on a little.', 'peu à peu cresc. et animé: little by little, louder and livelier (French).', '#D1, bar 19', 'Bar 19', (bb(19), bb(21))),
+ 'enanimant': T('En animant', 'Getting livelier.', 'En animant (French): becoming more animated.', '#D1, bar 37', 'Bar 37', (bb(37), bb(39))),
+ 'unpocomosso': T('un poco mosso', 'A little more moving.', 'un poco mosso (Italian): a little more moving, a little faster.', '#D1, bar 27', 'Bar 27', (bb(27), bb(29))),
+ 'calmato': T('Calmato', 'Calm.', 'Calmato (Italian): calmed, quiet.', '#D1, bar 43', 'Bar 43', (bb(43), bb(45))),
+ 'morendo': T('morendo', 'Dying away: softer and slower, to nothing.', 'morendo jusqu’à la fin: dying away to the end.', '#D1, bar 66', 'Bar 66 to the end', (bb(66), bb(69))),
+ 'atempo': T('a Tempo', 'Back to the speed from before.', 'a Tempo 1° (primo): back to the first tempo.', '#D1, bar 51', 'Bar 51', (bb(51), bb(53))),
  'keysig': T('Key signature', 'The flats or sharps at the start of each line. They count for the whole piece, until they change.',
    'The sharps or flats after the clef, valid for every note of that letter until changed.', 'Piano Butler Learn (key signatures)', 'Five flats at the start; four sharps in bars 37-42', None),
  'dflat': T('D-flat major', 'The home key of this piece. It has five flats.',
-   'D♭ major: key signature B♭, E♭, A♭, D♭, G♭.', 'the 1905 score (#D1)', 'Bars 1-36 and 43-72', None),
+   'D♭ major: key signature B♭, E♭, A♭, D♭, G♭.', '#D1', 'Bars 1-36 and 43-72', None),
  'csminor': T('Four sharps (C-sharp minor or E major)', 'Four sharps in the key signature: the sign of C-sharp minor, or of E major.',
-   'Key signature F♯, C♯, G♯, D♯: shared by C♯ minor and E major. In bars 37-42 the music moves through several keys under it.', 'the 1905 score, bars 37-42 (#D1)', 'Bars 37-42', (bb(37), bb(39))),
+   'Key signature F♯, C♯, G♯, D♯: shared by C♯ minor and E major. In bars 37-42 the music moves through several keys under it.', '#D1, bars 37-42', 'Bars 37-42', (bb(37), bb(39))),
  'chord': T('Chord', 'Two or more notes played at the same time.', 'Notes sounded together.', 'Piano Butler Learn (chords)', 'Bars 9-10, both hands', (bb(9), bb(11))),
  'octave': T('Octave sign (8)', 'An 8 with a dotted line: play these notes one octave higher.',
-   '8va: sound an octave above the written notes.', 'the 1905 score, bars 25-26 and 51-54 (#D1)', 'Bars 25-26 and 51-54', (bb(25), bb(26))),
+   '8va: sound an octave above the written notes.', '#D1, bars 25-26 and 51-54', 'Bars 25-26 and 51-54', (bb(25), bb(26))),
  'coda': T('Coda', 'The ending part of a piece.', 'Coda: a closing section.', 'Piano Butler Learn (form words)', 'Bars 66-72', (bb(66), bb(69))),
- 'clair': T('Clair de lune', 'French for “moonlight”. The name of a poem by Paul Verlaine, and of this piece.', 'Clair de lune: moonlight (literally, light of the moon). Verlaine’s poem of that name is in Fêtes galantes (1869).', 'the 1905 score, title (#D1); LiederNet / Fêtes galantes 1869 (#D5)', 'The title', (0, bb(3))),
+ 'clair': T('Clair de lune', 'French for “moonlight”. The name of this piece.', 'Clair de lune: moonlight (literally, light of the moon). Verlaine’s Fêtes galantes (1869) has a poem with the same name.', '#D1, title; #D5', 'The title', (0, bb(3))),
 }
 # terms always listed on the page (used in the rhythm layer, KNOW, map words)
-ALWAYS = ['compound', 'ninee', 'dottedbeat', 'tie', 'syncopation', 'duplet', 'rubato', 'arpeggio', 'pedal', 'pp', 'ppp',
+ALWAYS = ['compound', 'ninee', 'dottedbeat', 'tie', 'syncopation', 'duplet', 'rubato', 'arpeggio', 'rolled', 'pedal', 'pp', 'ppp',
           'consordina', 'andante', 'temporubato', 'anime', 'enanimant', 'calmato', 'morendo', 'atempo', 'keysig', 'dflat', 'csminor']
 
 TITLE = 'Debussy: Clair de lune — analysis, piece by piece, with score and sound'
