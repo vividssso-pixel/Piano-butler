@@ -27,15 +27,19 @@ function voice(m,t,len,vel,nodes){var f=near(m),x=bufs[f.n];Promise.resolve(x).t
  var g=ctx.createGain(),v=.12+.5*vel;g.connect(out);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+len);g.gain.exponentialRampToValueAtTime(.0008,t+len+.22);
  var s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t,x.on);s.stop(t+len+.25);nodes.push(s)})}
 /* segs: [[s,e],...] in score beats, played one after another; rate 1 or D.slow */
+/* holds (16 Dec): a pause sign lasts longer than its beat. W: score beat -> played beat; Wi: back. */
+function W(b){var x=b;(D.holds||[]).forEach(function(h){x+=h[1]*Math.max(0,Math.min(1,b-h[0]))});return x}
+function Wi(x){var hs=(D.holds||[]).slice().sort(function(a,c){return a[0]-c[0]}),off=0;for(var i=0;i<hs.length;i++){var h=hs[i],s0=h[0]+off;if(x<=s0)break;if(x<s0+1+h[1])return h[0]+(x-s0)/(1+h[1]);off+=h[1]}return x-off}
+function lat(){try{return ctx.outputLatency||ctx.baseLatency||0}catch(e){return 0}}
 function play(segs,rate,owner,onTick,onEnd){stopAll();ensure();var spb=60/D.tempo/rate,nodes=[],me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
  var ns=[];segs.forEach(function(sg){D.notes.forEach(function(n){if(n[0]>=sg[0]&&n[0]<sg[1])ns.push(n[2])})});
  owner.setAttribute('aria-pressed','true');owner.textContent='■ Stop';
  load(ns).then(function(){if(cur!==me)return;var t0=ctx.currentTime+.12,acc=0,map=[];
-  segs.forEach(function(sg){map.push([acc,sg[0],sg[1]]);D.notes.forEach(function(n){if(n[0]>=sg[0]&&n[0]<sg[1]){var len=Math.max(.06,n[1]*spb*.96);
-   voice(n[2],t0+(acc+n[0]-sg[0])*spb,len,n[4]===1?n[3]*.78:n[3],nodes)}});acc+=sg[1]-sg[0]});
+  segs.forEach(function(sg){map.push([acc,sg[0],sg[1]]);D.notes.forEach(function(n){if(n[0]>=sg[0]&&n[0]<sg[1]){var len=Math.max(.06,(W(n[0]+n[1])-W(n[0]))*spb*.96);
+   voice(n[2],t0+(acc+W(n[0])-W(sg[0]))*spb,len,n[4]===1?n[3]*.78:n[3],nodes)}});acc+=W(sg[1])-W(sg[0])});
   var total=acc;
-  function tick(){if(cur!==me)return;var el=(ctx.currentTime-t0)/spb;if(el>=total+.2){var f=onEnd;stopAll();if(f)f();return}
-   var b=null;for(var i=map.length-1;i>=0;i--){if(el>=map[i][0]){b=map[i][1]+(el-map[i][0]);if(b>map[i][2])b=map[i][2];break}}
+  function tick(){if(cur!==me)return;var el=(ctx.currentTime-lat()-t0)/spb;if(el>=total+.2){var f=onEnd;stopAll();if(f)f();return}
+   var b=null;for(var i=map.length-1;i>=0;i--){if(el>=map[i][0]){b=Wi(W(map[i][1])+(el-map[i][0]));if(b>map[i][2])b=map[i][2];break}}
    if(b!==null&&el>=0)onTick(b,i);me.raf=requestAnimationFrame(tick)}
   me.raf=requestAnimationFrame(tick)});
  me.stop=function(){nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')};
@@ -57,7 +61,7 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
    if(on&&!hit){hit=true;var w=row.w;lt.style.display='block';lt.style.left=(on[2]/w*100)+'%';lt.style.width=((on[3]-on[2])/w*100)+'%';
     var f=(b-on[0])/(on[1]-on[0]),px=on[2]+14+(on[3]-on[2]-20)*f;ph.style.display='block';ph.style.left=(px/w*100)+'%'}
    else{lt.style.display='none';ph.style.display='none'}});
-  var x=(b-p.s)/r.span*(r.W-20)+10;r.ph.setAttribute('x1',x.toFixed(1));r.ph.setAttribute('x2',x.toFixed(1));r.ph.setAttribute('opacity','1');
+  var x=(b-p.s)/r.span*(r.W-20)+10;var rw=svg.parentNode;if(rw.scrollWidth>rw.clientWidth+1){var sx=x/r.W*rw.scrollWidth-rw.clientWidth*0.35;if(Math.abs(rw.scrollLeft-sx)>rw.clientWidth*0.3)rw.scrollLeft=Math.max(0,sx)}r.ph.setAttribute('x1',x.toFixed(1));r.ph.setAttribute('x2',x.toFixed(1));r.ph.setAttribute('opacity','1');
   r.rects.forEach(function(rc){var s=+rc.getAttribute('data-b'),d=+rc.getAttribute('data-d');rc.setAttribute('opacity',b>=s&&b<s+d?'1':(b>=s+d?'.3':'.55'))})}
  btn.addEventListener('click',function(){if(cur&&cur.owner===btn){stopAll();return}
   var rate=slow.getAttribute('aria-pressed')==='true'?D.slow:1;var c=play([[p.s,p.e]],rate,btn,light,null);c.clear=clear;ev('model_piece_play',{part:p.id,slow:rate<1})});
