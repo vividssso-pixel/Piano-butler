@@ -1,0 +1,20 @@
+\version "2.24.0"
+#(set-global-staff-size 22)
+\paper { indent = 0 line-width = 60\mm ragged-right = ##f print-page-number = ##f
+  oddHeaderMarkup = ##f evenHeaderMarkup = ##f oddFooterMarkup = ##f evenFooterMarkup = ##f
+  system-system-spacing = #'((basic-distance . 29) (minimum-distance . 29) (padding . 6) (stretchability . 0)) }
+\header { tagline = ##f }
+
+\score {
+  \new Staff {
+    \numericTimeSignature \clef treble \time 4/4 \key c \major
+    \set Timing.beamExceptions = #'()
+    \set Timing.baseMoment = #(ly:make-moment 1/4)
+    \set Timing.beatStructure = 1,1,1,1
+    \set fingeringOrientations = #'(up)
+    \override Fingering.font-size = #-2
+    \tweak output-attributes #'((id . "n14") (class . "nh")) e'4-3 \tweak output-attributes #'((id . "n15") (class . "nh")) d'4-2 \tweak output-attributes #'((id . "n16") (class . "nh")) c'2-1 \bar "|."
+  }
+  \addlyrics { \override LyricText.font-size = #0 \override LyricSpace.minimum-distance = #1.4 \override LyricHyphen.minimum-distance = #1.2 hot cross buns! }
+  \layout { \context { \Lyrics \override VerticalAxisGroup.nonstaff-relatedstaff-spacing.padding = #2.2 \override VerticalAxisGroup.nonstaff-unrelatedstaff-spacing.padding = #3.5 } \context { \Score \remove "Bar_number_engraver" \override SpacingSpanner.base-shortest-duration = #(ly:make-moment 1/16) } }
+}
