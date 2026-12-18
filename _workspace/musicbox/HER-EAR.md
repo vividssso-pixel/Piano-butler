@@ -9,12 +9,14 @@ A passage with only one source, or one where the book differs from its source, w
 
 ## Book 1 (`music-box-1-draft.pdf`)
 
-- [ ] **Mary Had a Little Lamb, bar 4.** The book has E G G; the source has E E E.
+- [x] **Mary Had a Little Lamb, bar 4.** The book has E G G; the source has E E E.
   Recommendation: E E E, as the source (it is the tune most children know).
   **Her answer 12 Dec 14:35: E E E, as the source**, after she has heard both bars in context (the Director's note: the familiar
   tune's third "little lamb" ends E G G, so she hears both before the book changes). Two clips of line 1, read from the book's grid
   (me2.json) by `mbclip-1212.py`: `Claude outputs/_nightly-1212i/for-her/3-mary-line-1-bar-4-E-G-G-book-now.mp3` and
   `3-mary-line-1-bar-4-E-E-E-source.mp3`. The book is not changed until she says which.
+  **Settled 16 Dec 19:08 ("미미미로 해도돼"): E E E.** Changed 18 Dec in mbox.py, mb2.json, me2.json, lesson-me2 and musicbox.html; the page says the full song
+  goes up to G. lesson-me2.html was patched, not rebuilt (lesson.py needs songbook/early.py, off limits to runs). mbclip-1212.py still expects E G G: spent.
 - [ ] **Au Clair de la Lune, the middle part (B section).** Checked against an analysis only, no second score.
   Recommendation: listen once; keep if it is the tune she teaches.
   **12 Dec 14:35: she did not know what was asked.** The part asked about is line 3, "Ma chandelle est morte, je n'ai plus de feu":
