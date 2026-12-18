@@ -28,7 +28,7 @@ P3 = f'''<section class="pg" data-end="1" data-flow="F03"><div class="body ftitl
 # 4 copyright
 P4 = fpage(f'''<div class="fcopy">
 <p><b>The Piano Butler Handbook</b><br>Draft edition, November 2026</p>
-<p>Text, music examples and drawings © 2026 Sohyun Park. All rights reserved. No part of this book may be copied, stored or shared, in print or online, without written permission, except short quotations in a review. Teachers may copy single Workbook pages for their own students.</p>
+<p>© 2026 Piano Butler. All rights reserved.</p>
 <p>The music examples are drawn from works in the public domain (traditional tunes and composers who died more than 70 years ago), newly engraved for this book.</p>
 <p>Piano Butler is independent. It is not affiliated with, or endorsed by, any examination board. Grade levels in this book are a guide to the order in which ideas are usually met.</p>
 <p>The Read &amp; listen narration uses computer-generated voices.</p>

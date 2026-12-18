@@ -1,0 +1,32 @@
+# Beethoven, Für Elise WoO 59: the full model, HELD (nightly run, 19 Dec 2026)
+
+Page: `analysis/beethoven-fur-elise.html` (noindex, nofollow; no link; no sitemap line). One page: analysis and practice together.
+Order: claude/director-queue-2026-12-18.md, priority 1 ("one piece a night"; Für Elise first on the famous list). Built on `burgmuller/`.
+
+## Sources (read 19 Dec in her Chrome, read only)
+- First edition: Nohl, Neue Briefe Beethovens, Stuttgart 1867, pp. 28-33 (Beethoven-Haus Bonn, Digital Archives). Our screenshots of it are NOT in git (the site marks its pictures © Beethoven-Haus); they are in `Claude outputs/_nightly-1219a/nohl-1867/`.
+- Beethovens Werke, Serie 25 No. 298, Breitkopf 1888 (Wikimedia Commons copy of IMSLP #51818, public domain): `scans/`.
+- Start encoding: Mutopia 931 (Stelios Samelis, CC0). Changed from it: bars 7, 21, 44, 58, 88, 102 (D for E); bars 23 and 30-33 stay as in 1888; pedal marks of 21 and 99 from 1867; second endings and the start-repeat at bar 9 written out; bar numbers.
+- Henle HN 1347, preface and comments (J. Cobb Biermann, 2016), read through a web reader that summarises: bar numbers and D / E readings agree with what we saw in the scans. The printed PDF itself was not opened.
+- Beethoven-Haus, BH 116 (the 1810 draft): its text only; the draft itself was not read.
+
+## Readings we chose
+- **Bar 7 and its returns: D.** 1867 has E in bar 7 and D in the other five; 1888 has E in all six; Beethoven's draft (per Henle) D. The page says many books print E.
+- **Bar 74, second chord: F** as in 1867 and 1888; Henle has E from the draft. Said in the fold.
+- Bars as in scholarly editions, 1-103; both endings of 8 and 22 carry the same number (108 and 122 in the code).
+- Speed 126 quavers a minute, loudness (only pp is printed) and slowings (bars 37, 75, 76, 81, 102, 103) are ours, and the page says so.
+
+## Build (cloud: pip lilypond, mido; node playwright)
+`python3 engrave.py && python3 notes.py && python3 page.py <site>`; `python3 -m http.server 8777 -d <site> & node t-elise.js http://localhost:8777 [shots]`
+score.py holds every note once: engraving, sound, lights and practice come from it. notes.py compares it with LilyPond's own MIDI.
+Never shorten the numbers inside `scale(…)` of the SVGs: at two decimals every notehead vanished while the old tests stayed green; t-elise.js now measures every notehead.
+
+## Checks
+- Two independent readers (both sub-agents of the run): proof-A.md (1 → 103, against 1888) and proof-B.md (103 → 1, against 1867): no wrong note or rhythm beyond the readings above. 904 noteheads = LilyPond's MIDI. There are no ties in the piece.
+- Fresh reviewer (review-page.md): 7 blockers (wording) and 27 points; the blockers and nearly all points fixed after it, NOT reviewed a second time. Left: "piece" means both the work and its 18 parts (the house's own line); phone pictures of long pieces slide (now said).
+- t-elise.log: ALL OK at 390 / 320 touch and 1280, real playback of the whole (3:00) each time. Not checked: Safari, a real phone, anyone's ear.
+
+## For the Director
+1. Bar 7 D or E. Rec. keep D, with the note on the page.
+2. No Butler / Clara clips (as Burgmüller; Mozart and Debussy have three). Rec. after her look.
+3. New here: a word opens its card on the spot (bottom of the screen) instead of jumping to the end of the page. Rec. give it to the other pieces at their next build.

@@ -137,3 +137,11 @@ make_pages.py now skips the pages in MODEL_PAGES (they have their own generator)
 Nocturne Op. 9 No. 2 and Für Elise (not Bach BWV 906, not the Nouvelle Étude): the same files with a new `model_<piece>.py` (PIECES, PHRASES, SECTIONS, KEYSPANS, MOMENTS, KNOW,
 NEW_TERMS), a `beatx.json` for its scan (or engraving) and the notes typed from the edition the page shows, the same way (our own engraving and sound: claude/decision-piece-list-and-own-sources-2026-12-16.md); model_page.py and model.js take the slug
 from that module (today they read model_mozart; make the module a parameter when the second piece starts).
+
+## 8. Two newer kinds of page (18 Dec 2026, HELD samples)
+- **Short piece, one page** (`burgmuller/`): one note table (`score.py`) makes the engraving, the sound and the lights, so they cannot disagree; every
+  notehead lights; the score re-wraps to two bars a line on a phone; analysis and practice are on the same page.
+- **Piece in copyright, a guide** (`guide/`): no score, no melody, no rhythm or recording of the piece. The reader writes the bar numbers from their own
+  book; the map and practice plan are built from them. State nothing about the piece that a listed source or her own copy does not show.
+- **Longer piece on the one-page kind** (`elise/`, 19 Dec 2026, HELD): the Burgmüller generator for bars of any length, pickups, triplets, grace notes, 8va, printed pedal and
+  repeats with two endings. Start the next famous pieces (Gymnopédie 1, K. 545 first movement, Nocturne) from this folder. A word opens its card on the spot. The test measures every notehead on screen.

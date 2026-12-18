@@ -1,5 +1,7 @@
 # Characters design (HELD), 15 Dec 2026
 
+**18 Dec 2026: the clip and the page generator here are superseded by `_workspace/characters-1218/` (one goal, moving picture). SOURCES.md and the two drawings are still the ones in use.**
+
 Director's note 15 Dec 16:57 (her "시작"; her 13:20-13:22; claude/fun-rule-2026-12-15.md item 7-8). Library, one job.
 
 **Page:** `learn/characters-preview.html` (noindex, nofollow; not linked; not in sitemap.xml). GA events `chapter_play` / `chapter_done` carry `page: characters` and `held: true` while the robots line says noindex.
