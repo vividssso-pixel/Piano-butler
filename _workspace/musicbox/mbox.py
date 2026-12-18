@@ -198,8 +198,10 @@ g['song_how'] = 'Count out loud, 1 2 3 4. One letter, one box. A small circle is
 json.dump(d, open('mb1.json', 'w'), ensure_ascii=False)
 
 # Song 2, Mary Had a Little Lamb: bars 1-3 and 5-8 agree note for note with the Musica Viva transcription (via folktunefinder 174581).
-# Bar 4 there is E E E (an English three-note version); this book keeps the usual E G G, the version with G that pianochord.org describes (notes C D E G, 8 bars).
-d = json.load(open('mb2.json')); d['gig']['today'] = 'Roots'; json.dump(d, open('mb2.json', 'w'), ensure_ascii=False)
+# Bar 4 is E E E, as there: our three-note version (her 16 Dec 2026 19:08); the page says the full song goes up to G.
+d = json.load(open('mb2.json')); d['gig']['today'] = 'Roots'; b4 = d['gig']['song_grid'][0][3]; assert b4['r'] in ('E G G -', 'E E E -'); b4['r'] = 'E E E -'
+d['gig']['song_how'] = 'Count out loud, 1 2 3 4. One letter, one box. A line means keep holding. In the full song, bar 4 goes up to G. Your right hand will meet G soon.'
+json.dump(d, open('mb2.json', 'w'), ensure_ascii=False)
 
 # ---- Songs 3 to 7, finished and checked as one batch (her 27 Nov 00:56: five at a time)
 def _bars(rows): return [[{'r': r, 'l': l, 'w': w} for r, l, w in ln] for ln in rows]
