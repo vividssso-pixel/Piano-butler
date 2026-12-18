@@ -26,12 +26,17 @@ function load(ms){var need={};ms.forEach(function(m){var f=near(m);need[f.n]=f})
 function voice(m,t,len,vel,nodes){var f=near(m),x=bufs[f.n];Promise.resolve(x).then(function(x){if(!x)return;
  var g=ctx.createGain(),v=.12+.5*vel;g.connect(out);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+len);g.gain.exponentialRampToValueAtTime(.0008,t+len+.22);
  var s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t,x.on);s.stop(t+len+.25);nodes.push(s)})}
+/* ---------- the beat you can see (19 Dec; onepage/beat.js): bar n starts at score beat 2n-1; two big beats with + between */
+function beatCells(){return[{w:'1',b:1,s:1},{w:'+',b:0},{w:'2',b:1},{w:'+',b:0}]}
+function cellAt(b){var n=Math.floor((b+1)/2+1e-9),s=2*n-1,k=Math.max(0,Math.min(3,Math.floor((b-s)*2+1e-9)));(D.holds||[]).forEach(function(h){if(b>=h[0]&&b<h[0]+1)k=2*(h[0]-s)});return{n:n,k:k,b:s+k/2}}   /* a pause: the square stands still */
+function showBeat(hosts,c,at,now,tag){hosts.forEach(function(h){var r=PBBeat(h);r.at(beatCells());r.light(c.k,now-at,tag+c.n,at)})}
+function beatOff(hosts){hosts.forEach(function(h){PBBeat(h).off()})}
 /* segs: [[s,e],...] in score beats, played one after another; rate 1 or D.slow */
 /* holds (16 Dec): a pause sign lasts longer than its beat. W: score beat -> played beat; Wi: back. */
 function W(b){var x=b;(D.holds||[]).forEach(function(h){x+=h[1]*Math.max(0,Math.min(1,b-h[0]))});return x}
 function Wi(x){var hs=(D.holds||[]).slice().sort(function(a,c){return a[0]-c[0]}),off=0;for(var i=0;i<hs.length;i++){var h=hs[i],s0=h[0]+off;if(x<=s0)break;if(x<s0+1+h[1])return h[0]+(x-s0)/(1+h[1]);off+=h[1]}return x-off}
 function lat(){try{return ctx.outputLatency||ctx.baseLatency||0}catch(e){return 0}}
-function play(segs,rate,owner,onTick,onEnd){stopAll();ensure();var spb=60/D.tempo/rate,nodes=[],me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
+function play(segs,rate,owner,onTick,onEnd){stopAll();ensure();var spb=60/D.tempo/rate,nodes=[],hosts=PBHosts(owner),me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
  var ns=[];segs.forEach(function(sg){D.notes.forEach(function(n){if(n[0]>=sg[0]&&n[0]<sg[1])ns.push(n[2])})});
  owner.setAttribute('aria-pressed','true');owner.textContent='■ Stop';
  load(ns).then(function(){if(cur!==me)return;var t0=ctx.currentTime+.12,acc=0,map=[];
@@ -40,11 +45,12 @@ function play(segs,rate,owner,onTick,onEnd){stopAll();ensure();var spb=60/D.temp
   var total=acc;
   function tick(){if(cur!==me)return;var el=(ctx.currentTime-lat()-t0)/spb;if(el>=total+.2){var f=onEnd;stopAll();if(f)f();return}
    var b=null;for(var i=map.length-1;i>=0;i--){if(el>=map[i][0]){b=Wi(W(map[i][1])+(el-map[i][0]));if(b>map[i][2])b=map[i][2];break}}
-   if(b!==null&&el>=0)onTick(b,i);me.raf=requestAnimationFrame(tick)}
+   if(b!==null&&el>=0){onTick(b,i);if(b<map[i][2]){me.b=b;me.seg=i;var c=cellAt(b);showBeat(hosts,c,t0+(map[i][0]+W(Math.max(c.b,map[i][1]))-W(map[i][1]))*spb,t0+el*spb,'s'+i+'b')}}me.raf=requestAnimationFrame(tick)}
   me.raf=requestAnimationFrame(tick)});
- me.stop=function(){nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')};
+ me.stop=function(){nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);beatOff(hosts);owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')};
  return me}
 function stopAll(){if(cur){var c=cur;cur=null;c.stop();if(c.clear)c.clear()}if(au&&!au.paused){au.pause()}}
+$$('.beat').forEach(function(h){PBBeat(h).at(beatCells())});
 /* ---------- the pieces ---------- */
 var NOTEH={};
 function drawRoll(svg,p){var W=640,H=150,ns=D.notes.filter(function(n){return n[0]>=p.s&&n[0]<p.e}),lo=127,hi=0;ns.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});
@@ -76,26 +82,14 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
 (function(){var a=document.querySelector('.modes a[href$="-practice.html"]');if(!a)return;var base=a.getAttribute('href');
  function upd(){var best=null;D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.5)best=p.id});a.setAttribute('href',base+(best?'#'+best:''))}
  addEventListener('scroll',upd,{passive:true});addEventListener('hashchange',upd);upd()})();
-/* ---------- the whole piece ---------- */
-var wb=document.getElementById('wplay'),map=document.getElementById('map'),now=document.getElementById('now');
-if(wb&&map){var mph=map.querySelector('.ph'),secB=$$('.mrow.sec button',map),pcB=$$('.mrow.pcs button',map);
- function mclear(){lastSec=-1;mph.style.display='none';secB.concat(pcB).forEach(function(b){b.classList.remove('on')});now.textContent=''}
- var lastSec=-1;
- function mlight(b,seg){var x=seg===0?b:b+(D.repeat[1]-D.repeat[0]);mph.style.display='block';mph.style.left=(x/D.pend*100)+'%';var si=-1,pname='',pn=0;
-  secB.forEach(function(el,i){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on)si=i});
-  pcB.forEach(function(el){var on=x>=+el.getAttribute('data-s')&&x<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on){pn=+el.getAttribute('data-i')+1;pname=D.pieces[pn-1].t}});
-  var S=si>=0?D.sections[si]:null,home=S&&S.l==='A'&&si>1&&D.sections[si-1].l!=='A';
-  now.textContent=(home?'Home! ':'')+'Now: '+(S?S.l+': '+S.n:'')+' · '+pn+'. '+pname+' · '+(barOf(b)===0?'upbeat':'bar '+barOf(b));lastSec=si}
- /* heard time x (the repeat unfolded) -> the segments still to play; seg index 0 = first time through, so mlight's offsets hold */
- function wholeFrom(x){var RL=D.repeat[1]-D.repeat[0];if(x<RL)return[[x,D.repeat[1]],[D.repeat[0],D.repeat[1]],[D.repeat[1],D.end]];
-  if(x<2*RL)return[[D.repeat[1],D.repeat[1]],[x-RL,D.repeat[1]],[D.repeat[1],D.end]];return[[D.repeat[1],D.repeat[1]],[D.repeat[1],D.repeat[1]],[x-RL,D.end]]}
- function wplay(x){var c=play(wholeFrom(x),1,wb,mlight,null);c.clear=mclear}
- wb.addEventListener('click',function(){if(cur&&cur.owner===wb){stopAll();return}wplay(0);ev('model_whole_play',{})});
- $$('.mrow button',map).forEach(function(b){b.addEventListener('click',function(){
-  if(cur&&cur.owner===wb){wplay(+b.getAttribute('data-s'));ev('model_whole_jump',{part:b.getAttribute('data-go')});return}
-  var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go')})}})})}
-/* the compact map at the top: a box goes to its piece */
-$$('#tmap button').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_topmap_go',{part:b.getAttribute('data-go')})}})});
+/* ---------- the whole piece: the one map at the top (19 Dec) ---------- */
+function mlight(b,seg){var x=seg===0?b:b+(D.repeat[1]-D.repeat[0]),pn=0;D.pieces.forEach(function(p,i){if(b>=p.s&&b<p.e)pn=i});var S=PBWhole.part(x),home=/^A/.test(S)&&x>=2*(D.repeat[1]-D.repeat[0]);
+ PBWhole.light(x,(home?'Home! ':'')+S+' · '+(pn+1)+'. '+D.pieces[pn].t+' · '+(barOf(b)===0?'the first notes':'bar '+barOf(b)))}
+/* heard beat x (the repeat unfolded) -> the segments still to play; seg index 0 = first time through, so mlight's offsets hold */
+function wholeFrom(x){var RL=D.repeat[1]-D.repeat[0];if(x<RL)return[[x,D.repeat[1]],[D.repeat[0],D.repeat[1]],[D.repeat[1],D.end]];
+ if(x<2*RL)return[[D.repeat[1],D.repeat[1]],[x-RL,D.repeat[1]],[D.repeat[1],D.end]];return[[D.repeat[1],D.repeat[1]],[D.repeat[1],D.repeat[1]],[x-RL,D.end]]}
+PBWhole.init({owner:function(){return cur&&cur.owner},stop:stopAll,play:function(x,b){var c=play(wholeFrom(x),1,b,mlight,null);c.clear=PBWhole.clear;ev('model_whole_play',{from:x,at:b.id})}});
+window.PB_CUR=function(){return cur};window.PB_STOP=stopAll;
 /* ---------- Listen first: the storybook clips ---------- */
 var go=document.getElementById('go'),capEl=document.getElementById('cap'),who=document.getElementById('who'),txt=document.getElementById('txt'),pb=capEl?capEl.querySelector('.prog i'):null,
     parts=$$('#parts button'),au=new Audio(),ci=-1;au.preload='none';

@@ -53,9 +53,14 @@ function voice(m,t,len,vel,nodes){var f=near(m),x=bufs[f.n];Promise.resolve(x).t
 function click(t,strong,nodes){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=strong?1500:1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(strong?.09:.05,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+.05);
  o.connect(g);g.connect(out);o.start(t);o.stop(t+.07);nodes.push(o)}
 function lat(){try{return ctx.outputLatency||ctx.baseLatency||0}catch(e){return 0}}
+/* ---------- the beat you can see (19 Dec; onepage/beat.js): 9/8, three big beats of three; slowly the words 1 to 9, at speed 1 + a 2 + a 3 + a */
+function beatCells(rate){return(rate<1?'1 2 3 4 5 6 7 8 9':'1 + a 2 + a 3 + a').split(' ').map(function(w,k){return{w:w,b:k%3?0:1,s:!k}})}
+function cellAt(b){var n=Math.floor(b/3+1e-9),k=Math.max(0,Math.min(8,Math.floor((b-3*n)*3+1e-7)));return{n:n,k:k,b:3*n+k/3}}
+function showBeat(hosts,c,at,now,tag,rate){hosts.forEach(function(h){var r=PBBeat(h);r.at(beatCells(rate));r.light(c.k,now-at,tag+c.n,at)})}
+function beatOff(hosts){hosts.forEach(function(h){PBBeat(h).off()})}
 /* play score beats [s,e) on a clock ('rubato' or 'steady') at rate r; onTick(beat) every frame with the beat that sounds now.
    opt: {clock, rate, ticks: true = a quiet tick on each big beat, hands: null|0|1} */
-function play(s,e,opt,owner,onTick,onEnd){stopAll();ensure();opt=opt||{};var clk=CLK[opt.clock||'rubato'],rate=opt.rate||1,nodes=[],me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
+function play(s,e,opt,owner,onTick,onEnd){stopAll();ensure();opt=opt||{};var clk=CLK[opt.clock||'rubato'],rate=opt.rate||1,nodes=[],hosts=PBHosts(owner),me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
  var idx=[];D.notes.forEach(function(n,i){if(n[0]>=s-1e-6&&n[0]<e-1e-6&&(opt.hands==null||n[4]===opt.hands))idx.push(i)});
  if(owner){owner.setAttribute('aria-pressed','true');owner.textContent='■ Stop'}
  load(idx.map(function(i){return D.notes[i][2]})).then(function(){if(cur!==me)return;var t0=ctx.currentTime+.12,s0=clk.sec(s);me.t0=t0;
@@ -66,9 +71,9 @@ function play(s,e,opt,owner,onTick,onEnd){stopAll();ensure();opt=opt||{};var clk
   if(opt.ticks)for(var b=Math.ceil(s-1e-6);b<e-1e-6;b++)click(T(b),b%BPB===0,nodes);
   var total=(clk.sec(e)-s0)/rate;
   function tick(){if(cur!==me)return;var el=(ctx.currentTime-lat()-t0);if(el>=total+.15){var f=onEnd;finish(me);if(f)f();return}
-   if(el>=0){var b=clk.beat(s0+el*rate);if(b>=e)b=e-1e-6;onTick(b)}me.raf=requestAnimationFrame(tick)}
+   if(el>=0){var b=clk.beat(s0+el*rate);if(b>=e)b=e-1e-6;onTick(b);if(el<total){me.b=b;var c=cellAt(b);showBeat(hosts,c,T(Math.max(c.b,s)),t0+el,'b',rate)}}me.raf=requestAnimationFrame(tick)}
   me.raf=requestAnimationFrame(tick)});
- me.stop=function(hard){if(hard!==false)nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);if(owner){owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')}};
+ me.stop=function(hard){if(hard!==false)nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);beatOff(hosts);if(owner){owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')}};
  return me}
 /* the end of a Listen: the light stops, but notes still under the pedal ring out (they were scheduled to stop) */
 function finish(me){if(cur!==me)return;cur=null;me.stop(false);if(me.clear)me.clear()}
@@ -84,6 +89,7 @@ function lightRows(rows,exs,b){var hit=false,lit=null;rows.forEach(function(row,
 function clearRows(exs){exs.forEach(function(x){x.querySelector('.lt').style.display='none';x.querySelector('.ph').style.display='none';x.removeAttribute('data-lit')})}
 function tapBeat(row){return row.bars[0][0]}   /* a tap plays from the start of that bar (as the Mozart model) */
 /* ---------- the pieces ---------- */
+$$('.beat').forEach(function(h){PBBeat(h).at(beatCells(1))});
 function drawRoll(svg,p){var W=640,H=150,ns=D.notes.filter(function(n){return n[0]>=p.s&&n[0]<p.e}),lo=127,hi=0;ns.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});
  lo-=2;hi+=2;var span=p.e-p.s,h='';for(var b=Math.ceil(p.s);b<p.e;b++){var x=(b-p.s)/span*(W-20)+10;var bar=(b%BPB===0);h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="6" y2="'+(H-6)+'" stroke="'+(bar?'#c9c8dc':'#eeedf4')+'" stroke-width="'+(bar?1.2:1)+'"/>'}
  ns.forEach(function(n){var x=(ON(n)-p.s)/span*(W-20)+10,w=Math.max(3,Math.min(n[1]-(n[5]||0),p.e-ON(n))/span*(W-20)-1.5),y=H-8-(n[2]-lo)/(hi-lo)*(H-16);
@@ -99,7 +105,7 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
  function go(from){var rate=slow.getAttribute('aria-pressed')==='true'?D.slow:1;var c=play(from,p.e,{clock:'rubato',rate:rate},btn,light,null);c.clear=clear;c.from=from;c.rate=rate;return rate}
  btn.addEventListener('click',function(){if(cur&&cur.owner===btn){stopAll();return}var rate=go(p.s);ev('model_piece_play',{part:p.id,slow:rate<1})});
  exs.forEach(function(x,i){x.addEventListener('click',function(e){var b=tapBeat(p.rows[i]);go(b);ev('model_piece_jump',{part:p.id,bar:barOf(b)})})});
- slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');slow.textContent=on?'Slow ✓':'Slow';
+ slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');slow.textContent=on?'Slow ✓':'Slow';PBBeat(el.querySelector('.beat')).at(beatCells(on?D.slow:1));
   if(cur&&cur.owner===btn){stopAll();btn.click()}});
  });
 /* ---------- the rhythm layer: a grid that plays in time, at three speeds ---------- */
@@ -142,21 +148,11 @@ D.rhythm.forEach(function(R){var el=document.getElementById(R.id);if(!el)return;
 (function(){var a=document.querySelector('.modes a[href$="-practice.html"]');if(!a)return;var base=a.getAttribute('href');
  function upd(){var best=null;D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.5)best=p.id});a.setAttribute('href',base+(best?'#'+best:''))}
  addEventListener('scroll',upd,{passive:true});addEventListener('hashchange',upd);upd()})();
-/* ---------- the whole piece ---------- */
-var wb=document.getElementById('wplay'),map=document.getElementById('map'),now=document.getElementById('now');
-if(wb&&map){var mph=map.querySelector('.ph'),secB=$$('.mrow.sec button',map),pcB=$$('.mrow.pcs button',map);
- function mclear(){mph.style.display='none';secB.concat(pcB).forEach(function(b){b.classList.remove('on')});now.textContent=''}
- function mlight(b){mph.style.display='block';mph.style.left=(b/D.pend*100)+'%';var si=-1,pname='',pn=0;
-  secB.forEach(function(el,i){var on=b>=+el.getAttribute('data-s')&&b<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on)si=i});
-  pcB.forEach(function(el){var on=b>=+el.getAttribute('data-s')&&b<+el.getAttribute('data-e');el.classList.toggle('on',on);if(on){pn=+el.getAttribute('data-i')+1;pname=D.pieces[pn-1].t}});
-  var S=si>=0?D.sections[si]:null,home=S&&S.l==='A'&&si>0;map.setAttribute('data-beat',b.toFixed(3));
-  now.textContent=(home?'Home! ':'')+'Now: '+(S?S.l+': '+S.n:'')+' · '+pn+'. '+pname+' · bar '+barOf(b)}
- function wplay(x){var c=play(x,D.end,{clock:'rubato'},wb,mlight,null);c.clear=mclear;c.from=x}
- wb.addEventListener('click',function(){if(cur&&cur.owner===wb){stopAll();return}wplay(0);ev('model_whole_play',{})});
- $$('.mrow button',map).forEach(function(b){b.addEventListener('click',function(){
-  if(cur&&cur.owner===wb){wplay(+b.getAttribute('data-s'));ev('model_whole_jump',{part:b.getAttribute('data-go')});return}
-  var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_map_go',{part:b.getAttribute('data-go')})}})})}
-$$('#tmap button').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-go'));if(t){t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});ev('model_topmap_go',{part:b.getAttribute('data-go')})}})});
+/* ---------- the whole piece: the one map at the top (19 Dec) ---------- */
+function mlight(b){var pn=0;D.pieces.forEach(function(p,i){if(b>=p.s&&b<p.e)pn=i});var S=PBWhole.part(b),home=/^A:/.test(S)&&b>42;
+ PBWhole.light(b,(home?'Home! ':'')+S+' · '+(pn+1)+'. '+D.pieces[pn].t+' · bar '+barOf(b))}
+PBWhole.init({owner:function(){return cur&&cur.owner},stop:stopAll,play:function(x,b){var c=play(x,D.end,{clock:'rubato'},b,mlight,null);c.clear=PBWhole.clear;c.from=x;ev('model_whole_play',{from:x,at:b.id})}});
+window.PB_CUR=function(){return cur};
 /* ---------- Listen first: the storybook clips ---------- */
 var go=document.getElementById('go'),capEl=document.getElementById('cap'),who=document.getElementById('who'),txt=document.getElementById('txt'),pb=capEl?capEl.querySelector('.prog i'):null,
     parts=$$('#parts button'),au=new Audio(),ci=-1;au.preload='none';

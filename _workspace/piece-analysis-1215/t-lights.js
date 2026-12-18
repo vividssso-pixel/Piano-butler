@@ -17,7 +17,7 @@ for(const w of [412,1280]){for(const [slug,[line,term]] of Object.entries(PAGES)
    const box=await pg.$('.listen');await box.screenshot({path:`${OUT}/${slug}-${w}-lit.png`});await pg.evaluate(()=>document.getElementById('go')._au.play())}}
  await pg.evaluate(()=>document.getElementById('go')._au.pause());
  // open the term card from the list
- await pg.evaluate(t=>{document.querySelector('.chip[data-t="'+t+'"]').click()},term);await pg.waitForTimeout(500);
+ await pg.evaluate(t=>{document.querySelector('.tm[data-t="'+t+'"]').click()},term);await pg.waitForTimeout(500);
  await pg.screenshot({path:`${OUT}/${slug}-${w}-card.png`});
  ok(errs.length===0,'errors '+errs);
  await ctx.close();console.log(w,slug,'done')}}

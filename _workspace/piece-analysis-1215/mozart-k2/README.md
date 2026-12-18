@@ -27,3 +27,8 @@ score.py holds every note once. notes.py stops unless LilyPond's MIDI and Mutopi
 2. Her Series 19 book may differ: fingering, a repeat of the second half, its slurs. Rec. one look beside her book.
 3. No Butler / Clara clips, as Burgmüller and Für Elise. Rec. after her look.
 4. Cards do not link to Learn yet (no chapter is open).
+
+## 19 Dec 2026, morning: two pages, one map, the beat (MODEL.md section 9)
+Analysis: `analysis/mozart-minuet-f-major-k2.html`; practice: `analysis/mozart-minuet-f-major-k2-practice.html` (both HELD). `page.py` now only gives its words and numbers to `../onepage/lib.py`; `page.js` and `page.css` here are no longer used.
+The order you hear is checked against the signs and written to `order.json`: 32 bars: 1-8, 1-8, 9-24.
+Check: `node ../onepage/t-onepage.js http://localhost:8765 mozart-minuet-f-major-k2 order.json` (it replaces t-k2.js).

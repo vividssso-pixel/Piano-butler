@@ -30,3 +30,8 @@ Never shorten the numbers inside `scale(…)` of the SVGs: at two decimals every
 1. Bar 7 D or E. Rec. keep D, with the note on the page.
 2. No Butler / Clara clips (as Burgmüller; Mozart and Debussy have three). Rec. after her look.
 3. New here: a word opens its card on the spot (bottom of the screen) instead of jumping to the end of the page. Rec. give it to the other pieces at their next build.
+
+## 19 Dec 2026, morning: two pages, one map, the beat (MODEL.md section 9)
+Analysis: `analysis/beethoven-fur-elise.html`; practice: `analysis/beethoven-fur-elise-practice.html` (both HELD). `page.py` now only gives its words and numbers to `../onepage/lib.py`; `page.js` and `page.css` here are no longer used.
+The order you hear is checked against the signs and written to `order.json`: 127 bars: pickup, 1-8, pickup, 1-7 and the second ending of 8, 9-22, 9-21 and the second ending of 22, 23-103.
+Check: `node ../onepage/t-onepage.js http://localhost:8765 beethoven-fur-elise order.json` (it replaces t-elise.js).

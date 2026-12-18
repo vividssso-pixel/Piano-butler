@@ -22,7 +22,7 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
 ## 2. Cut the piece into small pieces (model_mozart.py PIECES)
 - In order, each a phrase or a section (Mozart: 14), never more than about 16 beats unless the music is one gesture.
 - For each: `s`, `e` (score beats), a plain title, `bars`, 2-4 `words` (plain), `more` (the adult fold, with source rows),
-  `terms` (its chips). The page builds for each piece:
+  `terms` (each must be a link in its words: the build stops if one is not). The page builds for each piece:
   - **the score, as ONE strip** (her 16 Dec 10:42, Director's note 10:44): one tile per bar, cut at the bar lines
     (`rows_for`), every tile of a piece at the same scale, so every staff is the same height; tiles touch, in bar order,
     no bar twice; a new line only where the edition's own system breaks (`.sb`); on a phone the tiles wrap at bar
@@ -45,16 +45,14 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
   - **the picture** (a note roll: right hand coral, left hand navy, high is high, long is long) moves with the sound;
     on a phone a long piece's picture keeps 24 px a beat and scrolls with the moving line (`.rollw`);
   - **Slow** plays at 60 %;
-  - the words, then "More detail", then the term chips.
+  - the words, then "More detail"; under ▶ Listen the beat square (section 9).
 
 ## 3. Then the whole (SECTIONS, KEYSPANS, MOMENTS)
-- **The compact map at the top** (Director's note 16 Dec 15:03; her veto open): under the title, the sections and the
-  piece boxes only, one line "This is the whole piece. We'll go through it piece by piece, then put it back together.",
-  then ▶ Listen first; a box goes to its piece.
-- One map at the end, in the order you HEAR it (repeats unfolded): sections (A B A C A Coda), the pieces' numbers, the keys as
-  colours, the big moments, bar numbers. "▶ Play the whole" lights the section and the piece as it goes and says "Home!"
-  when the tune returns; a tap on the map goes to that piece; while the whole plays, a tap jumps the sound there (the repeat counted).
-- One coral-bar line under it: what the whole shows (Mozart: the tune keeps coming home; the visits make it feel like home).
+- **One map only, at the top, right under the title** (her 19 Dec 2026; section 9). It runs in the order you HEAR (repeats unfolded): the parts
+  (A B A C A Coda) as blocks that wrap on a phone, the pieces' numbers, the keys as colours with their names, the big moments, the first bar of each piece.
+  "▶ Play the whole" under it lights the part and the piece as it goes and says "Home!" when the tune returns; a tap on a number goes to that piece;
+  while the whole plays, a tap jumps the sound there (the repeat counted).
+- At the end of the page: what the whole shows (Mozart: the tune keeps coming home; the visits make it feel like home).
 
 - **Pauses are heard**: a fermata gets its time (`HOLDS`, beat → extra beats; model.js `W` / `Wi` warp the clock for
   every Listen, card and the whole), and the Listen labels count it. Mozart: the rest under the pause in bar 52 lasts
@@ -90,9 +88,9 @@ under the title, a box goes to its piece; 390 touch / 1280 mouse). Then a fresh 
 a 7-year-old, and whether the whole view changes how the piece is seen (review-3.md).
 
 ## 7. Standing rules (her 16 Dec 19:20-20:59, run of 21:01, on Clair de lune)
-- **The standard page order.** 1) title, the compact map, ▶ Listen first; 2) Know your piece; 3) Rhythm: how to count
+- **The standard page order.** 1) title, the one map with ▶ Play the whole, ▶ Listen first; 2) Know your piece; 3) Rhythm: how to count
   it (the time signature named for the whole piece); 4) the pieces, each with a small "↑ Rhythm: how to count it" link
-  back; 5) the whole map lit, "What the whole shows"; 6) Practise it. Then Every word, Check yourself, the score and
+  back; 5) "What the whole shows" and a second ▶ Play the whole (it lights the top map); practice is its own page. Then Every word (folded), Check yourself, the score and
   sound fold, and **Sources** at the foot.
 - **Two independent read-throughs against the source before she sees a page.** Two fresh reviewers who did not type
   the notes each read the scans bar by bar against our engraving (every bar, both hands, accidentals, ties, rests,
@@ -119,8 +117,7 @@ a 7-year-old, and whether the whole view changes how the piece is seen (review-3
   Every music word in the text is a dotted link (`W(key, text)` in content.py). A tap opens its card on the spot: the plain line, a small piece of our own score
   (`PICS`: terms whose place is one or two bars; it lights while it plays), "In this piece: bars …", ▶ Hear it in the piece. Closing changes nothing: the page has not moved.
   **One way only: no row of term chips under a piece.** `page.py` stops if a card has no word in the text that opens it, so nothing is lost with the chips.
-  Built first in `mozart-k2/`; start the next piece from that folder's `page.py`, `page.js`, `page.css`. Für Elise already opens cards on the spot but still has chip rows; Mozart's Rondo and
-  Clair de lune still jump to the list: bring all three into line at their next polish. Links from a card to its Learn chapter: when that chapter is open (none is today).
+  Since 19 Dec on every analysis page (the long pages open the card over the page). Links from a card to its Learn chapter: when that chapter is open (none is today).
 - **No internal text on a page.** No row codes (M1, C8, D7 …), no "her yes", "Director", "pending", "TODO" in anything
   a reader sees, the HTML comments included. `cite.py` turns codes into short source names and stops the build on an
   unknown code; a page whose data is provisional does not build.
@@ -145,11 +142,33 @@ NEW_TERMS), a `beatx.json` for its scan (or engraving) and the notes typed from 
 from that module (today they read model_mozart; make the module a parameter when the second piece starts).
 
 ## 8. Two newer kinds of page (18 Dec 2026, HELD samples)
-- **Short piece, one page** (`burgmuller/`): one note table (`score.py`) makes the engraving, the sound and the lights, so they cannot disagree; every
-  notehead lights; the score re-wraps to two bars a line on a phone; analysis and practice are on the same page.
+- **Short piece** (`burgmuller/`): one note table (`score.py`) makes the engraving, the sound and the lights, so they cannot disagree; every
+  notehead lights; the score re-wraps to two bars a line on a phone; since 19 Dec analysis and practice are two pages (section 9).
 - **Piece in copyright, a guide** (`guide/`): no score, no melody, no rhythm or recording of the piece. The reader writes the bar numbers from their own
   book; the map and practice plan are built from them. State nothing about the piece that a listed source or her own copy does not show.
 - **Longer piece on the one-page kind** (`elise/`, 19 Dec 2026, HELD): the Burgmüller generator for bars of any length, pickups, triplets, grace notes, 8va, printed pedal and
   repeats with two endings. Start the next famous pieces (Gymnopédie 1, K. 545 first movement, Nocturne) from this folder. A word opens its card on the spot. The test measures every notehead on screen.
 - **Very short piece on the one-page kind** (`mozart-k2/`, 19 Dec 2026, HELD): bars counted in crotchets, a triplet, a pause that is heard (`stretch`), a repeat without a second ending.
   `notes.py` also compares every pitch with a free encoding by someone else; do that whenever one exists.
+
+## 9. The page order, the signs and the beat you can see (her 19 Dec 2026, 07:58-08:05; claude/director-queue-2026-12-18.md)
+- **The page:** Analysis | Practice switch, title, **the one map** with ▶ Listen to the whole, then Know your piece, Rhythm, the pieces, "What the whole shows" with a second
+  ▶ Play, Check yourself, the words (folded), Sources. No second map. When the map is out of sight while the whole plays, a small bar at the top of the screen
+  (`#nowbar`) shows the parts, the piece, the beat and ■ Stop.
+- **Two pages for every piece**, `<slug>.html` and `<slug>-practice.html`; each piece has one link "Practise this", and practice links back to the same piece.
+  Only a very short beginner song stays on one page (Hot Cross Buns: her "핫크로스번은 빼도 돼").
+- **Playback follows the signs.** `onepage/signs.py` unfolds repeat signs and 1st / 2nd endings; the build stops if the typed order (HEARD) differs. A small piece plays both of its
+  endings; a plain repeat sign is played in the whole only. Pauses and slowings are in `stretch` (short pages), `HOLDS` (Rondo) and the tempo map (Clair de lune), and
+  they count in every Listen. Ties are struck once; rolled chords, grace notes, dots, accents and loudness come from the note table.
+  **Loudness is for both hands:** a p, mf or f between the staves counts for the left hand too (`rondo/dynamics.py` after `mknotes.py`); sf and sfp are one strong note.
+  D.C., D.S., Fine and Coda signs: not taught yet; `lib.py` stops on them.
+- **The beat you can see** (`onepage/beat.js`, `beat.css`): one row of count cells under every ▶; an orange square stands on the cell that sounds now. Big beats are big cells, the parts
+  small ones, the first beat the biggest. 2/4 and 3/4: 1 + 2 +. Compound time (9/8): slowly 1 to 9, at speed 1 + a 2 + a 3 + a. The square reads the same clock as the notes, so it
+  slows down with the music and stands still on a pause. Always on in Analysis.
+- **Practice switches**, one row: Beat, Click, Count, Count-in, Loop. Beat, Click and Count-in are on at the start, the speed is slow; the choice is kept on the device
+  (`pb_practice_switches`, the same for every piece). The count-in is one bar, plus the beats before a phrase that starts inside a bar.
+- **Files:** short pages: `<piece>/page.py` gives words and numbers to `onepage/lib.py` (+ `engine.js`, `page.css`). Long pages: `model_page.py`, `debussy_page.py` and their practice files take the map
+  from `onepage/topmap.py` and the small bar and switches from `onepage/whole.js`. Next piece: start from `mozart-k2/page.py`.
+- **Checks (sync first):** `node onepage/t-onepage.js <base> <slug> <piece>/order.json` and `node onepage/t-long.js <base> <slug>`: the order heard against the signs, each cell's time against
+  the scheduled notes and clicks (under 1 ms) and against the screen (under 70 ms), one map, every word opens on the spot, the switches. They replace t-model, t-practice, t-phrase, t-hold, t-debussy,
+  t-arab, t-elise and t-k2, which look for the old map and chips. The old `page.js` / `page.css` in the piece folders are no longer used.

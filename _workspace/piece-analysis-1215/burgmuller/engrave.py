@@ -107,11 +107,11 @@ def lily(bars, ids=True, first=True, mid=False):
  \new Dynamics { \override TextScript.outside-staff-priority = ##f \override TextScript.self-alignment-X = #-1 \override TextScript.X-offset = #-0.6 %s }
  \new Staff = "L" { \autoBeamOff \numericTimeSignature %s %s }
 >> \layout { \context { \Score \override SpacingSpanner.base-shortest-duration = #(ly:make-moment 1/14)
-  \override BarNumber.break-visibility = ##(#f #f #f) \override BarLine.output-attributes = #'((class . "bl")) }
+  \override VoltaBracket.font-size = #1 \override BarNumber.break-visibility = ##(#f #f #f) \override BarLine.output-attributes = #'((class . "bl")) }
   \context { \Staff \override StaffSymbol.output-attributes = #'((class . "st")) }
   \context { \PianoStaff \override StaffGrouper.staff-staff-spacing.basic-distance = #12.5 \override StaffGrouper.staff-staff-spacing.minimum-distance = #12 } } %s }
 ''' % (ts, start, ' '.join(r), ' '.join(d), ts, ' '.join(l), '\\midi { \\tempo 4 = 60 }' if mid else '')
-PIECES = [('p1', [1, 6]), ('p2', [7, 11]), ('p3', [12, 15]), ('p4', [16, 19]), ('p5', [20, 23]), ('p6', [24, 27]), ('p7', [28, 31]), ('p8', [32, 33])]
+PIECES = [('p1', [1, 6]), ('p2', [7, 11]), ('p3', [12, 15]), ('p4', [16, 19]), ('p5', [20, 23]), ('p6', [24, 28]), ('p7', [28, 31]), ('p8', [32, 33])]
 JOINS = [[6, 7], [11, 12], [15, 16], [19, 20], [23, 24], [26, 28], [31, 32]]
 def lines(a, b, w):
     B = list(range(a, b + 1))
