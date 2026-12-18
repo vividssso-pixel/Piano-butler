@@ -109,3 +109,9 @@ fingering chart, manuscript large and weekly practice, before / after. Pictures 
 Not in this kit (still the old line; listed for later runs): the diary PDFs (printables/pdf/practice-diary.pdf, -booklet,
 my-practice-diary-mini, -booklet; books/practice-diary.pdf), books/pitch-games.pdf, books/rhythm-activities-games.pdf, and the
 generators under _workspace that still write the old line (git grep "share the link, not the file").
+
+## 7. The title lines in the site's viewer (19 Dec 2026)
+The five lines behind the title were a CSS repeating gradient, printed by Chromium as a ShadingType 1 shading. The site's viewer (lib/pdfjs) cannot draw that and
+painted a solid pink band on all 22. `_workspace/weekly-sheet-1219/fix-viewer-band.py` put the same five lines in as plain rectangles (out/pdf/, md5-after.txt).
+Checked: all 22 open in printables/view.html with no pink pixel and no console error; text identical; at 200 dpi nothing differs outside the title band. Pictures unchanged.
+A rebuild must run the same script after compose.py. Seen, not changed: these 22 titles print in a fallback serif (Liberation Serif), not Playfair Display.
