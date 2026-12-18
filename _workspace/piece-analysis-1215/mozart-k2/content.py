@@ -1,0 +1,68 @@
+"""Words for analysis/mozart-minuet-f-major-k2.html. Every fact: README.md, Sources."""
+W = lambda k, t: f'<button class="w" data-t="{k}">{t}</button>'
+# terms pop up where they are read (claude/director-queue-2026-12-18.md): every music word is a W(...) in the text; no row of chips
+PIECES = [
+ dict(t='Three times, each time lower', line='A little shape comes three times. Each time it starts lower.',
+  words=[f'Look at {W("bar","bar")} 1: two {W("quaver","quavers")}, then two {W("crotchet","crotchets")}. That is the pattern of this piece.', 'The shape starts on F, then on D, then on A.', 'Look out in bar 3! The last note does not repeat. It goes down to E.',
+   f'In bar 4 the right hand stops on a long E. Then E moves up to F. The music is home, in {W("fmajor","F major")}.', 'Lean a little on the E. Play the F softer.'],
+  more='Right hand: F A C over F major, D F B♭ over B♭ major, A C F over an F chord with C at the bottom. In bar 4 the E sounds against the left hand’s F and then resolves up to F: an <button class="w" data-t="appoggiatura">appoggiatura</button>.'),
+ dict(t='Climbing from middle C', line='Now the tune climbs. It starts on middle C three times.',
+  words=['Bars 5, 6 and 7 all start on middle C.', 'Each time the top is one step higher: G, then A, then B♭.', f'Bar 7 has a {W("triplet","triplet")}: three quick, even notes in one {W("beat","beat")}.',
+   f'Bar 8 stops on G, but it does not feel finished. This is a {W("halfclose","half close")}.', f'The two dots at the end are a {W("repeat","repeat sign")}. Go back to bar 1 and play it all again.'],
+  more='The left hand holds C under bars 5 and 6, then walks up C, E, F to the C of bar 8. The half close is on C major, the dominant of F.'),
+ dict(t='A darker colour', line='New notes come in: E♭ and F♯. The music turns darker.',
+  words=[f'Bar 9 has an {W("flat","E♭")} in the right hand and an {W("sharp","F♯")} in the left hand.', f'They pull the music to {W("gminor","G minor")}.', 'In bars 11 and 12 the right hand has F♯ too.', 'The pattern is still the same: two quavers, two crotchets.', 'Bar 12 ends like bar 4: a long note, then one step up.'],
+  more='Bar 9 is a diminished seventh chord (F♯ A C E♭) that resolves to G minor in bar 10. Bar 11 leads through D seventh, and bar 12 closes in G minor, with F♯ leaning up to G.'),
+ dict(t='The same, one step lower', line='Play bars 9 to 12 again, but one step lower.',
+  words=['Bar 13 is bar 9, one step lower. Bar 14 is bar 10, one step lower. And so on!', f'This is called a {W("sequence","sequence")}.', 'Both hands do it. So you learn four bars and get eight.', 'Now we are back home in F major.'],
+  more='Every note of bars 13-16, in both hands, is one step of the scale below the same note in bars 9-12. Some of these steps are a tone, some a semitone, so the music moves from G minor to F major. The E♭ and F♯ of bar 9 become D and E.'),
+ dict(t='Home, and a surprise', line='The first tune is back. But the last bar does something new.',
+  words=['The right hand plays bars 1 to 4 again, note for note.', f'The left hand is simpler now: one long note in a bar, A and then B♭. These are {W("dottedminim","dotted minims")}. Count three.', f'In bar 20, listen to the left hand. We expect F, but it plays D. That is a {W("surprise","surprise ending")}.', f'The sign over the notes is a {W("pause","pause")}. Hold the last F in the right hand and the D in the left hand. Wait, then go on.'],
+  more='Bar 20 is an interrupted cadence: the dominant (C) in bar 19 goes to D minor, not to F major. The pause is printed over both hands.'),
+ dict(t='The real ending', line='The same four bars again. This time the left hand goes home.',
+  words=['The right hand plays the same notes once more.', 'Bars 21, 22 and 23 are the same as bars 17, 18 and 19.', 'In bar 24 the left hand plays F, C and a low F. Now it is really finished.', 'Play this time a little softer, or a little stronger? You choose.'],
+  more='Bar 24 is the same as bar 4 in both hands: a perfect cadence, C to F. The edition of 1878 prints no loud or soft marks at all.'),
+]
+KNOW = [
+ ('Who and when', ['Wolfgang Amadeus Mozart made it up. He lived from 1756 to 1791.', 'It was January 1762. He had his sixth birthday that month!', 'He lived in Salzburg then. Today the town is in Austria.'],
+  'Mozart was born on 27 January 1756. The date “January 1762” is in the music sheets of a big book about Mozart by Georg Nikolaus von Nissen (Leipzig, 1828). The editor of the modern complete edition says Nissen’s note is not an exact quotation, but that its content can hardly be doubted.'),
+ ('Who wrote it down?', ['Probably his father, Leopold.', 'Wolfgang’s big sister Nannerl had a music book. Their father put her pieces in it.', 'Wolfgang’s first pieces went into that book too. But the page with this one is lost.'],
+  'The book was begun in 1759 for Maria Anna (“Nannerl”) Mozart. The leaf with K. 2 has been lost since Nissen’s time, so the piece is known only from his printed copy. The editor of the modern edition is certain that the leaf came from Nannerl’s book, and assumes that Leopold was the writer (Wolfgang Plath, New Mozart Edition IX/27/1, 1982).'),
+ ('What it is', [f'It is a {W("minuet","minuet")}: a dance with three beats.', 'Count 1 2 3, 1 2 3.', 'K. 2 is its number in the big list of Mozart’s music.'],
+  'K. (or KV) stands for the catalogue that Ludwig von Köchel published in 1862.'),
+ ('How it is made', ['One small pattern: two quavers and two crotchets. It is in 17 of the 24 bars!', 'Every four bars, the tune stops on a long note.', 'The plan: A, then B, then A again with a new left hand (we write A′).'],
+  'A: bars 1-8. B: bars 9-16. A′: bars 17-24. The pattern is in bars 1-3, 5, 6, 9-11, 13-15, 17-19 and 21-23; bar 7 has the triplet instead; bars 4, 8, 12, 16, 20 and 24 have a minim and a crotchet. The section names are our reading.'),
+ ('At the piano', [f'Join the first three notes of the pattern under one {W("slur","slur")}. Then lift, and play the last note lightly.', 'Feel the first beat of every bar a little more.', 'The left hand plays one note at a time. Let it sing quietly under the tune.'],
+  'The slurs are the ones printed in the edition of 1878. In the bars of the 1828 print that we could see, only bar 12 has one, so they are probably an editor’s help. The edition of 1878 gives no fingering: use the fingers in your own book.'),
+]
+T = {
+ 'bar': ('Bar', 'One small box of music, between two lines. Here every bar has three beats.', 'the numbers under the score count the bars', [1, 2]),
+ 'beat': ('Beat', 'The steady tick you count: 1, 2, 3.', 'three in every bar', [1, 2]),
+ 'threefour': ('Time signature 3/4', 'Three beats in every bar. Each beat is a crotchet.', 'the whole piece', [1, 4]),
+ 'minuet': ('Minuet', 'A dance with three beats in a bar.', 'the whole piece', [1, 4]),
+ 'quaver': ('Quaver', 'A note that lasts half a beat. Two quavers fit in one beat.', 'the first two notes', [1, 1]),
+ 'crotchet': ('Crotchet', 'A note that lasts one beat.', 'the last two notes of bar 1', [1, 1]),
+ 'minim': ('Minim', 'A note that lasts two beats.', 'right hand, bars 4, 8, 12, 16, 20 and 24', [4, 4]),
+ 'dottedminim': ('Dotted minim', 'A note that lasts three beats. Here it fills the whole bar.', 'left hand, bars 5, 6, 9, 10, 13, 14, 17, 18 and 20-22', [17, 17]),
+ 'triplet': ('Triplet', 'Three even notes in the time of two. Here: three in one beat.', 'bar 7 only', [7, 7]),
+ 'slur': ('Slur', 'A curved line over different notes. Join them smoothly.', 'almost every bar', [1, 2]),
+ 'fmajor': ('F major', 'Music where F feels like home. It uses one black key, B♭.', 'bars 1-8 and 13-24', [1, 4]),
+ 'gminor': ('G minor', 'Music where G feels like home. It sounds darker.', 'bars 9-12', [9, 12]),
+ 'flat': ('Flat ( ♭ )', 'Play the very next key to the left.', 'E♭, bar 9. And every B is B♭ in this piece', [9, 9]),
+ 'sharp': ('Sharp ( ♯ )', 'Play the very next key to the right.', 'F♯, bars 9, 11 and 12', [11, 12]),
+ 'sequence': ('Sequence', 'The same music again, starting on a higher or lower note.', 'bars 9-12, then 13-16 one step lower', [9, 16]),
+ 'appoggiatura': ('Appoggiatura', 'A note that leans. It does not fit the left hand at first, then it moves one step and fits. Say: a-poj-a-TOO-ra.', 'bars 4, 12, 16, 20 and 24. In bar 8 the long A leans down to G', [4, 4]),
+ 'halfclose': ('Half close (imperfect cadence)', 'A stop that is not the end. You want the music to go on.', 'bars 7-8', [7, 8]),
+ 'surprise': ('Surprise ending (interrupted cadence)', 'You expect the home note in the left hand. Another note comes.', 'bars 19-20', [19, 20]),
+ 'repeat': ('Repeat sign', 'A double bar line with two dots. Go back and play that part again.', 'the end of bar 8', [8, 8]),
+ 'pause': ('Pause (fermata)', 'Hold the note longer than it is written.', 'bar 20', [20, 20]),
+}
+PICS = {k: list(range(h[0], h[1] + 1)) for k, (_, _, _, h) in T.items() if h[1] - h[0] < 2}
+CHECK = [('Which rhythm is in most of the bars?', 'Two quavers and two crotchets.'), ('Which note do bars 5, 6 and 7 start on?', 'Middle C.'),
+ ('How are bars 13 to 16 like bars 9 to 12?', 'They are the same, one step lower, in both hands.'), ('What is the surprise in bar 20?', 'The left hand plays D, not F. Then we wait on the pause.')]
+SOURCES = ['<i>Wolfgang Amadeus Mozarts Werke</i>, Series 22, No. 2, Leipzig: Breitkopf &amp; Härtel, 1878, plate W.A.M. 2.4. (public domain). Seen on <a href="https://imslp.org/wiki/Minuet_in_F_major,_K.2_(Mozart,_Wolfgang_Amadeus)" rel="noopener">IMSLP, No. 56677</a>. We typed every note from it.',
+ 'Georg Nikolaus von Nissen, <i>Biographie W. A. Mozart’s</i>, Leipzig: Breitkopf und Härtel, 1828, music sheet to page 15, No. 15: the first print, with the date. Seen on the <a href="https://archive.org/details/bub_gb_BRRbAAAAQAAJ" rel="noopener">Internet Archive</a>. The sheet is folded in the scans: we could read bars 9-14, 23 and 24, and the notes agree with 1878.',
+ 'Wolfgang Plath, <a href="https://dme.mozarteum.at/DME/objs/pdf/nma_201_-36_-3_eng.pdf" rel="noopener">foreword</a> to Mozart, <i>New Edition of the Complete Works</i>, IX/27/1: The Notebooks, Kassel: Bärenreiter, 1982, No. 58.',
+ 'International Mozarteum Foundation, <a href="https://kv.mozarteum.at/en/work/piano-piece-in-f-1009" rel="noopener">Köchel Catalogue Online, KV 2</a>.',
+ 'Second check of the notes: the free encoding by Nicolas Morant (<a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1770" rel="noopener">Mutopia Project, No. 1770</a>, public domain).',
+ 'The plan (A B A′), the speed, the loudness and the length of the pause in the sound are our own.']

@@ -115,6 +115,12 @@ a 7-year-old, and whether the whole view changes how the piece is seen (review-3
 - **Counting.** Slow counts every small beat (in 9/8: 1 2 3 4 5 6 7 8 9). As written and with rubato count the big
   beats with their small ones: 1 + a 2 + a 3 + a ('+' written, said "and"; never '&'). The line on the page:
   "Slowly, count every small beat. At speed, count the three big beats."
+- **Words pop up where they are read** (her 19 Dec 07:58, on L'arabesque: "용어들 누르면 팝업으로 뜨는 방식이 더 낫네"; claude/director-queue-2026-12-18.md).
+  Every music word in the text is a dotted link (`W(key, text)` in content.py). A tap opens its card on the spot: the plain line, a small piece of our own score
+  (`PICS`: terms whose place is one or two bars; it lights while it plays), "In this piece: bars …", ▶ Hear it in the piece. Closing changes nothing: the page has not moved.
+  **One way only: no row of term chips under a piece.** `page.py` stops if a card has no word in the text that opens it, so nothing is lost with the chips.
+  Built first in `mozart-k2/`; start the next piece from that folder's `page.py`, `page.js`, `page.css`. Für Elise already opens cards on the spot but still has chip rows; Mozart's Rondo and
+  Clair de lune still jump to the list: bring all three into line at their next polish. Links from a card to its Learn chapter: when that chapter is open (none is today).
 - **No internal text on a page.** No row codes (M1, C8, D7 …), no "her yes", "Director", "pending", "TODO" in anything
   a reader sees, the HTML comments included. `cite.py` turns codes into short source names and stops the build on an
   unknown code; a page whose data is provisional does not build.
@@ -145,3 +151,5 @@ from that module (today they read model_mozart; make the module a parameter when
   book; the map and practice plan are built from them. State nothing about the piece that a listed source or her own copy does not show.
 - **Longer piece on the one-page kind** (`elise/`, 19 Dec 2026, HELD): the Burgmüller generator for bars of any length, pickups, triplets, grace notes, 8va, printed pedal and
   repeats with two endings. Start the next famous pieces (Gymnopédie 1, K. 545 first movement, Nocturne) from this folder. A word opens its card on the spot. The test measures every notehead on screen.
+- **Very short piece on the one-page kind** (`mozart-k2/`, 19 Dec 2026, HELD): bars counted in crotchets, a triplet, a pause that is heard (`stretch`), a repeat without a second ending.
+  `notes.py` also compares every pitch with a free encoding by someone else; do that whenever one exists.
