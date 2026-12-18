@@ -143,3 +143,5 @@ from that module (today they read model_mozart; make the module a parameter when
   notehead lights; the score re-wraps to two bars a line on a phone; analysis and practice are on the same page.
 - **Piece in copyright, a guide** (`guide/`): no score, no melody, no rhythm or recording of the piece. The reader writes the bar numbers from their own
   book; the map and practice plan are built from them. State nothing about the piece that a listed source or her own copy does not show.
+- **Longer piece on the one-page kind** (`elise/`, 19 Dec 2026, HELD): the Burgmüller generator for bars of any length, pickups, triplets, grace notes, 8va, printed pedal and
+  repeats with two endings. Start the next famous pieces (Gymnopédie 1, K. 545 first movement, Nocturne) from this folder. A word opens its card on the spot. The test measures every notehead on screen.
