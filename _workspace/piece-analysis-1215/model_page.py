@@ -13,6 +13,9 @@ import cite as C
 SRCUSED = []
 from terms import T
 from scores import MOZART
+sys.path.insert(0, os.path.join(HERE, 'onepage'))
+import topmap as TM
+from signs import unfold
 E = html.escape
 SLUG = M.SLUG; MD = f'{SITE}/analysis/media/{SLUG}/model'; os.makedirs(MD, exist_ok=True)
 CSS0 = re.search(r"CSS = r'''(.*?)'''", open(os.path.join(HERE, 'make_pages.py')).read(), re.S).group(1)
@@ -60,7 +63,9 @@ def card(k):
         n = M.NEW_TERMS[k]; c = {'name': n['name'], 'kid': n['kid'], 'what': n['what'], 'src': C.cite(n['src'], SRCUSED), 'where': n['where']}
         if n['piece']: c['bars'] = list(n['piece'])
         return c
-    t = T[k]; c = {'name': t['name'], 'kid': KID.get(k, t['what']), 'what': t['what'], 'src': C.cite(t['src'], SRCUSED), 'other': t.get('other', ''),
+    t = dict(T[k])
+    if k == 'dyn': t.update(name='Loud and soft: p · mf · f', what=t['what'].replace(' · pp pianissimo: very soft.', '.'))   # no pp in this piece
+    c = {'name': t['name'], 'kid': KID.get(k, t['what']), 'what': t['what'], 'src': C.cite(t['src'], SRCUSED), 'other': t.get('other', ''),
                    'facts': t.get('facts', [])}
     if k in WHERE: c['where'] = WHERE[k]
     if k in PIECEX: c['bars'] = list(PIECEX[k])
@@ -192,7 +197,6 @@ CSS = CSS0 + r'''
 .modes{display:inline-flex;border:1.5px solid var(--navy);border-radius:999px;overflow:hidden;margin:2px 0 14px}
 .modes a,.modes span{font:700 14.5px Inter,system-ui,sans-serif;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;color:var(--navy);text-decoration:none}
 .modes .on{background:var(--navy);color:#fff}
-.modes{position:sticky;top:8px;z-index:5;background:#fff}
 .topr{font-size:14.5px;margin:2px 0 4px}.topr a{color:var(--coral);font-weight:700}
 .know{margin:0 0 6px}.know h3{font-size:17px;margin:18px 0 4px}
 details.more{margin:4px 0 0}details.more>summary{font-size:14px;color:var(--soft);cursor:pointer;min-height:32px;padding:4px 0}
@@ -218,24 +222,10 @@ details.more>div{font-size:15px;color:var(--soft);padding:2px 0 6px}
 .words{margin:6px 0 0;padding:0;list-style:none}.words li{margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
-.map{margin:10px 0 6px}.mrow{display:flex;gap:2px;margin:0 0 3px;position:relative}
-.mrow button,.mrow div{border:0;border-radius:6px;min-height:40px;padding:2px 4px;font:700 14px Inter,system-ui,sans-serif;color:var(--navy);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mrow.sec button{min-height:48px;font-size:16px}
-.mrow.pcs button{background:#fff;border:1px solid var(--line);font-size:12.5px;min-height:34px;padding:0}
-.mrow button.on{outline:3px solid var(--coral);outline-offset:-3px}
-.mrow.keys div{min-height:18px;padding:0;cursor:default;border-radius:3px}
-.mrow.mom{height:30px}.mrow.mom span{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;font-weight:700;color:var(--coral);white-space:nowrap}
-.mrow.mom span:before{content:'';display:block;width:2px;height:10px;background:var(--coral);margin:0 auto 1px}
-.mrow.ruler{height:18px}.mrow.ruler span{position:absolute;font-size:11px;color:var(--soft);transform:translateX(-50%)}.mrow.ruler span:first-child{transform:none}.mrow.ruler span:last-child{transform:translateX(-100%)}
-.maph{position:relative}.maph .ph{position:absolute;top:0;bottom:0;width:3px;background:var(--coral);border-radius:2px;display:none;pointer-events:none}
-.keyl{font-size:13.5px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 8px}.keyl i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:5px;vertical-align:middle;border:1px solid var(--line)}
 .exs .ex{cursor:pointer}
-.tmap{margin:12px 0 4px;padding:12px 12px 10px}.tmap .mrow.sec button{min-height:40px;font-size:15px}.tmap .mrow.pcs button{min-height:40px}.tmap p{margin:8px 0 0;font-size:15px}
-.maph{margin:0 -4px}@media(max-width:520px){.map{padding:12px 8px}.mrow{gap:1px}.mrow.sec button{font-size:14px;padding:0;text-overflow:clip}.mrow.pcs button{font-size:10.5px;letter-spacing:-.3px;text-overflow:clip}.mrow.mom span{font-size:10.5px}}
-.now{font-weight:700;min-height:1.6em;margin:6px 0}
 .sh .kid{font-size:18px;font-weight:600}.sh .snd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 '''
-CSS = CSS.replace('{SCALE_WIDE}', str(SCALE_WIDE)).replace('{SCALE_PHONE}', str(SCALE_PHONE))
+CSS = CSS.replace('{SCALE_WIDE}', str(SCALE_WIDE)).replace('{SCALE_PHONE}', str(SCALE_PHONE)) + TM.CSS
 
 def piece_html(n, p):
     rows = rows_for(p['id'], p['s'], p['e']); p['rows'] = rows
@@ -248,17 +238,14 @@ def piece_html(n, p):
         lab = 'the upbeat' if r['bar'] == 0 else f'bar {r["bar"]}'
         exs += f'<div class="ex" data-r="{i}" style="--w:{r["w"]}"><img src="{r["src"]}" width="{r["w"]}" height="{r["h"]}" alt="The score, {lab}" loading="lazy"><div class="lt"></div><div class="ph"></div></div>'
     words = ''.join(f'<li>{mark(w)}</li>' for w in p['words'])
-    chips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(card(k)["name"])}</button>' for k in p['terms'])
-    for k in p['terms']:
-        if k not in USED: USED.append(k)
     secs = (p['e'] - p['s'] + held(p['s'], p['e'])) * 60 / M.TEMPO
     return (f'<article class="pc" id="{p["id"]}" data-s="{p["s"]}" data-e="{p["e"]}"><div class="hd"><span class="no">{n} · {E(p["sec"])}</span><h3>{E(p["title"])}</h3><span class="br">{E(p["bars"])}</span></div>'
             f'<div class="exs" style="--sw:{sw:.3f}">{exs}</div>'
-            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" aria-pressed="false">Slow</button></div>'
+            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" aria-pressed="false">Slow</button></div><div class="beat"></div>'
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
-            f'<div class="chips">{chips}</div><p class="topr"><a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
+            f'<p class="topr"><a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
 
 def build():
     pieces = ''.join(piece_html(i + 1, p) for i, p in enumerate(M.PIECES))
@@ -266,40 +253,39 @@ def build():
     # map rows on the time you HEAR: the first A twice (the repeat), then the rest (score beat b >= 16 sits at b + 16)
     RL = M.REPEAT[1] - M.REPEAT[0]; W = M.END + RL
     def P(b): return b + RL if b >= M.REPEAT[1] else b
-    def pct(a, b): return f'flex:{b - a} 1 0'
     sec_items = []
     for lab, s, e, k, nm in M.SECTIONS:
-        if s == 0: sec_items += [(lab, 0, RL, k, nm, 'p1'), (lab, RL, 2 * RL, k, nm + ' (the repeat)', 'p1')]
-        else: sec_items.append((lab, P(s), P(e) if e < M.END else W, k, nm, next(p['id'] for p in M.PIECES if p['s'] >= s)))
-    secs = ''.join(f'<button type="button" data-s="{s}" data-e="{e}" data-go="{go}" style="{pct(s, e)};background:{M.KEYS[k][1]}" title="{E(nm)}" aria-label="{E(lab)}: {E(nm)}">{E(lab)}</button>' for lab, s, e, k, nm, go in sec_items)
+        c = {'B': 'B', 'C': 'C', 'Coda': 'C'}.get(lab, '')
+        if s == 0: sec_items += [(0, RL, lab, c, nm), (RL, 2 * RL, lab, c, 'The tune again')]
+        else: sec_items.append((P(s), P(e) if e < M.END else W, lab, c, nm))
     pc_items = []
     for i, p in enumerate(M.PIECES):
-        if p['e'] <= M.REPEAT[1]: pc_items += [(i, p['s'], p['e']), (i, p['s'] + RL, p['e'] + RL)]
-        else: pc_items.append((i, P(p['s']), P(p['e']) if p['e'] < M.END else W))
-    pc_items.sort(key=lambda x: x[1])
-    pcs = ''.join(f'<button type="button" data-s="{s}" data-e="{e}" data-i="{i}" data-go="{M.PIECES[i]["id"]}" style="{pct(s, e)}" aria-label="Piece {i + 1}: {E(M.PIECES[i]["title"])}">{i + 1}</button>' for i, s, e in pc_items)
+        b = 1 if p['s'] == 0 else int((p['s'] - 1) // 2) + 1; it = (i, p['title'], b, p['id'])
+        if p['e'] <= M.REPEAT[1]: pc_items += [(p['s'], p['e']) + it, (p['s'] + RL, p['e'] + RL) + it]
+        else: pc_items.append((P(p['s']), P(p['e']) if p['e'] < M.END else W) + it)
+    pc_items.sort()
+    # the order you hear = the signs: one repeat sign, after beat 1 of bar 8 (score beat 15 is the last one before it)
+    heard = unfold(list(range(M.END)), rep_end={M.REPEAT[1] - 1}); assert [P(b) for b in range(M.REPEAT[1], M.END)] == list(range(2 * RL, W)) and heard == list(range(*M.REPEAT)) * 2 + list(range(M.REPEAT[1], M.END)) and len(heard) == W
     kspans = [(0, 2 * RL, 'C')] + [(P(s), P(e) if e < M.END else W, k) for s, e, k in M.KEYSPANS if s >= M.REPEAT[1]]
-    keys = ''.join(f'<div style="{pct(s, e)};background:{M.KEYS[k][1]}" title="{E(M.KEYS[k][0])}"></div>' for s, e, k in kspans)
-    moms = ''.join(f'<span style="left:{(RL if b == M.REPEAT[1] else P(b)) / W * 100:.2f}%" title="{E(w)}">{E(l)}</span>' for b, l, w in M.MOMENTS)
-    # bar numbers of the SCORE on the heard-time axis: bar 1 shows twice (the repeat); 73 sits at its own bar's start
-    rl = [(M.bb(1), 1), (RL + M.bb(1), 1)] + [(P(M.bb(b)), b) for b in (20, 40, 60, 73)]
-    ruler = ''.join(f'<span style="left:{x / W * 100:.2f}%">{b}</span>' for x, b in rl)
-    keyl = ''.join(f'<span><i style="background:{c}"></i>{E(n)}</span>' for n, c in M.KEYS.values())
+    moms = [(RL, 'the repeat', M.MOMENTS[0][2])] + [(P(b), l, w) for b, l, w in M.MOMENTS[1:]]; assert M.MOMENTS[0][1] == 'Repeat'
+    blocks, mini = TM.blocks(sec_items, pc_items, [(s, e) + M.KEYS[k] for s, e, k in kspans], moms)
     clips = json.load(open(f'{MD}/clips.json'))
     csec = sum(c['s'] for c in clips)
     parts = ''.join(f'<li><button type="button" data-i="{i}">{i + 1}. {E(c["t"])} · {c["s"] // 60}:{c["s"] % 60:02d}</button></li>' for i, c in enumerate(clips))
+    inline = set(USED); miss = {k for p in M.PIECES for k in p['terms']} - inline; assert not miss, f'a word without a place in the text: {miss}'
     for k in ['sonata', 'movement', 'rondo', 'coda', 'classical', 'allegretto', 'key', 'major', 'minor', 'alberti', 'cadence', 'scale', 'chromatic', 'arpeggio']:
         if k not in USED: USED.append(k)
     cards = {k: card(k) for k in USED}
-    allchips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
-    whole_s = (M.END + (M.REPEAT[1] - M.REPEAT[0]) + held(0, M.END)) * 60 / M.TEMPO
+    allchips = ''.join(f'<button type="button" class="tm" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
+    wt = lambda x: f'{round(x) // 60}:{round(x) % 60:02d}'
+    whole_s = (M.END + (M.REPEAT[1] - M.REPEAT[0]) + held(0, M.END)) * 60 / M.TEMPO; wt = wt(whole_s)
     data = {'notes': NOTES, 'tempo': M.TEMPO, 'slow': M.SLOW, 'end': M.END, 'repeat': list(M.REPEAT),
             'pieces': [{'id': p['id'], 't': p['title'], 's': p['s'], 'e': p['e'], 'rows': p['rows'], 'sec': p['sec']} for p in M.PIECES],
-            'sections': [{'l': l, 's': s, 'e': e, 'n': nm} for l, s, e, k, nm, go in sec_items], 'pend': W, 'holds': [list(h) for h in HOLDS]}
+            'pend': W, 'holds': [list(h) for h in HOLDS]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    js = open(os.path.join(HERE, 'model.js')).read()
+    js = TM.JS + open(os.path.join(HERE, 'model.js')).read()
     title = 'Mozart: Rondo from Sonata in C K. 545 — analysis, piece by piece, with score and sound'
-    desc = 'Mozart’s Rondo from the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, then the whole piece on one map.'
+    desc = 'Mozart’s Rondo from the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, with the whole piece on one map.'
     qs = [('What is a rondo? Show it in this piece.', ['One tune keeps coming home, with other music in between.', 'Here: A, B, A, C, A, then the coda. The tune is A.']),
           ('Where does the music visit other keys?', ['B visits G major (bars 8-20).', 'C visits A minor (bars 28-52), passing through D minor.']),
           ('Is this Rondo easy to play?', ['The notes lie well under the hands. The hard part is evenness: steady fast notes, light dots, a quiet left hand.'])]
@@ -308,7 +294,7 @@ def build():
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="{E(desc)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<style>{CSS}</style>
+<style>{TM.nocom(CSS)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -316,8 +302,9 @@ def build():
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
 <h1>Rondo from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
-<div class="box map tmap" id="tmap" aria-label="The whole piece at a glance"><div class="maph"><div class="mrow sec">{secs}</div><div class="mrow pcs">{pcs}</div></div>
-<p>This is the whole piece. We’ll go through it piece by piece, then put it back together.</p></div>
+<section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
+<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div><div class="beat bw"></div><p class="now" id="now" aria-live="polite"></p></section>
+<p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a number to go to that piece. While the music plays, a tap jumps there.</p>
 
 <section class="box listen" aria-label="Listen first">
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
@@ -330,33 +317,16 @@ def build():
 {know}
 
 <h2 id="pieces">Piece by piece</h2>
-<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. Tap a bar on the score to play from there.</p>
+<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange square moves with the beat: count with it. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
 {pieces}
 
-<h2 id="whole">The whole piece</h2>
-<p>Now put the pieces back together. Press ▶ and watch the map: the part you hear lights up.</p>
-<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({round(whole_s) // 60}:{round(whole_s) % 60:02d})">▶ Play the whole Rondo ({round(whole_s) // 60}:{round(whole_s) % 60:02d})</button></div>
-<div class="box map" id="map"><div class="maph">
-<div class="mrow sec">{secs}</div>
-<div class="mrow pcs">{pcs}</div>
-<div class="mrow keys">{keys}</div>
-<div class="mrow mom">{moms}</div>
-<div class="mrow ruler">{ruler}</div>
-<div class="ph"></div>
-</div></div>
-<p class="keyl"><span>Colours are keys:</span>{keyl}</p>
-<p class="sm">The map runs in the order you hear it. The boxes 1 to 14 are the pieces above. The small numbers along the bottom are bar numbers. The score has 73 bars, but you hear 81: the first 8 bars are played twice (the repeat), so bar 1 shows twice. Tap a part or a box to go to its piece. While the whole piece plays, a tap jumps the sound there.</p>
-<p class="now" id="now" aria-live="polite"></p>
-<div class="bar"><span class="lb">What the whole shows</span>The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
+<h2 id="whole">What the whole shows</h2>
+<div class="bar">The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
+<div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({wt})">▶ Play the whole piece ({wt})</button></div>
+<p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
 
-<h2 id="practise">Practise it</h2>
-<p>Now play it yourself, phrase by phrase: each phrase lit on the score, one hand or both, slowly or at speed.</p>
-<p class="topr"><a href="{SLUG}-practice.html">Open practice mode →</a></p>
-
-<h2 id="terms">Every word on this page</h2>
-<p class="sm">Tap a word for its card: what it means, where it is in the piece, and its sound.</p>
-<div class="chips">{allchips}</div>
+<details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
 <h2>Check yourself</h2>
 <div class="qs">{qh}</div>
@@ -369,11 +339,12 @@ def build():
 {C.sources_html(SRCUSED, card_srcs=[c.get('src','') for c in cards.values()])}
 <p class="note">Every fact on this page comes from the sources above; what could not be confirmed is left out.</p>
 </main>
+{TM.NOWBAR(mini)}
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
 <script type="application/json" id="data">{J(data)}</script>
 <script type="application/json" id="cards">{J(cards)}</script>
 <script type="application/json" id="clips">{J(clips)}</script>
-<script>{js}</script>
+<script>{TM.nocom(js)}</script>
 </body></html>'''
 
 if __name__ == '__main__':

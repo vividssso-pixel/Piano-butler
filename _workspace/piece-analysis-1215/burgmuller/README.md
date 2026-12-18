@@ -25,3 +25,8 @@ score.py holds every note once: engraving, sound and lights come from it. notes.
 1. No Butler / Clara clips (the Mozart and Debussy pages have three). Rec. after her look.
 2. "Listen" plays the printed ♩ = 152; practice starts at 76. Rec. keep.
 3. Both endings are counted, so the last bar is 33; some books count 32 or fewer. Rec. keep, it is said on the page.
+
+## 19 Dec 2026, morning: two pages, one map, the beat (MODEL.md section 9)
+Analysis: `analysis/burgmuller-arabesque-op100-2.html`; practice: `analysis/burgmuller-arabesque-op100-2-practice.html` (both HELD). `page.py` now only gives its words and numbers to `../onepage/lib.py`; `page.js` and `page.css` here are no longer used.
+The order you hear is checked against the signs and written to `order.json`: 55 bars: 1-10, 3-9, 11-27, 12-26, 28-33.
+Check: `node ../onepage/t-onepage.js http://localhost:8765 burgmuller-arabesque-op100-2 order.json` (it replaces t-arab.js).

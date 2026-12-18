@@ -43,7 +43,7 @@ def build():
     eng = open(os.path.join(HERE, 'debussy.js')).read()
     eng = eng[eng.index('/* ---------- the clocks'):eng.index('/* ---------- the pieces ---------- */')]
     eng = eng.replace('window.PB_PLAY=play;window.PB_STOP=stopAll;', '')
-    js = open(os.path.join(HERE, 'debussy-practice.js')).read().replace('/*ENGINE*/', eng)
+    js = DP.TM.JS + open(os.path.join(HERE, 'debussy-practice.js')).read().replace('/*ENGINE*/', eng)
     title = 'Practise Debussy’s Clair de lune, phrase by phrase'
     route = ''
     for i, p in enumerate(ITEMS):
@@ -56,7 +56,7 @@ def build():
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="Debussy’s Clair de lune in {n} phrases and the joins between them: hear each one with its bars lit, one hand or both, slower or at speed, with the note names and the keys, and keep track of how each one is going.">
 <link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}-practice.html">
-<style>{CSS}</style>
+<style>{DP.TM.nocom(CSS)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -70,13 +70,16 @@ def build():
 
 <section class="panel" id="panel" aria-live="polite">
 <div class="no" id="kno"></div><h2 id="ktitle"></h2><div class="br" id="kbars"></div>
-<div class="row"><button type="button" class="play" id="play" aria-pressed="false">▶ Play</button><button type="button" class="tog" id="loop" aria-pressed="false">Loop</button><button type="button" class="tog" id="names" aria-pressed="true">Note names ✓</button></div>
+<div class="row"><button type="button" class="play" id="play" aria-pressed="false">▶ Play</button><button type="button" class="tog" id="names" aria-pressed="true">Note names ✓</button></div>
 <div class="row"><span class="grp"><span class="lab">Hands</span><span class="seg" id="hands"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">Right hand</button><button type="button" data-v="1" aria-pressed="false">Left hand</button></span></span>
 <span class="grp"><span class="lab">Speed</span><span class="seg" id="speed"><button type="button" data-v="0.6" aria-pressed="true">60%</button><button type="button" data-v="0.8" aria-pressed="false">80%</button><button type="button" data-v="1" aria-pressed="false">100%</button></span></span></div>
+<div class="tgs" role="group" aria-label="Show and hear the beat"><button type="button" data-tg="beat">Beat</button><button type="button" data-tg="click">Click</button><button type="button" data-tg="words">Count</button><button type="button" data-tg="count">Count-in</button><button type="button" id="loop" aria-pressed="false">Loop</button></div>
+<div class="beat" id="beat"></div>
 <div class="exs" id="exs"></div>
 <div class="rollw"><svg class="roll" id="roll" role="img" aria-label="The notes as bars: high notes higher, long notes longer, with their names. Coral: right hand. Navy: left hand."></svg></div>
 <div class="kbw"><svg class="kb" id="kb" role="img" aria-label="The piano keys: the keys being played light up."></svg></div>
 <p class="lg"><i style="background:#e4572e"></i>right hand<i style="background:#5b5fb0"></i>left hand</p>
+<p class="lg" style="margin-top:8px"><b>Beat</b>: a orange square moves with the beat; the first beat is the biggest. <b>Click</b>: you hear it. <b>Count</b>: the words 1 to 9 at 60% and 80%, 1 + a 2 + a 3 + a at 100% (say “and” for +). <b>Count-in</b>: one bar before you start.</p>
 <div class="three"><p><b>Three in a row, then faster.</b> Play it yourself at the piano. Each time it goes right, press “Played it right”.<span class="dots" id="dots"><i></i><i></i><i></i></span></p>
 <div class="row" style="margin:0"><button type="button" class="ok" id="right">✓ Played it right</button><button type="button" class="no2" id="slip">✗ It slipped</button></div>
 <p class="msg" id="msg"></p></div>
@@ -88,7 +91,7 @@ def build():
 <p class="note">Kept on this device only. Nothing is sent anywhere. The notes are our engraving of the 1905 first edition, played with our piano samples.</p>
 </main>
 <script type="application/json" id="data">{J(data)}</script>
-<script>{js}</script>
+<script>{DP.TM.nocom(js)}</script>
 </body></html>'''
 
 if __name__ == '__main__':

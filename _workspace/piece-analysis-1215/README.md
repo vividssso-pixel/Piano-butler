@@ -182,3 +182,9 @@ events carry held: true (same events as the Mozart page, plus model_rhythm_play)
   to the left (they follow the light once playing); Rhythm 1 draws the held bass under the chord blocks.
 - Checks after the fixes: t-debussy.js ALL OK (adds: lit bar on screen, line on the staves, switch not sticky, map labels whole),
   t-rhythm.js ALL OK (adds: With rubato differs from As written), Mozart pages rebuilt byte for byte from the untouched generator.
+
+## 19 Dec 2026, morning: every page on MODEL.md section 9
+One map at the top, two pages (Hot Cross Buns one), playback by the signs, the beat you can see, words that open on the spot. New shared folder `onepage/`.
+t-strip.js, t-lights.js and t-rhythm.js still apply to the long pages; the other t-*.js files look for the old map and chips: use onepage/t-long.js.
+Fresh review: review-19dec.md (2 blockers, both the Rondo's loudness: fixed with rondo/dynamics.py; points 1-11 fixed, 12 left: a half bar alone on its line). Not reviewed a second time.
+Left for later: the Rondo's three Butler and Clara clips were made before this loudness fix (model_audio.py needs the voices); a real phone and an ear have not checked the pages.

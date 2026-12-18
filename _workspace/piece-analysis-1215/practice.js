@@ -65,19 +65,27 @@ function keepKeys(on){var kw=kb.svg.parentNode;if(kw.scrollWidth<=kw.clientWidth
  var a=Math.min.apply(null,xs),z=Math.max.apply(null,xs)+24*sc;if(a<kw.scrollLeft||z>kw.scrollLeft+kw.clientWidth)kw.scrollLeft=Math.max(0,(a+z)/2-kw.clientWidth/2)}
 function clear(){tiles.forEach(function(x){x.querySelector('.lt').style.display='none';x.querySelector('.ph').style.display='none'});if(roll){roll.ph.setAttribute('opacity','0');shade(item.s-1)}
  if(kb)lightKeys({},{})}
+/* ---------- the switches: Beat, Click, Count, Count-in (onepage/whole.js) ---------- */
+var BH=$('beat'),TG=PBSwitches(BH,function(k,on){ev('practice_switch',{name:k,on:on});if(st.run&&k==='click')start()});window.PB_RUN=function(){return st.run};
 /* ---------- sound ---------- */
-function stop(){if(st.run){var r=st.run;st.run=null;r.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(r.raf);clearTimeout(r.t)}
+function stop(){if(st.run){var r=st.run;st.run=null;r.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(r.raf);clearTimeout(r.t);PBBeat(BH).off()}
  $('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Play';clear()}
 function start(from){if(typeof from!=='number'||from<item.s||from>=item.e)from=item.s;stop();ensure();var ns=notes.filter(hand),me={nodes:[],raf:0,t:0};st.run=me;$('play').setAttribute('aria-pressed','true');$('play').textContent='■ Stop';
  ev('practice_play',{item:item.id,hands:st.hands,speed:st.rate,loop:st.loop,from_bar:barOf(from)});
  load(ns.map(function(n){return n[2]})).then(function(){if(st.run!==me)return;
-  (function once(){if(st.run!==me)return;var spb=60/D.tempo/st.rate,t0=ctx.currentTime+.12,s0=W(from);
+  (function once(){if(st.run!==me)return;var spb=60/D.tempo/st.rate,ph=(Math.floor(from)+1)%2,ci=TG.count?2+ph:0,t0=ctx.currentTime+.12+ci*spb,s0=W(from),b;me.t0=t0;
+   /* one bar of count-in, then (a phrase that starts inside a bar) the beats up to it; a click on every beat, the first beat stronger */
+   for(b=0;b<ci;b++)PBClick(ctx,t0-(ci-b)*spb,b%2,me.nodes);
+   if(TG.click)for(b=Math.ceil(from);b<item.e-1e-6;b++)PBClick(ctx,t0+(W(b)-s0)*spb,(b+1)%2,me.nodes);
    ns.forEach(function(n){if(n[0]<from)return;voice(n[2],t0+(W(n[0])-s0)*spb,Math.max(.06,(W(n[0]+n[1])-W(n[0]))*spb*.96),n[4]===1?n[3]*.78:n[3],me.nodes)});
    var total=W(item.e)-s0;
    (function tick(){if(st.run!==me)return;var el=(ctx.currentTime-lat()-t0)/spb;
-    if(el>=total+.15){clear();if(st.loop){from=item.s;s0=W(from);me.t=setTimeout(once,700)}else stop();return}
+    if(el>=total+.15){clear();if(st.loop){from=item.s;s0=W(from);me.t=setTimeout(once,TG.count?150:700)}else stop();return}
+    if(el<0&&ci){var y=el+ci,k=Math.floor(y*2+1e-9);if(y>=0)showBeat([BH],{n:Math.floor(k/4),k:k%4},t0+(k/2-ci)*spb,t0+el*spb,'in')}
+    if(el>=0&&el<total){var sb=Wi(s0+el),c=cellAt(sb);me.b=sb;showBeat([BH],c,t0+(W(Math.max(c.b,from))-s0)*spb,t0+el*spb,'b')}
     if(el>=0)light(Math.min(item.e-1e-6,Wi(s0+el)));me.raf=requestAnimationFrame(tick)})()})()})}
 /* ---------- the panel ---------- */
+function restCells(){PBBeat(BH).at(beatCells())}
 function setSeg(id,v){$$('#'+id+' button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===String(v)?'true':'false')})}
 function dots(){$$('#dots i').forEach(function(d,i){d.classList.toggle('on',i<st.count)})}
 function route(){$$('#route button').forEach(function(b){var id=b.getAttribute('data-go'),l=lastOf(id);b.classList.remove('l1','l2','l3');if(l)b.classList.add('l'+l[1]);b.classList.toggle('sel',id===st.id);
@@ -98,10 +106,10 @@ $('play').addEventListener('click',function(){if(st.run)stop();else start()});
 $('exs').addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('.ex');if(!x)return;var i=tiles.indexOf(x);if(i<0)return;
  var row=item.rows[i],r=x.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*row.w,b=row.bars[0][0];
  row.bars.forEach(function(br){if(px>=br[2]-14)b=br[0]});start(b);ev('practice_jump',{item:item.id,bar:barOf(b)})});
-$('loop').addEventListener('click',function(){st.loop=!st.loop;this.setAttribute('aria-pressed',st.loop?'true':'false');this.textContent=st.loop?'Loop ✓':'Loop';savePrefs()});
+$('loop').addEventListener('click',function(){st.loop=!st.loop;this.setAttribute('aria-pressed',st.loop?'true':'false');savePrefs()});
 $('names').addEventListener('click',function(){st.names=!st.names;this.setAttribute('aria-pressed',st.names?'true':'false');this.textContent=st.names?'Note names ✓':'Note names';shade(item.s-1);savePrefs()});
 $$('#hands button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.hands=b.getAttribute('data-v');setSeg('hands',st.hands);savePrefs();if(was)start();else shade(item.s-1)})});
-$$('#speed button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.rate=+b.getAttribute('data-v');setSeg('speed',b.getAttribute('data-v'));savePrefs();st.count=0;dots();$('msg').textContent='';if(was)start()})});
+$$('#speed button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.rate=+b.getAttribute('data-v');setSeg('speed',b.getAttribute('data-v'));restCells();savePrefs();st.count=0;dots();$('msg').textContent='';if(was)start()})});
 $('right').addEventListener('click',function(){st.count++;dots();ev('practice_right',{item:item.id,speed:st.rate});
  if(st.count>=3){var nx=st.rate<.7?.8:st.rate<.9?1:null;st.count=0;setTimeout(dots,900);
   if(nx){st.rate=nx;setSeg('speed',String(nx));savePrefs();$('msg').textContent='Three in a row! Now try it at '+Math.round(nx*100)+'%.'}
@@ -113,6 +121,6 @@ $$('#log button').forEach(function(b){b.addEventListener('click',function(){var 
 $$('#route button').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-go'))})});
 $('prev').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)-1])});
 $('next').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)+1])});
-setSeg('hands',st.hands);setSeg('speed',String(st.rate));$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('loop').textContent=st.loop?'Loop ✓':'Loop';$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
+setSeg('hands',st.hands);setSeg('speed',String(st.rate));restCells();$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
 open((location.hash||'').slice(1)||D.order[0],true);
 })();

@@ -49,3 +49,7 @@ GA4 (held: true, page: hot-cross-buns): hcb_listen, hcb_clap, hcb_practice, hcb_
 2. No voiced Butler / Clara clip yet (the model pages have three); the tune itself is the Listen. Rec. add one short
    clip after her look, under the scene-goal rule.
 3. Counting words ta / ti-ti / ta-a (the brief's) beside 1 2 3 4 / 1 + 2 +. Rec. keep both.
+
+## 19 Dec 2026, morning: the beat, one map (MODEL.md section 9)
+Still one page (her "핫크로스번은 빼도 돼"). The map is only at the top; at the end "What the whole song shows" and a ▶ that lights it (with the small bar when it is out of sight).
+A beat row under every ▶; practice has the switches Beat, Click, Count, Count-in (Count on at the start); words open on the spot. t-hcb.js checks all of it.

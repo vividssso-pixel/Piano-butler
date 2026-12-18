@@ -9,6 +9,7 @@ slowly -> three in a row, then a star; one line for parents. Our own engraving (
 Usage: python3 make_hcb_page.py <engraving dir> <site root>   -> <site>/analysis/hot-cross-buns.html
 """
 import html, json, os, re, sys
+OP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'onepage')   # the beat square shared with every piece page (19 Dec)
 
 ENG, SITE = sys.argv[1], sys.argv[2]
 SLUG = 'hot-cross-buns'
@@ -107,6 +108,7 @@ for i, l in enumerate(LINE_TXT):
  {counts}
  <div class="row"><button class="btn play" data-line="{i}">▶ Listen</button><button class="btn ghost slow" data-line="{i}">Slow</button>
   <a class="back" href="#rhythm">↑ Rhythm: how to count it</a></div>
+ <div class="beat" data-host="{i}"></div>
  <div class="stairs" data-line="{i}" aria-label="The notes as steps: high is high, long is long"></div>
  <p class="legend">The notes as steps: a high note sits high, a long note is long.</p>
  <div class="words">{words}</div>
@@ -175,7 +177,9 @@ svg.eng{{display:block;width:100%;height:auto;color:var(--navy)}}.wl{{display:fl
 details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}}details.q summary{{cursor:pointer;font-weight:600}}
 .src{{font-size:14px;color:var(--soft);margin-top:40px;border-top:1px solid var(--line);padding-top:14px}}.src li{{margin:0 0 6px}}
 @media (max-width:480px){{h1{{font-size:32px}}h2{{font-size:23px}}.box{{min-height:58px}}.box .bs{{font-size:12px}}.val svg{{width:52px;height:46px}}.val b{{font-size:17px}}}}
-</style></head><body><main>
+#sheet{{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:#fff;border:2px solid var(--coral);border-radius:14px;padding:14px 60px 14px 16px;box-shadow:0 8px 30px rgba(38,41,107,.25);z-index:20}}#sheet[hidden]{{display:none}}#sheetX{{position:absolute;right:8px;top:8px;min-width:44px;padding:6px}}
+.tgs{{display:flex;gap:5px;margin:10px 0}}.tgs button{{flex:0 1 auto;font:600 14px Inter,system-ui,sans-serif;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:999px;min-height:40px;padding:0 12px;cursor:pointer}}.tgs button.sel{{background:var(--navy);color:#fff}}{beatcss}
+@media (max-width:360px){{.bt{{width:20px}}.bt.bb{{width:30px}}.bt.one{{width:34px}}}}</style></head><body><main>
 <p class="kick">Piece analysis · for beginners</p>
 <h1>Hot Cross Buns</h1>
 <p class="lead">A very old song with only three notes. Long ago, street sellers sang it to sell hot cross buns.</p>
@@ -183,8 +187,8 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 {map_top}
 <p class="legend"><span class="sw" style="background:var(--navy)"></span>same tune <span class="sw" style="background:var(--coral);margin-left:10px"></span>a different tune</p>
 <div class="score whole" id="wholeTop">{whole}</div>
-<div class="row"><button class="btn play" data-line="all" id="listenFirst">▶ Listen first</button><button class="btn ghost slow" data-line="all">Slow</button></div>
-<p class="legend">Listen, and point to each note as it lights. Then sing along with the words.</p>
+<div class="row"><button class="btn play" data-line="all" id="listenFirst">▶ Listen first</button><button class="btn ghost slow" data-line="all">Slow</button></div><div class="beat" data-host="all"></div>
+<p class="legend">The orange square moves with the beat: 1, 2, 3, 4. Listen, and tap your knee with it. Then sing along with the words.</p>
 
 <h2 id="know">Know your piece</h2>
 <ol class="know">{know}</ol>
@@ -199,22 +203,23 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 <p>Count <b>1 2 3 4</b> in every bar. In line 3, two quick notes share each beat: count <b>1 + 2 + 3 + 4 +</b> (say “1 and 2 and …”).</p>
 <div class="score rhy">{l1}</div>{c1}
 <div class="score rhy" style="margin-top:12px">{l3}</div>{c3}
-<div class="row"><button class="btn play clap" data-line="0" id="clapAll">▶ Clap line 1</button><button class="btn play clap" data-line="2" id="clap3">▶ Clap line 3</button></div>
+<div class="row"><button class="btn play clap" data-line="0" id="clapAll">▶ Clap line 1</button><button class="btn play clap" data-line="2" id="clap3">▶ Clap line 3</button></div><div class="beat" data-host="clap"></div>
 <p class="legend">First four clicks to get ready, then a soft click on every beat. Clap on each note and say its word: ta, ti-ti, ta-a.</p>
 
 <h2 id="lines">Line by line</h2>
 {lines}
 
-<h2 id="whole">The whole song again</h2>
-{map_end}
-<div class="row"><button class="btn play" data-line="all" id="playWhole">▶ Play the whole song</button></div>
+<h2 id="whole">What the whole song shows</h2>
 <p class="whatbar">Same, same, different, same. Three lines are the same, so you only learn two different lines.</p>
+<div class="row"><button class="btn play" data-line="all" id="playWhole">▶ Play the whole song</button></div>
 
 <h2 id="practise">Practise it</h2>
 <p>One line at a time. Pick a line.</p>
 <div class="ptabs" role="tablist">{ptabs}</div>
 <div id="pbox">
- <div class="score" id="pscore"></div>
+ <div class="score" id="pscore"></div><div class="beat" data-host="p"></div>
+ <div class="tgs" role="group" aria-label="Show and hear the beat"><button data-tg="beat">Beat</button><button data-tg="click">Click</button><button data-tg="words">Count</button><button data-tg="count">Count-in</button></div>
+ <p class="legend"><b>Beat</b>: an orange square moves with the beat. <b>Click</b>: you hear it. <b>Count</b>: you see 1 2 3 4. <b>Count-in</b>: four beats before you start.</p>
  <div class="step"><h4><span>1</span> Say and clap</h4><p>Clap each note and say its word with the clicks.</p><div class="row"><button class="btn play clap" id="pClap">▶ Clap along</button></div><div id="pcounts"></div></div>
  <div class="step"><h4><span>2</span> Find the fingers</h4><p>On the screen, tap the key that glows, in order. These are the keys your fingers 1, 2 and 3 play.</p>
   <div class="kb" id="kb"></div><div class="row"><button class="btn ghost" id="pFollow">Start again</button></div><p class="msg" id="kbmsg"></p></div>
@@ -225,8 +230,7 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 </div>
 <div class="parent"><b>For parents:</b> press <b>▶ Clap along</b> together, then let your child play one line slowly. Three right in a row earns that line’s star (kept on this device).</div>
 
-<h2 id="words">Words to know</h2>
-<div class="cards">{cards}</div>
+<details class="q" id="words"><summary>Every word on this page</summary><div class="cards">{cards}</div></details>
 
 <h2 id="check">Check yourself</h2>
 <details class="q"><summary>How many different notes are in the song?</summary><p>Three: E, D and C.</p></details>
@@ -239,7 +243,9 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 <li>“Long ago, street sellers sang it”: I. and P. Opie, <i>The Oxford Dictionary of Nursery Rhymes</i>, no. 84: formerly a London street cry (mentioned in <i>Poor Robin’s Almanack</i> for 1733); the rhyme in print in <i>Christmas Box</i>, London, 1797. As listed in the Traditional Ballad Index, “Hot Cross Buns”.</li>
 </ul><p>© 2026 Piano Butler. All rights reserved.</p></div>
 </main>
-<script>var D={data};</script>
+<div id="nowbar" hidden><div class="mini"><i data-l="0" style="flex:1"></i><i data-l="1" style="flex:1"></i><i data-l="2" style="flex:1"></i><i data-l="3" style="flex:1"></i></div><p id="nowT"></p><div class="beat" data-host="bar"></div><button id="nowX">■ Stop</button></div>
+<div id="sheet" role="dialog" aria-live="polite" aria-label="What this word means" hidden><button class="btn ghost" id="sheetX" aria-label="Close">✕</button><div id="sheetC"></div></div>
+<script>var D={data};</script><script>{beatjs}</script>
 <script>
 (function(){{
 var FILES=[];['C','Ds','Fs','A'].forEach(function(l,i){{for(var o=1;o<=7;o++)FILES.push({{n:l+o,m:12*(o+1)+[0,3,6,9][i]}})}});
@@ -263,18 +269,21 @@ function click(t,acc,nodes){{var o=ctx.createOscillator(),g=ctx.createGain();o.f
 function lat(){{try{{return ctx.outputLatency||ctx.baseLatency||0}}catch(e){{return 0}}}}
 function lit(sel,on){{document.querySelectorAll(sel).forEach(function(e){{e.classList.toggle('lit',on)}})}}
 function clearLit(){{document.querySelectorAll('.lit').forEach(function(e){{e.classList.remove('lit')}})}}
-function stopAll(){{if(cur){{cur.nodes.forEach(function(n){{try{{n.stop()}}catch(e){{}}}});cancelAnimationFrame(cur.raf);var b=cur.btn;cur=null;if(b){{b.classList.remove('on');b.textContent=b.dataset.label}}clearLit()}}}}
-window.pbStop=stopAll;
-/* play beats [s,e) at rate; opts: clap (clicks), btn, onNote(i), onEnd */
+var ROWS={{}};document.querySelectorAll('.beat').forEach(function(h){{ROWS[h.dataset.host]=PBBeat(h)}});var CELLS=[];[1,2,3,4].forEach(function(n){{CELLS.push({{w:String(n),b:1,s:n===1}});CELLS.push({{w:'+',b:0}})}});Object.keys(ROWS).forEach(function(k){{ROWS[k].at(CELLS)}});
+function stopAll(){{Object.keys(ROWS).forEach(function(k){{ROWS[k].off()}});document.getElementById('nowbar').hidden=true;if(cur){{cur.nodes.forEach(function(n){{try{{n.stop()}}catch(e){{}}}});cancelAnimationFrame(cur.raf);var b=cur.btn;cur=null;if(b){{b.classList.remove('on');b.textContent=b.dataset.label}}clearLit()}}}}
+window.pbStop=stopAll;window.pbCur=function(){{return cur}};
+/* play beats [s,e) at rate; opts: clap (clicks and a bar of count-in), click, count, beat:false (no square), btn, host (its beat rows), onNote(i), onEnd */
 function play(s,e,rate,opts){{stopAll();ensure();opts=opts||{{}};var spb=60/D.tempo/rate,nodes=[],me={{nodes:nodes,raf:0,btn:opts.btn}};cur=me;
  if(me.btn){{if(!me.btn.dataset.label)me.btn.dataset.label=me.btn.textContent;me.btn.classList.add('on');me.btn.textContent='■ Stop'}}
  var ns=D.notes.filter(function(n){{return n[0]>=s&&n[0]<e}});
  load(ns.map(function(n){{return n[2]}})).then(function(){{if(cur!==me)return;
-  var t0=ctx.currentTime+.12+(opts.clap?4*spb:0);
-  if(opts.clap){{for(var b=-4;b<e-s;b++)click(t0+b*spb,b===-4||(b>=0&&(s+b)%4===0),nodes)}}
+  var ci=opts.clap||opts.count?4:0,ck=opts.clap||opts.click,t0=ctx.currentTime+.12+ci*spb;
+  for(var b=-ci;b<(ck?e-s:0);b++)click(t0+b*spb,b===-4||(b>=0&&(s+b)%4===0),nodes);
   ns.forEach(function(n){{voice(n[2],t0+(n[0]-s)*spb,n[1]*spb*.95,opts.clap?n[3]*.8:n[3],nodes)}});
   var end=t0+(e-s)*spb,curN=-1;
   function tick(){{if(cur!==me)return;var now=ctx.currentTime-lat(),x=(now-t0)/spb+s,k=-1;
+   if(x>=s-ci&&x<e){{var y=x-s+ci,c=Math.floor(y*2),at=t0+(c/2-ci)*spb;(opts.host||[]).forEach(function(h){{if(ROWS[h])ROWS[h].light(c%8,now-at,(x<s?'in':'b')+Math.floor(y/4),at)}})}}
+   if(opts.whole&&x>=s){{var li=Math.min(3,Math.floor(x/4)),mp=document.querySelector('.map.top').getBoundingClientRect();document.getElementById('nowbar').hidden=mp.bottom>70&&mp.top<innerHeight-80;document.querySelectorAll('#nowbar .mini i').forEach(function(q,i){{q.classList.toggle('lit',i===li)}});document.getElementById('nowT').textContent='Line '+(li+1)+(li===2?': something different':li?': the same again':'')}}
    ns.forEach(function(n,j){{if(x>=n[0]&&x<n[0]+n[1]*.97)k=j}});
    if(k!==curN){{if(curN>=0)setN(ns[curN],false);curN=k;if(k>=0){{setN(ns[k],true);if(opts.onNote)opts.onNote(ns[k])}}}}
    if(now<end+.05)me.raf=requestAnimationFrame(tick);else{{stopAll();if(opts.onEnd)opts.onEnd()}}}}
@@ -283,7 +292,7 @@ function setN(n,on){{lit('[data-n="'+n[4]+'"]',on);lit('.box[data-line="'+(n[9]-
 function seg(line){{return line==='all'?[0,16]:D.lines[+line]}}
 document.querySelectorAll('button.play[data-line],button.slow[data-line]').forEach(function(b){{b.addEventListener('click',function(){{
  if(cur&&cur.btn===b){{stopAll();return}}var sg=seg(b.dataset.line),isSlow=b.classList.contains('slow'),clap=b.classList.contains('clap');
- play(sg[0],sg[1],isSlow||clap?D.slow:1,{{btn:b,clap:clap}});pbEv(clap?'hcb_clap':'hcb_listen',{{line:b.dataset.line,slow:isSlow}})}})}});
+ play(sg[0],sg[1],isSlow||clap?D.slow:1,{{btn:b,clap:clap,whole:b.dataset.line==='all',host:clap?['clap']:b.dataset.line==='all'?['all','bar']:[b.dataset.line]}});pbEv(clap?'hcb_clap':'hcb_listen',{{line:b.dataset.line,slow:isSlow}})}})}});
 /* stairs: one block per note, height by pitch, width by length */
 document.querySelectorAll('.stairs').forEach(function(el){{var sg=D.lines[+el.dataset.line],W=460,H=120,bw=W/4,ns=D.notes.filter(function(n){{return n[0]>=sg[0]&&n[0]<sg[1]}});
  var lv={{60:0,62:1,64:2}},nm={{60:'C',62:'D',64:'E'}},s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="The notes as steps">';
@@ -291,9 +300,13 @@ document.querySelectorAll('.stairs').forEach(function(el){{var sg=D.lines[+el.da
  ns.forEach(function(n){{var x=(n[0]-sg[0])*bw+2,w=n[1]*bw-4,l=lv[n[2]],y=H-8-(l+1)*36+4;s+='<rect class="st" data-n="'+n[4]+'" x="'+x+'" y="'+y+'" width="'+w+'" height="32" rx="5"/><text x="'+(x+w/2)+'" y="'+(y+21)+'" text-anchor="middle">'+nm[n[2]]+'</text>'}});
  el.innerHTML=s+'</svg>'}});
 /* term cards */
-function openCard(k){{var c=document.getElementById('t-'+k);if(!c)return;c.scrollIntoView({{behavior:'smooth',block:'center'}});c.classList.add('flash');setTimeout(function(){{c.classList.remove('flash')}},1600);pbEv('hcb_term',{{term:k}})}}
+var SH=document.getElementById('sheet');function shut(){{if(cur&&SH.contains(cur.btn))stopAll();SH.hidden=true}}
+function openCard(k){{var c=document.getElementById('t-'+k);if(!c)return;var C=document.getElementById('sheetC');C.innerHTML=c.innerHTML;SH.hidden=false;var h=C.querySelector('.hear');if(h)hearB(h);pbEv('hcb_term',{{term:k}})}}
+document.getElementById('sheetX').addEventListener('click',shut);document.getElementById('nowX').addEventListener('click',stopAll);document.addEventListener('keydown',function(e){{if(e.key==='Escape')shut()}});
+document.addEventListener('click',function(e){{if(!SH.hidden&&!SH.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-t]')))shut()}});
 document.querySelectorAll('.w[data-t],.chip[data-t]').forEach(function(e){{e.addEventListener('click',function(){{openCard(e.dataset.t)}})}});
-document.querySelectorAll('.hear').forEach(function(b){{b.addEventListener('click',function(){{if(cur&&cur.btn===b){{stopAll();return}}var h=b.dataset.hear,sg=(h==='all'||h==='clap')?[0,16]:D.lines[+h.slice(1)-1];play(sg[0],sg[1],h==='clap'?D.slow:1,{{btn:b,clap:h==='clap'}})}})}});
+function hearB(b){{delete b.dataset.label;b.addEventListener('click',function(){{if(cur&&cur.btn===b){{stopAll();return}}var h=b.dataset.hear,sg=(h==='all'||h==='clap')?[0,16]:D.lines[+h.slice(1)-1];play(sg[0],sg[1],h==='clap'?D.slow:1,{{btn:b,clap:h==='clap'}})}})}}
+document.querySelectorAll('.card .hear').forEach(hearB);
 /* keyboard C4..B4 with finger numbers */
 var KB=document.getElementById('kb');(function(){{var wm=[60,62,64,65,67,69,71],wn=['C','D','E','F','G','A','B'],bm=[[61,1],[63,2],[66,4],[68,5],[70,6]],ww=100/7,h='';
  var fin={{60:1,62:2,64:3,65:4,67:5}};
@@ -310,7 +323,10 @@ var row=0;function dots(){{document.querySelectorAll('#dots .dot').forEach(funct
  var m=document.getElementById('starmsg');if(STAR[PL]){{m.innerHTML='<span class="star">★</span> Line '+(PL+1)+': star earned!';m.className='msg ok'}}else{{m.textContent='';m.className='msg'}}}}
 function pick(i){{stopAll();PL=i;row=0;document.getElementById('pscore').innerHTML=LS[i];document.getElementById('pcounts').innerHTML=LC[i];tabs();follow();dots()}}
 document.querySelectorAll('.ptab').forEach(function(t){{t.addEventListener('click',function(){{pick(+t.dataset.p)}})}});
-function pbtn(id,rate,clap){{var b=document.getElementById(id);b.addEventListener('click',function(){{if(cur&&cur.btn===b){{stopAll();return}}var sg=D.lines[PL];play(sg[0],sg[1],rate,{{btn:b,clap:clap}});pbEv('hcb_practice',{{step:id,line:PL+1}})}})}}
+var TG={{beat:1,click:1,words:1,count:1}};try{{var sv=JSON.parse(localStorage.getItem('pb_hcb_switches')||'null');if(sv)TG=Object.assign(TG,sv)}}catch(e){{}}
+function paint(){{var h=ROWS.p.h;h.classList.toggle('nowords',!TG.words);h.classList.toggle('nosq',!TG.beat);h.hidden=!TG.beat&&!TG.words;document.querySelectorAll('[data-tg]').forEach(function(b){{var on=!!TG[b.dataset.tg];b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)}})}}
+document.querySelectorAll('[data-tg]').forEach(function(b){{b.addEventListener('click',function(){{TG[b.dataset.tg]=TG[b.dataset.tg]?0:1;paint();try{{localStorage.setItem('pb_hcb_switches',JSON.stringify(TG))}}catch(e){{}}}})}});paint();
+function pbtn(id,rate,clap){{var b=document.getElementById(id);b.addEventListener('click',function(){{if(cur&&cur.btn===b){{stopAll();return}}var sg=D.lines[PL];play(sg[0],sg[1],rate,{{btn:b,clap:clap,click:!!TG.click,count:!!TG.count,host:['p']}});pbEv('hcb_practice',{{step:id,line:PL+1}})}})}}
 pbtn('pClap',D.slow,true);pbtn('pSlow',D.slow,false);pbtn('pNormal',1,false);
 KB.addEventListener('pointerdown',function(ev){{var k=ev.target.closest('.wk');if(!k)return;ev.preventDefault();var m=+k.dataset.m;ensure();
  load([m]).then(function(){{voice(m,ctx.currentTime+.01,.5,.55,[])}});k.classList.add('lit');setTimeout(function(){{k.classList.remove('lit')}},220);
@@ -332,7 +348,7 @@ def lc(bi):
 
 html_out = page.format(
     title=esc(TITLE), desc=esc(DESC), slug=SLUG,
-    map_top=map_html('top'), map_end=map_html('end'), whole=WHOLE,
+    map_top=map_html('top'), beatjs=re.sub(r'/\*.*?\*/', '', open(os.path.join(OP, 'beat.js')).read(), flags=re.S), beatcss=open(os.path.join(OP, 'beat.css')).read(), whole=WHOLE,
     know=''.join('<li>%s</li>' % k for k in KNOW),
     l1=LINES[0].replace('data-n=', 'data-x='), c1=counts(0).replace('data-n=', 'data-x='),
     l3=LINES[2].replace('data-n=', 'data-x='), c3=counts(2).replace('data-n=', 'data-x='),

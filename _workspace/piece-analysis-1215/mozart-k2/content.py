@@ -8,7 +8,7 @@ PIECES = [
   more='Right hand: F A C over F major, D F B♭ over B♭ major, A C F over an F chord with C at the bottom. In bar 4 the E sounds against the left hand’s F and then resolves up to F: an <button class="w" data-t="appoggiatura">appoggiatura</button>.'),
  dict(t='Climbing from middle C', line='Now the tune climbs. It starts on middle C three times.',
   words=['Bars 5, 6 and 7 all start on middle C.', 'Each time the top is one step higher: G, then A, then B♭.', f'Bar 7 has a {W("triplet","triplet")}: three quick, even notes in one {W("beat","beat")}.',
-   f'Bar 8 stops on G, but it does not feel finished. This is a {W("halfclose","half close")}.', f'The two dots at the end are a {W("repeat","repeat sign")}. Go back to bar 1 and play it all again.'],
+   f'Bar 8 stops on G, but it does not feel finished. This is a {W("halfclose","half close")}.', f'The two dots at the end are a {W("repeat","repeat sign")}. Go back to bar 1 and play it all again. You hear this when the whole piece plays.'],
   more='The left hand holds C under bars 5 and 6, then walks up C, E, F to the C of bar 8. The half close is on C major, the dominant of F.'),
  dict(t='A darker colour', line='New notes come in: E♭ and F♯. The music turns darker.',
   words=[f'Bar 9 has an {W("flat","E♭")} in the right hand and an {W("sharp","F♯")} in the left hand.', f'They pull the music to {W("gminor","G minor")}.', 'In bars 11 and 12 the right hand has F♯ too.', 'The pattern is still the same: two quavers, two crotchets.', 'Bar 12 ends like bar 4: a long note, then one step up.'],

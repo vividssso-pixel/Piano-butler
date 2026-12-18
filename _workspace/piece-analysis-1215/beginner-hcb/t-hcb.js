@@ -6,6 +6,7 @@ const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ?
   const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   for (const [w, h, touch] of [[390, 844, true], [320, 700, true], [1280, 900, false]]) {
     const ctx = await br.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { window.ST = []; for (const C of [AudioBufferSourceNode, OscillatorNode]) { const s = C.prototype.start; C.prototype.start = function (t, o) { window.ST.push(t); return o === undefined ? s.call(this, t) : s.call(this, t, o) } } });
     const p = await ctx.newPage(); const errs = [], bad = [];
     p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/TUNNEL/.test(m.text())) errs.push(m.text()) });
     p.on('requestfailed', r => { if (!/googletagmanager|google-analytics/.test(r.url())) bad.push(r.url()) });
@@ -54,8 +55,14 @@ const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ?
     ok((await p.textContent('.ptab[data-p="2"]')).includes('★'), tag + ' tab shows the star');
     await p.reload(); await p.waitForTimeout(300); ok((await p.textContent('.ptab[data-p="2"]')).includes('★'), tag + ' star kept after reload');
     // term card
-    await p.click('#line1 .w[data-t="step"]'); await p.waitForTimeout(400);
-    ok(await p.$eval('#t-step', e => e.classList.contains('flash')), tag + ' term link opens its card');
+    await p.click('#line1 .w[data-t="step"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => { const S = document.querySelector('#sheet'), r = S.getBoundingClientRect(), o = !S.hidden && S.querySelector('h4').textContent === 'Step' && r.bottom <= innerHeight && r.right <= innerWidth; document.querySelector('#sheetX').click(); return o && S.hidden }), tag + ' a word opens its card on the spot and closes');
+    // the beat square: on time with the sound, every Listen, the claps, practice; the switches
+    const beat = async (sel, host, ms) => p.evaluate(([sel, host, ms]) => new Promise(res => { PBBeat.log.length = 0; ST.length = 0; document.querySelector(sel).click(); let on = 0, n = 0; const i = setInterval(() => { n++; if ([...document.querySelectorAll('.beat[data-host="' + host + '"] .bt.on')].length === 1) on++ }, 20); setTimeout(() => { clearInterval(i); const L = PBBeat.log.slice(); pbStop(); let late = 0, gap = 0; L.forEach(x => { late = Math.max(late, x[2]); const g = Math.min(...ST.map(t => Math.abs(t - x[3]))); if (g < .03) gap = Math.max(gap, g) }); res({ on: on / n, late: Math.round(late * 1000), gap: +(gap * 1000).toFixed(2), seq: L.map(x => x[0] + '.' + x[1]).slice(0, 10).join(' '), n: L.length, nb: !document.querySelector('#nowbar').hidden }) }, ms) }), [sel, host, ms]);
+    for (const [sel, host, ms] of [['#listenFirst', 'all', 4000], ['.piece[data-line="2"] .play', '2', 2200], ['#clap3', 'clap', 6000], ['#pSlow', 'p', 6000]]) { const b = await beat(sel, host, ms); ok(b.on > .85 && b.late < 70 && b.gap < 1, tag + ' square ' + sel + ': ' + b.n + ' cells, late ≤ ' + b.late + ' ms, off the sound ≤ ' + b.gap + ' ms, ' + b.seq) }
+    const far = await p.evaluate(() => new Promise(res => { const b = document.querySelector('#playWhole'); b.scrollIntoView({ block: 'center' }); b.click(); setTimeout(() => { const r = !document.querySelector('#nowbar').hidden; pbStop(); res(r && document.querySelector('#nowbar').hidden) }, 1200) })); ok(far, tag + ' the small bar shows when the map is out of sight');
+    ok(await p.evaluate(() => document.querySelectorAll('.map').length === 1), tag + ' one map');
+    await p.click('[data-tg="beat"]'); await p.click('[data-tg="words"]'); ok(await p.$eval('.beat[data-host="p"]', e => e.hidden), tag + ' Beat and Count off hide the row'); await p.click('[data-tg="beat"]');
     ok(await p.evaluate(() => [...document.querySelectorAll('.w[data-t],.chip[data-t]')].every(e => document.getElementById('t-' + e.dataset.t))), tag + ' every term link has a card');
     ok(await p.evaluate(() => !/\b(exam|grade|AMEB|ABRSM|Trinity)\b/i.test(document.body.innerText)), tag + ' no exam word');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tag + ' no sideways scroll after use');

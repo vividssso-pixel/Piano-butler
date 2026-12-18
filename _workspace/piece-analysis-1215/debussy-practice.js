@@ -65,20 +65,28 @@ function keepKeys(on){var kw=kb.svg.parentNode;if(kw.scrollWidth<=kw.clientWidth
  var a=Math.min.apply(null,xs),z=Math.max.apply(null,xs)+24*sc;if(a<kw.scrollLeft||z>kw.scrollLeft+kw.clientWidth)kw.scrollLeft=Math.max(0,(a+z)/2-kw.clientWidth/2)}
 function clear(){clearRows(tiles);if(roll){roll.ph.setAttribute('opacity','0');shade(item.s-1)}
  if(kb)lightKeys({},{})}
+/* ---------- the switches: Beat, Click, Count, Count-in (onepage/whole.js) ---------- */
+var BH=$('beat'),TG=PBSwitches(BH,function(k,on){ev('practice_switch',{name:k,on:on});if(st.run&&k==='click')start()});window.PB_RUN=function(){return st.run};
 /* ---------- sound ---------- */
-function stop(){if(st.run){var r=st.run;st.run=null;r.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(r.raf);clearTimeout(r.t)}if(cur)stopAll();
+function stop(){if(st.run){var r=st.run;st.run=null;r.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(r.raf);clearTimeout(r.t);PBBeat(BH).off()}if(cur)stopAll();
  $('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Play';clear()}
 function start(from){if(typeof from!=='number'||from<item.s||from>=item.e)from=item.s;stop();ensure();var ns=[],me={nodes:[],raf:0,t:0};D.notes.forEach(function(n,i){if(n[0]>=item.s-1e-6&&n[0]<item.e-1e-6&&hand(n))ns.push(i)});st.run=me;$('play').setAttribute('aria-pressed','true');$('play').textContent='■ Stop';
  ev('practice_play',{item:item.id,hands:st.hands,speed:st.rate,loop:st.loop,from_bar:barOf(from)});
  load(ns.map(function(i){return D.notes[i][2]})).then(function(){if(st.run!==me)return;var clk=CLK.steady;
-  (function once(){if(st.run!==me)return;var r=st.rate,t0=ctx.currentTime+.12,s0=clk.sec(from);function T(b){return t0+(clk.sec(b)-s0)/r}
+  (function once(){if(st.run!==me)return;var r=st.rate,q=60/D.base/r,ph=Math.floor(from+1e-6)%3,ci=TG.count?3+ph:0,t0=ctx.currentTime+.12+ci*q,s0=clk.sec(from),b,sm=r<1?3:1;me.t0=t0;function T(b){return t0+(clk.sec(b)-s0)/r}
+   /* one bar of count-in, then (a phrase that starts inside a bar) the beats up to it; a click on every big beat, the first stronger; slowly also a small click on every small beat */
+   for(b=0;b<ci*sm;b++)PBClick(ctx,t0-(ci-b/sm)*q,b%sm?2:(b/sm)%3?1:0,me.nodes);
+   if(TG.click)for(b=Math.ceil(from*sm-1e-6);b<item.e*sm-1e-6;b++)PBClick(ctx,T(b/sm),b%sm?2:(b/sm)%3?1:0,me.nodes);
    var pe=pedalEnd(item.e-1e-4),cap=pe!==null?Math.max(item.e,pe):item.e;
    ns.forEach(function(i){var n=D.notes[i];if(n[0]<from-1e-6)return;var en=Math.min(soundEnd(i),cap);voice(n[2],T(ON(n)),Math.max(.06,(T(en)-T(ON(n)))*.98),n[4]===1?n[3]*.78:n[3],me.nodes)});
    var total=(clk.sec(item.e)-s0)/r;
    (function tick(){if(st.run!==me)return;var el=(ctx.currentTime-lat()-t0);
-    if(el>=total+.15){clear();if(st.loop){from=item.s;me.t=setTimeout(once,700)}else stop();return}
+    if(el>=total+.15){clear();if(st.loop){from=item.s;me.t=setTimeout(once,TG.count?150:700)}else stop();return}
+    if(el<0&&ci){var y=el/q+ci,k=Math.floor(y*3+1e-9);if(y>=0)showBeat([BH],{n:Math.floor(k/9),k:k%9},t0+(k/3-ci)*q,t0+el,'in',r)}
+    if(el>=0&&el<total){var sb=clk.beat(s0+el*r),c=cellAt(sb);me.b=sb;showBeat([BH],c,T(Math.max(c.b,from)),t0+el,'b',r)}
     if(el>=0)light(Math.min(item.e-1e-6,clk.beat(s0+el*r)));me.raf=requestAnimationFrame(tick)})()})()})}
 /* ---------- the panel ---------- */
+function restCells(){PBBeat(BH).at(beatCells(st.rate))}
 function setSeg(id,v){$$('#'+id+' button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===String(v)?'true':'false')})}
 function dots(){$$('#dots i').forEach(function(d,i){d.classList.toggle('on',i<st.count)})}
 function route(){$$('#route button').forEach(function(b){var id=b.getAttribute('data-go'),l=lastOf(id);b.classList.remove('l1','l2','l3');if(l)b.classList.add('l'+l[1]);b.classList.toggle('sel',id===st.id);
@@ -98,10 +106,10 @@ $('play').addEventListener('click',function(){if(st.run)stop();else start()});
 /* tap a bar on the score: playback jumps there at once, also while playing  */
 $('exs').addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('.ex');if(!x)return;var i=tiles.indexOf(x);if(i<0)return;
  var row=item.rows[i],b=row.bars[0][0];start(b);ev('practice_jump',{item:item.id,bar:barOf(b)})});
-$('loop').addEventListener('click',function(){st.loop=!st.loop;this.setAttribute('aria-pressed',st.loop?'true':'false');this.textContent=st.loop?'Loop ✓':'Loop';savePrefs()});
+$('loop').addEventListener('click',function(){st.loop=!st.loop;this.setAttribute('aria-pressed',st.loop?'true':'false');savePrefs()});
 $('names').addEventListener('click',function(){st.names=!st.names;this.setAttribute('aria-pressed',st.names?'true':'false');this.textContent=st.names?'Note names ✓':'Note names';shade(item.s-1);savePrefs()});
 $$('#hands button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.hands=b.getAttribute('data-v');setSeg('hands',st.hands);savePrefs();if(was)start();else shade(item.s-1)})});
-$$('#speed button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.rate=+b.getAttribute('data-v');setSeg('speed',b.getAttribute('data-v'));savePrefs();st.count=0;dots();$('msg').textContent='';if(was)start()})});
+$$('#speed button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.rate=+b.getAttribute('data-v');setSeg('speed',b.getAttribute('data-v'));restCells();savePrefs();st.count=0;dots();$('msg').textContent='';if(was)start()})});
 $('right').addEventListener('click',function(){st.count++;dots();ev('practice_right',{item:item.id,speed:st.rate});
  if(st.count>=3){var nx=st.rate<.7?.8:st.rate<.9?1:null;st.count=0;setTimeout(dots,900);
   if(nx){st.rate=nx;setSeg('speed',String(nx));savePrefs();$('msg').textContent='Three in a row! Now try it at '+Math.round(nx*100)+'%.'}
@@ -113,6 +121,6 @@ $$('#log button').forEach(function(b){b.addEventListener('click',function(){var 
 $$('#route button').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-go'))})});
 $('prev').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)-1])});
 $('next').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)+1])});
-setSeg('hands',st.hands);setSeg('speed',String(st.rate));$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('loop').textContent=st.loop?'Loop ✓':'Loop';$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
+setSeg('hands',st.hands);setSeg('speed',String(st.rate));restCells();$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
 open((location.hash||'').slice(1)||D.order[0],true);
 })();

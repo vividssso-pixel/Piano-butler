@@ -28,6 +28,8 @@ if not os.path.exists(SRC_LY): SRC_LY = os.path.join(M.DATA, 'clair.ly')
 if not os.path.exists(os.path.join(ENG, 'systems.json')) or os.environ.get('PB_REENGRAVE'):
     subprocess.run([sys.executable, os.path.join(HERE, 'debussy', 'tools', 'engrave.py'), SRC_LY, ENG], check=True)
 SYS = json.load(open(os.path.join(ENG, 'systems.json')))
+sys.path.insert(0, os.path.join(HERE, 'onepage'))
+import topmap as TM
 CSS0 = re.search(r"CSS = r'''(.*?)'''", open(os.path.join(HERE, 'make_pages.py')).read(), re.S).group(1)
 CSSM = re.search(r"CSS = CSS0 \+ r'''(.*?)'''", open(os.path.join(HERE, 'model_page.py')).read(), re.S).group(1)
 NOTES = M.J('notes.json')
@@ -134,10 +136,12 @@ def rows_for(pid, s, e):
         xa = sy['bx'][j]; xb = sy['bx'][j + 1]
         X0 = (left_ink(si) - 6 if first else xa - 3)
         X1 = xb + 4
+        join = be == M.bb(b + 1) and b < b1 and bar_loc(b + 1)[0] == si   # the next tile of the line brings this bar line: draw it once
+        if join: X1 = xb - 3
         if bs > M.bb(b): X0 = cut_x(si, bs)
         if be < M.bb(b + 1): X1 = cut_x(si, be)
         lstart = (sy['x0'] if first and bs == M.bb(b) else (xa + 8 if bs == M.bb(b) else X0 + 4))
-        lend = (xb - 6 if be == M.bb(b + 1) else X1 - 4)
+        lend = (xb - 6 if be == M.bb(b + 1) and not join else X1 - 4)
         key = (si, round(X0), round(X1))
         im = sysim(si).crop((int(X0), 0, int(X1), sy['h']))
         im = im.resize((max(1, im.width // HALF), max(1, im.height // HALF)), Image.LANCZOS)
@@ -186,37 +190,29 @@ CSS = CSS0 + CSSM.replace('{SCALE_WIDE}', str(SCALE_WIDE)).replace('{SCALE_PHONE
 .cnt span{display:inline-block;min-width:1.6em;text-align:center;padding:2px 0;border-radius:6px}.cnt span.bb{color:var(--navy)}
 .cnt span.on{background:var(--coral);color:#fff}.cnt .bl{width:10px}
 .exs{--s:var(--sw,0.8)}@media(max-width:520px){.exs{--s:var(--sp,0.45)}}
-.modes{position:static}   /* review 16 Dec: the sticky switch covered score and text */
-@media(max-width:520px){.mrow.sec button{font-size:11px!important;letter-spacing:-.4px;padding:0!important}.mrow.pcs button{min-width:15px;font-size:9.5px!important;letter-spacing:-.6px!important}}
 .todo{font-size:14px;color:#a33;border:1px dashed #e4572e;border-radius:8px;padding:6px 10px;margin:6px 0}
 .spd{display:inline-flex;border:1.5px solid var(--navy);border-radius:999px;overflow:hidden}
 .spd button{font:600 14.5px Inter,system-ui,sans-serif;border:0;background:#fff;color:var(--navy);min-height:42px;padding:0 13px;cursor:pointer}
 .spd button[aria-pressed=true]{background:var(--navy);color:#fff}
 @media(max-width:520px){.spd button{padding:0 9px;font-size:13.5px}}
-'''
+''' + TM.CSS
 
 def piece_html(n, p):
     rows = rows_for(p['id'], p['s'], p['e']); p['rows'] = rows
     words = ''.join(f'<li>{mark(w)}</li>' for w in p['words'])
-    chips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(card(k)["name"])}</button>' for k in p['terms'])
-    for k in p['terms']:
-        if k not in USED: USED.append(k)
     secs = dur(p['s'], p['e'])
     return (f'<article class="pc" id="{p["id"]}" data-s="{p["s"]}" data-e="{p["e"]}"><div class="hd"><span class="no">{n} · {E(p["sec"])}</span><h3>{E(p["title"])}</h3><span class="br">{E(p["bars"])}</span></div>'
             f'<p class="goal">{E(p["goal"])}</p>'
             + strip_html(rows) +
-            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" aria-pressed="false">Slow</button></div>'
+            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" aria-pressed="false">Slow</button></div><div class="beat"></div>'
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
-            f'<div class="chips">{chips}</div><p class="topr"><a class="rlink" href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
+            f'<p class="topr"><a class="rlink" href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
 
 def rhythm_html(i, r):
     s, e = r['span']; rows = rows_for('r' + str(i + 1), s, e); r['rows'] = rows
     words = ''.join(f'<li>{mark(w)}</li>' for w in r['words'])
-    for k in r['terms']:
-        if k not in USED: USED.append(k)
-    chips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(card(k)["name"])}</button>' for k in r['terms'])
     b0, b1 = int(s // 3) + 1, int((e - 1e-6) // 3) + 1
     lab = f'bar {b0}' if b0 == b1 else f'bars {b0}-{b1}'
     cnt = f'<p class="sm">{E(M.COUNT_NOTE)} The word to say lights up.</p>'
@@ -225,30 +221,26 @@ def rhythm_html(i, r):
             + strip_html(rows) +
             f'<div class="gridw"><svg class="grid" role="img" aria-label="The rhythm grid of {E(lab)}: three big beats a bar, each split into small cells; the notes as blocks, right hand coral on top, left hand navy below."></svg></div>{cnt}'
             f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Play">▶ Play</button>'
-            f'<span class="spd" role="group" aria-label="Speed"><button type="button" data-v="slow" aria-pressed="false">Slow</button><button type="button" data-v="steady" aria-pressed="true">As written</button><button type="button" data-v="rubato" aria-pressed="false">With rubato</button></span></div>'
-            f'<div class="chips">{chips}</div></div>')
+            f'<span class="spd" role="group" aria-label="Speed"><button type="button" data-v="slow" aria-pressed="false">Slow</button><button type="button" data-v="steady" aria-pressed="true">As written</button><button type="button" data-v="rubato" aria-pressed="false">With rubato</button></span></div></div>')
 
 def build():
     rhythm = ''.join(rhythm_html(i, r) for i, r in enumerate(M.RHYTHM_PARTS))
     pieces = ''.join(piece_html(i + 1, p) for i, p in enumerate(M.PIECES))
     know = ''.join(f'<div class="know"><h3>{E(h)}</h3>{"".join("<p>" + mark(x) + "</p>" for x in lines)}<details class="more"><summary>More detail</summary><div>{mark(more)}</div></details></div>' for h, lines, more in M.KNOW)
-    W = END
-    def pct(a, b): return f'flex:{b - a} 1 0'
-    sec_items = [(lab, s, e, k, nm, next(p['id'] for p in M.PIECES if p['s'] >= s)) for lab, s, e, k, nm in M.SECTIONS]
-    secs = ''.join(f'<button type="button" data-s="{s}" data-e="{e}" data-go="{go}" style="{pct(s, e)};background:{M.KEYS[k][1]}" title="{E(nm)}" aria-label="{E(lab)}: {E(nm)}">{E(lab)}</button>' for lab, s, e, k, nm, go in sec_items)
-    pcs = ''.join(f'<button type="button" data-s="{p["s"]}" data-e="{p["e"]}" data-i="{i}" data-go="{p["id"]}" style="{pct(p["s"], p["e"])}" aria-label="Piece {i + 1}: {E(p["title"])}">{i + 1}</button>' for i, p in enumerate(M.PIECES))
-    keys = ''.join(f'<div style="{pct(s, e)};background:{M.KEYS[k][1]}" title="{E(M.KEYS[k][0])}"></div>' for s, e, k in M.KEYSPANS)
-    moms = ''.join(f'<span style="left:{b / W * 100:.2f}%" title="{E(w)}">{E(l)}</span>' for b, l, w in M.MOMENTS)
-    ruler = ''.join(f'<span style="left:{M.bb(b) / W * 100:.2f}%">{b}</span>' for b in (1, 15, 27, 43, 51, 66, 72))
-    keyl = ''.join(f'<span><i style="background:{c}"></i>{E(n)}</span>' for n, c in M.KEYS.values())
+    # the order you hear = the order of the bars: the first edition prints no repeat sign (the only sign is the time word)
+    parts_ = [(s, e, lab, {'B': 'B', 'C': 'C', 'Coda': 'C'}.get(lab, ''), nm) for lab, s, e, k, nm in M.SECTIONS]; assert parts_[-1][1] == END
+    SHORT = {'Db': 'D-flat major', 'Csm': 'four sharps'}
+    blocks, mini = TM.blocks(parts_, [(p['s'], p['e'], i, p['title'], int(p['s'] // 3) + 1, p['id']) for i, p in enumerate(M.PIECES)],
+                             [(s, e, SHORT[k], M.KEYS[k][1]) for s, e, k in M.KEYSPANS], [m for m in M.MOMENTS if m[1] != 'home'])
     cp = f'{MD}/clips.json'
     clips = json.load(open(cp)) if os.path.exists(cp) else []
     csec = sum(c['s'] for c in clips)
     parts = ''.join(f'<li><button type="button" data-i="{i}">{i + 1}. {E(c["t"])} · {c["s"] // 60}:{c["s"] % 60:02d}</button></li>' for i, c in enumerate(clips))
+    miss = ({k for p in M.PIECES + M.RHYTHM_PARTS for k in p['terms']} | set(M.ALWAYS)) - set(USED); assert not miss, f'a word without a place in the text: {miss}'
     for k in M.ALWAYS:
         if k not in USED: USED.append(k)
     cards = {k: card(k) for k in USED}
-    allchips = ''.join(f'<button type="button" class="chip" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
+    allchips = ''.join(f'<button type="button" class="tm" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
     whole_s = dur(0, END)
     data = {'notes': NOTES, 'end': END, 'slow': M.SLOW, 'bpb': 3,
             'rub': sorted(M.TEMPO['map']), 'base': M.BASE, 'steady': sorted((M.STEADY or {'map': [[0, 0], [END, END * 60 / M.BASE]]})['map']),
@@ -256,10 +248,10 @@ def build():
             'pieces': [{'id': p['id'], 't': p['title'], 's': p['s'], 'e': p['e'], 'rows': p['rows'], 'sec': p['sec']} for p in M.PIECES],
             'rhythm': [{'id': r['id'], 's': r['span'][0], 'e': r['span'][1], 'cells': r['cells'], 'rows': r['rows']} for r in M.RHYTHM_PARTS],
             'count': M.COUNT,
-            'sections': [{'l': l, 's': s, 'e': e, 'n': nm} for l, s, e, k, nm, go in sec_items], 'pend': W}
+            }
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     if 'D8' not in SRCUSED: SRCUSED.append('D8')
-    js = open(os.path.join(HERE, 'debussy.js')).read()
+    js = TM.JS + open(os.path.join(HERE, 'debussy.js')).read()
     qh = ''.join(f'<details><summary>{E(q)}</summary><ul>{"".join("<li>" + E(x) + "</li>" for x in a)}</ul></details>' for q, a in M.QS)
     if M.PROVISIONAL: raise SystemExit('the score data set is missing: no page is built from the provisional data')
     listen = (f'''<section class="box listen" aria-label="Listen first">
@@ -272,7 +264,7 @@ def build():
 <title>{E(M.TITLE)} | Piano Butler</title>
 <meta name="description" content="{E(M.DESC)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(M.TITLE)}"><meta property="og:description" content="{E(M.DESC)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<style>{CSS}</style>
+<style>{TM.nocom(CSS)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -280,8 +272,9 @@ def build():
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis</div>
 <h1>Clair de lune</h1><p class="by">{E(M.BYLINE)}</p>
-<div class="box map tmap" id="tmap" aria-label="The whole piece at a glance"><div class="maph"><div class="mrow sec">{secs}</div><div class="mrow pcs">{pcs}</div></div>
-<p>This is the whole piece. We’ll go through it piece by piece, then put it back together.</p></div>
+<section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
+<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div><div class="beat bw"></div><p class="now" id="now" aria-live="polite"></p></section>
+<p>This is the whole piece, in the order you hear it. There are no repeats. The colours in the thin row are keys. The little numbers are bars: there are 72. Tap a number to go to that piece. While the music plays, a tap jumps there. The parts A, A′, B, C and their names are our reading of the music.</p>
 
 {listen}
 
@@ -295,33 +288,16 @@ def build():
 {rhythm}
 
 <h2 id="pieces">Piece by piece</h2>
-<p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. Tap a bar on the score to play from there.</p>
+<p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange square moves with the beat: slowly, count 1 to 9; at speed, 1 + a 2 + a 3 + a. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
 {pieces}
 
-<h2 id="whole">The whole piece</h2>
-<p>Now put the pieces back together. Press ▶ and watch the map: the part you hear lights up.</p>
-<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>
-<div class="box map" id="map"><div class="maph">
-<div class="mrow sec">{secs}</div>
-<div class="mrow pcs">{pcs}</div>
-<div class="mrow keys">{keys}</div>
-<div class="mrow mom">{moms}</div>
-<div class="mrow ruler">{ruler}</div>
-<div class="ph"></div>
-</div></div>
-<p class="keyl"><span>Colours are keys:</span>{keyl}</p>
-<p class="sm">The map runs in the order you hear it, left to right. The boxes 1 to {len(M.PIECES)} are the pieces above. The small numbers along the bottom are bar numbers: the piece has 72 bars, with no repeats. Tap a part or a box to go to its piece. While the whole piece plays, a tap jumps the sound there. The parts A, A′, B, C and their names are our reading of the music.</p>
-<p class="now" id="now" aria-live="polite"></p>
-<div class="bar"><span class="lb">What the whole shows</span>{E(M.WHOLE_LINE)}</div>
+<h2 id="whole">What the whole shows</h2>
+<div class="bar">{E(M.WHOLE_LINE)}</div>
+<div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>
+<p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
 
-<h2 id="practise">Practise it</h2>
-<p>Now play it yourself, phrase by phrase: each phrase lit on the score, one hand or both, slowly or at speed, with a steady count.</p>
-<p class="topr"><a href="{SLUG}-practice.html">Open practice mode →</a></p>
-
-<h2 id="terms">Every word on this page</h2>
-<p class="sm">Tap a word for its card: what it means, where it is in the piece, and its sound.</p>
-<div class="chips">{allchips}</div>
+<details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
 <h2>Check yourself</h2>
 <div class="qs">{qh}</div>
@@ -333,11 +309,12 @@ def build():
 {C.sources_html(SRCUSED, card_srcs=[c.get('src','') for c in cards.values()])}
 <p class="note">Every fact on this page comes from the sources above; what could not be confirmed is left out.</p>
 </main>
+{TM.NOWBAR(mini, ' class="nine"')}
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
 <script type="application/json" id="data">{J(data)}</script>
 <script type="application/json" id="cards">{J(cards)}</script>
 <script type="application/json" id="clips">{J(clips)}</script>
-<script>{js}</script>
+<script>{TM.nocom(js)}</script>
 </body></html>'''
 
 if __name__ == '__main__':
