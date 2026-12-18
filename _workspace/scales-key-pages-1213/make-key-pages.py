@@ -449,7 +449,7 @@ def page(tonic, mode):
 <a class="btn2" href="pdf/scales.pdf" data-pb-item="scales" data-ev="scale_pdf" target="_blank" rel="noopener">The whole Scales book ↓ <small>{book_n} pages</small></a></div>
 <p class="small">{pp_txt}</p>
 </section>
-<div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
+<div class="note">© 2026 Piano Butler. All rights reserved. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
 </div>
 <script>{PLAY_JS}</script>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>

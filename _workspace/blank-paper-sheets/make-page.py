@@ -46,7 +46,6 @@ doc = '''<!DOCTYPE html>
     <p class="lead">The Practice Diary’s drawing page on its own: a grand staff with a keyboard under it, twice. Write notes on the grand staff, then find the same notes on the keyboard below it.</p>
     <ul class="facts"><li>One page</li><li>A4 PDF</li><li>Blank, to fill in</li></ul>
     <a class="btn" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener">Download the PDF <span aria-hidden="true">↓</span></a>
-    <p class="small">Free. No sign-up. Print it at home or in the studio.</p>
     <p class="deeper">This page faces every week in the <a href="practice-diary.html?from=%(item)s">Practice Diary →</a> Twelve weeks, two facing pages a week: the week’s list on the left, a page to draw what you learned on the right. Free to print.</p>
   </div>
   <a class="sheet" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener"><img src="%(img)s" alt="%(alt)s" width="909" height="1287"></a>

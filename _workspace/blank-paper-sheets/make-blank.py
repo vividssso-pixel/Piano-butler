@@ -25,7 +25,7 @@ qr = segno.make(URL, error='m').svg_inline(scale=3, dark='#26296b', border=0, om
 qr = re.sub(r'^<svg ', '<svg style="display:block;width:52px;height:52px" ', qr)
 foot = ('<div class="foot" style="left:58px;right:58px;bottom:30px;text-align:left;display:flex;justify-content:space-between;align-items:flex-end;gap:24px">'
         '<p class="sm" style="margin:0;font-size:11.5px!important;line-height:1.45">Free to print again: <b style="color:#26296b">thepianobutler.com/printables/staff-and-keyboard-paper.html</b><br>'
-        '© 2026 Piano Butler. Free to print as many copies as you like for yourself, your family or your students. Please share the link, not the file.</p>'
+        '© 2026 Piano Butler. All rights reserved.</p>'
         + qr + '</div>')
 s, n = re.subn(r'<div class="foot"><span>\d+</span></div>', foot.replace('\\', '\\\\'), s); assert n == 1
 open(out, 'w').write(head + s + '</body></html>'); print('ok', URL)

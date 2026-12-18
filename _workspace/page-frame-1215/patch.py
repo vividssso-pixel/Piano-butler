@@ -20,7 +20,7 @@ JS = '<script src="/lib/pb-frame.js?v=%s" defer></script><script src="/lib/pb-me
 
 PAGES = {
  'printables/key-signatures-chart.html': dict(name='Key signatures chart', h1='Key signatures chart',
-    note='<div class="note">', note_end='please share a link to the page rather than the files.</div>'),
+    note='<div class="note">', note_end='© 2026 Piano Butler. All rights reserved.</div>'),
  'printables/practice-diary.html': dict(name='Practice diary', h1='Piano practice diary',
     note='<div class="note">', note_end='<a href="../learn/">Learn piano theory, one card at a time</a></div>'),
 }

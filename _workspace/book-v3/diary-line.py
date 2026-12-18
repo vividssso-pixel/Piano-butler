@@ -30,7 +30,7 @@ td{border-bottom:1px solid #d9dbea;padding:0 4px;height:34px}td.c,th.c{text-alig
 .cover .k{font-size:9pt;letter-spacing:.35em}.cover .t{font-family:PF;font-weight:800;font-size:44pt;line-height:1.05;margin:16px 0 10px}.cover .d{width:34px;border-top:2px solid #e4572e;margin:6px 0 18px}
 .cover .s{font-size:12pt;line-height:1.5;max-width:120mm}.cover .f{position:absolute;bottom:30mm;font-size:7.5pt;letter-spacing:.3em}
 </style>'''
-COPY='© 2026 Piano Butler. Free to print as many copies as you like for yourself, your family or your students. Please share the link, not the file.'
+COPY='© 2026 Piano Butler. All rights reserved.'
 BOW='<svg viewBox="0 0 40 24" width="62" height="37" style="margin:14px 0 4px"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>'
 def pg(body,num=None,right=''):
     f=f'<div class="foot">{num}</div>' if num else ''

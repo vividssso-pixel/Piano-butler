@@ -68,7 +68,7 @@ def page(label, title, lead, slug, drawing):
             '<svg class="paper" viewBox="0 0 %d %.2f" style="position:absolute;left:58px;top:%dpx;width:%dpx;height:%.2fpx">%s</svg>' % (W, H, TOP, W, H, svg) +
             '<div class="foot" style="left:58px;right:58px;bottom:30px;text-align:left;display:flex;justify-content:space-between;align-items:flex-end;gap:24px">'
             '<p class="sm" style="margin:0;font-size:11.5px!important;line-height:1.45">Free to print again: <b style="color:#26296b">thepianobutler.com/printables/%s.html</b><br>'
-            '© 2026 Piano Butler. Free to print as many copies as you like for yourself, your family or your students. Please share the link, not the file.</p>' % slug
+            '© 2026 Piano Butler. All rights reserved.</p>' % slug
             + qr + '</div></div></section>')
     return head + s + body + '</body></html>', URL, info
 

@@ -46,7 +46,6 @@ doc = '''<!DOCTYPE html>
     <p class="lead">One page for one week of practice. At the lesson, write each piece, scale or task with what to do and the goal. At home, tick a box each day you practise the line, then print a new sheet for the next week.</p>
     <ul class="facts"><li>One page</li><li>A4 PDF</li><li>A new sheet each week</li></ul>
     <a class="btn" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener">Download the PDF <span aria-hidden="true">↓</span></a>
-    <p class="small">Free. No sign-up. Print it at home or in the studio.</p>
     <p class="deeper">A whole term in one book? <a href="practice-diary.html?from=%(item)s">Practice Diary →</a> Twelve weeks, two facing pages a week: the week’s list on the left, a page to draw what you learned on the right. Free to print.</p>
   </div>
   <a class="sheet" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener"><img src="%(img)s" alt="%(alt)s" width="909" height="1287"></a>

@@ -51,7 +51,6 @@ for i, m in enumerate(M):
     <p class="lead">Every technical exercise and numbered requirement (scales and more) for AMEB Piano %(lab)s on one page, in the syllabus's own order and numbers. Keep it on the piano.</p>
     <ul class="facts"><li>One page</li><li>A4 PDF</li><li>AMEB 2026 syllabus</li></ul>
     <a class="btn" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener">Download the PDF <span aria-hidden="true">↓</span></a>
-    <p class="small">Free. No sign-up. Print it at home or in the studio.</p>
     <p class="deeper">Want the fingers too? <a href="scales.html?from=%(item)s">Scales →</a> The free book of every major and minor scale, drawn on the keyboard with the fingers for both hands. Or look any scale up in the <a href="../drills.html?tool=scale-finder&amp;from=%(item)s">Scale finder →</a></p>
   </div>
   <a class="sheet" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener"><img src="%(img)s" alt="%(alt)s" width="909" height="1286"></a>

@@ -45,8 +45,7 @@ url = 'https://thepianobutler.com/printables/%s.html?from=pdf' % SLUG
 qr = segno.make(url, error='m').svg_inline(scale=3, dark='#26296b', border=0, omitsize=True)
 qr = re.sub(r'^<svg ', '<svg style="display:block;width:12.5mm;height:12.5mm;flex:none" ', qr)
 foot = ('<div class="ft"><p>Free to print again: <b>thepianobutler.com/printables/%s.html</b><br>'
-        '© 2026 Piano Butler. Free to print as many copies as you like for yourself, your family or your students. '
-        'Please share the link, not the file.</p>%s</div>' % (SLUG, qr))
+        '© 2026 Piano Butler. All rights reserved.</p>%s</div>' % (SLUG, qr))
 s, n = re.subn(r'<div class="ft">.*?</div>\n</div></body>', lambda m: foot + '\n</div></body>', s, count=1, flags=re.S)
 assert n == 1
 rep('.ft{display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:#8a8cb0;border-top:1px solid #cfcfe2;padding-top:2.5mm;margin-top:4mm}',
