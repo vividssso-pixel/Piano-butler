@@ -66,12 +66,12 @@ h1,h2{{font-family:'Playfair Display',Georgia,serif;margin:0}} h1{{font-size:cla
     <p class="lead">{esc(it['lead'])}</p>
     <div class="facts">{facts}</div>
     <a class="btn" href="pdf/{s}.pdf" download>Download the PDF <span aria-hidden="true">↓</span></a>
-    <p class="small">One A4 page. Free for personal and classroom use: please don’t sell or re-upload it, share this page’s link instead.{ans}</p>
+    <p class="small">One A4 page.{ans}</p>
   </div>
 </div>
 <div class="how"><div><h2>How to use it</h2><ol>{steps}</ol></div><div><h2>Make it easier or harder</h2><div class="tip"><b>Easier:</b> {esc(it['easier'])}<br><br><b>Harder:</b> {esc(it['harder'])}</div></div></div>
 {f'<div class="more"><h2>More {esc(it["topic_name"].lower())} printables</h2><div class="minis">{more}</div></div>' if more else ''}
-<div class="note">© Piano Butler. Made by a piano teacher for lessons and home practice. <a href="../printables.html">All free printables</a></div>
+<div class="note">© 2026 Piano Butler. All rights reserved. <a href="../printables.html">All free printables</a></div>
 </div></body></html>'''
     open(f'{OUT}printables/{s}.html', 'w').write(page)
 import sys

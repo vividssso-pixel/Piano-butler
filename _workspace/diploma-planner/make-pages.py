@@ -64,7 +64,6 @@ for i, m in enumerate(M):
     <p class="lead">%(lead)s</p>
     <ul class="facts"><li>One page</li><li>A4 PDF</li><li>Rules from the board's own syllabus</li></ul>
     <a class="btn" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener">Download the PDF <span aria-hidden="true">↓</span></a>
-    <p class="small">Free. No sign-up. Print it at home or in the studio.</p>
     <p class="deeper">Choosing the works? Every piece on the board's lists, by list: %(lists)s</p>
   </div>
   <a class="sheet" href="pdf/sheets/%(name)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener"><img src="%(img)s" alt="%(alt)s" width="909" height="1287"></a>

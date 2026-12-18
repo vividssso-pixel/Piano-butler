@@ -96,7 +96,6 @@ for s in INV['singles']:
     <p class="lead">{e(s['text'])}</p>
     <ul class="facts"><li>{pg}</li><li>A4 PDF</li><li>Colour or black and white</li></ul>
     <a class="btn" href="{pdf}" data-pb-item="{item}" target="_blank" rel="noopener">Download the PDF <span aria-hidden="true">↓</span></a>
-    <p class="small">Free. No sign-up. Print it at home or in the studio.</p>
     {deeper}
   </div>
   <a class="sheet" href="{pdf}" data-pb-item="{item}" target="_blank" rel="noopener"><img src="img/sheets/{page}-page-1.jpg" alt="{e(alt)}" width="909" height="1287"></a>
@@ -104,7 +103,7 @@ for s in INV['singles']:
 {more}
 {pages}
 {rel}
-<div class="note">© 2026 Piano Butler. Made for everyone learning the piano, by a practising piano teacher. Free for personal practice and teaching; please share a link to the page rather than the files.{'' if page in NO_BOARD else AFF}</div>
+<div class="note">© 2026 Piano Butler. All rights reserved.{'' if page in NO_BOARD else AFF}</div>
 </div>
 <script src="/lib/pb-measure.js?v=1208" defer></script></body></html>
 '''

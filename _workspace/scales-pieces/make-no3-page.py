@@ -217,7 +217,7 @@ p.fits{font-size:15px;color:#4a4d86;margin:0 0 14px;line-height:1.6} p.fits b{co
 <p class="tip"><b>Hear it and check</b>The Scale finder shows any of the seven on the keyboard, with both hands’ fingers; press Up and down to hear it. Start with <a href="../drills.html?tool=scale-finder&amp;key=%(fk)s&amp;from=%(item)s">%(fl)s →</a></p>
 <p>%(take)s</p>
 <a class="btn" href="pdf/sheets/%(slug)s.pdf" data-pb-item="%(item)s" target="_blank" rel="noopener">Download No. %(no)d, %(np)d pages <span aria-hidden="true">↓</span></a>
-<p class="small">Free. No sign-up. A4 PDF.</p>
+<p class="small">A4 PDF.</p>
 <div class="pages4">%(pages)s</div>
 <p class="deeper">The whole book: <a href="scales.html?from=%(item)s">Scales →</a> Every major and minor scale, number by number, free to print.</p></section>
 <div class="foot">%(fits)s%(nxt)s
