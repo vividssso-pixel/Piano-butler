@@ -1,6 +1,6 @@
 (function(){
 /* PRACTICE MODE (16 Dec 2026): one piece or one join at a time; its bars lit on the score, the notes with their names,
-   the keys on a keyboard; one hand or both; 60 / 80 / 100 %; loop; three right in a row, then a notch faster;
+   the keys on a keyboard; one hand or both; 60 / 80 / 100 %; loop; three right in a row, then a step faster;
    not yet / got it / comfortable kept on this device, shown on the route. The sound engine is model.js's (inlined). */
 var D=JSON.parse(document.getElementById('data').textContent),PIECE=document.body.getAttribute('data-piece');
 var HELD=/noindex/.test((document.querySelector('meta[name=robots]')||{}).content||'');
@@ -13,9 +13,9 @@ function nameOf(n){var bar=barOf(n[0]),pc=n[2]%12;for(var i=0;i<D.flats.length;i
 /*ENGINE*/
 /* ---------- state ---------- */
 var ITEMS={};D.items.forEach(function(x){ITEMS[x.id]=x});
-var st={id:null,hands:'both',rate:.6,loop:false,names:true,run:null,count:0};
-var PK='pb_practice_prefs_'+PIECE;try{var pf=JSON.parse(localStorage.getItem(PK)||'{}')||{};['hands','rate','loop','names'].forEach(function(k){if(pf[k]!==undefined)st[k]=pf[k]})}catch(e){}
-function savePrefs(){try{localStorage.setItem(PK,JSON.stringify({hands:st.hands,rate:st.rate,loop:st.loop,names:st.names}))}catch(e){}}
+var st={id:null,hands:'both',rate:1,loop:false,names:true,run:null,count:0};
+var PK='pb_practice_prefs_'+PIECE;try{var pf=JSON.parse(localStorage.getItem(PK)||'{}')||{};['hands','loop','names'].forEach(function(k){if(pf[k]!==undefined)st[k]=pf[k]})}catch(e){}
+function savePrefs(){try{localStorage.setItem(PK,JSON.stringify({hands:st.hands,loop:st.loop,names:st.names}))}catch(e){}}
 var KEY='pb_practice_'+PIECE,LOG={};try{LOG=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){LOG={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(LOG))}catch(e){}}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -63,29 +63,33 @@ function light(b){var hit=false;item.rows.forEach(function(row,i){var x=tiles[i]
  shade(b);var on={},nm={};notes.forEach(function(n){if(hand(n)&&b>=n[0]&&b<n[0]+n[1]){on[n[2]]=n[4];nm[n[2]]=nameOf(n)}});lightKeys(on,nm);keepKeys(on)}
 function keepKeys(on){var kw=kb.svg.parentNode;if(kw.scrollWidth<=kw.clientWidth+1)return;var ms=Object.keys(on);if(!ms.length)return;var sc=kw.scrollWidth/(+kb.svg.getAttribute('viewBox').split(' ')[2]),xs=ms.map(function(m){var r=kb.K[m];return (+r.getAttribute('x'))*sc});
  var a=Math.min.apply(null,xs),z=Math.max.apply(null,xs)+24*sc;if(a<kw.scrollLeft||z>kw.scrollLeft+kw.clientWidth)kw.scrollLeft=Math.max(0,(a+z)/2-kw.clientWidth/2)}
-function clear(){tiles.forEach(function(x){x.querySelector('.lt').style.display='none';x.querySelector('.ph').style.display='none'});if(roll){roll.ph.setAttribute('opacity','0');shade(item.s-1)}
+function clear(){PBBoxOff();tiles.forEach(function(x){x.querySelector('.lt').style.display='none';x.querySelector('.ph').style.display='none'});if(roll){roll.ph.setAttribute('opacity','0');shade(item.s-1)}
  if(kb)lightKeys({},{})}
 /* ---------- the switches: Beat, Click, Count, Count-in (onepage/whole.js) ---------- */
-var BH=$('beat'),TG=PBSwitches(BH,function(k,on){ev('practice_switch',{name:k,on:on});if(st.run&&k==='click')start()});window.PB_RUN=function(){return st.run};
+var FP=document.querySelector('.pmap .fw'),TG=PBSwitches([$('exs'),FP.querySelector('.exs')],function(k,on){ev('practice_switch',{name:k,on:on});if(st.run&&k==='click')start()});
+/* the strips that carry the box: the score, and, while the score is below the screen, the small window under the numbers */
+function strips(){var m=PBStrip($('exs')),low=$('exs').getBoundingClientRect().top>innerHeight-150;m.rows=item.rows;if(!low){FP.hidden=true;FP.classList.remove('atop');return[m]}
+ var w=PBFill(FP,item.id,item.rows,$('exs').getAttribute('style'));FP.querySelector('.fwT').textContent=item.t+' · '+item.bars;return[m,w]}
+FP.querySelector('.fwX').addEventListener('click',function(){if(st.run)stop();else start()});
+window.PB_RUN=function(){return st.run};
 /* ---------- sound ---------- */
-function stop(){if(st.run){var r=st.run;st.run=null;r.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(r.raf);clearTimeout(r.t);PBBeat(BH).off()}
- $('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Play';clear()}
-function start(from){if(typeof from!=='number'||from<item.s||from>=item.e)from=item.s;stop();ensure();var ns=notes.filter(hand),me={nodes:[],raf:0,t:0};st.run=me;$('play').setAttribute('aria-pressed','true');$('play').textContent='■ Stop';
- ev('practice_play',{item:item.id,hands:st.hands,speed:st.rate,loop:st.loop,from_bar:barOf(from)});
+function stop(){if(st.run){var r=st.run;st.run=null;r.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(r.raf);clearTimeout(r.t);}
+ $('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Play';FP.querySelector('.fwX').textContent='▶ Play';clear()}
+function start(from,on){var go=on===true;if(typeof from!=='number'||from<item.s||from>=item.e)from=item.s;stop();st.rate=TP.get()/D.tempo;ensure();var ns=notes.filter(hand),me={nodes:[],raf:0,t:0};st.run=me;$('play').setAttribute('aria-pressed','true');$('play').textContent='■ Stop';
+ ev('practice_play',{item:item.id,hands:st.hands,bpm:TP.get(),loop:st.loop,from_bar:barOf(from)});
  load(ns.map(function(n){return n[2]})).then(function(){if(st.run!==me)return;
-  (function once(){if(st.run!==me)return;var spb=60/D.tempo/st.rate,ph=(Math.floor(from)+1)%2,ci=TG.count?2+ph:0,t0=ctx.currentTime+.12+ci*spb,s0=W(from),b;me.t0=t0;
+  (function once(){if(st.run!==me)return;var spb=60/D.tempo/st.rate,ph=(Math.floor(from)+1)%2,ci=TG.count&&!go?2+ph:0,t0=ctx.currentTime+.12+ci*spb,s0=W(from),b;me.t0=t0;
    /* one bar of count-in, then (a phrase that starts inside a bar) the beats up to it; a click on every beat, the first beat stronger */
    for(b=0;b<ci;b++)PBClick(ctx,t0-(ci-b)*spb,b%2,me.nodes);
    if(TG.click)for(b=Math.ceil(from);b<item.e-1e-6;b++)PBClick(ctx,t0+(W(b)-s0)*spb,(b+1)%2,me.nodes);
    ns.forEach(function(n){if(n[0]<from)return;voice(n[2],t0+(W(n[0])-s0)*spb,Math.max(.06,(W(n[0]+n[1])-W(n[0]))*spb*.96),n[4]===1?n[3]*.78:n[3],me.nodes)});
    var total=W(item.e)-s0;
    (function tick(){if(st.run!==me)return;var el=(ctx.currentTime-lat()-t0)/spb;
-    if(el>=total+.15){clear();if(st.loop){from=item.s;s0=W(from);me.t=setTimeout(once,TG.count?150:700)}else stop();return}
-    if(el<0&&ci){var y=el+ci,k=Math.floor(y*2+1e-9);if(y>=0)showBeat([BH],{n:Math.floor(k/4),k:k%4},t0+(k/2-ci)*spb,t0+el*spb,'in')}
-    if(el>=0&&el<total){var sb=Wi(s0+el),c=cellAt(sb);me.b=sb;showBeat([BH],c,t0+(W(Math.max(c.b,from))-s0)*spb,t0+el*spb,'b')}
+    if(el>=total+.15){clear();if(st.loop){go=false;from=item.s;s0=W(from);me.t=setTimeout(once,TG.count?150:700)}else stop();return}
+    if(el<0&&ci){var y=el+ci,k=Math.floor(y*2+1e-9);if(y>=0)showBeat(strips(),{n:Math.floor(k/4),k:k%4},t0+(k/2-ci)*spb,t0+el*spb,'in',from)}
+    if(el>=0&&el<total){var sb=Wi(s0+el),c=cellAt(sb);me.b=sb;showBeat(strips(),c,t0+(W(Math.max(c.b,from))-s0)*spb,t0+el*spb,'b')}
     if(el>=0)light(Math.min(item.e-1e-6,Wi(s0+el)));me.raf=requestAnimationFrame(tick)})()})()})}
 /* ---------- the panel ---------- */
-function restCells(){PBBeat(BH).at(beatCells())}
 function setSeg(id,v){$$('#'+id+' button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===String(v)?'true':'false')})}
 function dots(){$$('#dots i').forEach(function(d,i){d.classList.toggle('on',i<st.count)})}
 function route(){$$('#route button').forEach(function(b){var id=b.getAttribute('data-go'),l=lastOf(id);b.classList.remove('l1','l2','l3');if(l)b.classList.add('l'+l[1]);b.classList.toggle('sel',id===st.id);
@@ -109,18 +113,19 @@ $('exs').addEventListener('click',function(e){var x=e.target.closest&&e.target.c
 $('loop').addEventListener('click',function(){st.loop=!st.loop;this.setAttribute('aria-pressed',st.loop?'true':'false');savePrefs()});
 $('names').addEventListener('click',function(){st.names=!st.names;this.setAttribute('aria-pressed',st.names?'true':'false');this.textContent=st.names?'Note names ✓':'Note names';shade(item.s-1);savePrefs()});
 $$('#hands button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.hands=b.getAttribute('data-v');setSeg('hands',st.hands);savePrefs();if(was)start();else shade(item.s-1)})});
-$$('#speed button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.rate=+b.getAttribute('data-v');setSeg('speed',b.getAttribute('data-v'));restCells();savePrefs();st.count=0;dots();$('msg').textContent='';if(was)start()})});
-$('right').addEventListener('click',function(){st.count++;dots();ev('practice_right',{item:item.id,speed:st.rate});
- if(st.count>=3){var nx=st.rate<.7?.8:st.rate<.9?1:null;st.count=0;setTimeout(dots,900);
-  if(nx){st.rate=nx;setSeg('speed',String(nx));savePrefs();$('msg').textContent='Three in a row! Now try it at '+Math.round(nx*100)+'%.'}
+/* the reader's own tempo: while it plays, the music goes on from the same beat at the new speed */
+var TP=PBTempo({key:PIECE,full:D.tempo,slow:Math.round(D.tempo*.6),min:D.tmin,max:D.tmax,change:function(v){st.count=0;dots();if(st.run){if(st.run.b!=null)start(st.run.b,true);else start()}ev('tempo_set',{bpm:v})}});
+$('right').addEventListener('click',function(){st.count++;dots();ev('practice_right',{item:item.id,bpm:TP.get()});
+ if(st.count>=3){var nx=TP.get()<D.tempo?Math.min(D.tempo,TP.get()+Math.max(2,Math.round(D.tempo*.1))):null;st.count=0;setTimeout(dots,900);
+  if(nx){TP.set(nx);$('msg').textContent='Three in a row! Now try it at '+nx+'.'}
   else $('msg').textContent='Three in a row at full speed. Mark it below, then try the next one.'}
  else $('msg').textContent=st.count===1?'One.':'Two. One more.'});
 $('slip').addEventListener('click',function(){st.count=0;dots();$('msg').textContent='Back to zero. Slowly and correctly wins.'});
 $$('#log button').forEach(function(b){b.addEventListener('click',function(){var v=+b.getAttribute('data-v'),a=LOG[st.id]=LOG[st.id]||[],t=today();
   if(a.length&&a[a.length-1][0]===t)a[a.length-1][1]=v;else a.push([t,v]);save();route();since();ev('practice_mark',{item:st.id,level:v})})});
-$$('#route button').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-go'))})});
+$$('#route button').forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-go');if(st.run&&g===st.id){stop();return}open(g);PBPlace(FP,b);start()})});
 $('prev').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)-1])});
 $('next').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)+1])});
-setSeg('hands',st.hands);setSeg('speed',String(st.rate));restCells();$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
+setSeg('hands',st.hands);$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
 open((location.hash||'').slice(1)||D.order[0],true);
 })();

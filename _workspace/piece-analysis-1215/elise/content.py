@@ -55,7 +55,7 @@ KNOW = [
  ('The two famous notes', ['The piece starts with E and D♯.', 'They are next-door keys, one white and one black.', 'Those two notes tell you that the tune is coming.'],
   'E and D♯ are a semitone apart. They come just before the tune in the pickup and in bars 14, 37, 51 and 95. In bars 35-37 they rock longer, so we wait. After the long run of bars 77-81 the tune starts straight on E.'),
  ('At the piano', ['Start very soft. The score says pp.', 'Let the left hand carry its three notes up to the right hand. It should sound like one line.', 'Pick a speed that the quick notes in bar 30 can keep.'],
-  'The only loudness mark in the old editions is pp, at the start and in bar 77. The tempo words are Poco moto, with no number. “Listen” on this page plays 126 quavers a minute; that is our choice. “Slow” is 60 % of it.'),
+  'The only loudness mark in the old editions is pp, at the start and in bar 77. The tempo words are Poco moto, with no number. “Listen” on this page plays 126 quavers a minute; that is our choice. “Slow” starts at half of it, 63; you can set your own speed.'),
 ]
 T = {
  'bar': ('Bar', 'One small box of music, between two lines. Here every bar has three beats.', 'the numbers under the score count the bars', [1, 2]),

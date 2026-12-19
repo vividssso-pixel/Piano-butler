@@ -30,6 +30,7 @@ if not os.path.exists(os.path.join(ENG, 'systems.json')) or os.environ.get('PB_R
 SYS = json.load(open(os.path.join(ENG, 'systems.json')))
 sys.path.insert(0, os.path.join(HERE, 'onepage'))
 import topmap as TM
+from beats import edges
 CSS0 = re.search(r"CSS = r'''(.*?)'''", open(os.path.join(HERE, 'make_pages.py')).read(), re.S).group(1)
 CSSM = re.search(r"CSS = CSS0 \+ r'''(.*?)'''", open(os.path.join(HERE, 'model_page.py')).read(), re.S).group(1)
 NOTES = M.J('notes.json')
@@ -150,7 +151,14 @@ def rows_for(pid, s, e):
             im.save(f'{MD}/{fn}', 'WEBP', quality=86); CACHE[key] = fn
         fn = CACHE[key]
         an = [[round(p[0], 4), round((p[1] - X0) / HALF, 1)] for p in anchors(si, bs, be, lstart, lend)]
-        out.append({'src': f'media/{SLUG}/model/{fn}', 'w': im.width, 'h': im.height, 'sys': si, 'bar': b, 'ys': staff_band(si),
+        # the beat box (her 19 Dec 14:52): where every small beat (a third of a big one) stands, from the engraving's note columns
+        n3 = round((be - bs) * 3); ws = [round(bs + k / 3, 4) for k in range(n3)]
+        co = [(min(ws + [c[0]], key=lambda w: abs(w - c[0])) if min(abs(w - c[0]) for w in ws) < 2e-3 else c[0], c[1], c[2]) for c in sy['cols'] if bs - 1e-3 < c[0] < be - 1e-3]
+        ed = [100 * (x - X0) / HALF / im.width for x in edges(co, ws, lstart, lend, 22, be)]; bt = []
+        for k in range(n3):
+            K = k - round(((ws[k] % 1) * 3)) if abs(bs % 1) < 1e-3 else k; Z = min(n3, K + 3)
+            bt.append([ws[k], ws[k + 1] if k + 1 < n3 else be, round(ed[k], 2), round(ed[k + 1] - ed[k], 2), round(ed[K], 2), round(ed[Z] - ed[K], 2)])
+        out.append({'src': f'media/{SLUG}/model/{fn}', 'w': im.width, 'h': im.height, 'sys': si, 'bar': b, 'ys': staff_band(si), 'bt': bt,
                     'bars': [[bs, be, round((lstart - X0) / HALF), round((lend - X0) / HALF), b, an]]})
     return out
 def strip_html(rows, cls='exs'):
@@ -204,7 +212,7 @@ def piece_html(n, p):
     return (f'<article class="pc" id="{p["id"]}" data-s="{p["s"]}" data-e="{p["e"]}"><div class="hd"><span class="no">{n} · {E(p["sec"])}</span><h3>{E(p["title"])}</h3><span class="br">{E(p["bars"])}</span></div>'
             f'<p class="goal">{E(p["goal"])}</p>'
             + strip_html(rows) +
-            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" aria-pressed="false">Slow</button></div><div class="beat"></div>'
+            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" data-my="" aria-pressed="false">Slow</button></div>'
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
@@ -242,7 +250,7 @@ def build():
     cards = {k: card(k) for k in USED}
     allchips = ''.join(f'<button type="button" class="tm" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
     whole_s = dur(0, END)
-    data = {'notes': NOTES, 'end': END, 'slow': M.SLOW, 'bpb': 3,
+    data = {'notes': NOTES, 'end': END, 'slow': M.SLOW, 'bpb': 3, 'tmin': 15, 'tmax': round(M.BASE * 1.2),
             'rub': sorted(M.TEMPO['map']), 'base': M.BASE, 'steady': sorted((M.STEADY or {'map': [[0, 0], [END, END * 60 / M.BASE]]})['map']),
             'pedal': M.PEDAL or [],
             'pieces': [{'id': p['id'], 't': p['title'], 's': p['s'], 'e': p['e'], 'rows': p['rows'], 'sec': p['sec']} for p in M.PIECES],
@@ -273,8 +281,8 @@ def build():
 <div class="kick">Piece analysis</div>
 <h1>Clair de lune</h1><p class="by">{E(M.BYLINE)}</p>
 <section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
-<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div><div class="beat bw"></div><p class="now" id="now" aria-live="polite"></p></section>
-<p>This is the whole piece, in the order you hear it. There are no repeats. The colours in the thin row are keys. The little numbers are bars: there are 72. Tap a number to go to that piece. While the music plays, a tap jumps there. The parts A, A′, B, C and their names are our reading of the music.</p>
+<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>{TM.FW("p1")}</section>
+<p>This is the whole piece, in the order you hear it. There are no repeats. The colours in the thin row are keys. The little numbers are bars: there are 72. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there. The parts A, A′, B, C and their names are our reading of the music.</p>
 
 {listen}
 
@@ -285,16 +293,18 @@ def build():
 <p>The whole piece is in 9/8. The score can look hard, but the rhythm is simpler than it looks. Four short steps: press ▶ and watch the grid. Try all three speeds.</p>
 <p class="bar"><span class="lb">How to count</span>Slowly, count every small beat: 1 2 3 4 5 6 7 8 9. At speed, count the three big beats: 1 + a 2 + a 3 + a (say “and” for +).</p>
 <p class="lg">In the grid:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Each bar has three big beats. Each big beat is split into small cells.</p>
+{TM.TEMPO}
 {rhythm}
 
 <h2 id="pieces">Piece by piece</h2>
-<p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange square moves with the beat: slowly, count 1 to 9; at speed, 1 + a 2 + a 3 + a. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
+<p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: slowly, count 1 to 9; at speed, 1 + a 2 + a 3 + a. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
+{TM.TEMPO}
 {pieces}
 
 <h2 id="whole">What the whole shows</h2>
 <div class="bar">{E(M.WHOLE_LINE)}</div>
-<div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>
+<div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>{TM.FW()}
 <p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
 
 <details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
@@ -309,7 +319,7 @@ def build():
 {C.sources_html(SRCUSED, card_srcs=[c.get('src','') for c in cards.values()])}
 <p class="note">Every fact on this page comes from the sources above; what could not be confirmed is left out.</p>
 </main>
-{TM.NOWBAR(mini, ' class="nine"')}
+{TM.NOWBAR(mini)}
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
 <script type="application/json" id="data">{J(data)}</script>
 <script type="application/json" id="cards">{J(cards)}</script>
