@@ -10,5 +10,5 @@ PREPARED, NOT applied. Her step, once: `bash _workspace/one-kit-1219/apply.sh`, 
 
 Checks: check.py, 53 of 53: at 144 dpi every changed pixel lies in the plaque's place, the only word gone is "1", links the same, one page.
 t-open.js (320 / 390 / 1280) and t-pages.js (27 pages and the viewer, 390 / 1280) on the applied copy: ALL OK; the old addresses still move on.
-apply.sh on scratch git copies: one commit; second run "Already applied."; after the Scales cards' own kit the same result; a changed sheet stops it before anything is written.
+apply.sh on scratch git copies: one commit; second run "Already applied."; after the Scales cards' own kit the same result. A sheet rebuilt by another run in the meantime is left as it is, and named.
 Not checked: a real print, Safari, a real phone. No fresh reviewer.
