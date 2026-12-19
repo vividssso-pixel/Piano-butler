@@ -1,0 +1,36 @@
+# The one-page sheets: PDF slug -> title on the sheet, its page in printables/.
+SHEETS = {
+ 'staff-and-notes': dict(title='The staff and the clefs', page='staff-and-clefs'),
+ 'rhythm': dict(title='Notes, rests and rhythm', page='notes-rests-and-rhythm'),
+ 'signs': dict(title='Signs: staff, repeats, ornaments', page='music-signs-and-symbols'),
+ 'signs-loud-soft-touch': dict(title='Signs: loud, soft, touch, pedals', page='music-signs-dynamics-touch-pedals'),
+ 'ornaments': dict(title='Ornaments', page='ornaments-chart'),
+ 'how-to-play': dict(title='Words for speed and loudness', page='italian-music-terms'),
+ 'words-touch-mood': dict(title='Words for touch and mood', page='italian-words-for-touch-and-mood'),
+ 'scales-and-intervals': dict(title='Scale patterns and intervals', page='scales-and-intervals-chart'),
+ 'every-scale': dict(title='Every scale, note by note', page='notes-of-every-scale'),
+ 'chords': dict(title='Chords', page='chords-chart'),
+ 'kinds-of-chords': dict(title='Kinds of chords', page='kinds-of-chords'),
+ 'instruments': dict(title='Instruments', page='instruments-of-the-orchestra'),
+ 'instrument-ranges': dict(title='Instrument ranges', page='instrument-ranges'),
+ 'periods': dict(title='Periods', page='periods-of-music'),
+ 'styles-in-between': dict(title='Movements and styles', page='movements-and-styles'),
+}
+# Every sign of the old two pages, once; the ids are content.SIGNS' ids.
+SIGN_GROUPS = {
+ 'signs': [
+  ('Staff, clefs and octave signs', 'staff brace ledger treble bass loco 8va 8vb 15ma'),
+  ('Time', 'timesig common cut triplet multirest'),
+  ('Bars and repeats', 'bar dbar fbar repeat volta'),
+  ('Finding your way', 'dc dcfine fine ds dscoda segno tocoda coda'),
+  ('Sharps and flats', 'sharp flat natural dsharp dflat keysig'),
+  ('Ornaments', 'trill mord lmord turn iturn acc app'),
+ ],
+ 'signs-loud-soft-touch': [
+  ('Loud and soft', 'ppp pp p mp mf f ff fff cresc dim sf sfp fp rfz subp'),
+  ('Touch', 'slur phrase tie stacc staccatissimo mezzostacc ten accent marcato arp gliss tremolo'),
+  ('Hands', 'finger rhlh mdms'),
+  ('Speed and pauses', 'rit rall accel atempo metro fermata breath caesura'),
+  ('Pedals', 'ped pedline conped senzaped simile unacorda trecorde sost'),
+ ],
+}
