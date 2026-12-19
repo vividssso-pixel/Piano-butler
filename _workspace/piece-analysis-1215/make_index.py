@@ -7,8 +7,8 @@ A new piece: add one line to PIECES. A page in analysis/ that is in neither PIEC
 import glob, html, os, re, subprocess
 # file, status word (Ready = ready for her look; Fixing = a known fix is still open on the board)
 PIECES = [('hot-cross-buns', 'Ready'), ('mozart-minuet-f-major-k2', 'Ready'), ('burgmuller-arabesque-op100-2', 'Ready'),
-          ('beethoven-fur-elise', 'Fixing'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
-NOTE = {'beethoven-fur-elise': 'Still to fix: 8 of its 18 pieces start after their own upbeat.'}
+          ('beethoven-fur-elise', 'Ready'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
+NOTE = {}
 PARKED = {'villa-lobos-moda-da-carranquinha-guide', 'bach-fantasia-c-minor-bwv-906', 'chopin-nouvelle-etude-1-f-minor'}
 A = 'analysis/'
 have = {os.path.basename(f)[:-5] for f in glob.glob(A + '*.html')} - {'index'}
