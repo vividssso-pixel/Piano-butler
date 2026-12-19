@@ -4,6 +4,7 @@ Page order, the one map at the top, the beat square, the signs, pop-up words: MO
 import json, os, re, html
 from signs import unfold
 from beats import edges
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'royal')); import royal as RY
 HERE = os.path.dirname(os.path.abspath(__file__)); E = html.escape
 fmt = lambda s: f'{int(round(s)) // 60}:{int(round(s)) % 60:02d}'
 nocom = lambda s: re.sub(r'/\*.*?\*/', '', s, flags=re.S)                 # no work notes in the page source
@@ -92,10 +93,10 @@ def build(SITE, c):
         mini += f'<i data-s="{a}" data-e="{z}" style="flex:{z - a}"></i>'
     total = secs(heard); T = c['T']
     # ---- pieces
-    body = ''
+    body = ''; rbox, rdata = RY.make(SITE, c['slug'], c['royal'], label, {n[8]: n[2] * q for n in notes}) if c.get('royal') else ({}, [])
     for i, p in enumerate(pieces):
         body += f'''<section class="piece" id="piece{i+1}" data-p="{i}"><h3 class="band"><span class="pn {SC[p['sec']]}">{i+1}</span> {E(p['t'])} <small>{p['span']} · {SN[p['sec']]}</small></h3>
-<p>{E(p['line'])}</p><div class="score"></div><div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>
+<p>{E(p['line'])}</p><div class="score"></div><div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>{rbox.get(i, "")}
 <div class="roll"></div><div class="words">{''.join(f'<p>{w}</p>' for w in p['words'])}</div><details><summary>More detail</summary><p>{p['more']}</p></details>
 <p class="links"><a href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{c['slug']}-practice.html#{i+1}">Practise this →</a></p></section>'''
     know = ''.join(f'<div class="know"><h4>{i+1}. {t}</h4>{"".join(f"<p>{x}</p>" for x in ps)}<details><summary>More detail</summary><p>{E(m)}</p></details></div>' for i, (t, ps, m) in enumerate(c['KNOW']))
@@ -150,10 +151,12 @@ def build(SITE, c):
     for kind, bd in (('', ana), ('-practice', prac)):
         nm = c['slug'] + kind; t = c['title'] if not kind else c['ptitle']; d = c['desc'] if not kind else c['pdesc']
         dd = dict(D, lines=L, joins={k: v for k, v in jl.items() if (k[0] == 'j') == bool(kind)})
+        ry = bool(rdata) and not kind
+        if ry: dd['royal'] = rdata
         defs = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + ''.join(f'<path id="{k}" d="{x}"/>' for x, k in sym.items()) + '</defs></svg>'
         head = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Piano Butler</title><meta name="description" content="{d}"><link rel="canonical" href="https://thepianobutler.com/analysis/{nm}.html"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held=true;gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}</style></head><body>'''
-        out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + rd('engine.js') + '</script></body></html>\n'
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held=true;gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}</style></head><body>'''
+        out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + rd('engine.js') + (RY.js() if ry else '') + '</script></body></html>\n'
         vis = re.sub(r'<script.*?</script>|<style.*?</style>', '', out, flags=re.S)
         for bad in BAD: assert bad not in vis, bad
         os.makedirs(SITE + '/analysis', exist_ok=True); open(f'{SITE}/analysis/{nm}.html', 'w').write(out); print(nm, len(out), 'heard', NH, fmt(total))
