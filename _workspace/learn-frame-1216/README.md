@@ -15,3 +15,5 @@ Checks: all 75 pages at 412 and 1280: frame height the same after 4.5 s more, in
 cut (scrollHeight <= clientHeight + 1), no sideways scroll, no page errors: 0 bad. t2 at 412
 now 1434 px steady. Mac md5s = the tested cloud files. All 75 pages are noindex and not in the
 sitemap (held).
+
+19 Dec 2026: learn/s1-six-preview.html and _workspace/s1-six/six_template.py have the same fix now (see ../s1-six/README.md). None left.
