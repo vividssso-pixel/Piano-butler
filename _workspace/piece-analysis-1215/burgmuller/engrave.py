@@ -134,6 +134,7 @@ if __name__ == '__main__':
             for i, B in enumerate(lines(a, b, w)):
                 n = f'{pid}-{w}-{i}'; render(n, B); meta[f'{pid}-{w}'].append([n, B])
     for k, B in enumerate(JOINS): n = f'j{k}'; render(n, B); meta[n] = [[n, B]]
+    for n, B in (('c-royal2a', [18, 19]), ('c-royal2b', [20, 21])): render(n, B)                # the score strip of the second royal clip
     json.dump(meta, open(OUT + '/meta.json', 'w')); json.dump(heads, open(OUT + '/heads.json', 'w'))
     open(OUT + '/full.ly', 'w').write((HEAD % 175).replace('page-breaking = #ly:one-line-breaking', '') + lily(list(range(1, 34)), ids=False, mid=True))
     r = subprocess.run([LP, '--png', '-dresolution=130', '-dno-point-and-click', '-o', OUT + '/full', OUT + '/full.ly'], capture_output=True, text=True); print(r.stderr[-600:])

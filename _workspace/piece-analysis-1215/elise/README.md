@@ -40,3 +40,7 @@ Check: `node ../onepage/t-onepage.js http://localhost:8765 beethoven-fur-elise o
 Bars 4, 14, 37, 51, 95 are cut at beat 3 and bars 8 (ending 2), 45, 89 on the "+" of 2 (`score.py` CUT); their last notes stand at the start of pieces 2, 3, 5, 10, 11, 12, 17, 18. The joins show the bar whole.
 The whole piece sounds exactly as before: 1040 sounding notes, every start, pitch, loudness and end the same as on the page before (0 s difference). "Listen" of piece 2 now also plays the two upbeat notes between ending 1 and the second time.
 In piece 2 the pedal release sign of bar 4 stands under the upbeat, as printed, and the text says so.
+
+## 19 Dec 2026, evening: the royal conversations (MODEL.md section 11)
+Her OK on the sample (cd09f8f) reached the run in the Director's note of 17:53. Both clips are on the analysis page, with the cast strip above the first: piece 1 "Whose tune is it?" (38 s) and piece 13 "The King’s one note" (35 s).
+Sound, script and times stay in `../../royal-talk-1219/`; `page.py` copies the mp3s to `analysis/media/beethoven-fur-elise/royal/`. Every note in clips.json was compared with today's notes.json: no difference.

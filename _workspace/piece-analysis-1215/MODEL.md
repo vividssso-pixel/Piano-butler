@@ -194,3 +194,19 @@ from that module (today they read model_mozart; make the module a parameter when
 - **Section bands**, every page: a full-width navy band for each section and each piece, coral for Listen and Rhythm (`h2.band`, `h3.band`, `.hd.band` in `beat.css`; `--mp` = the page's side padding).
 - **Checks:** `t-place.js` (taps never move the page; the box on the score and on the screen; every notehead that lights is inside the box; − / + / hold / slider / Tap / kept / change while
   playing), `t-onepage.js`, `t-long.js`, `t-hcb.js` (at most 30 ms late on the screen when nothing else runs; under 0.1 ms off the notes). Run two at a time at most: more make late frames.
+
+## 11. The royal conversations (her 19 Dec 2026, 09:29-09:34 and 17:52: "재밌네 역시 스토리가있는게 좋아"): every piece page
+- **Two clips a piece, about 30-40 s each, on the analysis page only.** One musical goal a clip; the goal is written in the script and the last line says it in plain words.
+- **Cast** (claude/decision-humour-tone-2026-12-19.md): the Queen = treble, the right hand, the tune; the King = bass, the left hand; the Butler explains and has the last word or nearly.
+  Clara only in beginner pieces. Two or three speakers; who leads changes with what the piece shows. No new character.
+- **Funny, and the joke IS the music point** (he plays ten notes, her four are the tune). Never unrelated to the music, no baby talk, plain words that a second-language reader knows.
+- **Every fact true**, counted from the piece's notes.json and score: which hand, how many notes, which bars, what the marking says. A slowing is not a stop: do not say the music stops where the score has no rest or pause.
+- **Where it stands:** inside the small piece it talks about, right under its Listen / Slow row, so the score above lights note by note. If the music crosses into another small piece, give the clip its
+  own score strip (`strip=`, bars from engrave.py `c-<name>`; L'arabesque clip 2).
+- **The cast strip**, once, above the FIRST clip: the book's own Queen, King and Butler's oval portrait (`royal/cast.json`, from drills.src.html), one line each, only who speaks on this page. Small, not a heading.
+- **The box** (`royal/royal.css`, `royal.js`): button, title, the words in a window of fixed height that follows the spoken line, so nothing on the page moves. No beat box during a clip. A clip and the page's own music stop each other.
+- **How to make one:** write `royal/<piece>.py` (copy `arabesque.py`); a fresh reviewer reads the script against the notes BEFORE it is voiced (is every fact true, is it funny);
+  `python3 royal/build.py <piece> <folder with audio.py + turns.py, models in /tmp/claude-0/tts> <audio/piano> royal/<piece>`; in `page.py` give `royal=[dict(piece=<index from 0>, dir=, id=, strip=), ...]`; run page.py
+  (it copies the mp3s to `analysis/media/<slug>/royal/`). Commit the mp3s and clips.json.
+- **Check:** `node royal/t-royal.js <base> <slug> <shots>`: every clip played through at 320 / 390 / 1280, each line lit once and in order, every note lit on time on a drawn score, nothing moves.
+- Only the short-page builder (`onepage/lib.py`) knows this. The Rondo, Clair de lune (long pages) and Hot Cross Buns have their own builders: each gets it at its next polish; Hot Cross Buns with Clara.

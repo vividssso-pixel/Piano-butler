@@ -30,3 +30,8 @@ score.py holds every note once: engraving, sound and lights come from it. notes.
 Analysis: `analysis/burgmuller-arabesque-op100-2.html`; practice: `analysis/burgmuller-arabesque-op100-2-practice.html` (both HELD). `page.py` now only gives its words and numbers to `../onepage/lib.py`; `page.js` and `page.css` here are no longer used.
 The order you hear is checked against the signs and written to `order.json`: 55 bars: 1-10, 3-9, 11-27, 12-26, 28-33.
 Check: `node ../onepage/t-onepage.js http://localhost:8765 burgmuller-arabesque-op100-2 order.json` (it replaces t-arab.js).
+
+## 19 Dec 2026, evening: the royal conversations (MODEL.md section 11)
+Two clips on the analysis page, with the cast strip above the first: piece 3, "Who runs now?" (bars 12-13: the hands swap jobs, 35 s) and piece 5, "Do not leave it there!" (bars 18-21, with its own score strip, 34 s).
+Script `../royal/arabesque.py`, sound and times `../royal/arabesque/`. A fresh reviewer read the first script against the notes: one blocker (it said the music stops in bar 19; the left hand plays on) and six points,
+all changed before this recording; the changed lines were not reviewed again. No one has listened to it yet.
