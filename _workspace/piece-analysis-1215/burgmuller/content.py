@@ -46,7 +46,7 @@ KNOW = [
  ('How it is made', ['One tiny idea: four quick notes and a short landing note.', 'You hear it in more than half of the bars.', 'The plan: A, then B, then A again, a little changed (we write A′). Then an ending, called the coda.'],
   'The figure (four semiquavers and a staccato quaver) is in 18 of the 33 printed bars: 3-6, 12-16, 20-23 and 28-32. The section names are our reading of the notes: introduction 1-2, A 3-11, B 12-19, A′ 20-27, coda 28-33.'),
  ('At the piano', ['Every climbing run fits one hand: five fingers, five keys.', 'Keep the left hand short and light, so the runs can shine.', 'Start slowly. The printed speed is very quick!'],
-  'The first edition prints ♩ = 152. “Listen” on this page plays at that speed; “Slow” is 60 % of it, about 91.'),
+  'The first edition prints ♩ = 152. “Listen” on this page plays at that speed; “Slow” starts at half of it, 76; you can set your own speed.'),
 ]
 T = {
  'semiquaver': ('Semiquaver', 'A quick note. Four of them fit in one beat.', 'the runs, from bar 3', [3, 3]),

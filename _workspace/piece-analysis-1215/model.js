@@ -26,17 +26,16 @@ function load(ms){var need={};ms.forEach(function(m){var f=near(m);need[f.n]=f})
 function voice(m,t,len,vel,nodes){var f=near(m),x=bufs[f.n];Promise.resolve(x).then(function(x){if(!x)return;
  var g=ctx.createGain(),v=.12+.5*vel;g.connect(out);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+len);g.gain.exponentialRampToValueAtTime(.0008,t+len+.22);
  var s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t,x.on);s.stop(t+len+.25);nodes.push(s)})}
-/* ---------- the beat you can see (19 Dec; onepage/beat.js): bar n starts at score beat 2n-1; two big beats with + between */
-function beatCells(){return[{w:'1',b:1,s:1},{w:'+',b:0},{w:'2',b:1},{w:'+',b:0}]}
-function cellAt(b){var n=Math.floor((b+1)/2+1e-9),s=2*n-1,k=Math.max(0,Math.min(3,Math.floor((b-s)*2+1e-9)));(D.holds||[]).forEach(function(h){if(b>=h[0]&&b<h[0]+1)k=2*(h[0]-s)});return{n:n,k:k,b:s+k/2}}   /* a pause: the square stands still */
-function showBeat(hosts,c,at,now,tag){hosts.forEach(function(h){var r=PBBeat(h);r.at(beatCells());r.light(c.k,now-at,tag+c.n,at)})}
-function beatOff(hosts){hosts.forEach(function(h){PBBeat(h).off()})}
+/* ---------- the beat you can see: the box on the score (19 Dec; onepage/beat.js): bar n starts at score beat 2n-1; the words 1 + 2 + */
+var WORDS=['1','+','2','+'];
+function cellAt(b){var n=Math.floor((b+1)/2+1e-9),s=2*n-1,k=Math.max(0,Math.min(3,Math.floor((b-s)*2+1e-9)));(D.holds||[]).forEach(function(h){if(b>=h[0]&&b<h[0]+1)k=2*(h[0]-s)});return{n:n,k:k,b:s+k/2}}   /* a pause: the box stands still */
+function showBeat(S,c,at,now,tag,wait){PBPut(S,wait==null?c.b:wait,true,WORDS[c.k],c.k<2,c.k,now-at,tag+c.n,at,wait!=null)}
 /* segs: [[s,e],...] in score beats, played one after another; rate 1 or D.slow */
 /* holds (16 Dec): a pause sign lasts longer than its beat. W: score beat -> played beat; Wi: back. */
 function W(b){var x=b;(D.holds||[]).forEach(function(h){x+=h[1]*Math.max(0,Math.min(1,b-h[0]))});return x}
 function Wi(x){var hs=(D.holds||[]).slice().sort(function(a,c){return a[0]-c[0]}),off=0;for(var i=0;i<hs.length;i++){var h=hs[i],s0=h[0]+off;if(x<=s0)break;if(x<s0+1+h[1])return h[0]+(x-s0)/(1+h[1]);off+=h[1]}return x-off}
 function lat(){try{return ctx.outputLatency||ctx.baseLatency||0}catch(e){return 0}}
-function play(segs,rate,owner,onTick,onEnd){stopAll();ensure();var spb=60/D.tempo/rate,nodes=[],hosts=PBHosts(owner),me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
+function play(segs,rate,owner,onTick,onEnd,strips){stopAll();ensure();var spb=60/D.tempo/rate,nodes=[],me={owner:owner,nodes:nodes,raf:0,stop:null};cur=me;
  var ns=[];segs.forEach(function(sg){D.notes.forEach(function(n){if(n[0]>=sg[0]&&n[0]<sg[1])ns.push(n[2])})});
  owner.setAttribute('aria-pressed','true');owner.textContent='■ Stop';
  load(ns).then(function(){if(cur!==me)return;var t0=ctx.currentTime+.12,acc=0,map=[];
@@ -45,13 +44,13 @@ function play(segs,rate,owner,onTick,onEnd){stopAll();ensure();var spb=60/D.temp
   var total=acc;
   function tick(){if(cur!==me)return;var el=(ctx.currentTime-lat()-t0)/spb;if(el>=total+.2){var f=onEnd;stopAll();if(f)f();return}
    var b=null;for(var i=map.length-1;i>=0;i--){if(el>=map[i][0]){b=Wi(W(map[i][1])+(el-map[i][0]));if(b>map[i][2])b=map[i][2];break}}
-   if(b!==null&&el>=0){onTick(b,i);if(b<map[i][2]){me.b=b;me.seg=i;var c=cellAt(b);showBeat(hosts,c,t0+(map[i][0]+W(Math.max(c.b,map[i][1]))-W(map[i][1]))*spb,t0+el*spb,'s'+i+'b')}}me.raf=requestAnimationFrame(tick)}
+   if(b!==null&&el>=0){onTick(b,i);if(b<map[i][2]){me.b=b;me.seg=i;var c=cellAt(b);showBeat(strips?strips():[],c,t0+(map[i][0]+W(Math.max(c.b,map[i][1]))-W(map[i][1]))*spb,t0+el*spb,'s'+i+'b')}}me.raf=requestAnimationFrame(tick)}
   me.raf=requestAnimationFrame(tick)});
- me.stop=function(){nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);beatOff(hosts);owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')};
+ me.stop=function(){nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(me.raf);PBBoxOff();owner.setAttribute('aria-pressed','false');owner.textContent=owner.getAttribute('data-l')};
  return me}
 function stopAll(){if(cur){var c=cur;cur=null;c.stop();if(c.clear)c.clear()}if(au&&!au.paused){au.pause()}}
-$$('.beat').forEach(function(h){PBBeat(h).at(beatCells())});
 /* ---------- the pieces ---------- */
+var TP=PBTempo({key:PIECE,full:D.tempo,slow:Math.round(D.tempo*D.slow),min:D.tmin,max:D.tmax,change:function(v){if(cur&&cur.again)cur.again(cur.b==null?cur.from:cur.b);ev('tempo_set',{bpm:v})}});
 var NOTEH={};
 function drawRoll(svg,p){var W=640,H=150,ns=D.notes.filter(function(n){return n[0]>=p.s&&n[0]<p.e}),lo=127,hi=0;ns.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});
  lo-=2;hi+=2;var span=p.e-p.s,h='';for(var b=Math.ceil(p.s);b<p.e;b++){var x=(b-p.s)/span*(W-20)+10;var bar=(b>=1&&(b-1)%2===0);h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="6" y2="'+(H-6)+'" stroke="'+(bar?'#c9c8dc':'#eeedf4')+'" stroke-width="'+(bar?1.2:1)+'"/>'}
@@ -69,13 +68,14 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
    else{lt.style.display='none';ph.style.display='none'}});
   var x=(b-p.s)/r.span*(r.W-20)+10;var rw=svg.parentNode;if(rw.scrollWidth>rw.clientWidth+1){var sx=x/r.W*rw.scrollWidth-rw.clientWidth*0.35;if(Math.abs(rw.scrollLeft-sx)>rw.clientWidth*0.3)rw.scrollLeft=Math.max(0,sx)}r.ph.setAttribute('x1',x.toFixed(1));r.ph.setAttribute('x2',x.toFixed(1));r.ph.setAttribute('opacity','1');
   r.rects.forEach(function(rc){var s=+rc.getAttribute('data-b'),d=+rc.getAttribute('data-d');rc.setAttribute('opacity',b>=s&&b<s+d?'1':(b>=s+d?'.3':'.55'))})}
- function go(from){var rate=slow.getAttribute('aria-pressed')==='true'?D.slow:1;var c=play([[from,p.e]],rate,btn,light,null);c.clear=clear;return rate}
+ var strip=[PBStrip(el.querySelector('.exs'))];strip[0].rows=p.rows;
+ function go(from){var my=slow.getAttribute('aria-pressed')==='true',rate=my?TP.get()/D.tempo:1;var c=play([[from,p.e]],rate,btn,light,null,function(){return strip});c.again=my?go:null;c.clear=clear;return rate}
  btn.addEventListener('click',function(){if(cur&&cur.owner===btn){stopAll();return}
   var rate=go(p.s);ev('model_piece_play',{part:p.id,slow:rate<1})});
  /* tap a bar on the score: play from that bar at once, also while playing  */
  exs.forEach(function(x,i){x.addEventListener('click',function(e){var row=p.rows[i],r=x.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*row.w,b=row.bars[0][0];
   row.bars.forEach(function(br){if(px>=br[2]-14)b=br[0]});go(b);ev('model_piece_jump',{part:p.id,bar:barOf(b)})})});
- slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');slow.textContent=on?'Slow ✓':'Slow';
+ slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');TP.paint();
   if(cur&&cur.owner===btn){stopAll();btn.click()}});
  });
 /* ---------- the Practice switch opens the piece you are reading (16 Dec) ---------- */
@@ -83,12 +83,12 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
  function upd(){var best=null;D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.5)best=p.id});a.setAttribute('href',base+(best?'#'+best:''))}
  addEventListener('scroll',upd,{passive:true});addEventListener('hashchange',upd);upd()})();
 /* ---------- the whole piece: the one map at the top (19 Dec) ---------- */
-function mlight(b,seg){var x=seg===0?b:b+(D.repeat[1]-D.repeat[0]),pn=0;D.pieces.forEach(function(p,i){if(b>=p.s&&b<p.e)pn=i});var S=PBWhole.part(x),home=/^A/.test(S)&&x>=2*(D.repeat[1]-D.repeat[0]);
- PBWhole.light(x,(home?'Home! ':'')+S+' · '+(pn+1)+'. '+D.pieces[pn].t+' · '+(barOf(b)===0?'the first notes':'bar '+barOf(b)))}
-/* heard beat x (the repeat unfolded) -> the segments still to play; seg index 0 = first time through, so mlight's offsets hold */
-function wholeFrom(x){var RL=D.repeat[1]-D.repeat[0];if(x<RL)return[[x,D.repeat[1]],[D.repeat[0],D.repeat[1]],[D.repeat[1],D.end]];
- if(x<2*RL)return[[D.repeat[1],D.repeat[1]],[x-RL,D.repeat[1]],[D.repeat[1],D.end]];return[[D.repeat[1],D.repeat[1]],[D.repeat[1],D.repeat[1]],[x-RL,D.end]]}
-PBWhole.init({owner:function(){return cur&&cur.owner},stop:stopAll,play:function(x,b){var c=play(wholeFrom(x),1,b,mlight,null);c.clear=PBWhole.clear;ev('model_whole_play',{from:x,at:b.id})}});
+function mlight(b,seg){if(b>=D.end)b=D.end-1e-6;var x=seg===0?b:b+(D.repeat[1]-D.repeat[0]),pn=0;D.pieces.forEach(function(p,i){if(b>=p.s&&b<p.e)pn=i});var S=PBWhole.partName(x),home=/^A/.test(S)&&x>=2*(D.repeat[1]-D.repeat[0]);
+ PBWhole.light(x,(home?'Home! ':'')+S+' · '+(pn+1)+'. '+D.pieces[pn].t+' · '+(barOf(b)===0?'the first notes':'bar '+barOf(b)),pn)}
+/* heard beats x to z (the repeat unfolded) -> three segments of score beats (some empty); seg index 0 = the first time through, so mlight's offsets hold */
+function segs(x,z){var RL=D.repeat[1]-D.repeat[0];function c(v,a,b){return Math.max(a,Math.min(b,v))}return[[c(x,0,RL),c(z,0,RL)],[c(x,RL,2*RL)-RL,c(z,RL,2*RL)-RL],[c(x,2*RL,D.pend)-RL,c(z,2*RL,D.pend)-RL]]}
+function mplay(x,z,b){var c=play(segs(x,z),1,b,mlight,null,PBWhole.strips);c.clear=PBWhole.clear}
+PBWhole.init({owner:function(){return cur&&cur.owner},stop:stopAll,piece:function(i){return D.pieces[i]},play:function(x,b){mplay(x,D.pend,b);ev('model_whole_play',{from:x,at:b.id})},part:function(s,e,b){mplay(s,e,b);ev('model_part_play',{from:s,to:e})}});
 window.PB_CUR=function(){return cur};window.PB_STOP=stopAll;
 /* ---------- Listen first: the storybook clips ---------- */
 var go=document.getElementById('go'),capEl=document.getElementById('cap'),who=document.getElementById('who'),txt=document.getElementById('txt'),pb=capEl?capEl.querySelector('.prog i'):null,

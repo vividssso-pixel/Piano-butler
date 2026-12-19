@@ -11,16 +11,17 @@ P = R + '/printables/'; D = R + '/_workspace/printables-doors'
 rd = lambda f: open(f, encoding='utf-8').read()
 def wr(f, t): open(f, 'w', encoding='utf-8').write(t)
 old = {s['slug']: s for s in json.load(open(D + '/inventory.json'))['singles']}
+KEEP = {'scale-fingering-chart'}      # an open page: not rewritten here
 for slug, m in SHEETS.items():
-    f = f'{HERE}/pdf/{slug}.pdf'   # the prints themselves live in printables/pdf/sheets; shutil.copy(f, f'{P}pdf/sheets/{slug}.pdf')
+    f = f'{HERE}/pdf/{slug}.pdf'; shutil.copy(f, f'{P}pdf/sheets/{slug}.pdf')
     for dpi, q, out in ((110, 82, f"{m['page']}-page-1"), (73.3, 85, slug)):
         subprocess.run(['pdftoppm', '-r', str(dpi), '-jpeg', '-jpegopt', f'quality={q}', '-singlefile', f, f'{P}img/sheets/{out}'], check=True, stderr=subprocess.DEVNULL)
 subprocess.run([sys.executable, 'build-inventory.py'], cwd=D, check=True)
-new = {s['slug']: s for s in json.load(open(D + '/inventory.json'))['singles']}
+INV = json.load(open(D + '/inventory.json')); new = {s['slug']: s for s in INV['singles']}; GONE = INV['withdrawn']
 assert all(new[k]['page'] == v['page'] for k, v in SHEETS.items())
-subprocess.run([sys.executable, 'make-pages.py', R], cwd=D, check=True, env=dict(os.environ, ONLY=','.join(SHEETS)))
+subprocess.run([sys.executable, 'make-pages.py', R], cwd=D, check=True, env=dict(os.environ, ONLY=','.join(k for k in new if k not in KEEP)))
 # old addresses
-for a, b in (('staff-clefs-and-note-values', 'staff-and-notes'), ('rhythm-terms', 'rhythm')):
+for a, b in (('staff-clefs-and-note-values', 'staff-and-notes'), ('rhythm-terms', 'rhythm'), ('scales-and-intervals-chart', 'scales-and-intervals'), ('form-and-texture', 'form'), ('composers-by-period', 'periods')):
     to = new[b]['page']; t = html.escape(new[b]['h1'])
     wr(P + a + '.html', f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
@@ -29,35 +30,31 @@ for a, b in (('staff-clefs-and-note-values', 'staff-and-notes'), ('rhythm-terms'
 <link rel="canonical" href="https://thepianobutler.com/printables/{to}.html"><meta http-equiv="refresh" content="0; url={to}.html"></head>
 <body><p>This sheet has moved: <a href="{to}.html">{t}</a>.</p></body></html>
 ''')
-# "More single pages" on the other held pages
-e = html.escape; n = 0
-for f in sorted(os.listdir(P)):
-    if not f.endswith('.html') or f[:-5] in {m['page'] for m in SHEETS.values()}: continue
-    s0 = s = rd(P + f)
-    for slug in SHEETS:
-        if slug in old:
-            o, w = old[slug], new[slug]
-            s = re.sub(r'(<a class="mini" href=")' + re.escape(o['page']) + r'(\.html\?from=[^"]*"><img src="img/sheets/' + slug + r'\.jpg" alt=")[^"]*("[^>]*><span>)[^<]*(</span></a>)',
-                       lambda m: m.group(1) + w['page'] + m.group(2) + e(w['h1']) + ': the free printable page' + m.group(3) + e(w['card']) + m.group(4), s)
-    if s != s0:
-        assert 'noindex' in s0, f; wr(P + f, s); n += 1; print('links', f)
+e = html.escape
 # the shelf
 CARD = {'staff-and-notes': 'Clefs, every white key on the grand staff, and the line-and-space rhymes.',
  'rhythm': 'Every note and rest with its beats, and the rhythm words, each with a drawn example.',
  'signs': 'Clefs, bars, repeats, road signs, sharps and flats, ornaments: every sign drawn.',
  'signs-loud-soft-touch': 'Dynamics, touch, speed, pauses and the pedals: every sign drawn.',
  'ornaments': 'Each ornament’s sign, and the notes it stands for written out.',
- 'scales-and-intervals': 'Every scale as tones and semitones, and every interval by size.',
+ 'keys': 'Every major key, its signature on the staff, and its relative minor beside it.',
+ 'scales-and-intervals': 'Seven scales as tones and semitones, each drawn on the staff.',
+ 'intervals': 'Every interval and quality, drawn from C, with its semitones.',
  'every-scale': 'The notes of all the major and minor scales.',
- 'chords': 'The chord on every note of the scale, inversions and figured bass.',
- 'kinds-of-chords': 'Triads, sevenths and sixths on any root, with their symbols.',
+ 'chords': 'The triad on every note of a major and a minor key, with its numeral.',
+ 'inversions': 'Triads, V7, the cadential 6-4 and figured bass, every chord drawn.',
+ 'form': 'Eighteen forms with their plans drawn, and the parts of a piece.',
+ 'texture': 'Seven textures, each with a two-bar example.',
+ 'kinds-of-pieces': 'Twenty-three kinds of piece and sixteen dances.',
+ 'kinds-of-chords': 'Eleven kinds of chord on C: symbol, intervals and notes.',
  'how-to-play': 'Tempo and dynamics words, each with a guide to saying it.',
  'words-touch-mood': 'Touch, mood and character words, each with a guide to saying it.',
- 'periods': 'Renaissance to today: dates, sounds and composers.',
+ 'periods': 'Dates, sound, how to play it, and the composers of each period.',
  'styles-in-between': 'From plainchant to minimalism: the styles between the periods.',
  'instruments': 'The orchestra’s families, their clefs and the order of a score.',
  'instrument-ranges': 'The lowest and highest note of each instrument and voice.'}
-AFTER = {'signs-loud-soft-touch': 'signs', 'every-scale': 'scales-and-intervals', 'kinds-of-chords': 'chords', 'words-touch-mood': 'how-to-play', 'styles-in-between': 'periods', 'instrument-ranges': 'instruments'}
+ALIAS = {'form-and-texture': 'form', 'composers': None, 'technique': None, 'aural': None, 'words-about-music': None}   # old shelf cards: renamed or gone
+AFTER = {'signs-loud-soft-touch': 'signs', 'intervals': 'scales-and-intervals', 'every-scale': 'scales-and-intervals', 'inversions': 'chords', 'kinds-of-chords': 'chords', 'texture': 'form', 'words-touch-mood': 'how-to-play', 'styles-in-between': 'periods', 'instrument-ranges': 'instruments'}
 def card(slug):
     w = new[slug]
     return (f'  <a class="sh" hidden data-held href="/printables/{w["page"]}.html?from=print"><span class="pg"><img src="/printables/img/sheets/{slug}.jpg" alt="" loading="lazy" width="606" height="858"></span>'
@@ -65,9 +62,14 @@ def card(slug):
 s = rd(R + '/printables.html'); L = s.split('\n')
 for i, l in enumerate(L):
     m = re.search(r'<a class="sh" hidden data-held href="[^"]*"><span class="pg"><img src="/printables/img/sheets/([a-z-]+)\.jpg"', l)
+    if m and m.group(1) in ALIAS:
+        if ALIAS[m.group(1)] is None: L[i] = None; continue
+        m = re.match(r'(.*)', ALIAS[m.group(1)])
     if m and m.group(1) in SHEETS and m.group(1) not in AFTER:
         sl = m.group(1); L[i] = '\n'.join([card(sl)] + [card(k) for k, v in AFTER.items() if v == sl and f'/img/sheets/{k}.jpg' not in s])
-t = '\n'.join(L); assert all(t.count(f'/img/sheets/{k}.jpg"') == 1 for k in SHEETS)
+t = '\n'.join(l for l in L if l is not None); assert all(t.count(f'/img/sheets/{k}.jpg"') == 1 for k in SHEETS)
+t = re.sub(r'<section class="grp" id="g-playing".*?</section>\n', '', t, flags=re.S); t = re.sub(r'<a href="#g-playing"[^>]*>[^<]*</a>', '', t)   # its two sheets are withdrawn
+assert 'g-playing' not in t
 vis = lambda x: [l for l in x.split('\n') if 'class="sh"' in l and ' hidden data-held' not in l]
 assert vis(t) == vis(s), 'an open card changed'
 wr(R + '/printables.html', t)

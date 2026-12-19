@@ -16,7 +16,7 @@ sp = importlib.util.spec_from_file_location('mrs', os.path.join(REF, 'make-ref-s
 from content import SIGNS, WORDS, SAY
 from new_signs import new_glyphs
 import notes as N
-from sheets import SHEETS
+from sheets import SHEETS, CAP
 EX = json.load(open(os.path.join(HERE, 'engraved.json')))
 e = html.escape
 mrs.FIT_JS = mrs.FIT_JS.replace('function(fill, perPage){', 'function(fill, perPage, cap){').replace('let lo=1,hi=2.2;', 'let lo=0.8,hi=cap||2.2;')
@@ -59,7 +59,7 @@ def qr_svg(url):
 def sheet(slug, blocks, css=''):
     """One page: the template's head and foot with this sheet's own title, address and QR; blocks are HTML strings / tags."""
     m = SHEETS[slug]; doc = soup('signs')
-    pg, body = mrs.shell(doc, 0); pg['data-ref-page'] = '1'
+    pg, body = mrs.shell(doc, 0); pg['data-ref-page'] = '1'; pg['data-cap'] = str(CAP.get(slug, 1.55))
     pg.select_one('.lb-head span:last-child').string = m['title']
     t = mrs.title_block(doc); t['data-ref-sec'] = slug; t.select_one('.stf-title').string = m['title']; body.append(t)
     url = f"https://thepianobutler.com/printables/{m['page']}.html"
@@ -152,7 +152,7 @@ def notes_rhythm():
          ('r-duplet', 'duplet', 'two notes in the time of three, in compound time'),
          ('r-groups', 'quintuplet, sextuplet', 'five, or six, notes in the time of four'),
          ('r-wholebar', 'whole-bar rest', 'the semibreve rest, centred: a silent bar in any time signature'),
-         ('r-group44', 'grouping in 4/4', 'a beam joins the notes of one beat, and never crosses the middle of the bar'),
+         ('r-group44', 'grouping in 4/4', 'beams show the beats: one beat or two, never across the middle of the bar'),
          ('r-group68', 'grouping in 6/8', 'quavers are beamed in threes: two dotted crotchet beats'),
          ('r-syncopation', 'syncopation', 'the stress falls off the beat: here (coral) on the “and” after 1'),
          ('r-hemiola', 'hemiola', 'two bars of three felt as three bars of two (coral: each two begins)'),
@@ -168,7 +168,7 @@ def notes_rhythm():
 # ------------------------------------------------------------------ Ornaments
 def ornaments():
     mm = 1.8
-    R = [('trill-s', 'trill-p', 'trill', 'the note and the one above, back and forth, fast'),
+    R = [('trill-s', 'trill-p', 'trill', 'the note and the one above, quickly back and forth'),
          ('trill-s', 'trillb-p', 'trill in Baroque music', 'the same sign, but it usually starts on the note above, not on the note itself'),
          ('umord-s', 'umord-p', 'upper mordent', 'the note, the one above, the note: one flick (in Bach, a short trill from the note above)'),
          ('lmord-s', 'lmord-p', 'lower mordent', 'the note, the one below, the note'),
@@ -178,14 +178,14 @@ def ornaments():
          ('acc-s', 'acc-p', 'acciaccatura', 'a slash: crushed in, as fast as you can, just before the beat (here, the bar line)'),
          ('slide-s', 'slide-p', 'slide', 'two small notes stepping up into the main note'),
          ('arp-s', 'arp-p', 'spread chord', 'a wavy line: the notes one after another from the bottom, each one held'),
-         ('trem-s', 'trem-p', 'tremolo, one note', 'slashes on the stem: the note repeated, very fast'),
+         ('trem-s', 'trem-p', 'tremolo, one note', 'slashes on the stem: the note repeated very fast'),
          ('trem2-s', 'trem2-p', 'tremolo, two notes', 'beams between two notes: they take turns, very fast')]
     h = '<div class="op-box"><div class="or"><div class="op-h">The sign</div><div class="op-h">Its name</div><div class="op-h">How it is played</div>'
     for i, (a, b, nm, t) in enumerate(R):
         l = ' class="l"' if i == len(R) - 1 else ''
         h += f'<div{l}>{ex(a, mm)}</div><div{l}><div><b>{e(nm)}</b><br>{e(t)}</div></div><div{l}>{ex(b, mm)}</div>'
     h += '</div></div>'
-    n = ('<div class="op-note">Trills, mordents and turns begin on the beat. The written-out notes show the order; the speed depends on the piece. '
+    n = ('<div class="op-note">All of them begin on the beat except the acciaccatura. The written-out notes show the order; the speed depends on the piece. '
          'Play an ornament in the style of its period; an edition’s footnote often writes it out.</div>')
     sheet('ornaments', [h, n])
 

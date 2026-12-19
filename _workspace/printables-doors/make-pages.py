@@ -60,6 +60,9 @@ for s in INV['singles']:
         deeper='<p class="deeper">Want to go deeper? <a href="%s.html?from=%s">%s →</a> %s.</p>'%(s['book'],item,e(bn),e(bt[0].upper()+bt[1:]))
     else:
         deeper='<p class="deeper">More to print: <a href="/printables.html?from=%s">all the free books and single pages →</a></p>'%item
+    if s.get('goes'):   # one quiet line to the sheets that belong together (her 19 Dec 16:23, 16:28)
+        by={x['slug']:x for x in INV['singles']}
+        deeper+='<p class="small">Goes with: %s</p>'%' · '.join('<a href="%s.html?from=%s">%s</a>'%(by[g]['page'],item,e(by[g]['card'])) for g in s['goes'])
     more=''
     if s.get('points'):
         use='<p class="tip"><b>Try this</b>%s</p>'%e(s['tip'])+('<p class="exam"><b>For exams</b>%s</p>'%e(s['exam']) if s.get('exam') and page not in NO_BOARD else '')

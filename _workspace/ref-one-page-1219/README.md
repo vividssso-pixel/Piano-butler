@@ -1,5 +1,28 @@
 # Every reference sheet on one page (Library, nightly run 19 Dec 2026)
 
+**Two parts.** Part 1 (995ae15) = queue item 7 (a)-(h), (l), described below. **Part 2** (the next commit) = 7 (i)-(k), (m)-(r), her 16:20-16:41; it
+replaces some titles in the table below: `sheets.py` is the list that counts. 26 sheets, 26 pages (were 21 sheets, 28 pages); numbers in `counts.md`.
+
+## Part 2 (`engrave2.py`, `build2.py`; run build.py, then engrave2.py, then build2.py into the same folder, then print.js, pages.py)
+- Keys: major | signature drawn | relative minor on one line; the names link to the 28 open key pages (C♭ major and A♭ minor have none).
+- Scale patterns (new address scale-patterns.html), Intervals (intervals-chart.html), Every scale. The fingering chart prints finger numbers only
+  (read with pdftotext), so the notes sheet does not repeat it.
+- Chords in a key, Inversions and figured bass, Chord symbols: every chord drawn. The Handbook has no table of the triads of a minor key; III+ and vii°
+  follow from the harmonic minor (its p. 90 gives i, iv, V).
+- Form (18 plans, nothing dropped) and Texture; Kinds of pieces (23 + 16 dances); Periods and composers (36, all dated).
+  Rachmaninoff is Romantic here and on Styles in between (the Composers sheet had him Modern), as the app's own composer list.
+  Keyboard row: harpsichord to 1770, fortepiano to 1830 as the app's timeline (MTL_KEYS); "the piano grows" to about 1880 and the modern grand are ours.
+- Withdrawn, kept on disk: Technique, Aural (her 16:39) and Words about music (her 16:34: its only page was the one she dropped; its first page had been
+  empty and left out since 10 Dec). See `withdrawn` in build-inventory.py.
+- Redirects: scales-and-intervals-chart, form-and-texture, composers-by-period (+ the two of part 1).
+- Dances, forms and living composers were also checked on the web on 19 Dec (dance types: lumenlearning.com Suite, wmich.edu Baroque Dances, berliner-philharmoniker.de
+  Mazurka; sonata-rondo: openmusictheory; Pärt and Reich: 2026 news pages).
+- Reviews: `review2.md` (3 blockers, 43 points: blockers and most points fixed), `review3.md` (a third reader: no blocker; numbers checked; six small fixes made after it, not re-read).
+- Left: lone last words, the empty right third of Scale patterns and Texture rows, keys' 8 rows against 7, the page box "1".
+- engrave2.py needs two fonts: Inter 800 and 500 from @fontsource/inter saved as TTF with the family names InterKitExtraBold / InterKitMedium in ~/.fonts.
+
+## Part 1
+
 Her 19 Dec 16:16-16:19; claude/director-queue-2026-12-18.md item 7. All pages stay HELD (noindex, nofollow; cards hidden; not in the sitemap).
 
 ## What it makes: 15 one-page A4 sheets (from 9 old ones)
@@ -38,7 +61,7 @@ AMEB 2026 Manual, Music Craft, also names the septuplet; the Handbook has no ent
 Not from the Handbook (standard practice): appoggiatura = two-thirds of a dotted note; in Bach the upper-mordent sign is a short trill from
 the note above (his 1720 table); tied notes in the spread chord.
 
-## Checked
+## Checked (part 1)
 print.js: 15 sheets, 1 page each, nothing cut or wider. t-pages.js ALL OK at 390 / 1280 (23 pages, viewer, redirects, shelf, links).
 Fresh reviewer (review.md; he saw the build before the fixes): 3 blockers and 27 points; the blockers and most points fixed
 (clef cut, 1st/2nd time bars without a repeat sign, tremolo stem). NOT reviewed a second time. Left: the page box "1"; a lone last card on Signs;

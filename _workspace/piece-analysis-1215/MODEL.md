@@ -45,12 +45,12 @@ whole ("조각조각 설명 ... 전체로 묶어서 보면 ... 곡을 바라보�
   - **the picture** (a note roll: right hand coral, left hand navy, high is high, long is long) moves with the sound;
     on a phone a long piece's picture keeps 24 px a beat and scrolls with the moving line (`.rollw`);
   - **Slow** plays at 60 %;
-  - the words, then "More detail"; under ▶ Listen the beat square (section 9).
+  - the words, then "More detail". The beat box stands on the score (section 10).
 
 ## 3. Then the whole (SECTIONS, KEYSPANS, MOMENTS)
 - **One map only, at the top, right under the title** (her 19 Dec 2026; section 9). It runs in the order you HEAR (repeats unfolded): the parts
   (A B A C A Coda) as blocks that wrap on a phone, the pieces' numbers, the keys as colours with their names, the big moments, the first bar of each piece.
-  "▶ Play the whole" under it lights the part and the piece as it goes and says "Home!" when the tune returns; a tap on a number goes to that piece;
+  "▶ Play the whole" under it lights the part and the piece as it goes and says "Home!" when the tune returns; a tap on a letter or a number plays it in place (section 10);
   while the whole plays, a tap jumps the sound there (the repeat counted).
 - At the end of the page: what the whole shows (Mozart: the tune keeps coming home; the visits make it feel like home).
 
@@ -154,7 +154,7 @@ from that module (today they read model_mozart; make the module a parameter when
 ## 9. The page order, the signs and the beat you can see (her 19 Dec 2026, 07:58-08:05; claude/director-queue-2026-12-18.md)
 - **The page:** Analysis | Practice switch, title, **the one map** with ▶ Listen to the whole, then Know your piece, Rhythm, the pieces, "What the whole shows" with a second
   ▶ Play, Check yourself, the words (folded), Sources. No second map. When the map is out of sight while the whole plays, a small bar at the top of the screen
-  (`#nowbar`) shows the parts, the piece, the beat and ■ Stop.
+  (`#nowbar`) shows the parts, the piece and ■ Stop.
 - **Two pages for every piece**, `<slug>.html` and `<slug>-practice.html`; each piece has one link "Practise this", and practice links back to the same piece.
   Only a very short beginner song stays on one page (Hot Cross Buns: her "핫크로스번은 빼도 돼").
 - **Playback follows the signs.** `onepage/signs.py` unfolds repeat signs and 1st / 2nd endings; the build stops if the typed order (HEARD) differs. A small piece plays both of its
@@ -162,9 +162,7 @@ from that module (today they read model_mozart; make the module a parameter when
   they count in every Listen. Ties are struck once; rolled chords, grace notes, dots, accents and loudness come from the note table.
   **Loudness is for both hands:** a p, mf or f between the staves counts for the left hand too (`rondo/dynamics.py` after `mknotes.py`); sf and sfp are one strong note.
   D.C., D.S., Fine and Coda signs: not taught yet; `lib.py` stops on them.
-- **The beat you can see** (`onepage/beat.js`, `beat.css`): one row of count cells under every ▶; an orange square stands on the cell that sounds now. Big beats are big cells, the parts
-  small ones, the first beat the biggest. 2/4 and 3/4: 1 + 2 +. Compound time (9/8): slowly 1 to 9, at speed 1 + a 2 + a 3 + a. The square reads the same clock as the notes, so it
-  slows down with the music and stands still on a pause. Always on in Analysis.
+- **The beat you can see**: on the score, not in a row of its own. Section 10.
 - **Practice switches**, one row: Beat, Click, Count, Count-in, Loop. Beat, Click and Count-in are on at the start, the speed is slow; the choice is kept on the device
   (`pb_practice_switches`, the same for every piece). The count-in is one bar, plus the beats before a phrase that starts inside a bar.
 - **Files:** short pages: `<piece>/page.py` gives words and numbers to `onepage/lib.py` (+ `engine.js`, `page.css`). Long pages: `model_page.py`, `debussy_page.py` and their practice files take the map
@@ -172,3 +170,21 @@ from that module (today they read model_mozart; make the module a parameter when
 - **Checks (sync first):** `node onepage/t-onepage.js <base> <slug> <piece>/order.json` and `node onepage/t-long.js <base> <slug>`: the order heard against the signs, each cell's time against
   the scheduled notes and clicks (under 1 ms) and against the screen (under 70 ms), one map, every word opens on the spot, the switches. They replace t-model, t-practice, t-phrase, t-hold, t-debussy,
   t-arab, t-elise and t-k2, which look for the old map and chips. The old `page.js` / `page.css` in the piece folders are no longer used.
+
+## 10. The box on the score, the map that plays in place, the reader's own tempo (her 19 Dec 2026, 14:52-14:55)
+- **One place for the eye: the beat box.** While music plays, one orange box stands on the score over the beat that sounds; the first beat of a bar has a thicker border and a
+  deeper tint. No separate count row anywhere, no bar tint and no moving line on the score while the box is on. The box is one counted number wide (a crotchet in 2/4 and 3/4, a
+  quaver in 3/8; in 9/8 a big beat at speed, a small beat slowly). Practice switch Count: the word (1 + 2 +, 1-9, 1 + a) stands in a small label at the box. In the count-in the box
+  waits, dashed, on the first beat. Beat off: the sounding bar is tinted instead. Code `onepage/beat.js` (`PBBox`), `beat.css`.
+- **Where the beats stand** comes from the engraving, never from a guess: `onepage/beats.py edges()` reads the notes' own columns (short pages and Hot Cross Buns: the noteheads in
+  the SVG; Clair de lune: `systems.json` cols). On the Rondo's scan: `rondo/beatx.json`. A beat without a note (rest, held note) stands between its neighbours.
+  **Look at every bar once** with every box drawn on it: bars 15, 27 and 69 of the Rondo were one semiquaver late and two practice joins had been cut there; only the picture showed it.
+- **The map plays in place.** A tap on a letter or a number plays that part; the page never scrolls. A small window (`.fw`) shows the score line that sounds, with the box, ■ Stop and
+  "Read about piece N ↓". It stands at the foot of the screen while the map is taller than the screen, and at the top if it would cover the number just tapped. "↑ Map" goes back.
+  The big ▶ stays "the whole"; while the whole plays, a tap jumps. Practice: a tap on a number opens it and plays it; the same window shows while the score is below the screen.
+- **The reader's own tempo** (`onepage/tempo.js`): Slow / At speed, then one row: − number + (hold to run), a slider with a mark at "At speed", Tap. From 30 (Clair de lune 15) to 1.2 x the
+  page's tempo; kept per piece on the device (`pb_tempo_<slug>`), shared by the analysis and the practice page. A change while it plays goes on from the same place. On analysis pages it
+  sets every "Slow" button; "Listen" and the map stay at speed. Say what the number counts, and that the tempo is ours when the score prints none ("At speed", not "As written").
+- **Section bands** (`bands=True` in `page.py`): a full-width navy band for each section, coral for Listen and Rhythm. Only on L'arabesque until she has seen the pictures.
+- **Checks:** `t-place.js` (taps never move the page; the box on the score and on the screen; every notehead that lights is inside the box; − / + / hold / slider / Tap / kept / change while
+  playing), `t-onepage.js`, `t-long.js`, `t-hcb.js` (at most 30 ms late on the screen when nothing else runs; under 0.1 ms off the notes). Run two at a time at most: more make late frames.
