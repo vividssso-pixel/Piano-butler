@@ -113,7 +113,7 @@ for i, l in enumerate(LINE_TXT):
     fing = ' '.join(str(n[5]) for n in notes if D['lines'][i][0] <= n[0] < D['lines'][i][1])
     line_secs.append('''
 <section class="piece" id="line{n}" data-line="{i}">
- <h3><span class="pn {same}">{n}</span> Line {n}: {t}</h3>
+ <h3 class="band"><span class="pn {same}">{n}</span> Line {n}: {t}</h3>
  <div class="score">{svg}</div>
  {counts}
  <div class="row"><button class="btn play" data-line="{i}">▶ Listen</button><button class="btn ghost slow" data-line="{i}" data-my="">Slow</button>
@@ -140,7 +140,7 @@ page = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{slug}';p.held=true;gtag('event',n,p)}}catch(e){{}}}}</script>
 <style>
 @font-face{{font-family:PF;src:url(../learn/pf.woff2) format('woff2');font-weight:700}}
-:root{{--navy:#26296b;--coral:#e4572e;--bg:#fbfaf6;--line:#e2e1ec;--soft:#5f6190;--tint:#fff4ef;--green:#2e7d4f}}
+:root{{--mp:18px;--navy:#26296b;--coral:#e4572e;--bg:#fbfaf6;--line:#e2e1ec;--soft:#5f6190;--tint:#fff4ef;--green:#2e7d4f}}
 *{{box-sizing:border-box;min-width:0}}html{{-webkit-text-size-adjust:100%;scroll-padding-top:16px}}
 body{{margin:0;background:var(--bg);color:var(--navy);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}}
 main{{max-width:760px;margin:0 auto;padding:22px 18px 60px}}
@@ -191,17 +191,19 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 <p class="kick">Piece analysis · for beginners</p>
 <h1>Hot Cross Buns</h1>
 <p class="lead">A very old song with only three notes. Long ago, street sellers sang it to sell hot cross buns.</p>
+<h2 class="band" id="top">The whole song</h2>
 <p>This is the whole song: four lines. We’ll go through it line by line, then put it back together.</p>
 {map_top}
 <p class="legend"><span class="sw" style="background:var(--navy)"></span>same tune <span class="sw" style="background:var(--coral);margin-left:10px"></span>a different tune. Tap a box: that line plays here. <a id="rd" href="#line1" hidden>Read about line 1 ↓</a></p>
 <div class="score whole" id="wholeTop">{whole}</div>
+<h2 class="band co" id="listen">Listen</h2>
 <div class="row"><button class="btn play" data-line="all" id="listenFirst">▶ Listen first</button><button class="btn ghost slow" data-line="all" data-my="">Slow</button></div>
 <p class="legend">The orange box on the score stands on the beat: 1, 2, 3, 4. The first beat is stronger. Listen, and tap your knee with it. Then sing along with the words.</p>
 
-<h2 id="know">Know your piece</h2>
+<h2 class="band" id="know">Know your piece</h2>
 <ol class="know">{know}</ol>
 
-<h2 id="rhythm">Rhythm: how to count it</h2>
+<h2 class="band co" id="rhythm">Rhythm: how to count it</h2>
 <p><b class="w" data-t="time">4/4</b> at the start means four <b class="w" data-t="beat">beats</b> in every <b class="w" data-t="bar">bar</b>. Each line of this song is one bar.</p>
 <div class="vals">
  <div class="val"><svg viewBox="0 0 40 50" aria-hidden="true"><ellipse cx="16" cy="40" rx="8" ry="5.6" transform="rotate(-20 16 40)" fill="currentColor"/><rect x="22.4" y="6" width="2" height="33" fill="currentColor"/></svg><b>ta</b><span>crotchet · 1 beat</span></div>
@@ -214,15 +216,15 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 <div class="row"><button class="btn play clap" data-line="0" id="clapAll">▶ Clap line 1</button><button class="btn play clap" data-line="2" id="clap3">▶ Clap line 3</button></div><div class="tempo"></div>
 <p class="legend">First four clicks to get ready, then a soft click on every beat. Clap on each note and say its word: ta, ti-ti, ta-a.</p>
 
-<h2 id="lines">Line by line</h2>
+<h2 class="band" id="lines">Line by line</h2>
 {lines}
 
-<h2 id="whole">What the whole song shows</h2>
+<h2 class="band" id="whole">What the whole song shows</h2>
 <p class="whatbar">Same, same, different, same. Three lines are the same, so you only learn two different lines.</p>
 <div class="row"><button class="btn play" data-line="all" id="playWhole">▶ Play the whole song</button></div>
 <div class="score whole" id="wholeBot" hidden>{whole}</div>
 
-<h2 id="practise">Practise it</h2>
+<h2 class="band" id="practise">Practise it</h2>
 <p>One line at a time. Pick a line.</p>
 <div class="ptabs" role="tablist">{ptabs}</div>
 <div id="pbox">
@@ -242,7 +244,7 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 
 <details class="q" id="words"><summary>Every word on this page</summary><div class="cards">{cards}</div></details>
 
-<h2 id="check">Check yourself</h2>
+<h2 class="band" id="check">Check yourself</h2>
 <details class="q"><summary>How many different notes are in the song?</summary><p>Three: E, D and C.</p></details>
 <details class="q"><summary>Which line is different?</summary><p>Line 3: quick notes on C, then on D.</p></details>
 <details class="q"><summary>Which finger plays C?</summary><p>Finger 1, your thumb.</p></details>

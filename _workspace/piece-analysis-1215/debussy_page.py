@@ -209,7 +209,7 @@ def piece_html(n, p):
     rows = rows_for(p['id'], p['s'], p['e']); p['rows'] = rows
     words = ''.join(f'<li>{mark(w)}</li>' for w in p['words'])
     secs = dur(p['s'], p['e'])
-    return (f'<article class="pc" id="{p["id"]}" data-s="{p["s"]}" data-e="{p["e"]}"><div class="hd"><span class="no">{n} · {E(p["sec"])}</span><h3>{E(p["title"])}</h3><span class="br">{E(p["bars"])}</span></div>'
+    return (f'<article class="pc" id="{p["id"]}" data-s="{p["s"]}" data-e="{p["e"]}"><div class="hd band"><span class="no">{n} · {E(p["sec"])}</span><h3>{E(p["title"])}</h3><span class="br">{E(p["bars"])}</span></div>'
             f'<p class="goal">{E(p["goal"])}</p>'
             + strip_html(rows) +
             f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" data-my="" aria-pressed="false">Slow</button></div>'
@@ -262,7 +262,8 @@ def build():
     js = TM.JS + open(os.path.join(HERE, 'debussy.js')).read()
     qh = ''.join(f'<details><summary>{E(q)}</summary><ul>{"".join("<li>" + E(x) + "</li>" for x in a)}</ul></details>' for q, a in M.QS)
     if M.PROVISIONAL: raise SystemExit('the score data set is missing: no page is built from the provisional data')
-    listen = (f'''<section class="box listen" aria-label="Listen first">
+    listen = (f'''<h2 class="band co" id="listen">Listen first</h2>
+<section class="box listen" aria-label="Listen first">
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
 <p class="sm">The Butler and Clara play the music and talk you through it, in {len(clips)} short parts.</p>
 <ol class="parts" id="parts">{parts}</ol>
@@ -280,36 +281,37 @@ def build():
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis</div>
 <h1>Clair de lune</h1><p class="by">{E(M.BYLINE)}</p>
+<h2 class="band" id="top">The whole piece</h2>
 <section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
 <div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>{TM.FW("p1")}</section>
 <p>This is the whole piece, in the order you hear it. There are no repeats. The colours in the thin row are keys. The little numbers are bars: there are 72. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there. The parts A, A′, B, C and their names are our reading of the music.</p>
 
 {listen}
 
-<h2 id="know">Know your piece</h2>
+<h2 class="band" id="know">Know your piece</h2>
 {know}
 
-<h2 id="rhythm">Rhythm: how to count it</h2>
+<h2 class="band co" id="rhythm">Rhythm: how to count it</h2>
 <p>The whole piece is in 9/8. The score can look hard, but the rhythm is simpler than it looks. Four short steps: press ▶ and watch the grid. Try all three speeds.</p>
 <p class="bar"><span class="lb">How to count</span>Slowly, count every small beat: 1 2 3 4 5 6 7 8 9. At speed, count the three big beats: 1 + a 2 + a 3 + a (say “and” for +).</p>
 <p class="lg">In the grid:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Each bar has three big beats. Each big beat is split into small cells.</p>
 {TM.TEMPO}
 {rhythm}
 
-<h2 id="pieces">Piece by piece</h2>
+<h2 class="band" id="pieces">Piece by piece</h2>
 <p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: slowly, count 1 to 9; at speed, 1 + a 2 + a 3 + a. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
 {TM.TEMPO}
 {pieces}
 
-<h2 id="whole">What the whole shows</h2>
+<h2 class="band" id="whole">What the whole shows</h2>
 <div class="bar">{E(M.WHOLE_LINE)}</div>
 <div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({mmss(whole_s)})">▶ Play the whole piece ({mmss(whole_s)})</button></div>{TM.FW()}
 <p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
 
 <details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
-<h2>Check yourself</h2>
+<h2 class="band">Check yourself</h2>
 <div class="qs">{qh}</div>
 
 <details class="more"><summary>The score, and how the sound was made</summary><div>
