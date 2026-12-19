@@ -18,22 +18,26 @@ function voice(m,t,len,vel,nodes){Promise.resolve(bufs[near(m).n]).then(function
  var s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t1,x.on);s.stop(t1+len+.2);nodes.push(s)})}
 function click(t,acc,nodes){if(t<ctx.currentTime)return;var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1500:1100;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.2:.11,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.06);nodes.push(o)}
 function lat(){try{return ctx.outputLatency||ctx.baseLatency||0}catch(e){return 0}}
+/* where a count begins in a bar, then its end. A bar may start inside a count (the end part of a bar that is cut for an upbeat, D.cstart 1.5) */
+function segs(b){var c=D.cstart[b]||0,p=[0];for(var k=Math.floor(c)+1;k<c+D.len[b];k++)p.push(k-c);p.push(D.len[b]);return p}
+/* the place in bar s of a layout at time x, in beats */
+function posIn(s,x){var k=0;while(k<s.at.length-2&&x>=s.at[k+1])k++;return s.p[k]+(x-s.at[k])/(s.at[k+1]-s.at[k])*(s.p[k+1]-s.p[k])}
 /* ---- the clock: bars of any length; slowings and pauses (D.stretch) count in every Listen and in practice */
-function lay(bars,o){var t=0,seq=[],q=60/BPM/(o.rate||1);bars.forEach(function(b,i){var st=D.stretch[b],at=[t];for(var k=0;k<D.len[b];k++){t+=q*(st?st[k]:1);at.push(t)}seq.push({b:b,i:i,t:at[0],at:at,n:D.len[b]})});
- var T=function(i,p){var s=seq[i];if(!s)return t;if(p<0)return s.t+p*q;if(p>=s.n)return p===s.n?s.at[s.n]:T(i+1,p-s.n);var k=Math.floor(p);return s.at[k]+(p-k)*(s.at[k+1]-s.at[k])};
+function lay(bars,o){var t=0,seq=[],q=60/BPM/(o.rate||1);bars.forEach(function(b,i){var st=D.stretch[b],at=[t],p=segs(b);for(var k=0;k+1<p.length;k++){t+=q*(p[k+1]-p[k])*(st?st[k]:1);at.push(t)}seq.push({b:b,i:i,t:at[0],at:at,p:p,n:D.len[b]})});
+ var T=function(i,p){var s=seq[i];if(!s)return t;if(p<0)return s.t+p*q;if(p>=s.n)return p===s.n?s.at[s.at.length-1]:T(i+1,p-s.n);var k=0;while(p>=s.p[k+1])k++;return s.at[k]+(p-s.p[k])/(s.p[k+1]-s.p[k])*(s.at[k+1]-s.at[k])};
  var ev=[];seq.forEach(function(s,i){(byBar[s.b]||[]).forEach(function(n){if(o.hand!=null&&n[4]!==o.hand)return;var held=n[7]===2&&i>0&&D.next[seq[i-1].b]===s.b,on=n[7]===1&&seq[i+1]&&D.next[s.b]===seq[i+1].b;ev.push({n:n,t0:T(i,n[1]),t1:T(i,n[1]+n[2]),s1:T(i,n[1]+(n[7]===1&&!on?n[2]:n[6])),strike:!held})})});
  return{seq:seq,ev:ev,end:t,T:T}}
 window.pbLay=lay;
 /* ---- the beat you can see: the box on the score, over the beat that sounds (beat.js); the count word "1 + 2 +" in its label */
 var BB=D.bar,TP=null;function myRate(){return TP?TP.get()/BPM:D.slow}
-function cells(b){var c=[],s=D.cstart[b]||0;for(var k=0;k<D.len[b];k++){c.push({w:String(s+k+1),s:s+k===0});c.push({w:'+'})}return c}
+function cells(b){var c=[],s=D.cstart[b]||0;for(var h=0;h<D.len[b]*2;h++){var a=s+h/2,k=Math.floor(a);c.push({w:a===k?String(k+1):'+',s:k===0,k:k-Math.floor(s),a:a})}return c}
 function shown(h){return $$('.sl',h).filter(function(e){return e.offsetParent})}
 function boxOn(h,bar,beat,word,first,i,late,tag,at,wait){var b=null;shown(h).some(function(l){return b=$('.bar[data-b="'+bar+'"]',l)});if(!b)return;var e=b.pbE;PBBox(h).at(b.parentNode,e[beat],e[beat+1]-e[beat],word,first,i,late,tag,at,wait)}
 function beatAt(L,x,q,ci,hosts,t0){var k=-1,i,late,w;
  if(x<0){if(!ci)return;var y=x/q+ci;if(y<0)return;i=Math.floor(y%BB*2);late=x-(Math.floor(y*2)/2-ci)*q;w=i%2?'+':String(i/2+1);var f=L.seq[0].b;   /* the count-in: the box waits on the first beat, the words count */
   hosts.forEach(function(h){boxOn(h,f,0,w,i<2,i,late,'in'+Math.floor(y/BB),t0+x-late,true)});return}
- L.seq.forEach(function(s,n){if(x>=s.t)k=n});var s=L.seq[k];if(!s)return;i=0;while(i<s.n*2-1&&x>=L.T(k,(i+1)/2))i++;if(i%2&&(D.stretch[s.b]||[])[(i-1)/2]>=1.8)i--;   /* a pause: the box stands still until the next beat */
- late=x-L.T(k,i/2);w=cells(s.b);hosts.forEach(function(h){boxOn(h,s.b,i>>1,w[i].w,w[i>>1<<1].s,i,late,'b'+k,t0+x-late)})}
+ L.seq.forEach(function(s,n){if(x>=s.t)k=n});var s=L.seq[k];if(!s)return;i=0;w=cells(s.b);while(i<w.length-1&&x>=L.T(k,(i+1)/2))i++;if(i&&w[i].w==='+'&&(D.stretch[s.b]||[])[w[i].k]>=1.8)i--;   /* a pause: the box stands still until the next beat */
+ late=x-L.T(k,i/2);hosts.forEach(function(h){boxOn(h,s.b,w[i].k,w[i].w,w[i].s,i,late,'b'+k,t0+x-late)})}
 function cls(sel,c,on){$$(sel).forEach(function(e){e.classList.toggle(c,on)})}
 function clear(){$$('.lit').forEach(function(e){e.classList.remove('lit')});$$('.wkey,.bkey').forEach(function(e){e.classList.remove('R','L')});$$('.ph').forEach(function(e){e.style.opacity=0})}
 var lastW=null;function stopAll(keep){if(!cur)return;var c=cur;cur=null;if(c.o.whole)lastW={part:c.o.part,at:c.ended?0:(c.o.from||0)+Math.max(0,c.k||0)};c.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(c.raf);if(c.btn&&keep!==c.btn){c.btn.classList.remove('on');c.btn.textContent=c.btn.dataset.label}clear();PBBoxOff();$$('.time').forEach(function(e){e.textContent=''});if($('#nowbar'))$('#nowbar').hidden=true;$$('.fwX').forEach(function(b){b.textContent='▶ Play'})}
@@ -44,7 +48,7 @@ function play(bars,o){o=o||{};stopAll(o.btn);ensure();var me=cur={nodes:[],raf:0
  var L=lay(bars,o);me.L=L;load(L.ev.map(function(e){return e.n[3]})).then(function(){if(cur!==me)return;
   var q=60/BPM/(o.rate||1),ci=o.countin&&!o.at?BB+(D.cstart[bars[0]]||0):0,x0=o.at?L.T(o.at[0],o.at[1]):0,t0=ctx.currentTime+(o.at?.06:.2)+ci*q-x0;me.t0=t0;me.x0=x0;
   for(var c0=0;c0<ci;c0++)click(t0-(ci-c0)*q,c0%BB===0,me.nodes);
-  if(o.clicks)L.seq.forEach(function(s){for(var k=0;k<s.n;k++)click(t0+s.at[k],k+(D.cstart[s.b]||0)===0,me.nodes)});
+  if(o.clicks)L.seq.forEach(function(s){var c=D.cstart[s.b]||0;s.p.forEach(function(p,k){if(p<s.n&&(p+c)%1===0)click(t0+s.at[k],p+c===0,me.nodes)})});
   if(!o.mute)L.ev.forEach(function(e){if(e.strike&&e.t0>=x0-1e-4){me.log.push([e.n[0],e.n[8]]);voice(e.n[3],t0+e.t0,Math.max(.05,e.s1-e.t0-.01),e.n[5],me.nodes)}});
   var last=-1,lit={},W=o.whole?fwOf(o.btn):null,root=W||o.scope||document.createElement('i'),hosts=$$('.score',root),turn=-1;L.seq.forEach(function(s,i){if(i&&turn<0&&ordOf(s.b)<=ordOf(L.seq[i-1].b))turn=i});
   if(o.follow)o.follow(bars[0]);
@@ -53,25 +57,26 @@ function play(bars,o){o=o||{};stopAll(o.btn);ensure();var me=cur={nodes:[],raf:0
    if(k!==last&&k>=0){last=k;me.k=k;var s=L.seq[k],P=D.pieceOf[s.b],sc=root;cls('.bar.lit','lit',false);$$('.bar[data-b="'+s.b+'"]',sc).forEach(function(e){e.classList.add('lit')});
     cls('.pb','lit',false);cls('.pb[data-p="'+P+'"]','lit',true);if(turn>0&&!o.whole&&o.scope)$$('.time',o.scope).forEach(function(e){e.textContent=k<turn?'First time':'Second time'});
     if(o.follow)o.follow(s.b);if(o.whole){var h=(o.from||0)+k,m=o.part?'':D.home[h]||'';$$('.wp,.wk,.ws').forEach(function(e){e.classList.toggle('lit',h>=+e.dataset.s&&h<+e.dataset.e)});$$('#nowbar .mini i').forEach(function(e){e.classList.toggle('lit',h>=+e.dataset.s&&h<+e.dataset.e)});
-     var sc2=$('.ws.lit'),tx=(sc2?sc2.dataset.n+' · ':'')+(P+1)+'. '+D.titles[P]+' · '+(D.label[s.b]?'bar '+D.label[s.b]:'the first notes');if(m)me.msg=[m,k+3];tx=(me.msg&&k<me.msg[1]?me.msg[0]+' ':'')+tx;$('#nowT').textContent=tx;$('.fwT',W).textContent=tx;follow(W,P,s.b)}}
+     var sc2=$('.ws.lit'),tx=(sc2?sc2.dataset.n+' · ':'')+(P+1)+'. '+D.titles[P]+' · '+(say(s.b)?'bar '+say(s.b):'the first notes');if(m)me.msg=[m,k+3];tx=(me.msg&&k<me.msg[1]?me.msg[0]+' ':'')+tx;$('#nowT').textContent=tx;$('.fwT',W).textContent=tx;follow(W,P,s.b)}}
    beatAt(L,x,q,ci,hosts,t0);
    if(o.whole){var mb=$('#map').getBoundingClientRect();if(mb.bottom<150)W.classList.remove('atop');$('#nowbar').hidden=mb.bottom>90&&mb.top<innerHeight-120}
 
    L.ev.forEach(function(e,i){var on=x>=e.t0&&x<e.t1-.02;if(!!lit[i]===on)return;lit[i]=on;$$('[data-h="'+e.n[8]+'"]',root).forEach(function(el){el.classList.toggle('lit',on)});
     var key=$('#kb [data-m="'+e.n[3]+'"]');if(key)key.classList.toggle(e.n[4]?'L':'R',on)});
-   if(k>=0&&o.scope){var ph=$('.ph',o.scope),r=$('.roll',o.scope);if(ph){var s2=L.seq[k],kk=0;while(kk<s2.n-1&&x>=s2.at[kk+1])kk++;var pos=kk+(x-s2.at[kk])/(s2.at[kk+1]-s2.at[kk]),off=(ph.dataset.off.match(new RegExp('(?:^|,)'+s2.b+':(\\d+)'))||[0,0])[1],px=(+off+pos)*+ph.dataset.u;ph.setAttribute('x1',px);ph.setAttribute('x2',px);ph.style.opacity=1;if(r&&r.scrollWidth>r.clientWidth){var sc2=r.scrollWidth/+ph.dataset.w;r.scrollLeft=px*sc2-r.clientWidth*.4}}}
+   if(k>=0&&o.scope){var ph=$('.ph',o.scope),r=$('.roll',o.scope);if(ph){var s2=L.seq[k],pos=posIn(s2,x),off=(ph.dataset.off.match(new RegExp('(?:^|,)'+s2.b+':(\\d+)'))||[0,0])[1],px=(+off+pos)*+ph.dataset.u;ph.setAttribute('x1',px);ph.setAttribute('x2',px);ph.style.opacity=1;if(r&&r.scrollWidth>r.clientWidth){var sc2=r.scrollWidth/+ph.dataset.w;r.scrollLeft=px*sc2-r.clientWidth*.4}}}
    me.raf=requestAnimationFrame(tick)})()})}
+function say(b){return D.label[b]||D.say[b]}
 function ordOf(b){return D.order.indexOf(b)}
 /* a new tempo while something plays at the reader's speed: go on from the same place, at the new speed */
 function retime(){var c=cur;if(!c||!c.o.my)return;var o=Object.assign({},c.o,{rate:myRate()});if(!c.L||c.x==null||c.x<0){play(c.bars,o);return}
- var k=0;c.L.seq.forEach(function(s,i){if(c.x>=s.t)k=i});var s=c.L.seq[k],kk=0;while(kk<s.n-1&&c.x>=s.at[kk+1])kk++;o.at=[k,kk+Math.min(.999,(c.x-s.at[kk])/(s.at[kk+1]-s.at[kk]))];play(c.bars,o)}
+ var k=0;c.L.seq.forEach(function(s,i){if(c.x>=s.t)k=i});var s=c.L.seq[k];o.at=[k,Math.min(s.n-.001,posIn(s,c.x))];play(c.bars,o)}
 function toggle(b,f){if(cur&&cur.btn===b){stopAll();return}f()}
 /* ---- build: scores, bar buttons, rolls */
 function build(el,pid,onbar){(typeof pid==='string'?['both']:['wide','narrow']).forEach(function(w){var box=document.createElement('div');box.className=w;(w==='both'?D.joins[pid]:D.lines[pid][w]).forEach(function(ln){var d=document.createElement('div');d.className='sl';d.style.width=ln.w+'%';d.innerHTML=ln.svg;
-  ln.bars.forEach(function(b){var x=document.createElement('button');x.className='bar';x.dataset.b=b[0];x.pbE=b[3];x.style.left=b[1]+'%';x.style.width=b[2]+'%';x.setAttribute('aria-label','Play from '+(D.label[b[0]]?'bar '+D.label[b[0]]:'the start'));x.innerHTML='<i>'+D.label[b[0]]+'</i>';x.addEventListener('click',function(){onbar(b[0])});d.appendChild(x)});box.appendChild(d)});el.appendChild(box)})}
+  ln.bars.forEach(function(b){var x=document.createElement('button');x.className='bar';x.dataset.b=b[0];x.pbE=b[3];x.style.left=b[1]+'%';x.style.width=b[2]+'%';x.setAttribute('aria-label','Play from '+(D.say[b[0]]?'the upbeat in bar '+D.say[b[0]]:D.label[b[0]]?'bar '+D.label[b[0]]:'the start'));x.innerHTML='<i>'+D.label[b[0]]+'</i>';x.addEventListener('click',function(){onbar(b[0])});d.appendChild(x)});box.appendChild(d)});el.appendChild(box)})}
 function roll(el,bars){bars=bars.filter(function(b,i){return bars.indexOf(b)===i});var off={},tot=0,nums='',dense=0,lo=200,hi=0,H=130;bars.forEach(function(b){off[b]=tot;tot+=D.len[b];(byBar[b]||[]).forEach(function(n){lo=Math.min(lo,n[3]);hi=Math.max(hi,n[3]);if(n[2]<.4&&n[7]!==3)dense++})});hi+=3;lo-=Math.ceil((hi-lo)*.2)+1;if(hi-lo<30)hi=lo+30;
  var U=40,w=tot*U,h=H/(hi-lo),mn=tot*(dense>20?44:22),s='<svg viewBox="0 0 '+w+' '+H+'" preserveAspectRatio="none" style="width:100%" role="img" aria-label="The notes as a picture: high is high, long is long">';
- bars.forEach(function(b){s+='<line x1="'+off[b]*U+'" x2="'+off[b]*U+'" y1="0" y2="'+H+'" stroke="#e2e1ec"/>';nums+='<i style="left:'+100*off[b]/tot+'%">'+D.label[b]+'</i>'});
+ bars.forEach(function(b,i){if(!i||!D.say[b]||D.next[bars[i-1]]!==b)s+='<line x1="'+off[b]*U+'" x2="'+off[b]*U+'" y1="0" y2="'+H+'" stroke="#e2e1ec"/>';nums+='<i style="left:'+100*off[b]/tot+'%">'+D.label[b]+'</i>'});
  bars.forEach(function(b){(byBar[b]||[]).forEach(function(n){var x=Math.max(0,(off[b]+n[1])*U);s+='<rect class="n'+(n[4]?' L':'')+'" data-h="'+n[8]+'" x="'+(x+.6)+'" y="'+(H-(n[3]-lo+1)*h)+'" width="'+(n[2]*U-1.2)+'" height="'+Math.max(4,h*1.4)+'" rx="1.5"/>'})});
  el.innerHTML='<div class="in" style="min-width:'+mn+'px">'+s+'<line class="ph" data-off="'+bars.map(function(b){return b+':'+off[b]}).join()+'" data-u="'+U+'" data-w="'+w+'" x1="0" x2="0" y1="0" y2="'+H+'"/></svg>'+nums+'</div>'}
 $$('.piece').forEach(function(sec){var pl=D.play[+sec.dataset.p],L=$('.listen',sec),S=$('.slow',sec);

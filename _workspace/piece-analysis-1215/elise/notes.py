@@ -32,7 +32,6 @@ for n in H:
     v = vel(b, n['hand'], n['pos']) * (.8 if n['grace'] else 1)
     if n['hand'] == 0 and L <= .25 and b in (30, 32) and n['midi'] == 79: v *= .72     # the repeated high G under the moving notes
     out.append([b, round(n['pos'], 4), round(L, 4), n['midi'], n['hand'], round(v, 3), round(s, 3), 3 if n['grace'] else 0, n['id'], n['name']])
-json.dump(out, open('notes.json', 'w'), separators=(',', ':'))
 t0 = {}; t = 0
 for b in ORDER: t0[b] = t; t += BL[b]
 got = []; mid = mido.MidiFile('eng/full.midi')
@@ -47,3 +46,8 @@ W = sorted((round(a, 2), p) for a, p, _ in want); G = sorted((round(a, 2), p) fo
 miss = [x for x in W if not any(abs(x[0] - y[0]) < .02 and x[1] == y[1] for y in G)]; extra = [y for y in G if not any(abs(x[0] - y[0]) < .02 and x[1] == y[1] for x in W)]
 print('noteheads', len(out), 'grace', sum(n[7] == 3 for n in out), 'midi', len(got), 'missing', miss, 'extra', extra)
 assert not miss and len(extra) == sum(n[7] == 3 for n in out), 'table and MIDI differ'
+# a bar that is cut for an upbeat: the notes from the cut on go to the bar's end part, which has its own key
+for x in out:
+    if x[0] in CUT and x[1] >= CUT[x[0]]: x[1] = round(x[1] - CUT[x[0]], 4); x[0] = TAIL[x[0]]
+    elif x[0] in CUT: assert x[1] + x[2] <= CUT[x[0]] + 1e-6, x      # no note is held over the cut
+json.dump(out, open('notes.json', 'w'), separators=(',', ':'))

@@ -35,3 +35,8 @@ Never shorten the numbers inside `scale(…)` of the SVGs: at two decimals every
 Analysis: `analysis/beethoven-fur-elise.html`; practice: `analysis/beethoven-fur-elise-practice.html` (both HELD). `page.py` now only gives its words and numbers to `../onepage/lib.py`; `page.js` and `page.css` here are no longer used.
 The order you hear is checked against the signs and written to `order.json`: 127 bars: pickup, 1-8, pickup, 1-7 and the second ending of 8, 9-22, 9-21 and the second ending of 22, 23-103.
 Check: `node ../onepage/t-onepage.js http://localhost:8765 beethoven-fur-elise order.json` (it replaces t-elise.js).
+
+## 19 Dec 2026, evening: each piece starts on its own upbeat
+Bars 4, 14, 37, 51, 95 are cut at beat 3 and bars 8 (ending 2), 45, 89 on the "+" of 2 (`score.py` CUT); their last notes stand at the start of pieces 2, 3, 5, 10, 11, 12, 17, 18. The joins show the bar whole.
+The whole piece sounds exactly as before: 1040 sounding notes, every start, pitch, loudness and end the same as on the page before (0 s difference). "Listen" of piece 2 now also plays the two upbeat notes between ending 1 and the second time.
+In piece 2 the pedal release sign of bar 4 stands under the upbeat, as printed, and the text says so.

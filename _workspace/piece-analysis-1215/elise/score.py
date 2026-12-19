@@ -39,3 +39,10 @@ PP = {0, 77}
 HEARD = list(range(0, 9)) + list(range(0, 8)) + [108] + list(range(9, 23)) + list(range(9, 22)) + [122] + list(range(23, 104))
 # bars 14 and 52 are read into a clef change: the left hand is in the treble clef in 13-15, 50-52, 94-96
 LTREBLE = {13, 14, 15, 50, 51, 52, 94, 95, 96, 31, 33}
+# ---- phrases that start before the bar line: the bar is cut there (position in quavers); the end gets its own key, 200 + the bar's, and belongs to the next piece
+CUT = {4: 2, 108: 1.5, 14: 2, 37: 2, 45: 1.5, 51: 2, 89: 1.5, 95: 2}
+TAIL = {b: b + 200 for b in CUT}; BASE = {t: b for b, t in TAIL.items()}
+expand = lambda bars: [y for b in bars for y in ([b, TAIL[b]] if b in TAIL else [b])]
+SORDER, SHEARD = expand(ORDER), expand(HEARD)
+SBL = {b: CUT.get(b, BL.get(b)) for b in ORDER} | {t: BL[b] - CUT[b] for b, t in TAIL.items()}
+SLABEL = LABEL | {t: '' for t in BASE}

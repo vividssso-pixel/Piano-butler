@@ -29,3 +29,5 @@ Piece 6 (bar 23): the three chords in bar 22 (second ending) lead into F major; 
 
 **To fix it** the short pages' engraving must draw part of a bar at the start and the end of a strip (engrave.py draws whole bars only), and `lib.py` must
 play and count from inside a bar. The long pages do this already. One job for one run; then look at every cut.
+
+**Done, 19 Dec 2026 evening (nightly run):** all 8 pieces of Für Elise now start on their own upbeat, on the analysis and the practice page; `elise/score.py` CUT, MODEL.md section 9b.

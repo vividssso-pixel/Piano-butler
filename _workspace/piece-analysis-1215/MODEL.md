@@ -171,6 +171,12 @@ from that module (today they read model_mozart; make the module a parameter when
   the scheduled notes and clicks (under 1 ms) and against the screen (under 70 ms), one map, every word opens on the spot, the switches. They replace t-model, t-practice, t-phrase, t-hold, t-debussy,
   t-arab, t-elise and t-k2, which look for the old map and chips. The old `page.js` / `page.css` in the piece folders are no longer used.
 
+## 9b. A phrase starts on its own first note, short pages too (her 19 Dec 2026, 08:19-08:20)
+- `score.py` `CUT = {bar: place}` cuts a bar where the next phrase begins (in the piece's beats; 1.5 = on the "+" of 2). The end part gets its own key, `TAIL`, its own length (`SBL`) and its own
+  first count (`cstart`), and belongs to the next piece. `items()` in `elise/engrave.py` decides what is printed: up to the cut (no bar line, the staff just stops), from the cut on (like a pickup), or
+  the whole bar when both parts stand side by side (the joins). The sound of the whole does not change: compare `pbLay(D.heard)` before and after.
+- Count-in: one bar plus the counts before the upbeat. The second time goes back to the upbeat only if the bar with the repeat sign leaves room for it (Für Elise: ending 1 of bar 8 does, of bar 22 does not).
+
 ## 10. The box on the score, the map that plays in place, the reader's own tempo (her 19 Dec 2026, 14:52-14:55)
 - **One place for the eye: the beat box.** While music plays, one orange box stands on the score over the beat that sounds; the first beat of a bar has a thicker border and a
   deeper tint. No separate count row anywhere, no bar tint and no moving line on the score while the box is on. The box is one counted number wide (a crotchet in 2/4 and 3/4, a

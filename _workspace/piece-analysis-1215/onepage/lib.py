@@ -12,17 +12,24 @@ W = lambda k, t: f'<button class="w" data-t="{k}">{t}</button>'
 BAD = ('TODO', 'Director', 'her yes', 'pending', 'AMEB', 'ABRSM', 'Trinity', ' exam', 'Grade', 'Series 19', '&amp;amp;')
 LASTMAX = {}
 def build(SITE, c):
-    """c: dict, see the page.py files. Bars are keys of `order` (an ending's second bar may have its own key, e.g. 108)."""
+    """c: dict, see the page.py files. Bars are keys of `order` (an ending's second bar may have its own key, e.g. 108).
+    A phrase may start before the bar line: `tail` = {bar: the key of its end part}; both parts stand in `order`, with their own length in `bl`, and the
+    end part's `cstart` says where its counting starts (elise/score.py CUT)."""
     order, BL, label, pieces, joins = c['order'], c['bl'], c['label'], c['pieces'], c['joins']
     assert not re.search(r'D\.C\.|D\.S\.|Fine|Coda', open('score.py').read()), 'teach signs.py this sign first'
+    tail = c.get('tail', {}); head = {t: b for b, t in tail.items()}; say = {b: label[head.get(b, b)] for b in order}
+    cs = c.get('cstart', {}); assert all(cs.get(t, 0) == BL[b] for b, t in tail.items())
+    segs = lambda b: [0] + [k - cs.get(b, 0) for k in range(int(cs.get(b, 0)) + 1, 99) if k < cs.get(b, 0) + BL[b]]        # where a count begins in this bar
     signs = dict(rep_start=c['rep_start'], rep_end=c['rep_end'], volta=c['volta'])
     heard = unfold(order, **signs); assert heard == c['heard'], 'the typed order differs from the signs'
     # a small piece on its own: 1st and 2nd endings are both played; a plain repeat sign that goes back before the piece is left to the whole
     ends = [b for b in c['rep_end'] if any(order.index(x) > order.index(b) and c['volta'].get(x) == '2.' for x in order) and c['volta'].get(b) == '1.']
-    for p in pieces: p['play'] = unfold(p['show'], rep_start=c['rep_start'], rep_end=ends, volta=c['volta'])
+    for p in pieces:      # the second time goes back to the upbeat only when the bar with the repeat sign leaves room for it
+        sh = p['show']; back = [sh[1]] if sh[0] in head and any(b in ends and BL[b] + BL[sh[0]] != c['bar'] for b in sh) else []
+        p['play'] = unfold(sh, rep_start=[*c['rep_start'], *back], rep_end=ends, volta=c['volta'])
     notes = json.load(open('notes.json')); meta = json.load(open('eng/meta.json')); sym = {}; q = 60 / c['bpm']
     stretch = {str(k): v for k, v in c['stretch'].items()}
-    secs = lambda bars: sum(sum(stretch.get(str(b), [1] * BL[b])[:BL[b]]) * q for b in bars)
+    secs = lambda bars: sum(sum((z - a) * f for a, z, f in zip(segs(b), segs(b)[1:] + [BL[b]], stretch.get(str(b), [1] * 99))) * q for b in bars)
     vb = lambda n: [float(x) for x in re.search(r'viewBox="([^"]+)"', open(f'eng/svg/{n}.svg').read())[1].split()]
     def line(name, bars, maxw):
         s = open(f'eng/svg/{name}.svg').read(); v = vb(name); s = re.sub(r'<style.*?</style>', '', s, flags=re.S)
@@ -31,17 +38,23 @@ def build(SITE, c):
         for x in xs:
             if cl and x - cl[-1][1] < 2.2: cl[-1][1] = x
             else: cl.append([x, x])
-        n = len(bars); right = cl[-n:]; assert len(cl) in (n, n + 1), (name, cl, n)
-        edges_ = [cl[0][1] + .4 if len(cl) == n + 1 else c['left0'](bars)] + [x[0] for x in right]
-        Bx = [[b, round(100 * (edges_[i] - v[0]) / v[2], 2), round(100 * (edges_[i + 1] - edges_[i]) / v[2], 2)] for i, b in enumerate(bars)]
+        its = []                           # what is printed: a bar whose two parts stand side by side is one bar with one bar line
+        for b in bars: its[-1].append(b) if b in head and its and its[-1][-1] == head[b] else its.append([b])
+        open_ = its[-1][-1] in tail        # the line stops inside a bar: no bar line, the staff just ends
+        n = len(its) - open_; right = cl[-n:] if n else []; assert len(cl) in (n, n + 1), (name, cl, n)
+        ends_ = [x[0] for x in right] + ([max(float(m[1]) for m in re.finditer(r'<g class="st">.*?x2="([-\d.]+)"', s, re.S)) - .3] if open_ else [])
+        edges_ = [cl[0][1] + .4 if len(cl) == n + 1 else c['left0'](bars)] + ends_; Bx = []
         hx = {int(m[1] or m[2]): float(m[3]) for m in re.finditer(r'<g (?:id="h(\d+)" class="nh"|class="nh" id="h(\d+)")>\s*<g transform="translate\(([-\d.]+),', s)}
-        for i, b in enumerate(bars):      # the beat box: where each beat of the bar stands on this line (beats.py)
-            co = {}
+        for i, it in enumerate(its):      # the beat box: where each beat of the bar stands on this line (beats.py)
+            co = {}; off = [0, BL[it[0]]][:len(it)]; P = lambda x: round(100 * (x - v[0]) / v[2], 2)
             for x in notes:
-                if x[0] != b or x[8] not in hx: continue
-                k = round(x[1] if x[7] != 3 else -(-x[1] // 1) if x[1] > -.6 else 0, 4); h = hx[x[8]]; l = h - (1.1 if x[9][1:] else 0); o = co.setdefault(k, [l, h + 1.3]); o[0] = min(o[0], l); o[1] = max(o[1], h + 1.3)
-            ed = edges([(k, *y) for k, y in co.items()], list(range(BL[b])), edges_[i], edges_[i + 1], 1.1, BL[b])
-            Bx[i].append([round(100 * (e - v[0]) / v[2], 2) for e in ed])
+                if x[0] not in it or x[8] not in hx: continue
+                k = round(x[1] if x[7] != 3 else -(-x[1] // 1) if x[1] > -.6 else 0, 4) + off[it.index(x[0])]; h = hx[x[8]]; l = h - (1.1 if x[9][1:] else 0); o = co.setdefault(k, [l, h + 1.3]); o[0] = min(o[0], l); o[1] = max(o[1], h + 1.3)
+            want = [f + k for b, f in zip(it, off) for k in segs(b)]
+            ed = edges([(k, *y) for k, y in co.items()], want, edges_[i], edges_[i + 1], 1.1, off[-1] + BL[it[-1]])
+            for b, f in zip(it, off):
+                m = want.index(f); e = ed[m:m + len(segs(b)) + 1]; x0 = edges_[i] if b == it[0] else e[0]; x1 = edges_[i + 1] if b == it[-1] else e[-1]
+                Bx.append([b, P(x0), round(100 * (x1 - x0) / v[2], 2), [P(x) for x in e]])
         s = re.sub(r'<path ([^>]*?)d="([^"]+)" fill="currentColor"\s*/>', lambda m: m[0] if len(m[2]) < 60 else f'<use href="#{sym.setdefault(m[2], f"g{len(sym)}")}" {m[1].strip()} fill="currentColor"/>', s)
         s = re.sub(r'<g (?:id="h(\d+)" class="nh"|class="nh" id="h(\d+)")>', lambda m: f'<g class="nh" data-h="{m[1] or m[2]}">', s); assert 'id="h' not in s
         s = re.sub(r'width="[^"]+mm" height="[^"]+mm" ', 'aria-hidden="true" ', s, count=1).replace('xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" ', '')
@@ -51,14 +64,14 @@ def build(SITE, c):
     LASTMAX.update(MX); mxw = c.get('maxw', lambda p, k: MX[k])
     L = [dict(wide=[line(n, b, mxw(p, 'w') or allw['w'][-2] * 1.02) for n, b in meta[p['id'] + '-w']], narrow=[line(n, b, MX['n']) for n, b in meta[p['id'] + '-n']]) for p in pieces]
     pieceOf = {b: i for i, p in enumerate(pieces) for b in p['show']}
-    lab = lambda b: label[b] or '1'
+    lab = lambda b: say[b] or '1'
     J, jl, N = [], {}, len(pieces)
     for i, p in enumerate(pieces):
         J.append([p['play'], str(i + 1), f'Piece {i+1}: {p["t"]} ({p["span"]})', i, p['sec']])
         if i < N - 1:
-            jb = joins[i]; J.append([jb, f'{i+1}+{i+2}', f'Join {i+1} and {i+2}: bars {" and ".join(lab(b) for b in jb) if len(jb) < 3 else lab(jb[0]) + "-" + lab(jb[-1])}', f'j{i}', p['sec']]); jl[f'j{i}'] = [line(f'j{i}', jb, 46)]
+            jb = joins[i]; jw = [b for b in jb if b not in head]; J.append([jb, f'{i+1}+{i+2}', f'Join {i+1} and {i+2}: bars {" and ".join(map(lab, jw)) if len(jw) < 3 else lab(jw[0]) + "-" + lab(jw[-1])}', f'j{i}', p['sec']]); jl[f'j{i}'] = [line(f'j{i}', jb, 46)]
     for k, bs in c.get('pics', {}).items(): jl['c-' + k] = [line('c-' + k, bs, 46)]
-    D = dict(ev=c['ev'], page=c['slug'], notes=notes, bpm=c['bpm'], slow=c['rates'][1], tmin=c.get('tmin', min(30, round(c['bpm'] * .3))), tmax=round(c['bpm'] * 1.2), bar=c['bar'], cstart={str(k): v for k, v in c.get('cstart', {}).items()}, len={str(b): BL[b] for b in order}, label={str(b): label[b] for b in order}, stretch=stretch,
+    D = dict(ev=c['ev'], page=c['slug'], notes=notes, bpm=c['bpm'], slow=c['rates'][1], tmin=c.get('tmin', min(30, round(c['bpm'] * .3))), tmax=round(c['bpm'] * 1.2), bar=c['bar'], cstart={str(k): v for k, v in c.get('cstart', {}).items()}, len={str(b): BL[b] for b in order}, label={str(b): label[b] for b in order}, say={str(t): say[t] for t in head}, stretch=stretch,
              order=order, next={str(a): b for a, b in zip(order, order[1:])} | {str(k): v for k, v in c.get('next', {}).items()}, show=[p['show'] for p in pieces], play=[p['play'] for p in pieces], titles=[p['t'] for p in pieces], pieceOf=pieceOf, heard=heard, home={str(k): v for k, v in c['home'].items()}, phrases=J)
     SN, SC = c['names'], c['cls']
     # ---- the one map: a block for each part, in the order you hear it
@@ -75,7 +88,7 @@ def build(SITE, c):
         M += ''.join(f'<button class="wp" data-p="{p}" data-s="{x}" data-e="{y}" style="{g(x, y)}" aria-label="Play piece {p+1}: {E(pieces[p]["t"])}">{p+1}</button>' for x, y, p in ps)
         M += ''.join(f'<div class="wk {k}" data-s="{x}" data-e="{y}" style="{g(x, y)}">{n}</div>' for x, y, k, n in [(max(a, x), min(z, y), k, n) for x, y, k, n in inn(c['keys'])])
         if c.get('dyn'): M += ''.join(f'<div class="wm" style="{g(x, y)}">{n}</div>' for x, y, n in inn(c['dyn']))
-        M += ''.join(f'<div class="wb" style="{g(x, y)}">{lab(heard[max(a, x)])}</div>' for x, y, _ in ps) + '</div></div>'
+        M += ''.join(f'<div class="wb" style="{g(x, y)}">{lab(heard[max(a, x) + (heard[max(a, x)] in head)])}</div>' for x, y, _ in ps) + '</div></div>'
         mini += f'<i data-s="{a}" data-e="{z}" style="flex:{z - a}"></i>'
     total = secs(heard); T = c['T']
     # ---- pieces
@@ -87,7 +100,7 @@ def build(SITE, c):
 <p class="links"><a href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{c['slug']}-practice.html#{i+1}">Practise this →</a></p></section>'''
     know = ''.join(f'<div class="know"><h4>{i+1}. {t}</h4>{"".join(f"<p>{x}</p>" for x in ps)}<details><summary>More detail</summary><p>{E(m)}</p></details></div>' for i, (t, ps, m) in enumerate(c['KNOW']))
     B = lambda a, z: order[order.index(a):order.index(z) + 1]
-    def hb(h): return ','.join(str(b) for b in unfold(B(*h), **signs))
+    def hb(h): return ','.join(str(b) for b in unfold(B(h[0], tail.get(h[1], h[1]) if h[1] not in c['volta'] else h[1]), **signs))
     cards = ''.join(f'<div class="card" id="t-{k}"><h4>{n}</h4><p>{E(p) if "&" not in p else p}</p><p class="where"><b>In this piece:</b> {E(w)}</p>' + (f'<button class="btn ghost hear" data-b="{hb(h)}">▶ Hear it in the piece</button>' if h else '') + '</div>' for k, (n, p, w, h) in T.items())
     def grid(bar, title, say, text):
         n = len(say); R = [[''] * n, [''] * n]; U = c['bar']
