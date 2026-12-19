@@ -15,13 +15,24 @@ SHEETS = {
  'inversions': dict(title='Inversions and figured bass', page='inversions-and-figured-bass'),
  'kinds-of-chords': dict(title='Chord symbols: the main kinds on C', page='kinds-of-chords'),
  'instruments': dict(title='Instruments and their ranges', page='instruments-of-the-orchestra'),
- 'related-keys-and-modes': dict(title='Related keys and modes', page='related-keys-and-modes'),
+ 'related-keys-and-modes': dict(title='Related keys, modulation and transposition', head='Related keys and transposition', page='related-keys-and-modes'),
  'form': dict(title='Form', page='musical-form'),
  'texture': dict(title='Texture', page='musical-texture'),
  'kinds-of-pieces': dict(title='Kinds of pieces', page='kinds-of-pieces'),
  'periods': dict(title='Periods and composers', page='periods-of-music'),
  'styles-in-between': dict(title='Styles in between', page='movements-and-styles'),
 }
+SHEETS.update({
+ 'cadences-and-non-chord-notes': dict(title='Cadences and non-chord notes', page='cadences-and-non-chord-notes'),
+ 'chromatic-chords': dict(title='Chromatic chords', page='chromatic-chords'),
+ 'time-signatures': dict(title='Time signatures', page='time-signatures-chart'),
+})
+# The shelf in order (the Director's call, her 19 Dec 17:34). The place in this list is the sheet's number, "REFERENCE 03", in its top header.
+SHELF = [('Reading music', 'staff-and-notes rhythm time-signatures signs signs-loud-soft-touch ornaments'), ('Words', 'how-to-play words-touch-mood'),
+ ('Keys and scales', 'keys scales-and-intervals every-scale intervals'), ('Harmony', 'chords inversions kinds-of-chords chromatic-chords cadences-and-non-chord-notes related-keys-and-modes'),
+ ('Form and history', 'form texture kinds-of-pieces periods styles-in-between'), ('Instruments', 'instruments')]
+ORDER = [s for _, g in SHELF for s in g.split()]; NUM = {s: i + 1 for i, s in enumerate(ORDER)}
+assert len(ORDER) == len(set(ORDER)) and set(ORDER) == set(SHEETS)
 # The first grouping (995ae15): every sign of the old two pages, once. build3.py regroups them, each entry on its home sheet only (overlap.md).
 SIGN_GROUPS = {
  'signs': [

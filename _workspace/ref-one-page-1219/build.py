@@ -16,7 +16,7 @@ sp = importlib.util.spec_from_file_location('mrs', os.path.join(REF, 'make-ref-s
 from content import SIGNS, WORDS, SAY
 from new_signs import new_glyphs
 import notes as N
-from sheets import SHEETS, CAP
+from sheets import SHEETS, CAP, NUM
 EX = json.load(open(os.path.join(HERE, 'engraved.json')))
 e = html.escape
 mrs.FIT_JS = mrs.FIT_JS.replace('function(fill, perPage){', 'function(fill, perPage, cap){').replace('let lo=1,hi=2.2;', 'let lo=0.8,hi=cap||2.2;')
@@ -60,7 +60,7 @@ def sheet(slug, blocks, css=''):
     """One page: the template's head and foot with this sheet's own title, address and QR; blocks are HTML strings / tags."""
     m = SHEETS[slug]; doc = soup('signs')
     pg, body = mrs.shell(doc, 0); pg['data-ref-page'] = '1'; pg['data-cap'] = str(CAP.get(slug, 1.55))
-    pg.select_one('.lb-head span:last-child').string = m['title']
+    pg.select_one('.lb-head span:last-child').string = (f'Reference {NUM[slug]:02d} · ' if slug in NUM else '') + m.get('head', m['title'])      # her 19 Dec 17:34
     t = mrs.title_block(doc); t['data-ref-sec'] = slug; t.select_one('.stf-title').string = m['title']; body.append(t)
     url = f"https://thepianobutler.com/printables/{m['page']}.html"
     a = pg.select_one('[data-sheet-foot]'); a['href'] = url + '?from=pdf'; a.clear()

@@ -3,9 +3,8 @@
 Usable area: 27 mm to 265 mm from the top of the A4 page (under the head, above the foot line and the QR).
 filled = lowest ink in that area / its height; bands = share of its 5 mm bands that hold any ink (so a gap in the middle counts too)."""
 import sys, os, json, subprocess, pymupdf
-BEF = 'aural cadences-and-melody chords chromatic-and-transposition composers form-and-texture how-to-play instruments keys kinds-of-pieces non-chord-notes ornaments periods related-keys-and-modes rhythm scales-and-intervals signs staff-and-notes technique time-signatures words-about-music'.split()
-from sheets import SHEETS
-AFT = list(SHEETS) + ['time-signatures', 'related-keys-and-modes', 'cadences-and-melody', 'non-chord-notes', 'chromatic-and-transposition']
+from sheets import ORDER
+BEF = [f[:-4] for f in sorted(os.listdir(sys.argv[1])) if f.endswith('.pdf')]; AFT = list(ORDER)
 def m(f):
     out = []
     for p in pymupdf.open(f):
