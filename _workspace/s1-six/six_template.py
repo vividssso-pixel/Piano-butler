@@ -99,7 +99,7 @@ GA = ("<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-D232EW4
 # also writes the score on the page under the frame.
 COMMON_JS = r"""<script>
 addEventListener('message',function(e){var d=e.data||{},f=document.getElementById('rl');
- if(d.pb==='read-h'&&f)f.style.height=Math.max(500,d.h+4)+'px';
+ if(d.pb==='read-h'&&f){const o=f.getBoundingClientRect().height,n=Math.max(500,d.h+2);if(n>o+2||n<o-40)f.style.height=n+'px';}
  if(d.pb==='read-play')pbEv('chapter_play',{chapter:CHK});
  if(d.pb==='read-done'){pbEv('chapter_done',{chapter:CHK});try{var K='pb_learn_done_v1',m=JSON.parse(localStorage.getItem(K)||'{}');m[CHK]=m[CHK]||Date.now();localStorage.setItem(K,JSON.stringify(m))}catch(x){}
   document.getElementById('drill').scrollIntoView({behavior:'smooth',block:'start'});}});
