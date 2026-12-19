@@ -12,8 +12,10 @@
     \set Timing.baseMoment = #(ly:make-moment 1/4)
     \set Timing.beatStructure = 1,1,1,1
     \set fingeringOrientations = #'(up)
+    \override Staff.TimeSignature.space-alist.first-note = #'(fixed-space . 3.6)
     \override Fingering.font-size = #-2
-    \tweak output-attributes #'((id . "n6") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n7") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n8") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n9") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n10") (class . "nh")) d'8-2 \tweak output-attributes #'((id . "n11") (class . "nh")) d'8-2 \tweak output-attributes #'((id . "n12") (class . "nh")) d'8-2 \tweak output-attributes #'((id . "n13") (class . "nh")) d'8-2 \bar "|"
+    \override Staff.BarLine.extra-spacing-width = #'(-1.3 . 0)
+    << { \tweak output-attributes #'((id . "n6") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n7") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n8") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n9") (class . "nh")) c'8-1 \tweak output-attributes #'((id . "n10") (class . "nh")) d'8-2 \tweak output-attributes #'((id . "n11") (class . "nh")) d'8-2 \tweak output-attributes #'((id . "n12") (class . "nh")) d'8-2 \tweak output-attributes #'((id . "n13") (class . "nh")) d'8-2 } { \repeat unfold 4 s4 } >> \bar "|"
   }
   \addlyrics { \override LyricText.font-size = #0 \override LyricSpace.minimum-distance = #1.4 \override LyricHyphen.minimum-distance = #1.2 One a pen -- ny, two a pen -- ny, }
   \layout { \context { \Lyrics \override VerticalAxisGroup.nonstaff-relatedstaff-spacing.padding = #2.2 \override VerticalAxisGroup.nonstaff-unrelatedstaff-spacing.padding = #3.5 } \context { \Score \remove "Bar_number_engraver" \override SpacingSpanner.base-shortest-duration = #(ly:make-moment 1/16) } }
