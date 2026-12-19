@@ -70,3 +70,14 @@ the tremolo card draws one of its two kinds (the Ornaments sheet draws both); sh
 ## Not done
 lib/pb-measure.js still lists the two old page names (all marked closed, so nothing shows): run `list-bands-1210/make-bands.py . --write` when the sheets open.
 Replaced pictures (img/sheets/*-page-2.jpg, staff-clefs-and-note-values-page-1.jpg, rhythm-terms-page-1.jpg) are kept: removable with her yes.
+
+## Part 3: no item twice (her 19 Dec 17:11; Director's note 17:12)
+`overlap.md` = the table (what moved where, what is left on purpose, notes for the sheets not touched). Run order now: build.py, build2.py, engrave3.py, **build3.py** into the same folder, print.js, `pages3.py <repo> <pdf dir>`; `audit.py <html dir>` lists heads that stand on two sheets.
+- 25 sheets. Changed: both Signs, both Words, Scale patterns, Related keys and modes (now built here), Inversions, Form, Kinds of pieces, Styles in between, Instruments (with the ranges; `instrument-ranges.html` is a small redirect, its PDF and pictures kept). Small fixes: Intervals, Chords in a key (heading), Chord symbols (the double flat stood on the B).
+- Not changed: the three sheets she said OK to (The staff and the clefs, Notes, rests and rhythm, Time signatures), Ornaments, Keys, Every scale, Texture, Periods. The pages of The staff, Time signatures and Ornaments only show the new names under "More single pages".
+- build.py no longer draws a page number (her 17:07). The one kit leaves rebuilt sheets as they are.
+- Do not run pages.py again: it would bring back the old cards. pages3.py never writes an open page.
+- Not from the Handbook (standard practice): repeat the bar, D.S. al Fine, the bracketed accidental, overture, arabesque, intermezzo, cadenza, reprise, interlude, jazz, composers' dates, viola's treble clef.
+- Fresh reviewer (all 22 pictures, hertz and order of bars worked out again): 7 blockers, 6 fixed as he asked; Form's colours explained in words, not recoloured. Most smaller points taken. NOT reviewed a second time.
+- Left: Time signatures is still the app's print (fallback title font, last line of 7/8 broken), as she approved it; the Signs words D.C., D.S., una corda have no guide to saying them on any sheet.
+- Not checked: a real print, Safari, a real phone.

@@ -95,7 +95,7 @@ def chords():
          ('IV', 'subdominant', 'major', 'F', 'iv', 'minor', 'Dm'), ('V', 'dominant', 'major', 'G', 'V', 'major', 'E'), ('vi', 'submediant', 'minor', 'Am', 'VI', 'major', 'F'), ('vii°', 'leading note', 'diminished', 'B°', 'vii°', 'diminished', 'G♯°')]
     a = sec('In a major key: C major', f'<div class="op-box" style="display:flex;justify-content:center;padding:8px">{ex("deg-major", 3)}</div>')
     b = sec('In a minor key: A minor, the harmonic minor', f'<div class="op-box" style="display:flex;justify-content:center;padding:8px">{ex("deg-minor", 3)}</div>')
-    h = '<div class="op-box"><div class="gt" style="grid-template-columns:1.25fr .6fr 1fr .6fr .7fr 1fr .6fr;column-gap:8px">' + ''.join(f'<div class="op-h">{x}</div>' for x in ('Name', 'Major', 'Its chord', 'In C', 'Minor', 'Its chord', 'In <span style="text-transform:none">Am</span>'))
+    h = '<div class="op-box"><div class="gt" style="grid-template-columns:1.25fr .6fr 1fr .6fr .7fr 1fr .6fr;column-gap:8px">' + ''.join(f'<div class="op-h">{x}</div>' for x in ('Name', 'Major', 'Its chord', 'In C', 'Minor', 'Its chord', '<span>In <span style="text-transform:none">Am</span></span>'))
     for i, (n1, nm, k1, c1, n2, k2, c2) in enumerate(D):
         l = ' class="l"' if i == 6 else ''; st = ' style="color:#c0431f"' if i in (0, 3, 4) else ''
         h += f'<div{l}><b>{nm}</b></div><div{l}><b{st}>{n1}</b></div><div{l}>{k1}</div><div{l}>{c1}</div><div{l}><b{st}>{n2}</b></div><div{l}>{k2}</div><div{l}>{c2}</div>'

@@ -2,7 +2,7 @@
 SHEETS = {
  'staff-and-notes': dict(title='The staff and the clefs', page='staff-and-clefs'),
  'rhythm': dict(title='Notes, rests and rhythm', page='notes-rests-and-rhythm'),
- 'signs': dict(title='Signs: staff, repeats, ornaments', page='music-signs-and-symbols'),
+ 'signs': dict(title='Signs: bars, repeats, sharps and flats', page='music-signs-and-symbols'),
  'signs-loud-soft-touch': dict(title='Signs: loud, soft, touch, pedals', page='music-signs-dynamics-touch-pedals'),
  'ornaments': dict(title='Ornaments', page='ornaments-chart'),
  'how-to-play': dict(title='Words for speed and loudness', page='italian-music-terms'),
@@ -14,15 +14,15 @@ SHEETS = {
  'chords': dict(title='Chords in a key', page='chords-chart'),
  'inversions': dict(title='Inversions and figured bass', page='inversions-and-figured-bass'),
  'kinds-of-chords': dict(title='Chord symbols: the main kinds on C', page='kinds-of-chords'),
- 'instruments': dict(title='Instruments', page='instruments-of-the-orchestra'),
- 'instrument-ranges': dict(title='Instrument ranges', page='instrument-ranges'),
+ 'instruments': dict(title='Instruments and their ranges', page='instruments-of-the-orchestra'),
+ 'related-keys-and-modes': dict(title='Related keys and modes', page='related-keys-and-modes'),
  'form': dict(title='Form', page='musical-form'),
  'texture': dict(title='Texture', page='musical-texture'),
  'kinds-of-pieces': dict(title='Kinds of pieces', page='kinds-of-pieces'),
  'periods': dict(title='Periods and composers', page='periods-of-music'),
  'styles-in-between': dict(title='Styles in between', page='movements-and-styles'),
 }
-# Every sign of the old two pages, once; the ids are content.SIGNS' ids.
+# The first grouping (995ae15): every sign of the old two pages, once. build3.py regroups them, each entry on its home sheet only (overlap.md).
 SIGN_GROUPS = {
  'signs': [
   ('Staff, clefs and octave signs', 'staff brace ledger treble bass loco 8va 8vb 15ma'),

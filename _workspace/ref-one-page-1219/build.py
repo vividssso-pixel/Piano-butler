@@ -66,7 +66,7 @@ def sheet(slug, blocks, css=''):
     a = pg.select_one('[data-sheet-foot]'); a['href'] = url + '?from=pdf'; a.clear()
     a.append(frag('<span style="font-size: 9px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.2;">Free at thepianobutler.com'
                   f'<span style="font-weight: 500; opacity: 0.75;"> · {url[8:]}</span></span>' + qr_svg(url + '?from=pdf')))
-    pg.select_one('.lb-no span').string = '1'
+    pg.select_one('.lb-no').decompose()      # no page number on a one-page sheet (her 19 Dec 17:07)
     blocks = [b if isinstance(b, str) else copy.copy(b) for b in blocks]
     for b in blocks:
         if not isinstance(b, str): double_accidentals(b)
@@ -124,8 +124,8 @@ def double_accidentals(tag):
     for ch, gl, w in (('\U0001D12A', 'accidentals.doublesharp', 1.06), ('\U0001D12B', 'accidentals.flatflat', 1.75)):
         for t in tag.find_all(string=re.compile(ch)):
             col = 'currentColor'; b = N.bb(gl); h = b[3] - b[1]
-            svg = (f'<svg data-acc="{gl}" viewBox="{b[0]:.2f} {-b[3]:.2f} {b[2]-b[0]:.2f} {h:.2f}" style="display:inline-block;vertical-align:{"0.12em" if "sharp" in gl else "-0.02em"};'
-                   f'height:{"0.5em" if "sharp" in gl else "0.85em"};width:auto;margin-left:.06em;overflow:visible">{N.g(gl, 0, 0, col)}</svg>')
+            svg = (f'<svg data-acc="{gl}" viewBox="{b[0]:.2f} {-b[3]:.2f} {b[2]-b[0]:.2f} {h:.2f}" style="display:inline-block;vertical-align:{"0.12em" if "sharp" in gl else "0.1em"};'
+                   f'height:{"0.5em" if "sharp" in gl else "0.85em"};width:auto;margin-left:{".06em" if "sharp" in gl else ".16em"};overflow:visible">{N.g(gl, 0, 0, col)}</svg>')
             par = t.parent
             if par.name == 'span' and t.strip() == ch: par['style'] = 'font-size:1em'; t.replace_with(frag(svg))
             else: t.replace_with(frag(html.escape(str(t)).replace(ch, svg)))
@@ -198,7 +198,7 @@ def ems(names, size, cx=32, cy=24):      # a run of Emmentaler glyphs, centred i
         b = N.bb(n); xs.append(x); x += N.GS[n].width / N.U; lo = min(lo, b[1]); hi = max(hi, b[3])
     x0 = cx / size - x / 2; y = -(cy / size) - (lo + hi) / 2
     return f'<g transform="scale({size})">' + ''.join(N.g(n, x0 + a, y) for n, a in zip(names, xs)) + '</g>'
-def signs():
+def sign_glyphs():
     doc = soup('signs'); gl = {c['data-ref-sign']: str(c.find('svg')) for c in doc.select('[data-ref-sign]')}
     gl['staccatissimo'] = gl['staccatissimo'].replace('M27 38 L33 38 L30 47 Z', 'M27 47 L33 47 L30 38 Z')
     gl['mezzostacc'] = ('<svg viewBox="0 0 64 48" style="display:block;overflow:visible">' + ''.join(
@@ -221,7 +221,9 @@ def signs():
     gl['ped'] = svgbox(ems(['pedal.Ped'], 7, 22) + ems(['pedal.*'], 7, 53, 27))
     for k, x in (('mord', 'prall'), ('lmord', 'mordent'), ('turn', 'turn'), ('iturn', 'reverseturn')): gl[k] = svgbox(f'<g transform="scale(11)">{N.g("scripts." + x, 32/11, -24/11)}</g>')
     gl['trill'] = svgbox(f'<g transform="translate(16 32) scale(9)">{N.g("scripts.trill", 0, 0)}' + ''.join(N.g('scripts.trill_element', 1.6 + i, .55) for i in range(3)) + '</g>')
-    card = {c[0]: c for pg in SIGNS for _, cs in pg for c in cs}
+    return gl
+def signs():                             # both sheets are written again by build3.py (19 Dec, no item twice)
+    gl = sign_glyphs(); card = {c[0]: c for pg in SIGNS for _, cs in pg for c in cs}
     text = {'iturn': 'below, note, above, note', 'tremolo': card['tremolo'][3]}
     from sheets import SIGN_GROUPS
     used = []
@@ -270,7 +272,7 @@ if __name__ == '__main__':
     kb = [d for d in ins[0].find_all('div') if d.get_text().startswith('Keyboards')]; kb = min(kb, key=lambda d: -len(d.get_text())) if kb else None
     for d in ins[0].find_all('div'):
         if d.parent and 'grid' in d.parent.get('style', '') and d.get_text().startswith('Keyboards'): d['style'] = d.get('style', '') + ';grid-column:1/-1'
-    sheet('instruments', ins); sheet('instrument-ranges', blocks_of('instruments', 1))
+    sheet('instruments', ins)                 # build3.py writes Instruments again, with the ranges
     pe = titles_out(blocks_of('periods', 0))
     for d in pe[-1].find_all('div'):
         if 'padding: 5px 0px' in d.get('style', ''): d['style'] = d['style'].replace('padding: 5px 0px', 'padding: 12px 0px')
