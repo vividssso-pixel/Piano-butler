@@ -32,7 +32,7 @@ def music(hands, s, e):
         t0 = at(n[0], n[1]) - a; d = min(at(n[0], n[1] + n[6]), z + .25) - a - t0; w = wave(n[3], d) * (.15 + .55 * n[5]); i = int(t0 * SR); out[i:i + len(w)] += w[:len(out) - i]
         lights.append([round(t0, 3), n[0], n[8], n[9], 'RL'[n[4]], round(at(n[0], n[1] + n[2]) - a - t0, 3)])
     j = np.where(np.abs(out) > 2e-3)[0]; out = out[:min(j[-1] + 1, int(SR * (z - a + .35)))]; f = int(SR * .15); out[-f:] *= np.linspace(1, 0, f)
-    return T.level(out, .07), lights
+    return T.tail(T.level(out, .07), SR), lights
 os.makedirs(OUT, exist_ok=True); meta = []
 for c in S.CLIPS:
     out, tl, now = [], [], 0.0

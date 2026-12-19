@@ -88,7 +88,7 @@ def build():
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="Mozart’s Rondo, K. 545, in eighteen phrases and the joins between them: hear each one with its bars lit, one hand or both, slower or at speed, with the note names and the keys, and keep track of how each one is going.">
 <link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}-practice.html">
-<style>{MP.TM.nocom(CSS)}</style>
+<style>{MP.TM.nocom(CSS)}{MP.TM.rd('practice.css')}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -102,15 +102,15 @@ def build():
 
 <section class="panel" id="panel" aria-live="polite">
 <div class="no" id="kno"></div><h2 id="ktitle"></h2><div class="br" id="kbars"></div>
-<div class="exs" id="exs"></div>
-<div class="row"><button type="button" class="play" id="play" aria-pressed="false">▶ Play</button><button type="button" class="tog" id="names" aria-pressed="true">Note names ✓</button></div>
-<div class="row"><span class="grp"><span class="lab">Hands</span><span class="seg" id="hands"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">Right hand</button><button type="button" data-v="1" aria-pressed="false">Left hand</button></span></span></div>
-<div class="tempo"></div>
-<div class="tgs" role="group" aria-label="Show and hear the beat"><button type="button" data-tg="beat">Beat</button><button type="button" data-tg="click">Click</button><button type="button" data-tg="words">Count</button><button type="button" data-tg="count">Count-in</button><button type="button" id="loop" aria-pressed="false">Loop</button></div>
-<div class="rollw"><svg class="roll" id="roll" role="img" aria-label="The notes as bars: high notes higher, long notes longer, with their names. Coral: right hand. Navy: left hand."></svg></div>
+<div class="pblk"><div class="exs" id="exs"></div>
 <div class="kbw"><svg class="kb" id="kb" role="img" aria-label="The piano keys: the keys being played light up."></svg></div>
+<div class="rollw"><svg class="roll" id="roll" role="img" aria-label="The notes as bars: high notes higher, long notes longer, with their names. Coral: right hand. Navy: left hand."></svg></div></div>
+<div class="cbar" role="group" aria-label="Play and practise"><button type="button" class="cp" id="play" aria-pressed="false">▶ Play</button>
+<div class="cg tgw"><button type="button" class="cmore" aria-expanded="false" aria-label="More: beat, click, count, count-in, loop, note names">⋯</button><div class="tgs" role="group" aria-label="Show and hear the beat"><button type="button" data-tg="beat">Beat</button><button type="button" data-tg="click">Click</button><button type="button" data-tg="words">Count</button><button type="button" data-tg="count">Count-in</button><button type="button" id="loop" aria-pressed="false">Loop</button><button type="button" id="names" aria-pressed="true">Names</button></div></div>
+<div class="cg hd" id="hands" role="group" aria-label="Hands"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">Right</button><button type="button" data-v="1" aria-pressed="false">Left</button></div>
+<div class="tempo cg"></div></div>
 <p class="lg"><i style="background:#e4572e"></i>right hand<i style="background:#5b5fb0"></i>left hand</p>
-<p class="lg" style="margin-top:8px"><b>Beat</b>: an orange box on the score stands on the beat you hear; the first beat is stronger. <b>Click</b>: you hear it. <b>Count</b>: the words 1 + 2 + in the box (say “and” for +). <b>Count-in</b>: one bar before each start. <b>Speed</b>: − and + change it by one (hold to run); <b>Tap</b> sets it to the beat you tap; the mark on the slider is “At speed”. The speed is beats in a minute. 104 is our choice: the score says only “Allegretto”.</p>
+<p class="lg" style="margin-top:8px"><b>Beat</b>: an orange box on the score stands on the beat you hear; the first beat is stronger. <b>Click</b>: you hear it. <b>Count</b>: the words 1 + 2 + in the box (say “and” for +). <b>Count-in</b>: one bar before each start. <b>Names</b>: the note names. (On a phone these are behind the ⋯ button.) <b>Speed</b>: − and + change it by one (hold to run); <b>Tap</b> sets it to the beat you tap; the mark on the slider is “At speed”. The speed is beats in a minute. 104 is our choice: the score says only “Allegretto”.</p>
 <div class="three"><p><b>Three in a row, then faster.</b> Play it yourself at the piano. Each time it goes right, press “Played it right”.<span class="dots" id="dots"><i></i><i></i><i></i></span></p>
 <div class="row" style="margin:0"><button type="button" class="ok" id="right">✓ Played it right</button><button type="button" class="no2" id="slip">✗ It slipped</button></div>
 <p class="msg" id="msg"></p></div>
@@ -123,7 +123,7 @@ def build():
 <p class="note">Kept on this device only. Nothing is sent anywhere. The notes are our typing of the 1878 edition, played with our piano samples.</p>
 </main>
 <script type="application/json" id="data">{J(data)}</script>
-<script>{MP.TM.nocom(js)}</script>
+<script>{MP.TM.nocom(js)}{MP.TM.rd('practice.js')}</script>
 </body></html>'''
 
 if __name__ == '__main__':

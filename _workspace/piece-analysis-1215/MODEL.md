@@ -196,8 +196,12 @@ from that module (today they read model_mozart; make the module a parameter when
   playing), `t-onepage.js`, `t-long.js`, `t-hcb.js` (at most 30 ms late on the screen when nothing else runs; under 0.1 ms off the notes). Run two at a time at most: more make late frames.
 
 ## 11. The royal conversations (her 19 Dec 2026, 09:29-09:34 and 17:52: "재밌네 역시 스토리가있는게 좋아"): every piece page
-- **Two clips a piece, about 30-40 s each, on the analysis page only.** One musical goal a clip; the goal is written in the script and the last line says it in plain words.
-- **Cast** (claude/decision-humour-tone-2026-12-19.md): the Queen = treble, the right hand, the tune; the King = bass, the left hand; the Butler explains and has the last word or nearly.
+- **Two clips a piece, about 30-40 s each, on the analysis page only.** One musical goal a clip; the goal is written in the script.
+- **The ending** (her 19 Dec 2026): the last line is the punchline, or the musical point said in a fun way. Never a flat restatement after the laugh, never a stray line. The Butler says the point
+  just BEFORE the last line.
+- **Tight gaps, in turns** (`characters-1218/turns.py` GAPS, seconds): opening .45, ordinary answer .36, quick answer .17, a beat for a joke .40, inside one voice .18, around music .36, before the last line .28.
+  `tail()` cuts the faded end of the music so that the gap is the gap she hears. Measure the finished file, not the table.
+- **Cast** (claude/decision-humour-tone-2026-12-19.md): the Queen = treble, the right hand, the tune; the King = bass, the left hand; the Butler explains, the Queen or the King may have the last word.
   Clara only in beginner pieces. Two or three speakers; who leads changes with what the piece shows. No new character.
 - **Funny, and the joke IS the music point** (he plays ten notes, her four are the tune). Never unrelated to the music, no baby talk, plain words that a second-language reader knows.
 - **Every fact true**, counted from the piece's notes.json and score: which hand, how many notes, which bars, what the marking says. A slowing is not a stop: do not say the music stops where the score has no rest or pause.
@@ -210,3 +214,13 @@ from that module (today they read model_mozart; make the module a parameter when
   (it copies the mp3s to `analysis/media/<slug>/royal/`). Commit the mp3s and clips.json.
 - **Check:** `node royal/t-royal.js <base> <slug> <shots>`: every clip played through at 320 / 390 / 1280, each line lit once and in order, every note lit on time on a drawn score, nothing moves.
 - Only the short-page builder (`onepage/lib.py`) knows this. The Rondo, Clair de lune (long pages) and Hot Cross Buns have their own builders: each gets it at its next polish; Hot Cross Buns with Clara.
+
+## 12. The practice page: one block, one row of controls (her 19 Dec 2026, 17:55-17:57): every practice page
+- **One block** (`.pblk`): score, keyboard, piano roll, with nothing between them: no button, no caption. Title and time stand above it. "middle C" is small text inside the keyboard.
+- **One row of controls under the block** (`.cbar`): Play | Beat Click Count Count-in Loop | Both Right Left | Slow, At speed | - number + slider Tap. Thin dividers. One line from 1000 px up,
+  two on a tablet, two on a phone, where the switches fold into the ... button. The row stays at the foot of the screen while the block is taller than the screen.
+  Long pages add Names (the note names on the roll); there Slow and At speed leave their numbers out, because the line is full. On the smallest phones (350 px and less) the slider is left out; - + and Tap stay.
+- **The section picker in one line:** `A 1 1+2 2 | B 3 3+4 4`. It wraps only at a section; on a phone one section a line.
+- **Files:** `onepage/practice.css` and `onepage/practice.js`, loaded by `onepage/lib.py`, `model_practice.py` and `debussy_practice.py`. A new control goes into this row, or it does not go in.
+- **Checks:** `t-onepage.js` and `t-long.js` count the rows, look for anything past the edge, open the ... menu and make sure the block has no buttons in it.
+- **Where the count word stands** (below or between the staves) is measured in `count-place-1219/` and waits for her pick.

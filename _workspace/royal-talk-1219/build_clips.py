@@ -26,7 +26,8 @@ CLIPS = [
   ('Q', 'It sounds like one hand.', 'music'),
   ('K', 'Mine.', 'answer'),
   ('Q', 'Mine.', 'quick'),
-  ('B', 'Both. Two hands, one tune.', 'beat')]),
+  ('B', 'Both. Two hands, one tune.', 'answer'),
+  ('K', 'Mostly mine.', 'last')]),
  dict(id='2-one-note', t='The King’s one note', goal='In bars 60-63 the chords change above one low A that stays the same.', lines=[
   ('K', 'Quiet, please. This is my big moment.', 'open'),
   ('M', ('L', (59, 0), (60, 0)), 'music'),                # six low As
@@ -38,8 +39,8 @@ CLIPS = [
   ('B', 'No, Madam. Play your chords on top.', 'answer'),
   ('M', ('RL', (60, 0), (64, 0)), 'music'),               # C♯ E G B♭ · D minor · G♯ D F · A minor over the low A
   ('Q', 'Oh! I moved, and he did not.', 'music'),
-  ('K', 'You are welcome.', 'answer'),
-  ('B', 'The chords change. The King’s low A does not.', 'beat')]),
+  ('B', 'That is a pedal point, Madam: the chords change above one low note that stays.', 'answer'),
+  ('K', 'Someone has to hold the house up.', 'last')]),
 ]
 FILES = [(f'{n}{o}', (o + 1) * 12 + k) for o in (2, 3, 4, 5, 6) for n, k in (('C', 0), ('Ds', 3), ('Fs', 6), ('A', 9))] + [('C7', 96)]
 BUF = {}
@@ -61,7 +62,7 @@ def music(hands, s, e):                                    # every bar used here
         w = note_wave(n[3], d) * (.15 + .55 * n[5]); i = int(t * SR); out[i:i + len(w)] += w[:len(out) - i]
         lights.append([round(t, 3), n[0], n[8], n[9], 'RL'[n[4]]])
     j = np.where(np.abs(out) > 2e-3)[0]; out = out[:min(j[-1] + 1, int(SR * ((z - a) * SPQ + .35)))]; f = int(SR * .15); out[-f:] *= np.linspace(1, 0, f)
-    return T.level(out, .07), lights
+    return T.tail(T.level(out, .07), SR), lights
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); meta = []
     for c in CLIPS:

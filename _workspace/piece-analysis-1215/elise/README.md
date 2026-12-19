@@ -42,5 +42,5 @@ The whole piece sounds exactly as before: 1040 sounding notes, every start, pitc
 In piece 2 the pedal release sign of bar 4 stands under the upbeat, as printed, and the text says so.
 
 ## 19 Dec 2026, evening: the royal conversations (MODEL.md section 11)
-Her OK on the sample (cd09f8f) reached the run in the Director's note of 17:53. Both clips are on the analysis page, with the cast strip above the first: piece 1 "Whose tune is it?" (38 s) and piece 13 "The King’s one note" (35 s).
+Her OK on the sample (cd09f8f) reached the run in the Director's note of 17:53. Both clips are on the analysis page, with the cast strip above the first: piece 1 "Whose tune is it?" (37 s) and piece 13 "The King’s one note" (35 s).
 Sound, script and times stay in `../../royal-talk-1219/`; `page.py` copies the mp3s to `analysis/media/beethoven-fur-elise/royal/`. Every note in clips.json was compared with today's notes.json: no difference.
