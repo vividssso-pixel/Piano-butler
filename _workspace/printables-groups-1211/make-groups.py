@@ -40,9 +40,9 @@ C['weekly-practice-sheet'] = w.replace('<b>Weekly practice sheet</b>', '<b>This 
 GROUPS = [
     ('practice', 'Practice', 'Practice', ['weekly-practice-sheet', 'one-key-a-day']),
     ('manuscript', 'Manuscript paper', 'Manuscript', ['staff-and-keyboard-paper', 'manuscript-paper-large', 'manuscript-paper-medium', 'manuscript-paper-small', 'grand-staff-paper']),
-    ('reading', 'Reading music', 'Reading', ['staff-clefs-and-note-values', 'rhythm-terms', 'time-signatures-chart', 'music-signs-and-symbols', 'ornaments-chart']),
-    ('scales', 'Scales, keys and chords', 'Scales &amp; keys', ['scale-fingering-chart', 'circle-of-fifths-to-colour', 'key-signatures-chart', 'related-keys-and-modes', 'scales-and-intervals-chart', 'chords-chart', 'cadences-and-melody', 'non-chord-notes', 'chromatic-chords-and-transposition']),
-    ('words', 'Words and history', 'Words &amp; history', ['italian-music-terms', 'words-about-music', 'form-and-texture', 'kinds-of-pieces', 'periods-of-music', 'composers-by-period', 'instruments-of-the-orchestra']),
+    ('reading', 'Reading music', 'Reading', ['staff-and-clefs', 'notes-rests-and-rhythm', 'time-signatures-chart', 'music-signs-and-symbols', 'music-signs-dynamics-touch-pedals', 'ornaments-chart']),
+    ('scales', 'Scales, keys and chords', 'Scales &amp; keys', ['scale-fingering-chart', 'circle-of-fifths-to-colour', 'key-signatures-chart', 'related-keys-and-modes', 'scales-and-intervals-chart', 'notes-of-every-scale', 'chords-chart', 'kinds-of-chords', 'cadences-and-melody', 'non-chord-notes', 'chromatic-chords-and-transposition']),
+    ('words', 'Words and history', 'Words &amp; history', ['italian-music-terms', 'italian-words-for-touch-and-mood', 'words-about-music', 'form-and-texture', 'kinds-of-pieces', 'periods-of-music', 'movements-and-styles', 'composers-by-period', 'instruments-of-the-orchestra', 'instrument-ranges']),
     ('playing', 'Playing and listening', 'Playing', ['piano-technique', 'aural-skills']),
     ('exams', 'Exam planning', 'Exams', ['diploma-programme-planner-ameb', 'diploma-programme-planner-abrsm', 'diploma-programme-planner-trinity']),
 ]

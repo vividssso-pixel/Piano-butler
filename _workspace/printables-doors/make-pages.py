@@ -3,6 +3,9 @@
 # Reads inventory.json (next to this file) and the PDFs in printables/pdf/sheets; writes printables/<page>.html, all noindex (held).
 # To open a page later: _workspace/open-page.py printables/<page>.html (her yes first).
 import json, html, os, subprocess, sys
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','pdf-viewer-1215'))
+from route import route   # PDF links open the site's viewer (her 15 Dec 13:26)
+ONLY=set(filter(None,os.environ.get('ONLY','').split(',')))   # slugs; empty = all
 ROOT=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__))
 INV=json.load(open(os.path.join(HERE,'inventory.json'))); e=html.escape
 def npages(slug):
@@ -33,13 +36,17 @@ dl.qa{margin:0} dl.qa dt{font-weight:800;font-size:17px;margin-top:16px} dl.qa d
 .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px} .mini{text-decoration:none;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:14px;line-height:1.3} .mini img{width:100%;height:auto;border:1px solid #d9d5c7;background:#fff;transition:transform .2s} .mini:hover img{transform:translateY(-4px)}
 .mini.all{justify-content:center;align-items:center;text-align:center;border:1.6px dashed var(--line);border-radius:10px;padding:14px;color:#c0431f;font-weight:800}
 .note{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-@media(max-width:760px){.top,.two{grid-template-columns:1fr;gap:26px} .minis{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .top .sheet{max-width:420px} .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .btn{width:100%;justify-content:center}}'''
+@media(max-width:760px){.top,.two{grid-template-columns:1fr;gap:26px} .minis{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .top .sheet{max-width:420px} .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .btn{width:100%;justify-content:center}}
+
+/* 10 Dec (her ask): the closing note sits at the bottom of the window when the page is short */
+html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{flex:1 0 auto;width:100%}.wrap>.note{position:sticky;top:100vh}'''
 made=[]
 # her 15 Dec 10:36: these pages name no exam or exam board (no 'For exams' box, no affiliation sentence)
-NO_BOARD={'key-signatures-chart','music-signs-and-symbols','italian-music-terms'}
+NO_BOARD={'key-signatures-chart','music-signs-and-symbols','italian-music-terms','music-signs-dynamics-touch-pedals','italian-words-for-touch-and-mood'}
 AFF=' Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.'
 for s in INV['singles']:
     slug,page,h1,item=s['slug'],s['page'],s['h1'],s['item']
+    if ONLY and slug not in ONLY: continue
     n=npages(slug); pg='One page' if n==1 else '%d pages'%n
     url='https://thepianobutler.com/printables/%s.html'%page
     desc=s['text'] if len(s['text'])<=165 else s['text'][:s['text'].rfind(' ',0,160)].rstrip(',;:')+'.'
@@ -109,6 +116,6 @@ for s in INV['singles']:
 '''
     assert '—' not in h
     out=os.path.join(ROOT,'printables',page+'.html')
-    if os.path.exists(out) and 'data-pb-item="%s"'%item not in open(out).read(): sys.exit('refusing to overwrite a page this script did not make: '+out)
-    open(out,'w').write(h); made.append(page)
+    if os.path.exists(out) and not any('data-pb-%s="%s"'%(k,item) in open(out).read() for k in ('item','view')): sys.exit('refusing to overwrite a page this script did not make: '+out)
+    open(out,'w').write(route(h,page)); made.append(page)
 print(len(made),'pages:',' '.join(made))
