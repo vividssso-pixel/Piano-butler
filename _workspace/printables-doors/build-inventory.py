@@ -22,11 +22,11 @@ S('rhythm','notes-rests-and-rhythm',None,'Notes, rests and rhythm','Notes, rests
 S('time-signatures','time-signatures-chart',[3],'Time signatures','Time signatures','Time Signatures Chart: Simple, Compound and Irregular Time (Free Printable)',
   'What the two numbers mean, and every common time signature sorted into simple, compound and irregular time.',
   ALL,'GK item 1, every grade: "signs"'),
-S('signs','music-signs-and-symbols',None,'Signs: staff, repeats, ornaments','Music signs and symbols: staff, repeats and ornaments','Music Signs and Symbols for Piano: Clefs, Repeats and Ornaments (Free Printable)',
-  'The signs that tell you what to play and where to go, each one drawn with its name: clefs, octave signs, time signatures, bar lines and repeats, D.C. and D.S., sharps and flats, and ornaments.',
+S('signs','music-signs-and-symbols',None,'Signs: bars, repeats, sharps and flats','Music signs and symbols: bars, repeats, sharps and flats','Music Signs and Symbols for Piano: Repeats, D.C., D.S., Sharps and Flats (Free Printable)',
+  'The signs that tell you what to play and where to go, each one drawn with its name: bar lines and repeats, D.C. and D.S., sharps and flats, and three short roads through a score with the bars in the order you play them.',
   ALL+DIP,'GK item 1, every grade: "signs"; diplomas: "the meaning of all markings contained in the score"'),
 S('signs-loud-soft-touch','music-signs-dynamics-touch-pedals',None,'Signs: loud, soft, touch, pedals','Music signs and symbols: loud, soft, touch and pedals','Music Signs for Dynamics, Touch and Pedals (Free Printable Piano Chart)',
-  'The signs that tell you how to play, each one drawn with its name: from ppp to fff, staccato, tenuto and accents, finger numbers, speed changes and pauses, and the pedal marks.',
+  'The signs that tell you how to play, each one drawn with its name: from ppp to fff, staccato, tenuto and accents, finger numbers, pauses, and the pedal marks.',
   ALL+DIP,'GK item 1, every grade: "signs"; diplomas: "the meaning of all markings contained in the score"'),
 S('ornaments','ornaments-chart',None,'Ornaments','Ornaments and how to play them','Piano Ornaments Chart: Trill, Mordent, Turn, Appoggiatura (Free Printable)',
   'Each ornament drawn as it looks in the score, with its name, and beside it the notes it stands for, written out on the staff.',
@@ -35,10 +35,10 @@ S('keys','key-signatures-chart',None,'Keys and key signatures','Key signatures c
   'Every key signature drawn on one page: the major key, its sharps or flats on the staff, and its relative minor side by side.',
   ALL,'GK item 1, every grade: "its key/tonality"; TW: scales in every grade','scales'),
 S('related-keys-and-modes','related-keys-and-modes',[8],'Related keys and modes','Related keys, modulation and the modes','Related Keys, Modulation and the Seven Modes (Free Printable)',
-  'Which keys are close to which, how to spot a piece moving to a new key, and the seven modes with their steps.',
+  'Which keys are close to which, how to spot a piece moving to a new key, and the seven modes with their steps, each drawn on the staff.',
   G2UP+DIP,'GK item 2, Grades 2 and up: "identify key changes"; diplomas: "structure: ... keys"'),
 S('scales-and-intervals','scale-patterns',None,'Scale patterns','Scale patterns: tones and semitones','Scale Patterns Chart: Tones and Semitones for Major, Minor, Chromatic and Pentatonic (Free Printable)',
-  'The steps of seven scales as tones and semitones, each one also drawn on the staff: major, the three minors, chromatic, pentatonic and Lydian.',
+  'The steps of seven scales as tones and semitones, each one also drawn on the staff: major, the three minors, chromatic, pentatonic and whole-tone.',
   TWALL,'TW: scales in every grade from Preliminary to Grade 8','scales'),
 S('intervals','intervals-chart',None,'Intervals','Intervals chart','Intervals Chart: Perfect, Major, Minor, Augmented and Diminished (Free Printable)',
   'Every interval from the unison to the octave, in each of its qualities, drawn on the staff from C with its number of semitones.',
@@ -50,7 +50,7 @@ S('chords','chords-chart',None,'Chords in a key','Chords in a key','Chords in a 
   'The triad on every note of a major and a minor key, drawn on the staff with its Roman numeral, its name and its kind.',
   ['G6','G7','G8'],'TW: chord progressions and dominant and diminished 7th arpeggios in Grades 6, 7 and 8','chords'),
 S('inversions','inversions-and-figured-bass',None,'Inversions and figured bass','Chord inversions and figured bass','Chord Inversions and Figured Bass Chart (Free Printable)',
-  'The inversions of a triad and of the dominant 7th, the cadential 6-4 and the diminished 7th, and every common figure of figured bass, each chord drawn on the staff.',
+  'The inversions of a triad and of the dominant 7th, the cadential 6-4 and how V7 goes home, and every common figure of figured bass, each chord drawn on the staff.',
   ['G6','G7','G8'],'TW: chord progressions in Grades 6, 7 and 8','chords'),
 S('kinds-of-chords','kinds-of-chords',None,'Chord symbols','Chord symbols: the main kinds on C','Chord Symbols Chart: Major, Minor, Diminished, Augmented and Seventh Chords (Free Printable)',
   'Eleven kinds of chord drawn on C, each with its name, its symbol, the intervals it is built from and its notes.',
@@ -82,20 +82,21 @@ S('kinds-of-pieces','kinds-of-pieces',None,'Kinds of pieces','Kinds of pieces an
 S('periods','periods-of-music',None,'Periods and composers','The periods of music and their composers','Periods of Music History and Their Composers: Renaissance to Today (Free Printable)',
   'A timeline of the periods and the keyboards of each time, then for each period its sound, how to play it at the piano and the composers pianists meet most, with their dates.',
   G5UP+DIP,'GK items 4 and 5, Grades 5 and up: "name the period ... and state the time frame", "discuss style"; Grade 7 and beyond: "the composer"; diplomas: "historical and stylistic context"'),
-S('styles-in-between','movements-and-styles',None,'Styles in between','Movements and styles in music','Styles of Music History: Impressionism, Ragtime, Minimalism and More (Free Printable)',
-  'The styles between and inside the big periods, from plainchant to minimalism, each with its dates, its sound in one line and a few of its composers.',
+S('styles-in-between','movements-and-styles',None,'Styles in between','Movements and styles in music','Styles of Music History: Impressionism, Jazz, Minimalism and More (Free Printable)',
+  'The styles between and inside the big periods, from plainchant to minimalism, each with its dates, its sound in one line and a few of its composers with their dates.',
   G5UP+DIP,'GK item 5, Grades 5 and up: "discuss style"; diplomas: "historical and stylistic context"'),
-S('instruments','instruments-of-the-orchestra',None,'Instruments','Instruments of the orchestra','Instruments of the Orchestra: Families and Clefs (Free Printable)',
-  'The families of the orchestra, how each one makes its sound and which clef it reads, and the order of an orchestral score.',
-  [],'none found in GK or TW'),
-S('instrument-ranges','instrument-ranges',None,'Instrument ranges','The range of each instrument and voice','Instrument Ranges Chart: Lowest and Highest Notes, with Hertz (Free Printable)',
-  'The lowest and highest note of each keyboard, string, woodwind and brass instrument and each voice, with the pitch in hertz.',
+S('instruments','instruments-of-the-orchestra',None,'Instruments and their ranges','Instruments of the orchestra and their ranges','Instruments of the Orchestra: Clefs and Ranges, with Hertz (Free Printable)',
+  'Every instrument and voice in the order of an orchestral score: how its family makes its sound, the clef it reads, and its lowest and highest note with the pitch in hertz.',
   [],'none found in GK or TW'),
 ]
 # WITHDRAWN on her 19 Dec 2026 calls (16:34 Words about music: "이건 빼자"; 16:39 Technique, Aural). Off the shelf, every card, group and
 # "More single pages" list. Their pages (noindex) and PDFs stay on disk; to bring one back, move its entry up into singles.
 # (Words about music had one page only, its first having been empty since 10 Dec: the page she asked to drop was the whole sheet.)
 withdrawn=[
+# 19 Dec 2026, her 17:11 "겹치는 거 없이": every instrument stood on two sheets; its range is on Instruments now, and the old address moves there.
+S('instrument-ranges','instrument-ranges',None,'Instrument ranges','The range of each instrument and voice','Instrument Ranges Chart: Lowest and Highest Notes, with Hertz (Free Printable)',
+  'The lowest and highest note of each keyboard, string, woodwind and brass instrument and each voice, with the pitch in hertz.',
+  [],'none found in GK or TW'),
 S('technique','piano-technique',[28],'Technique','Piano technique words','Piano Technique Basics: Posture, Hand Shape and Touch (Free Printable)',
   'The words a teacher uses about how to play, each with one line on what to do: from finger numbers and posture to pedalling.',
   [],'not mapped: the piano syllabus objectives were not read line by line'),
@@ -117,7 +118,7 @@ BOOKLINE={'scales':('Scales','the free book of every major and minor scale, draw
 # extras.json: what is on each page, one way to use it, short answers taken from the sheet itself, and the AMEB line (sources as above)
 X=json.load(open('extras.json'))
 for s_ in singles: s_.update(X.get(s_['slug'],{}))
-HOLD={'cadences-and-melody':'a leftover row ("a longer verse"); no cadence shown in notes','styles-in-between':'"Today now"','instruments':'Tuba in F; names differ from the ranges sheet','instrument-ranges':'names differ from the instruments sheet'}
+HOLD={}   # 19 Dec 2026: the four notes of 10 Dec are solved (cadences drawn, Today now, tuba, instrument names)
 for s_ in singles:
     if s_['slug'] in HOLD: s_['hold']=HOLD[s_['slug']]
 json.dump(dict(withdrawn=[w['page'] for w in withdrawn],singles=singles,books=books,booklines=BOOKLINE),open('inventory.json','w'),ensure_ascii=False,indent=1)
