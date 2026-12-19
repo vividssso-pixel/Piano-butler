@@ -81,7 +81,7 @@ def build(SITE, c):
     # ---- pieces
     body = ''
     for i, p in enumerate(pieces):
-        body += f'''<section class="piece" id="piece{i+1}" data-p="{i}"><h3{' class="band"' if c.get('bands') else ''}><span class="pn {SC[p['sec']]}">{i+1}</span> {E(p['t'])} <small>{p['span']} · {SN[p['sec']]}</small></h3>
+        body += f'''<section class="piece" id="piece{i+1}" data-p="{i}"><h3 class="band"><span class="pn {SC[p['sec']]}">{i+1}</span> {E(p['t'])} <small>{p['span']} · {SN[p['sec']]}</small></h3>
 <p>{E(p['line'])}</p><div class="score"></div><div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>
 <div class="roll"></div><div class="words">{''.join(f'<p>{w}</p>' for w in p['words'])}</div><details><summary>More detail</summary><p>{p['more']}</p></details>
 <p class="links"><a href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{c['slug']}-practice.html#{i+1}">Practise this →</a></p></section>'''
@@ -102,9 +102,9 @@ def build(SITE, c):
     sw = lambda x: f'<span class="sw" style="background:{x}"></span>'
     chips = lambda on: f'<div class="modes" role="navigation" aria-label="Mode">' + (f'<span class="on" aria-current="page">Analysis</span><a href="{c["slug"]}-practice.html">Practice</a>' if on else f'<a id="toA" href="{c["slug"]}.html">Analysis</a><span class="on" aria-current="page">Practice</span>') + '</div>'
     fw = lambda link: '<div class="fw" hidden><div class="fwh"><p class="fwT" aria-live="polite"></p><button class="fwX">■ Stop</button></div><div class="score"></div>' + ('<a class="fwl" href="#piece1">Read about this piece ↓</a>' if link else '') + '</div>'
-    BD = c.get('bands'); band = lambda t, i='', k='': (f'<h2 class="band {k}" id="{i}"><span>{t}</span></h2>' if BD else f'<h2 id="{i}">{t}</h2>')
+    band = lambda t, i='', k='': f'<h2 class="band {k}" id="{i}"><span>{t}</span></h2>'
     ana = f'''<main>{chips(1)}<p class="kick">Piece analysis</p><h1>{c['h1']}</h1><p class="sub">{c['sub']}</p>
-{band('The whole piece', 'top') if BD else ''}<section id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{M}</div>{band('Listen', 'listen', 'co') if BD else ''}<div class="row"><button class="btn" id="listenFirst">▶ Listen to the whole piece ({fmt(total)})</button></div>{fw(1)}</section>
+{band('The whole piece', 'top')}<section id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{M}</div>{band('Listen', 'listen', 'co')}<div class="row"><button class="btn" id="listenFirst">▶ Listen to the whole piece ({fmt(total)})</button></div>{fw(1)}</section>
 <p class="mapt">This is the whole piece. {c['maptext']} Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 {band('Know your piece', 'know')}{know}
 {band('Rhythm: how to count it', 'rhythm', 'co')}{c['rhythm']}

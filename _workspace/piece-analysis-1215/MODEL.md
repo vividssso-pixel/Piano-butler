@@ -185,6 +185,6 @@ from that module (today they read model_mozart; make the module a parameter when
 - **The reader's own tempo** (`onepage/tempo.js`): Slow / At speed, then one row: − number + (hold to run), a slider with a mark at "At speed", Tap. From 30 (Clair de lune 15) to 1.2 x the
   page's tempo; kept per piece on the device (`pb_tempo_<slug>`), shared by the analysis and the practice page. A change while it plays goes on from the same place. On analysis pages it
   sets every "Slow" button; "Listen" and the map stay at speed. Say what the number counts, and that the tempo is ours when the score prints none ("At speed", not "As written").
-- **Section bands** (`bands=True` in `page.py`): a full-width navy band for each section, coral for Listen and Rhythm. Only on L'arabesque until she has seen the pictures.
+- **Section bands**, every page: a full-width navy band for each section and each piece, coral for Listen and Rhythm (`h2.band`, `h3.band`, `.hd.band` in `beat.css`; `--mp` = the page's side padding).
 - **Checks:** `t-place.js` (taps never move the page; the box on the score and on the screen; every notehead that lights is inside the box; − / + / hold / slider / Tap / kept / change while
   playing), `t-onepage.js`, `t-long.js`, `t-hcb.js` (at most 30 ms late on the screen when nothing else runs; under 0.1 ms off the notes). Run two at a time at most: more make late frames.
