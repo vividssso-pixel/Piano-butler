@@ -68,13 +68,15 @@ def score(bars, bar0, first_id, width, size, barnum):
     \set Timing.baseMoment = #(ly:make-moment 1/4)
     \set Timing.beatStructure = 1,1,1,1
     \set fingeringOrientations = #'(up)
+    \override Staff.TimeSignature.space-alist.first-note = #'(fixed-space . 3.6)
     \override Fingering.font-size = #-2
-    %s \bar "%s"
+    \override Staff.BarLine.extra-spacing-width = #'(-1.3 . 0)
+    << { %s } { \repeat unfold %d s4 } >> \bar "%s"
   }
   \addlyrics { \override LyricText.font-size = #0 \override LyricSpace.minimum-distance = #1.4 \override LyricHyphen.minimum-distance = #1.2 %s }
   \layout { \context { \Lyrics \override VerticalAxisGroup.nonstaff-relatedstaff-spacing.padding = #2.2 \override VerticalAxisGroup.nonstaff-unrelatedstaff-spacing.padding = #3.5 } \context { \Score \remove "Bar_number_engraver" \override SpacingSpanner.base-shortest-duration = #(ly:make-moment 1/16) } }
 }
-''' % (m, '|.' if barnum == 4 else '|', lyrics(bars, bar0))
+''' % (m, 4 * len(bars), '|.' if barnum == 4 else '|', lyrics(bars, bar0))
 
 
 def run(name, src):
@@ -99,7 +101,7 @@ for bi in range(4):
 whole = run('whole', score(BARS, 0, 0, 62, 20, 4))
 BREAK = False
 for bi in range(4):
-    run('line%d' % (bi + 1), score([BARS[bi]], bi, starts[bi], 85 if bi == 2 else 60, 22, bi + 1 if bi < 3 else 4))
+    run('line%d' % (bi + 1), score([BARS[bi]], bi, starts[bi], 85 if bi == 2 else 67, 22, bi + 1 if bi < 3 else 4))
 BREAK = True
 open(os.path.join(OUT, 'tune.ly'), 'w').write(score(BARS, 0, 0, 62, 20, 4))
 

@@ -9,8 +9,6 @@ slowly -> three in a row, then a star; one line for parents. Our own engraving (
 Usage: python3 make_hcb_page.py <engraving dir> <site root>   -> <site>/analysis/hot-cross-buns.html
 """
 import html, json, os, re, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'onepage'))
-from beats import edges
 OP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'onepage')   # the beat square shared with every piece page (19 Dec)
 
 ENG, SITE = sys.argv[1], sys.argv[2]
@@ -33,8 +31,21 @@ EDGES = []
 for i, l in enumerate(LINES):
     vb = [float(x) for x in re.search(r'viewBox="([^"]+)"', l)[1].split()]
     hx = {int(m[1]): float(m[2]) for m in re.finditer(r'data-n="(\d+)">\s*<g transform="translate\(([-\d.]+),', l)}
-    co = [(n[0] - 4 * i, hx[n[4]], hx[n[4]] + 1.3) for n in notes if 4 * i <= n[0] < 4 * i + 4]; assert all(c[0] * 2 % 1 == 0 for c in co) and len(co) == len(hx)
-    EDGES.append([round(100 * (x - vb[0]) / vb[2], 2) for x in edges(co, [0, 1, 2, 3], 0, vb[0] + vb[2] - .4, 1.1, 4)])
+    co = sorted((n[0] - 4 * i, hx[n[4]], hx[n[4]] + 1.3) for n in notes if 4 * i <= n[0] < 4 * i + 4); assert all(c[0] * 2 % 1 == 0 for c in co) and len(co) == len(hx)
+    # the words (19 Dec evening): an edge stands in the gap between two words, so it never cuts one. LilyPond centres a word under its notehead, so a word
+    # reaches as far right of the note as left of it, whatever font the reader's device has. The last edge stands before the bar line.
+    wx = sorted(float(m[1]) for m in re.finditer(r'translate\(([-\d.]+), [-\d.]+\)">\s*<text[^>]*>\s*<tspan>\w', l)); assert len(wx) == len(co)
+    co = [(c[0], min(x, c[1]), max(c[1] + c[2] - x, c[2])) for c, x in zip(co, wx)]
+    tall = [float(m[1]) for m in re.finditer(r'translate\(([-\d.]+), [-\d.]+\)">\s*<rect x="0.0000" y="-2.0000" width="[\d.]+" height="4.0000"', l)]
+    end = min(x for x in tall if x > co[-1][2]) - .3
+    es = []
+    for q in range(4):
+        k = [j for j, c in enumerate(co) if c[0] == q]
+        if not k: es.append(max(es[-1] + (end - es[-1]) / 2, co[-1][2] + .3)); continue   # beat 4 of the minim: no note, after its word
+        j = k[0]; es.append((co[j - 1][2] + co[j][1]) / 2 if j else co[0][1] - .75)
+        if j: assert co[j][1] - co[j - 1][2] > .9, (i, q, co)
+    es.append(end); assert all(b > a + 2 for a, b in zip(es, es[1:])), es
+    EDGES.append([round(100 * (x - vb[0]) / vb[2], 2) for x in es])
 FR = ['<div class="fr" data-l="%d">%s</div>' % (i, l) for i, l in enumerate(LINES)]
 # The whole song = the four line engravings stacked (each line one bar, as the page names them).
 VW = [float(re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+)', l).group(1)) for l in LINES]
@@ -157,7 +168,7 @@ h3{{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:10px}}h4{{
 .box.lit{{transform:scale(1.07);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--coral)}}
 .box{{border:0;cursor:pointer;font-family:inherit}}.fr{{position:relative;width:100%}}#rd{{color:var(--navy);font-weight:600}}.legend{{font-size:14px;color:var(--soft)}}.sw{{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}}
 .score{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto}}
-svg.eng{{display:block;width:100%;height:auto;color:var(--navy)}}.wl{{display:flex;align-items:center;gap:6px}}.wl+.wl{{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}}.wn{{font:700 14px PF,Georgia,serif;color:var(--soft);width:14px;flex:none}}.wl{{max-width:440px;margin:0 auto}}.wlb svg.eng{{max-width:none;overflow:visible}}.wlb{{padding-bottom:4px}}.rhy,#pscore{{padding-bottom:26px;overflow:visible}}svg.eng{{overflow:visible}}.piece .fr{{max-width:330px}}.rhy .fr,#pscore .fr{{max-width:440px}}.piece#line3 .fr{{max-width:440px}}
+svg.eng{{display:block;width:100%;height:auto;color:var(--navy)}}.wl{{display:flex;align-items:center;gap:6px}}.wl+.wl{{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}}.wn{{font:700 14px PF,Georgia,serif;color:var(--soft);width:14px;flex:none}}.wl{{max-width:440px;margin:0 auto}}.wlb svg.eng{{max-width:none;overflow:visible}}.wlb{{padding-bottom:4px}}.rhy,#pscore{{padding-bottom:26px;overflow:visible}}svg.eng{{overflow:visible}}.piece .fr{{max-width:368px}}.rhy .fr,#pscore .fr{{max-width:440px}}.piece#line3 .fr{{max-width:440px}}
 .nh path,.nh polygon{{transition:fill .08s}}.nh.lit path,.nh.lit polygon{{fill:var(--coral);stroke:var(--coral)}}
 .know{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px 6px 40px;margin:0}}.know li{{margin:0 0 8px}}
 .vals{{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}}.val{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}}
@@ -187,7 +198,8 @@ details.q{{background:#fff;border:1px solid var(--line);border-radius:12px;paddi
 .src{{font-size:14px;color:var(--soft);margin-top:40px;border-top:1px solid var(--line);padding-top:14px}}.src li{{margin:0 0 6px}}
 @media (max-width:480px){{h1{{font-size:32px}}h2{{font-size:23px}}.box{{min-height:58px}}.box .bs{{font-size:12px}}.val svg{{width:52px;height:46px}}.val b{{font-size:17px}}}}
 #sheet{{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:#fff;border:2px solid var(--coral);border-radius:14px;padding:14px 60px 14px 16px;box-shadow:0 8px 30px rgba(38,41,107,.25);z-index:20}}#sheet[hidden]{{display:none}}#sheetX{{position:absolute;right:8px;top:8px;min-width:44px;padding:6px}}
-.tgs{{display:flex;gap:5px;margin:10px 0}}.tgs button{{flex:0 1 auto;font:600 14px Inter,system-ui,sans-serif;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:999px;min-height:40px;padding:0 12px;cursor:pointer}}.tgs button.sel{{background:var(--navy);color:#fff}}{beatcss}</style></head><body><main>
+.tgs{{display:flex;gap:5px;margin:10px 0}}.tgs button{{flex:0 1 auto;font:600 14px Inter,system-ui,sans-serif;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:999px;min-height:40px;padding:0 12px;cursor:pointer}}.tgs button.sel{{background:var(--navy);color:#fff}}{beatcss}
+/* the box clears the finger numbers above and the words below */.bbx{{top:-8px;bottom:-7px}}.bbx.one{{border-width:3px}}.bbx b{{bottom:-25px}}.rhy,#pscore{{padding-bottom:38px}}.score{{padding-top:14px}}.wl+.wl{{margin-top:18px;padding-top:14px}}</style></head><body><main>
 <p class="kick">Piece analysis · for beginners</p>
 <h1>Hot Cross Buns</h1>
 <p class="lead">A very old song with only three notes. Long ago, street sellers sang it to sell hot cross buns.</p>

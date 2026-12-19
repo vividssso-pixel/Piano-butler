@@ -53,3 +53,11 @@ GA4 (held: true, page: hot-cross-buns): hcb_listen, hcb_clap, hcb_practice, hcb_
 ## 19 Dec 2026, morning: the beat, one map (MODEL.md section 9)
 Still one page (her "핫크로스번은 빼도 돼"). The map is only at the top; at the end "What the whole song shows" and a ▶ that lights it (with the small bar when it is out of sight).
 A beat row under every ▶; practice has the switches Beat, Click, Count, Count-in (Count on at the start); words open on the spot. t-hcb.js checks all of it.
+
+## 19 Dec 2026, evening: the beat box no longer cuts words, finger numbers or the last bar line
+Before, the box's sides stood just left of each notehead and its top and foot on the edge of the picture, so they ran through "Hot", "cross", "buns!" and the finger numbers.
+- make_hcb_page.py: each side stands in the gap between two words (read from the engraving, so it holds for any font); the last one stands before the bar line; the box is 8 px taller at the top, 7 px at the foot;
+  the count label sits below the words. onepage/ is not changed: this page no longer uses beats.py, only beat.js and beat.css.
+- engrave_hcb.py: more room after 4/4 and before the bar line; lines 1, 2 and 4 are 67 mm wide (was 60), so beat 4 has a box of its own size. The notes, notes.json and the sound are unchanged.
+- t-box.js (new): every beat on every score at 320 / 390 / 1280 with six fonts: no cut. Run it after any change to the engraving.
+- The SVGs in eng/ are not kept in git; run engrave_hcb.py first.
