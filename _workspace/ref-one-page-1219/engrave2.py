@@ -53,7 +53,7 @@ EX['cad64'] = (r'\score { << \new PianoStaff << \new Staff { \clef treble ' + NT
   + f"<g' {R}c'' e''>1 <{R}g' b' d''>1 <e' g' {R}c''>1" + r' } \bar "" } \new Staff { \clef bass ' + NT + r' \cadenzaOn ' + f"<g>1 <{R}g>1 <{R}c>1" + r' \bar "" } >> \new Lyrics \lyricsto "v" { ' + LY + '"Ic" "V" "I" } >> }')
 EX['v7'] = lab(f"<{R}g' b' d'' f''>1 <b' d'' f'' {R}g''>1 <d'' f'' {R}g'' b''>1 <f'' {R}g'' b'' d'''>1", ['V7a', 'V7b', 'V7c', 'V7d'])
 EX['dim7'] = lab(f"<{R}b' d'' f'' aes''>1 <{R}c'' e'' g''>1", ['vii°7', 'I'])
-for k, c in {'53': f'{R}g, b, d', '6': f'b, d {R}g', '64': f'd {R}g b', '7': f'{R}g, b, d f', '65': f'b, d f {R}g', '43': f"d f {R}g b", '42': f"f {R}g b d'", 'acc': f'{R}d fis a'}.items(): EX['fb-' + k] = st(tri(c), 'bass')
+for k, c in {'53': f'{R}g, b, d', '6': f'b, d {R}g', '64': f'd {R}g b', '7': f'{R}g, b, d f', '65': f'b, d f {R}g', '43': f"d f {R}g b", '42': f"f {R}g b d'", 'acc': f'{R}d '+r'\tweak Accidental.color #(rgb-color 0.149 0.161 0.42) fis a'}.items(): EX['fb-' + k] = st(tri(c), 'bass')
 SY = {'maj': "c' e' g'", 'min': "c' ees' g'", 'dim': "c' ees' ges'", 'aug': "c' e' gis'", '7': "c' e' g' bes'", 'maj7': "c' e' g' b'", 'm7': "c' ees' g' bes'", 'hd7': "c' ees' ges' bes'", 'd7': "c' ees' ges' beses'", '6': "c' e' g' a'", 'm6': "c' ees' g' a'"}
 for k, c in SY.items(): EX['sy-' + k] = st(tri(c))
 # ---- textures: two bars each, our own small examples

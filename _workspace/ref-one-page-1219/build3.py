@@ -97,7 +97,7 @@ def patterns():
         l = ' class="l"' if i == len(R) - 1 else ''
         ch = '<span class="ch"><i class="s">S</i><i style="border:0;padding:1px 0">× 12</i></span>' if k == 'chromatic' else '<span class="ch">' + ''.join(f'<i{" class=s" if x == 1 else ""}>{nm[x]}</i>' for x in st[k]) + '</span>'
         h += f'<div{l}><div><b>{n}</b><br>{t}<div style="margin-top:4px">{ch}</div></div></div><div{l}>{ex("sc-" + k, min(2, 76 / B.EX["sc-" + k]["w"]))}</div>'
-    S('scales-and-intervals', [h + '</div></div>', P('T = tone (two semitones) · S = semitone (the very next key) · T+S = a tone and a semitone, three semitones. Every pattern works from any note. Coral notes are the raised ones. The modes: Related keys and modes.')])
+    S('scales-and-intervals', [h + '</div></div>', P('T = tone (two semitones) · S = semitone (the very next key) · T+S = a tone and a semitone, three semitones. Every pattern works from any note. Coral notes are the raised ones. The modes: Related keys, modulation and transposition.')])
 def swap(slug, pairs):
     """Exact-once changes to a sheet build2.py has written."""
     f = os.path.join(B.OUT, slug + '.html'); s = open(f, encoding='utf-8').read()
@@ -112,7 +112,7 @@ def inversions():
 
 # ------------------------------------------------------------------ Related keys and modes (was the app's print)
 def related():
-    R = [('relative', 'every pair is on Keys and key signatures', 'A minor', 'C major'), ('dominant', 'a 5th up: one sharp more, or one flat less', 'G major', 'E minor'), ('subdominant', 'a 5th down: one flat more, or one sharp less', 'F major', 'D minor'),
+    R = [('relative', 'see the sheet Keys and key signatures', 'A minor', 'C major'), ('dominant', 'a 5th up: one sharp more, or one flat fewer', 'G major', 'E minor'), ('subdominant', 'a 5th down: one flat more, or one sharp fewer', 'F major', 'D minor'),
          ('relative of the dominant', '', 'E minor', 'G major'), ('relative of the subdominant', '', 'D minor', 'F major'), ('tonic major or minor', 'the same key note, but further away', 'C minor', 'A major')]
     h = '<div class="op-box"><div class="gt" style="grid-template-columns:minmax(0,1fr) 25mm 25mm;column-gap:10px"><div class="op-h">Related key</div><div class="op-h">C major</div><div class="op-h">A minor</div>'
     for i, (n, t, a, b) in enumerate(R):
@@ -131,7 +131,7 @@ def related():
     k += '</div></div>'
     S('related-keys-and-modes', [sec('Related keys', h + P('The first five are the closest: they share all, or all but one, of the key’s notes. The last shares fewer: three sharps or flats lie between the two.').replace('margin', 'margin-top:4px;margin', 1)),
         sec('Modulation: moving to a new key', m), sec('The seven modes', k),
-        P('In coral: the note that gives the mode its colour. On another key note keep the steps: D Dorian has no sharps or flats, G Dorian has one flat. From the brightest to the darkest: Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian.')])
+        P('In coral on the staff: the note that gives the mode its colour; in the steps: the semitones. On another key note keep the steps: D Dorian has no sharps or flats, G Dorian has one flat. From the brightest to the darkest: Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian.')])
 
 # ------------------------------------------------------------------ Form: the words about a tune are on Cadences and melody
 def form():
@@ -139,7 +139,7 @@ def form():
     new = [('section', 'one part of the plan, named by a letter'), ('reprise', 'an earlier section played again'), ('interlude', 'a short passage between two sections'), ('cadenza', 'a free, brilliant passage for the soloist, often just before the end')]
     swap('form', [(f'<div><b>{a}</b> · {t}</div>', f'<div><b>{c}</b> · {u}</div>') for (a, t), (c, u) in zip(old, new)]
          + [('<div><b>codetta, coda</b> · the ending of a section, of the whole piece</div>', '<div><b>codetta</b> · ends a section; <b>coda</b> · ends the whole piece</div>'),
-            ('In each plan, the same colour is the same music.', 'Navy is the main tune, or the part that comes back. Motif, phrase and sequence: Cadences and melody.')])
+            ('In each plan, the same colour is the same music.', 'Navy is the first or main part. For cadences, see the sheet Cadences and non-chord notes.')])
 def kinds():
     row = lambda n, t, f: f'<div><b>{n}</b></div><div>{t}</div><div>{f}</div>'
     swap('kinds-of-pieces', [(row('fugue', 'one subject, taken up by each voice in turn', 'subject and episodes'), row('overture', 'the orchestra’s opening to an opera or ballet, or a concert piece', 'often sonata form')),

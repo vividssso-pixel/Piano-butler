@@ -10,7 +10,7 @@ B.EX.update(EX)
 ex = B.ex
 CSS2 = """
 .k2{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-rows:auto repeat(8,1fr)}
-.k2 .op-box{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr) 26.5mm minmax(0,1fr);gap:0 8px;align-items:center;padding:4px 10px}
+.k2 .op-box{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:27.5mm minmax(0,1fr) minmax(0,1fr);gap:0 10px;align-items:center;padding:4px 10px}
 .k2 .op-box.seven{grid-template-rows:auto repeat(7,1fr)}
 .k2 .op-box>div{display:flex;flex-direction:column;justify-content:center;height:100%;border-bottom:1px solid rgba(38,41,107,.1);font-weight:800;font-size:13.5px;white-space:nowrap;padding:3px 0}.k2 .op-box>div.l{border-bottom:0}
 .k2 small,.cnt{font-size:10.5px;font-weight:800;color:#c0431f}
@@ -31,7 +31,7 @@ def note(t): return f'<div class="op-note">{t}</div>'
 import importlib
 page_is_open = B.mrs.page_is_open
 
-# ------------------------------------------------------------------ (i) Keys: major | signature | relative minor, side by side
+# ------------------------------------------------------------------ (i) Keys: signature | major | relative minor (her 19 Dec 17:26)
 def keys():
     M = [('c', 'C', 'A', ''), ('g', 'G', 'E', '1♯'), ('d', 'D', 'B', '2♯'), ('a', 'A', 'F♯', '3♯'), ('e', 'E', 'C♯', '4♯'), ('b', 'B', 'G♯', '5♯'), ('fis', 'F♯', 'D♯', '6♯'), ('cis', 'C♯', 'A♯', '7♯')]
     F = [('f', 'F', 'D', '1♭'), ('bes', 'B♭', 'G', '2♭'), ('ees', 'E♭', 'C', '3♭'), ('aes', 'A♭', 'F', '4♭'), ('des', 'D♭', 'B♭', '5♭'), ('ges', 'G♭', 'E♭', '6♭'), ('ces', 'C♭', 'A♭', '7♭')]
@@ -42,16 +42,16 @@ def keys():
             linked.append(sl); return f'<a class="rs-key" href="https://thepianobutler.com/printables/{sl}.html">{n} {mode}</a>'
         return f'{n} {mode}'
     def box(rows, title, cls=''):
-        h = f'<div class="op-box{cls}"><div class="op-h" style="font-size:10.5px">Major</div><div class="op-h" style="font-size:10.5px">{title}</div><div class="op-h" style="font-size:10.5px;white-space:normal;line-height:1.2">Relative minor</div>'
+        h = f'<div class="op-box{cls}"><div class="op-h" style="font-size:10.5px;white-space:normal;line-height:1.2">{title}</div><div class="op-h" style="font-size:10.5px">Major</div><div class="op-h" style="font-size:10.5px;white-space:normal;line-height:1.2">Relative minor</div>'
         for i, (k, M_, m_, n) in enumerate(rows):
             l = ' class="l"' if i == len(rows) - 1 else ''
-            h += f'<div{l}><span>{nm(M_, "major")}<small style="display:block">{n or "none"}</small></span></div><div{l}>{ex("key-" + k, 1.3).replace("<svg ", "<svg data-k ", 1)}</div><div{l}>{nm(m_, "minor")}</div>'
+            h += f'<div{l}>{ex("key-" + k, 1.3).replace("<svg ", "<svg data-k ", 1)}</div><div{l}><span>{nm(M_, "major")}<small style="display:block">{n or "none"}</small></span></div><div{l}>{nm(m_, "minor")}</div>'
         return h + '</div>'
     order = ('<div class="op-box" style="display:grid;grid-template-columns:27mm 1fr 27mm 1fr;gap:10px;align-items:center;font-size:11.5px;line-height:1.45">'
-             f'{ex("key-cis", 1.35)}<div><b style="font-weight:800">Sharps: F C G D A E B</b><br>Always in this order. Last sharp, then the next key up: that names the key.</div>'
-             f'{ex("key-ces", 1.35)}<div><b style="font-weight:800">Flats: B E A D G C F</b><br>The sharps backwards. The second-last flat names the key (one flat: F major).</div></div>')
+             f'{ex("key-cis", 1.35)}<div><b style="font-weight:800">Sharps: F C G D A E B</b><br>Always in this order. A semitone above the last sharp is the major key.</div>'
+             f'{ex("key-ces", 1.35)}<div><b style="font-weight:800">Flats: B E A D G C F</b><br>The sharps backwards. The second-last flat names the major key (one flat: F major).</div></div>')
     n = note('The relative minor shares its major’s signature; its key note is three semitones lower. Enharmonic, one key with two names: B and C♭, F♯ and G♭, C♯ and D♭ major; G♯ and A♭, D♯ and E♭, A♯ and B♭ minor.')
-    S('keys', [order, '<div class="k2">' + box(M, 'Sharps') + box(F, 'Flats', ' seven') + '</div>', n])
+    S('keys', [order, '<div class="k2">' + box(M, 'Key signature: sharps') + box(F, 'Key signature: flats', ' seven') + '</div>', n])
     return len(linked)
 
 # ------------------------------------------------------------------ (j) Intervals; Scale patterns
@@ -112,7 +112,7 @@ def chords():
            + bx('The cadential 6-4', ex('cad64', 1.35), 'Ic before V: it leans on the dominant,<br>then V takes us home to I')
            + bx('The diminished 7th', ex('dim7', 1.9), 'Built on the leading note: in C major B D F A♭, with the A♭ borrowed from C minor. It leads to I.') + '</div>')
     FB = [('53', '5 3', 'root position (often no figures at all)', 'G B D'), ('6', '6', 'first inversion (6\u00a03)', 'B D G'), ('64', '6 4', 'second inversion', 'D G B'), ('7', '7', 'a 7th chord, root position', 'G B D F'),
-          ('65', '6 5', '7th chord, first inversion', 'B D F G'), ('43', '4 3', '7th chord, second inversion', 'D F G B'), ('42', '4 2', '7th chord, third inversion (or just 2)', 'F G B D'), ('acc', '♯', 'alone: ♯ raises, ♭ lowers, ♮ cancels the 3rd above the bass', 'D F♯ A')]
+          ('65', '6 5', '7th chord, first inversion', 'B D F G'), ('43', '4 3', '7th chord, second inversion', 'D F G B'), ('42', '4 2', '7th chord, third inversion (or just 2)', 'F G B D'), ('acc', '♯', 'alone, it changes the 3rd above the bass: ♯ up, ♭ down, ♮ natural', 'D F♯ A')]
     h = '<div class="op-box"><div class="gt" style="grid-template-columns:14mm minmax(0,1fr) 26mm 14mm minmax(0,1fr) 26mm;column-gap:8px">' + ('<div class="op-h">Figures</div><div class="op-h">Means</div><div class="op-h">The chord</div>' * 2)
     for i in range(4):
         l = ' class="l"' if i == 3 else ''
@@ -120,7 +120,7 @@ def chords():
             fig = '<br>'.join(f.split()); h += f'<div{l}><b style="font-size:14px;line-height:1.05">{fig}</b></div><div{l}><div>{t}<br><span style="color:rgb(109,111,156);font-weight:700;font-size:10.5px">{ns}</span></div></div><div{l}>{ex("fb-" + k, 1.45)}</div>'
     h += '</div></div>'
     S('inversions', [sec('Inversions: the same notes, a different one in the bass', top), sec('Figured bass: the numbers under the bass', h),
-                     note('Count the letters up from the bass; the bass is 1. The coral note is the root: to find it, restack the notes every other letter.')])
+                     note('Count the letters up from the bass; the bass is 1. The coral note is the root: to find it, put the letters in 3rds (every other letter), and it is the lowest.')])
     SY = [('maj', 'major', 'C', 'M3 · P5', 'C E G'), ('min', 'minor', 'Cm', 'm3 · P5', 'C E♭ G'), ('dim', 'diminished', 'C°', 'm3 · d5', 'C E♭ G♭'), ('aug', 'augmented', 'C+', 'M3 · A5', 'C E G♯'),
           ('7', 'dominant 7th', 'C7', 'M3 · P5 · m7', 'C E G B♭'), ('maj7', 'major 7th', 'Cmaj7', 'M3 · P5 · M7', 'C E G B'), ('m7', 'minor 7th', 'Cm7', 'm3 · P5 · m7', 'C E♭ G B♭'),
           ('hd7', 'half-diminished', 'Cm7♭5 (Cø7)', 'm3 · d5 · m7', 'C E♭ G♭ B♭'), ('d7', 'diminished 7th', 'C°7', 'm3 · d5 · d7', 'C E♭ G♭ B\U0001D12B'), ('6', 'major 6th (added 6th)', 'C6', 'M3 · P5 · M6', 'C E G A'), ('m6', 'minor 6th', 'Cm6', 'm3 · P5 · M6', 'C E♭ G A')]
@@ -147,7 +147,7 @@ def form():
          ('theme and variations', 'a theme, then new versions of it', s('A A¹ A² A³')),
          ('ground bass, passacaglia, chaconne', 'a short bass line or set of chords repeats while the music above it changes', '<div style="width:100%">' + bk(('new 1', b, 1), ('new 2', c, 1), ('new 3', d, 1), ('new 4', 'e', 1)) + '<div style="height:2px"></div>' + bk(*[('bass', a, 1)] * 4) + '</div>'),
          ('ritornello', 'the full group’s theme keeps returning, often shortened, between solos', bk(('all', a, 1.2), ('solo', c, 1), ('all', a, .8), ('solo', c, 1), ('all', a, 1))),
-         ('fugue', 'the voices enter one by one with the same subject and keep going; episodes come between', '<div class="fg" style="width:100%">' + bk(('subject', a, 1), ('goes on', c, 2), ('episode', d, 1), ('subject', a, 1)) + bk(('', 'n', 1), ('subject', a, 1), ('goes on', c, 1), ('episode', d, 1), ('goes on', c, 1)) + bk(('', 'n', 2), ('subject', a, 1), ('episode', d, 1), ('goes on', c, 1)) + '</div>'),
+         ('fugue', 'the voices enter one by one with the subject (the 2nd entry, the answer, is usually in the dominant); episodes come between', '<div class="fg" style="width:100%">' + bk(('subject', a, 1), ('goes on', c, 2), ('episode', d, 1), ('subject', a, 1)) + bk(('', 'n', 1), ('answer', a, 1), ('goes on', c, 1), ('episode', d, 1), ('goes on', c, 1)) + bk(('', 'n', 2), ('subject', a, 1), ('episode', d, 1), ('goes on', c, 1)) + '</div>'),
          ('strophic', 'the same music for every verse', s('A A A')),
          ('through-composed', 'new music all the way through', s('A B C D')),
          ('32-bar song', 'four phrases of eight bars; B is the bridge', s('A A B A')),
@@ -167,9 +167,9 @@ def form():
     pt = sec('The parts of a piece', '<div class="op-box cols3" style="display:grid;padding:6px 10px">' + ''.join(f'<div><b>{n}</b> · {t}</div>' for n, t in P) + '</div>')
     S('form', [h, sf, pt, note('Same music, same letter; new music, the next letter; a little changed, a small number or mark (A¹, A′). In each plan, the same colour is the same music.')], '.fg .bk+.bk{margin-top:1.5px}.fg .bk i{font-size:8.5px;line-height:11px}.bk .n{background:none}.gt.fm>div{padding:2.5px 0;font-size:10.8px;line-height:1.32}.gt.fm b{font-size:11.8px}')
 def texture():
-    R = [('tx-mono', 'monophonic', 'one line alone, or the same line in octaves'), ('tx-homo', 'homophonic', 'a tune with chords underneath'), ('tx-chordal', 'chordal', 'every part moves together, like a hymn'),
-         ('tx-alberti', 'melody and accompaniment', 'the tune on top, a pattern underneath; here an Alberti bass: low, high, middle, high'), ('tx-poly', 'polyphonic (counterpoint)', 'two or more lines, each a tune of its own'),
-         ('tx-imit', 'imitation, canon', 'one voice copies another a little later'), ('tx-hetero', 'heterophonic', 'versions of one tune at the same time: here one plain, one decorated')]
+    R = [('tx-mono', 'monophonic', 'one line alone, or the same line in octaves'), ('tx-homo', 'homophonic', 'a tune with chords underneath'), ('tx-chordal', 'chordal', 'a kind of homophonic: every part moves together, like a hymn'),
+         ('tx-alberti', 'melody and accompaniment', 'also homophonic: the tune on top, a pattern underneath; here an Alberti bass: low, high, middle, high'), ('tx-poly', 'polyphonic (counterpoint)', 'two or more lines, each a tune of its own'),
+         ('tx-imit', 'imitation, canon', 'one voice copies another a little later: here the left hand plays the whole tune again, one bar behind'), ('tx-hetero', 'heterophonic', 'versions of one tune at the same time: here one plain, one decorated')]
     h = '<div class="op-box"><div class="gt" style="grid-template-columns:minmax(0,1fr) 100mm;column-gap:14px">'
     for i, (k, n, t) in enumerate(R):
         l = ' class="l"' if i == 6 else ''; h += f'<div{l}><div><b style="font-size:14px">{n}</b><br>{t}</div></div><div{l}>{ex(k, min(1.7, 98 / EX[k]["w"]))}</div>'

@@ -53,3 +53,14 @@ Type on paper, most used size, before -> after: Signs 7.5 -> 8.4 pt and 7.6 -> 9
 | appoggiatura | Ornaments | two things with one name: the small-note sign; a clash that steps to the chord note. Left, her call |
 | Ic before V | Inversions (cadential 6-4) | only named in the German 6th's line |
 | clarinet, trumpet, horn, piccolo, double bass, guitar | Instruments | how far each sounds from what is written; Instruments points there |
+
+## The shelf batch (19 Dec 17:34)
+`audit.py`: 24 sheets, 38 heads on two sheets: 28 names of keys and 10 others (appoggiatura, augmented, coda, diminished, diminished 7th, dominant, major, piano, rubato, subdominant), each with a different job on each sheet.
+
+| Entry | Was on | Home now |
+|---|---|---|
+| cadential 6-4 | Inversions | **Cadences and non-chord notes** |
+| phrase, question and answer, motif, repetition, sequence, contour, writing a tune, setting words | Cadences and melody | **Form** |
+| transposing a tune | Chromatic chords and transposition | **Related keys, modulation and transposition** |
+| transposing instruments | Chromatic chords and transposition | **Instruments** |
+| appoggiatura | Ornaments (the sign) and Non-chord notes (the note) | both stay: one is how to play a sign, the other how a note relates to the chord |

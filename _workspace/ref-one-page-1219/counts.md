@@ -21,3 +21,19 @@
 | Time signatures, Related keys and modes | unchanged | 1 + 1 | 88, 100 | unchanged | unchanged |
 | Cadences and melody, Non-chord notes, Chromatic chords | unchanged, not looked at yet | 1 + 1 + 1 | 61, 39, 82 | unchanged | unchanged |
 | Technique, Aural, Words about music | off the shelf | - | 41, 45, 21 | 11, 11, 13 | 0 |
+
+## The shelf batch (Director's note 19 Dec 17:34): 25 sheets -> 24, all one page
+Filled % = lowest ink in the usable height; every sheet 99 or 100, except Time signatures (the app's own print, 88, unchanged). Cut or overflowing boxes: 0 of 24.
+
+| Sheet | entries before -> after | drawn examples before -> after |
+|---|---|---|
+| 09 Keys | 15 pairs, now signature, major, relative minor | 17 -> 17 |
+| 14 Inversions and figured bass | cadential 6-4 moved to 17; "What an inversion is for" in | 12 examples -> 12 |
+| 16 Chromatic chords (new, was with transposition) | 12 chords, each with its resolution | 12 |
+| 17 Cadences and non-chord notes (new, two sheets as one) | 7 cadences (4 also in A minor) + 9 non-chord notes | 11 + 9 |
+| 18 Related keys, modulation and transposition | + transposing a tune | + 1 (the tune in C and in D) |
+| 19 Form | + the tune words (phrase to setting words) | + 6 |
+| 20 Texture | 7 -> 7; imitation is three bars, the whole tune copied | 7 -> 7 |
+| 24 Instruments | + transposing instruments | + 3 staves (written, B♭ clarinet, F horn) |
+
+Type size: Form is the smallest, about 7.7 pt (8.8 pt before the tune words came); Cadences and non-chord notes about 8 pt. Not printed on paper yet.
