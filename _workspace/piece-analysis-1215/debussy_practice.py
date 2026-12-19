@@ -36,7 +36,7 @@ CSS = DP.CSS + PCSS
 
 def build():
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    data = {'notes': DP.NOTES, 'base': M.BASE, 'bpb': 3, 'rub': sorted(M.TEMPO['map']),
+    data = {'notes': DP.NOTES, 'base': M.BASE, 'tmin': 15, 'tmax': round(M.BASE * 1.2), 'bpb': 3, 'rub': sorted(M.TEMPO['map']),
             'steady': sorted((M.STEADY or {'map': [[0, 0], [M.END, M.END * 60 / M.BASE]]})['map']), 'pedal': M.PEDAL or [],
             'names': [list(x) for x in NAMES], 'sw': DP.SCALE_WIDE,
             'items': ITEMS + JOINS, 'order': [x for p, j in zip(ITEMS, JOINS + [None]) for x in ([p['id'], j['id']] if j else [p['id']])]}
@@ -63,23 +63,22 @@ def build():
 <main>
 <div class="modes" role="navigation" aria-label="Mode"><a href="{SLUG}.html" id="toA">Analysis</a><span class="on" aria-current="page">Practice</span></div>
 <h1>Practise Clair de lune, phrase by phrase</h1><p class="by">Claude Debussy, Suite bergamasque, the third piece</p>
-<p class="lead">{n} phrases, and the joins between them. A phrase is one musical sentence, from its first note to where it lands. Learn one, then the join, then the next. Tap a bar on the score to play from there.</p>
-<p class="sm">The 19 pieces of the analysis make {n} phrases here: the last piece, the ending, is split in two. The count stays steady (no rubato), so you can learn the rhythm first. The sustain pedal is on, as our suggestion.</p>
-<div class="route" id="route">{route}</div>
+<p class="lead">{n} phrases, and the joins between them. Learn one, then the join, then the next. Tap a bar on the score to play from there.</p>
+<p class="lg">Tap a number: it plays here.</p>
+<div class="pmap"><div class="route" id="route">{route}</div>{DP.TM.FW()}</div>
 <p class="rkey"><span><i></i>not started</span><span><i style="background:#fbe0d8;border-color:#e4572e"></i>not yet</span><span><i style="background:#e4572e;border-color:#e4572e"></i>got it</span><span><i style="background:#26296b;border-color:#26296b"></i>comfortable</span></p>
 
 <section class="panel" id="panel" aria-live="polite">
 <div class="no" id="kno"></div><h2 id="ktitle"></h2><div class="br" id="kbars"></div>
-<div class="row"><button type="button" class="play" id="play" aria-pressed="false">▶ Play</button><button type="button" class="tog" id="names" aria-pressed="true">Note names ✓</button></div>
-<div class="row"><span class="grp"><span class="lab">Hands</span><span class="seg" id="hands"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">Right hand</button><button type="button" data-v="1" aria-pressed="false">Left hand</button></span></span>
-<span class="grp"><span class="lab">Speed</span><span class="seg" id="speed"><button type="button" data-v="0.6" aria-pressed="true">60%</button><button type="button" data-v="0.8" aria-pressed="false">80%</button><button type="button" data-v="1" aria-pressed="false">100%</button></span></span></div>
-<div class="tgs" role="group" aria-label="Show and hear the beat"><button type="button" data-tg="beat">Beat</button><button type="button" data-tg="click">Click</button><button type="button" data-tg="words">Count</button><button type="button" data-tg="count">Count-in</button><button type="button" id="loop" aria-pressed="false">Loop</button></div>
-<div class="beat" id="beat"></div>
 <div class="exs" id="exs"></div>
+<div class="row"><button type="button" class="play" id="play" aria-pressed="false">▶ Play</button><button type="button" class="tog" id="names" aria-pressed="true">Note names ✓</button></div>
+<div class="row"><span class="grp"><span class="lab">Hands</span><span class="seg" id="hands"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">Right hand</button><button type="button" data-v="1" aria-pressed="false">Left hand</button></span></span></div>
+<div class="tempo"></div>
+<div class="tgs" role="group" aria-label="Show and hear the beat"><button type="button" data-tg="beat">Beat</button><button type="button" data-tg="click">Click</button><button type="button" data-tg="words">Count</button><button type="button" data-tg="count">Count-in</button><button type="button" id="loop" aria-pressed="false">Loop</button></div>
 <div class="rollw"><svg class="roll" id="roll" role="img" aria-label="The notes as bars: high notes higher, long notes longer, with their names. Coral: right hand. Navy: left hand."></svg></div>
 <div class="kbw"><svg class="kb" id="kb" role="img" aria-label="The piano keys: the keys being played light up."></svg></div>
 <p class="lg"><i style="background:#e4572e"></i>right hand<i style="background:#5b5fb0"></i>left hand</p>
-<p class="lg" style="margin-top:8px"><b>Beat</b>: a orange square moves with the beat; the first beat is the biggest. <b>Click</b>: you hear it. <b>Count</b>: the words 1 to 9 at 60% and 80%, 1 + a 2 + a 3 + a at 100% (say “and” for +). <b>Count-in</b>: one bar before you start.</p>
+<p class="lg" style="margin-top:8px"><b>Beat</b>: an orange box on the score stands on the beat you hear; the first beat is stronger. <b>Click</b>: you hear it. <b>Count</b>: the words in the box: slowly 1 to 9, near full speed 1 + a 2 + a 3 + a (say “and” for +). <b>Count-in</b>: one bar before each start. <b>Speed</b>: − and + change it by one (hold to run); <b>Tap</b> sets it to the beat you tap; the mark on the slider is “At speed”. The speed is big beats in a minute (a big beat is three quavers): to tap it, tap on 1, 4 and 7 only. 42 is our choice: the score gives no number.</p>
 <div class="three"><p><b>Three in a row, then faster.</b> Play it yourself at the piano. Each time it goes right, press “Played it right”.<span class="dots" id="dots"><i></i><i></i><i></i></span></p>
 <div class="row" style="margin:0"><button type="button" class="ok" id="right">✓ Played it right</button><button type="button" class="no2" id="slip">✗ It slipped</button></div>
 <p class="msg" id="msg"></p></div>
@@ -88,6 +87,7 @@ def build():
 <p class="since" id="since"></p>
 <div class="nav2"><button type="button" id="prev">‹ Back</button><button type="button" id="next">Next ›</button></div>
 </section>
+<p class="sm">A phrase is one musical sentence, from its first note to where it lands. The line between two numbers is the join. The 19 pieces of the analysis make {n} phrases here: the last piece, the ending, is split in two. The count stays steady (no rubato), so you can learn the rhythm first. The sustain pedal is on, as our suggestion.</p>
 <p class="note">Kept on this device only. Nothing is sent anywhere. The notes are our engraving of the 1905 first edition, played with our piano samples.</p>
 </main>
 <script type="application/json" id="data">{J(data)}</script>

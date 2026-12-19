@@ -183,7 +183,12 @@ def rows_for(pid, s, e):
         Y0, Y1 = YB[g[0]]
         crop = im.crop((X0, Y0, X1, Y1)); fn = f'{pid}-{n + 1}.webp'
         crop.save(f'{MD}/{fn}', 'WEBP', quality=82)
-        out.append({'src': f'media/{SLUG}/model/{fn}', 'w': crop.width, 'h': crop.height, 'sys': g[0], 'bar': g[5],
+        # the beat box (her 19 Dec 14:52): where each beat of this tile stands, cut at the scan's own gap before beat 2 (cutx)
+        xa, xb = g[1] - X0 + (CLEFW[g[0]] if first else 0), g[2] - X0; pts = [xa, xb]
+        if g[4] - g[3] == 2: pts = [xa, (cutx(g[5]) - X0) if BEATX[str(g[5])][1] else (xa + xb) / 2, xb]
+        assert pts == sorted(pts), (pid, g, pts)
+        bt = [[g[3] + k, g[3] + k + 1] + [round(100 * pts[k] / crop.width, 2), round(100 * (pts[k + 1] - pts[k]) / crop.width, 2)] * 2 for k in range(len(pts) - 1)]
+        out.append({'src': f'media/{SLUG}/model/{fn}', 'w': crop.width, 'h': crop.height, 'sys': g[0], 'bar': g[5], 'bt': bt,
                     'bars': [[g[3], g[4], round(g[1] - X0 + (CLEFW[g[0]] if first else 0)), round(g[2] - X0), g[5]]]})
     return out
 
@@ -241,7 +246,7 @@ def piece_html(n, p):
     secs = (p['e'] - p['s'] + held(p['s'], p['e'])) * 60 / M.TEMPO
     return (f'<article class="pc" id="{p["id"]}" data-s="{p["s"]}" data-e="{p["e"]}"><div class="hd"><span class="no">{n} · {E(p["sec"])}</span><h3>{E(p["title"])}</h3><span class="br">{E(p["bars"])}</span></div>'
             f'<div class="exs" style="--sw:{sw:.3f}">{exs}</div>'
-            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" aria-pressed="false">Slow</button></div><div class="beat"></div>'
+            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Listen ({round(secs)} s)">▶ Listen ({round(secs)} s)</button><button type="button" class="slow" data-my="" aria-pressed="false">Slow</button></div>'
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
@@ -279,7 +284,7 @@ def build():
     allchips = ''.join(f'<button type="button" class="tm" data-t="{k}">{E(cards[k]["name"])}</button>' for k in sorted(USED, key=lambda k: cards[k]['name'].lower()))
     wt = lambda x: f'{round(x) // 60}:{round(x) % 60:02d}'
     whole_s = (M.END + (M.REPEAT[1] - M.REPEAT[0]) + held(0, M.END)) * 60 / M.TEMPO; wt = wt(whole_s)
-    data = {'notes': NOTES, 'tempo': M.TEMPO, 'slow': M.SLOW, 'end': M.END, 'repeat': list(M.REPEAT),
+    data = {'notes': NOTES, 'tempo': M.TEMPO, 'slow': M.SLOW, 'tmin': 30, 'tmax': round(M.TEMPO * 1.2), 'end': M.END, 'repeat': list(M.REPEAT),
             'pieces': [{'id': p['id'], 't': p['title'], 's': p['s'], 'e': p['e'], 'rows': p['rows'], 'sec': p['sec']} for p in M.PIECES],
             'pend': W, 'holds': [list(h) for h in HOLDS]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -303,8 +308,8 @@ def build():
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
 <h1>Rondo from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
 <section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
-<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div><div class="beat bw"></div><p class="now" id="now" aria-live="polite"></p></section>
-<p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a number to go to that piece. While the music plays, a tap jumps there.</p>
+<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div>{TM.FW("p1")}</section>
+<p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 
 <section class="box listen" aria-label="Listen first">
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
@@ -317,13 +322,14 @@ def build():
 {know}
 
 <h2 id="pieces">Piece by piece</h2>
-<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange square moves with the beat: count with it. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
+<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: count with it. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
+{TM.TEMPO}
 {pieces}
 
 <h2 id="whole">What the whole shows</h2>
 <div class="bar">The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
-<div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({wt})">▶ Play the whole piece ({wt})</button></div>
+<div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({wt})">▶ Play the whole piece ({wt})</button></div>{TM.FW()}
 <p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
 
 <details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>

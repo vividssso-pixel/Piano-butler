@@ -35,7 +35,8 @@ for b in range(1, 74):
 # fell after the chord pair; its beat 2 starts at the pair (heads 184, 216 | 248, 282).
 # Bar 29: the right hand's four semiquavers end at 565, the left hand's beat-2 chords start at 585.
 # Bar 64: beat 2 starts with the left hand's bass clef (page x 269-287), which must open the next phrase: cut at 265.
-OVERRIDE = {5: (248, 216), 29: (585, 565), 64: (302, 259, 265)}
+# Bars 15, 27, 69 (19 Dec 2026, seen on the beat-box contact sheet): the gap rule fell one semiquaver late; beat 2 starts at 280, 260, 288.
+OVERRIDE = {5: (248, 216), 15: (280, 250, 263), 27: (260, 240, 248), 29: (585, 565), 64: (302, 259, 265), 69: (288, 263, 276)}
 for b, v in OVERRIDE.items(): out[b] = [out[b][0], v[0], v[1], 'set by eye on the contact sheet'] + ([v[2]] if len(v) > 2 else [])
 json.dump(out, open('rondo/beatx.json', 'w'), indent=0)
 ok = sum(1 for v in out.values() if v[1]); print(ok, 'of 73 matched'); print({b: v[3] for b, v in out.items() if not v[1]})
