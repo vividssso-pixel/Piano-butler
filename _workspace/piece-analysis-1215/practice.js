@@ -38,10 +38,10 @@ function drawRoll(){var svg=$('roll'),span=item.e-item.s,PB=72,Wv=span*PB+20,H=1
    '<text class="nn" x="'+(x+w/2).toFixed(1)+'" y="'+(y+3.6).toFixed(1)+'" text-anchor="middle" fill="#fff">'+nameOf(n)+'</text></g>'});
  h+='<line id="rph" x1="10" x2="10" y1="2" y2="'+(H-2)+'" stroke="#e4572e" stroke-width="2.5" opacity="0"/>';svg.innerHTML=h;
  roll={W:Wv,span:span,g:$$('.nt',svg),ph:$('rph'),svg:svg};shade(item.s-1)}
-function drawKb(){var lo=127,hi=0;notes.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});while(lo%12!==0&&lo%12!==5)lo--;while(hi%12!==4&&hi%12!==11)hi++;
+function drawKb(){var lo=127,hi=0;notes.forEach(function(n){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])});for(var need=$('kb').parentNode.clientWidth*.72,g=0;(hi-lo+1)*14<need&&g<60;g++){if(g%2&&lo>24)lo--;else if(hi<105)hi++}while(lo%12!==0&&lo%12!==5)lo--;while(hi%12!==4&&hi%12!==11)hi++;
  var WH=[0,2,4,5,7,9,11],wk=[],bk=[],x=0;for(var m=lo;m<=hi;m++){var pc=m%12;if(WH.indexOf(pc)>=0){wk.push({m:m,x:x});x+=24}else bk.push({m:m,x:x-7})}
  var Wv=x,h='';wk.forEach(function(k){h+='<rect data-m="'+k.m+'" x="'+k.x+'" y="0" width="24" height="92" rx="3" fill="#fff" stroke="#26296b" stroke-width="1"/>';
-  if(k.m%12===0)h+='<text x="'+(k.x+12)+'" y="86" text-anchor="middle" font-size="9" fill="#9a9bbd" font-family="Inter,system-ui,sans-serif">C'+(Math.floor(k.m/12)-1)+'</text>'});
+});wk.forEach(function(k){if(k.m%12===0)h+='<text x="'+(k.x+12)+'" y="86" text-anchor="middle" font-size="'+(k.m===60?10:9)+'" font-weight="'+(k.m===60?700:400)+'" fill="'+(k.m===60?'#26296b':'#6d6e99')+'" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Inter,system-ui,sans-serif">'+(k.m===60?'middle C':'C'+(Math.floor(k.m/12)-1))+'</text>'});
  bk.forEach(function(k){h+='<rect data-m="'+k.m+'" x="'+k.x+'" y="0" width="14" height="56" rx="2" fill="#26296b"/>'});
  h+='<g id="kbn"></g>';var svg=$('kb');svg.setAttribute('viewBox','-1 -1 '+(Wv+2)+' 94');svg.style.width=Math.round((Wv+2)*0.9)+'px';svg.style.minWidth='100%';svg.innerHTML=h;
  var K={};$$('rect',svg).forEach(function(r){K[r.getAttribute('data-m')]=r});kb={K:K,WH:WH,svg:svg,wk:wk,bk:bk}}
@@ -111,7 +111,7 @@ $('exs').addEventListener('click',function(e){var x=e.target.closest&&e.target.c
  var row=item.rows[i],r=x.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*row.w,b=row.bars[0][0];
  row.bars.forEach(function(br){if(px>=br[2]-14)b=br[0]});start(b);ev('practice_jump',{item:item.id,bar:barOf(b)})});
 $('loop').addEventListener('click',function(){st.loop=!st.loop;this.setAttribute('aria-pressed',st.loop?'true':'false');savePrefs()});
-$('names').addEventListener('click',function(){st.names=!st.names;this.setAttribute('aria-pressed',st.names?'true':'false');this.textContent=st.names?'Note names ✓':'Note names';shade(item.s-1);savePrefs()});
+$('names').addEventListener('click',function(){st.names=!st.names;this.setAttribute('aria-pressed',st.names?'true':'false');shade(item.s-1);savePrefs()});
 $$('#hands button').forEach(function(b){b.addEventListener('click',function(){var was=!!st.run;st.hands=b.getAttribute('data-v');setSeg('hands',st.hands);savePrefs();if(was)start();else shade(item.s-1)})});
 /* the reader's own tempo: while it plays, the music goes on from the same beat at the new speed */
 var TP=PBTempo({key:PIECE,full:D.tempo,slow:Math.round(D.tempo*.6),min:D.tmin,max:D.tmax,change:function(v){st.count=0;dots();if(st.run){if(st.run.b!=null)start(st.run.b,true);else start()}ev('tempo_set',{bpm:v})}});
@@ -126,6 +126,6 @@ $$('#log button').forEach(function(b){b.addEventListener('click',function(){var 
 $$('#route button').forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-go');if(st.run&&g===st.id){stop();return}open(g);PBPlace(FP,b);start()})});
 $('prev').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)-1])});
 $('next').addEventListener('click',function(){open(D.order[D.order.indexOf(st.id)+1])});
-setSeg('hands',st.hands);$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('names').setAttribute('aria-pressed',st.names?'true':'false');$('names').textContent=st.names?'Note names ✓':'Note names';
+setSeg('hands',st.hands);$('loop').setAttribute('aria-pressed',st.loop?'true':'false');$('names').setAttribute('aria-pressed',st.names?'true':'false');
 open((location.hash||'').slice(1)||D.order[0],true);
 })();

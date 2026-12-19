@@ -7,7 +7,7 @@
  function off(){if(now!==a)return;now=null;document.body.classList.remove('ry-on');b.textContent=t0;b.classList.remove('on');L.forEach(function(l){l.classList.remove('on')});H.forEach(function(h){h.forEach(function(e){e.classList.remove('lit')})});lit=[];last=-1}
  function stop(){a.pause();off()}a.pbStop=stop;
  function tick(){if(now!==a)return;if((window.pbCur&&pbCur())||document.querySelector('.gplay.on')){stop();return}var t=a.currentTime,k=-1;C.lines.forEach(function(x,i){if(t>=x[0]&&t<x[1])k=i});
-  if(k!==last){if(last>=0)L[last].classList.remove('on');last=k;if(k>=0){var l=L[k];l.classList.add('on');var y=l.offsetTop-W.clientHeight*.35;if(red)W.scrollTop=y;else W.scrollTo({top:y,behavior:'smooth'})}}
+  if(k!==last){if(last>=0)L[last].classList.remove('on');last=k;if(k>=0){var l=L[k];l.classList.add('on');var y=l.offsetTop-Math.max(0,Math.min(W.clientHeight*.35,W.clientHeight-l.offsetHeight-2));if(red)W.scrollTop=y;else W.scrollTo({top:y,behavior:'smooth'})}}
   var want={};C.notes.forEach(function(n){if(t>=n[0]&&t<n[1])want[n[2]]=1});C.notes.forEach(function(n,i){var on=!!want[n[2]];if(on!==!!lit[n[2]+'/'+i]){lit[n[2]+'/'+i]=on;H[i].forEach(function(e){e.classList.toggle('lit',on)})}});
   requestAnimationFrame(tick)}
  b.addEventListener('click',function(){if(now===a){stop();return}if(now)now.pbStop();if(window.pbStop)pbStop();var g=document.querySelector('.gplay.on');if(g)g.click();

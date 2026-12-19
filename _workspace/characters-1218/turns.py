@@ -4,15 +4,19 @@ the gap heard is the gap written here. Lines are also brought to one loudness.""
 import numpy as np
 GAPS = {            # seconds of silence before the line
  'open':   0.45,    # after a sound effect that opens the scene
- 'quick':  0.28,    # a quick reply, a laugh (0.2-0.35)
- 'answer': 0.50,    # an answer to a question (0.4-0.6)
- 'beat':   0.90,    # a thinking pause, a joke's beat (0.8-1.2); only where meant
- 'breath': 0.24,    # the same speaker goes on (0.15-0.3)
- 'music':  0.50,    # lead-in before music, and lead-out after it
-}
+ 'quick':  0.17,    # a quick comic reply (0.15-0.25 heard)
+ 'answer': 0.36,    # an answer, an ordinary turn (0.35-0.45 heard)
+ 'beat':   0.40,    # a thinking pause (0.45 heard at most)
+ 'breath': 0.18,    # the same speaker goes on
+ 'music':  0.36,    # lead-in before music, and lead-out after it (0.4 heard)
+ 'last':   0.28,    # before the last line, the punchline (0.3-0.35 heard)
+}                   # tightened 19 Dec 2026 (her 18:08 on the royal talk; claude/director-queue-2026-12-18.md P5). Was 0.28 / 0.50 / 0.90 / 0.24 / 0.50.
 def trim(a, sr, th=0.008):
     j = np.where(np.abs(a) > th)[0]
     return a[max(0, j[0] - int(.006 * sr)): j[-1] + int(.03 * sr)] if len(j) else a
+def tail(a, sr, th=0.012):
+    """Music before a spoken line: cut when the last note has faded, so the next line does not wait for silence nobody hears."""
+    j = np.where(np.abs(a) > th)[0]; a = a[:min(len(a), j[-1] + int(.02 * sr))].copy(); f = min(len(a), int(.12 * sr)); a[-f:] *= np.linspace(1, 0, f); return a
 def level(a, target=0.085):   # RMS of the voiced part
     v = a[np.abs(a) > .01]; r = float(np.sqrt((v ** 2).mean())) if len(v) else 1
     return a * min(target / r, .92 / float(np.abs(a).max()))

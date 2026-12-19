@@ -32,6 +32,6 @@ The order you hear is checked against the signs and written to `order.json`: 55 
 Check: `node ../onepage/t-onepage.js http://localhost:8765 burgmuller-arabesque-op100-2 order.json` (it replaces t-arab.js).
 
 ## 19 Dec 2026, evening: the royal conversations (MODEL.md section 11)
-Two clips on the analysis page, with the cast strip above the first: piece 3, "Who runs now?" (bars 12-13: the hands swap jobs, 35 s) and piece 5, "Do not leave it there!" (bars 18-21, with its own score strip, 34 s).
+Two clips on the analysis page, with the cast strip above the first: piece 3, "Who runs now?" (bars 12-13: the hands swap jobs, 30 s) and piece 5, "Do not leave it there!" (bars 18-21, with its own score strip, 31 s). Both endings were rewritten later the same evening (her rule: end on the laugh); the new lines were not read again by the reviewer.
 Script `../royal/arabesque.py`, sound and times `../royal/arabesque/`. A fresh reviewer read the first script against the notes: one blocker (it said the music stops in bar 19; the left hand plays on) and six points,
 all changed before this recording; the changed lines were not reviewed again. No one has listened to it yet.

@@ -5,7 +5,7 @@ window.PBTempo=function(o){var K='pb_tempo_'+o.key,v=o.slow,t=null,taps=[],H=[].
  function cl(x){return Math.max(o.min,Math.min(o.max,Math.round(x)))}
  try{var s=+localStorage.getItem(K);if(s)v=cl(s)}catch(e){}
  var mk=(o.full-o.min)/(o.max-o.min);
- H.forEach(function(h){h.innerHTML='<div class="tps"><span class="tpl">Speed</span><button type="button" data-tp="'+o.slow+'">Slow '+o.slow+'</button><button type="button" data-tp="'+o.full+'">At speed '+o.full+'</button></div>'+
+ H.forEach(function(h){h.innerHTML='<div class="tps"><span class="tpl">Speed</span><button type="button" data-tp="'+o.slow+'">Slow<span class="n"> '+o.slow+'</span></button><button type="button" data-tp="'+o.full+'">At speed<span class="n"> '+o.full+'</span></button></div>'+
   '<div class="tpo" role="group" aria-label="Your own speed, in beats a minute"><button type="button" class="tpb" data-d="-1" aria-label="One beat a minute slower">−</button><output aria-live="off"></output><button type="button" class="tpb" data-d="1" aria-label="One beat a minute faster">+</button>'+
   '<span class="tsl"><i style="left:calc(11px + (100% - 22px) * '+mk.toFixed(4)+')"></i><input type="range" min="'+o.min+'" max="'+o.max+'" step="1" aria-label="Speed, beats a minute"></span><button type="button" class="tap" aria-label="Tap the beat to set the speed">Tap</button></div>'});
  function q(s){var r=[];H.forEach(function(h){r=r.concat([].slice.call(h.querySelectorAll(s)))});return r}

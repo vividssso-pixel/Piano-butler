@@ -14,8 +14,8 @@ CLIPS = [
   ('Q', 'Ten notes. And my four are the tune!', 'beat'),
   ('B', 'Both hands, please.', 'answer'),
   ('M', ('RL', (12, 0), (14, 0)), 'music'),
-  ('K', 'I need a chair.', 'music'),
-  ('B', 'He runs, she sings. The hands have swapped jobs.', 'beat')]),
+  ('B', 'The hands have swapped jobs.', 'music'),
+  ('K', 'Can we swap back?', 'last')]),
  dict(id='2-do-not-leave-it-there', t='Do not leave it there!', goal='Bars 18-19 get softer and slower and sound unfinished, like a question; bar 20 answers: the first runs are back, at the first speed.', lines=[
   ('B', 'Softer now, and a little slower.', 'open'),      # dimin. e poco rall.
   ('M', ('RL', (18, 0), (20, 0)), 'music'),
@@ -26,8 +26,8 @@ CLIPS = [
   ('K', 'But it sounds like a question!', 'answer'),
   ('B', 'Then answer it, Madam. At the first speed.', 'answer'),   # In tempo
   ('M', ('RL', (20, 0), (22, 0)), 'music'),               # = bars 3-4
-  ('K', 'Your runs! They are back.', 'music'),
-  ('Q', 'Did you miss them?', 'answer'),
-  ('K', 'I missed my chair. Only chords now!', 'beat'),                # the left hand has only chords again, two a bar
-  ('B', 'Bars eighteen and nineteen ask. Bar twenty answers.', 'beat')]),
+  ('B', 'Bars eighteen and nineteen ask. Bar twenty answers.', 'music'),
+  ('K', 'Her runs are back!', 'answer'),
+  ('Q', 'Did you miss them?', 'quick'),
+  ('K', 'I missed my chair. Only chords now!', 'last')]),                # the left hand has only chords again, two a bar
 ]
