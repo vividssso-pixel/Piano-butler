@@ -8,7 +8,7 @@ the shared CSS is read from model_page.py's text, so the two pages look the same
 Differences from the Mozart model, because of this piece: 9/8 (three dotted-crotchet beats a bar), our engraving
 instead of a scan, the sustain pedal (notes ring until the pedal lifts: pedal.json) and the rubato clock (tempo.json:
 score beat -> seconds) in every Listen, card, the whole and the clips; the moving line follows the note columns of the
-engraving; and the rhythm layer (four grids).
+engraving. (The rhythm layer of four grids was taken out on 21 Dec 2026: MODEL.md 13.)
 Usage: debussy_page.py <site dir> [engraving dir]"""
 import sys, os, json, html, re, subprocess
 from PIL import Image
@@ -185,24 +185,16 @@ def mark(s):
         if k not in M.NEW_TERMS: raise SystemExit(f'unknown term {k}')
         if k not in USED: USED.append(k)
         return f'<button type="button" class="tm" data-t="{k}">{txt}</button>'
+    s = re.sub(r'\[\[(\d+)\|([^\]]+)\]\]', lambda m: f'<button type="button" class="barl" data-b="{m[1]}">{m[2]}</button>', s)   # a bar named in the text is a link (MODEL.md 13)
+    s = re.sub(r'\*\*(\[[^\]]+\])\*\*', r'<b class="nm">\1</b>', s)                            # **[key|words]**: a thing is named
     s = re.sub(r'\[([a-z0-9]+)\|([^\]]+)\]', tm, s)
     s = C.cite(s, SRCUSED)
     return s
 
 CSS = CSS0 + CSSM.replace('{SCALE_WIDE}', str(SCALE_WIDE)).replace('{SCALE_PHONE}', str(SCALE_PHONE)) + r'''
 .goal{font-weight:700;margin:8px 0 2px}
-.rz{border-top:1px solid var(--line);padding:18px 0 6px}.rz h3{font-family:PF;font-size:20px;margin:0}.rz .no{font-weight:800;color:var(--coral);font-size:14px}
-.grid{display:block;width:100%;height:auto;margin:8px 0 2px;background:#fff;border:1px solid var(--line);border-radius:8px}
-.gridw{overflow-x:auto}@media(max-width:520px){.grid{min-width:calc(var(--c) * 1px)}}
-.cnt{display:flex;flex-wrap:wrap;gap:2px 0;margin:4px 0 6px;font:700 15px Inter,system-ui,sans-serif;color:var(--soft)}
-.cnt span{display:inline-block;min-width:1.6em;text-align:center;padding:2px 0;border-radius:6px}.cnt span.bb{color:var(--navy)}
-.cnt span.on{background:var(--coral);color:#fff}.cnt .bl{width:10px}
 .exs{--s:var(--sw,0.8)}@media(max-width:520px){.exs{--s:var(--sp,0.45)}}
 .todo{font-size:14px;color:#a33;border:1px dashed #e4572e;border-radius:8px;padding:6px 10px;margin:6px 0}
-.spd{display:inline-flex;border:1.5px solid var(--navy);border-radius:999px;overflow:hidden}
-.spd button{font:600 14.5px Inter,system-ui,sans-serif;border:0;background:#fff;color:var(--navy);min-height:42px;padding:0 13px;cursor:pointer}
-.spd button[aria-pressed=true]{background:var(--navy);color:#fff}
-@media(max-width:520px){.spd button{padding:0 9px;font-size:13.5px}}
 ''' + TM.CSS
 
 def piece_html(n, p):
@@ -216,24 +208,13 @@ def piece_html(n, p):
             f'<div class="rollw"><svg class="roll" style="--b:{p["e"] - p["s"]}" viewBox="0 0 640 150" role="img" aria-label="The notes of {E(p["bars"])} as bars: high notes higher, long notes longer. Coral: right hand. Navy: left hand."></svg></div>'
             f'<ul class="words">{words}</ul>'
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
-            f'<p class="topr"><a class="rlink" href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
+            f'<p class="topr"><a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
 
-def rhythm_html(i, r):
-    s, e = r['span']; rows = rows_for('r' + str(i + 1), s, e); r['rows'] = rows
-    words = ''.join(f'<li>{mark(w)}</li>' for w in r['words'])
-    b0, b1 = int(s // 3) + 1, int((e - 1e-6) // 3) + 1
-    lab = f'bar {b0}' if b0 == b1 else f'bars {b0}-{b1}'
-    cnt = f'<p class="sm">{E(M.COUNT_NOTE)} The word to say lights up.</p>'
-    return (f'<div class="rz" id="{r["id"]}" data-s="{s}" data-e="{e}"><span class="no">Rhythm {i + 1} · {E(lab)}</span><h3>{E(r["title"])}</h3>'
-            f'<p class="goal">{E(r["goal"])}</p><ul class="words">{words}</ul>'
-            + strip_html(rows) +
-            f'<div class="gridw"><svg class="grid" role="img" aria-label="The rhythm grid of {E(lab)}: three big beats a bar, each split into small cells; the notes as blocks, right hand coral on top, left hand navy below."></svg></div>{cnt}'
-            f'<div class="ctl"><button type="button" class="play" aria-pressed="false" data-l="▶ Play">▶ Play</button>'
-            f'<span class="spd" role="group" aria-label="Speed"><button type="button" data-v="slow" aria-pressed="false">Slow</button><button type="button" data-v="steady" aria-pressed="true">As written</button><button type="button" data-v="rubato" aria-pressed="false">With rubato</button></span></div></div>')
+BARL = open(os.path.join(HERE, 'onepage', 'barlink.css')).read()     # bar links and named terms: the analysis page only
 
 def build():
-    rhythm = ''.join(rhythm_html(i, r) for i, r in enumerate(M.RHYTHM_PARTS))
     pieces = ''.join(piece_html(i + 1, p) for i, p in enumerate(M.PIECES))
+    count = ''.join('<p>' + mark(x) + '</p>' for x in M.COUNT_HOW)
     know = ''.join(f'<div class="know"><h3>{E(h)}</h3>{"".join("<p>" + mark(x) + "</p>" for x in lines)}<details class="more"><summary>More detail</summary><div>{mark(more)}</div></details></div>' for h, lines, more in M.KNOW)
     # the order you hear = the order of the bars: the first edition prints no repeat sign (the only sign is the time word)
     parts_ = [(s, e, lab, {'B': 'B', 'C': 'C', 'Coda': 'C'}.get(lab, ''), nm) for lab, s, e, k, nm in M.SECTIONS]; assert parts_[-1][1] == END
@@ -244,7 +225,7 @@ def build():
     clips = json.load(open(cp)) if os.path.exists(cp) else []
     csec = sum(c['s'] for c in clips)
     parts = ''.join(f'<li><button type="button" data-i="{i}">{i + 1}. {E(c["t"])} · {c["s"] // 60}:{c["s"] % 60:02d}</button></li>' for i, c in enumerate(clips))
-    miss = ({k for p in M.PIECES + M.RHYTHM_PARTS for k in p['terms']} | set(M.ALWAYS)) - set(USED); assert not miss, f'a word without a place in the text: {miss}'
+    miss = ({k for p in M.PIECES for k in p['terms']} | set(M.ALWAYS)) - set(USED); assert not miss, f'a word without a place in the text: {miss}'
     for k in M.ALWAYS:
         if k not in USED: USED.append(k)
     cards = {k: card(k) for k in USED}
@@ -254,12 +235,10 @@ def build():
             'rub': sorted(M.TEMPO['map']), 'base': M.BASE, 'steady': sorted((M.STEADY or {'map': [[0, 0], [END, END * 60 / M.BASE]]})['map']),
             'pedal': M.PEDAL or [],
             'pieces': [{'id': p['id'], 't': p['title'], 's': p['s'], 'e': p['e'], 'rows': p['rows'], 'sec': p['sec']} for p in M.PIECES],
-            'rhythm': [{'id': r['id'], 's': r['span'][0], 'e': r['span'][1], 'cells': r['cells'], 'rows': r['rows']} for r in M.RHYTHM_PARTS],
-            'count': M.COUNT,
             }
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     if 'D8' not in SRCUSED: SRCUSED.append('D8')
-    js = TM.JS + open(os.path.join(HERE, 'debussy.js')).read()
+    js = TM.JS + open(os.path.join(HERE, 'debussy.js')).read() + open(os.path.join(HERE, 'onepage', 'barlink.js')).read()
     qh = ''.join(f'<details><summary>{E(q)}</summary><ul>{"".join("<li>" + E(x) + "</li>" for x in a)}</ul></details>' for q, a in M.QS)
     if M.PROVISIONAL: raise SystemExit('the score data set is missing: no page is built from the provisional data')
     listen = (f'''<h2 class="band co" id="listen">Listen first</h2>
@@ -273,7 +252,7 @@ def build():
 <title>{E(M.TITLE)} | Piano Butler</title>
 <meta name="description" content="{E(M.DESC)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(M.TITLE)}"><meta property="og:description" content="{E(M.DESC)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<style>{TM.nocom(CSS)}</style>
+<style>{TM.nocom(CSS + BARL)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -291,16 +270,10 @@ def build():
 <h2 class="band" id="know">Know your piece</h2>
 {know}
 
-<h2 class="band co" id="rhythm">Rhythm: how to count it</h2>
-<p>The whole piece is in 9/8. The score can look hard, but the rhythm is simpler than it looks. Four short steps: press ▶ and watch the grid. Try all three speeds.</p>
-<p class="bar"><span class="lb">How to count</span>Slowly, count every small beat: 1 2 3 4 5 6 7 8 9. At speed, count the three big beats: 1 + a 2 + a 3 + a (say “and” for +).</p>
-<p class="lg">In the grid:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Each bar has three big beats. Each big beat is split into small cells.</p>
-{TM.TEMPO}
-{rhythm}
-
 <h2 class="band" id="pieces">Piece by piece</h2>
 <p>{len(M.PIECES)} small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: slowly, count 1 to 9; at speed, 1 + a 2 + a 3 + a. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
+<div class="count"><b>How to count</b>{count}</div>
 {TM.TEMPO}
 {pieces}
 

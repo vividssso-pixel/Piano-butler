@@ -1,26 +1,27 @@
 """Words for analysis/mozart-minuet-f-major-k2.html. Every fact: README.md, Sources."""
 W = lambda k, t: f'<button class="w" data-t="{k}">{t}</button>'
 # terms pop up where they are read (claude/director-queue-2026-12-18.md): every music word is a W(...) in the text; no row of chips
+NM = lambda k, t: f'<b class="nm">{W(k, t)}</b>'          # a thing is named: the term in bold, its card opens (MODEL.md section 13)
 PIECES = [
  dict(t='Three times, each time lower', line='A little shape comes three times. Each time it starts lower.',
-  words=[f'Look at {W("bar","bar")} 1: two {W("quaver","quavers")}, then two {W("crotchet","crotchets")}. That is the pattern of this piece.', 'The shape starts on F, then on D, then on A.', 'Look out in bar 3! The last note does not repeat. It goes down to E.',
+  words=[f'Look at {W("bar","bar")} 1: two {W("quaver","quavers")}, then two {W("crotchet","crotchets")}. That is the pattern of this piece.', f'A small idea that keeps coming back is a {NM("motif","motif")}. You hear this one first in [[1|bar 1]].', 'Here it starts on F, then on D, then on A.', 'Look out in bar 3! The last note does not repeat. It goes down to E.',
    f'In bar 4 the right hand stops on a long E. Then E moves up to F. The music is home, in {W("fmajor","F major")}.', 'Lean a little on the E. Play the F softer.'],
   more='Right hand: F A C over F major, D F B♭ over B♭ major, A C F over an F chord with C at the bottom. In bar 4 the E sounds against the left hand’s F and then resolves up to F: an <button class="w" data-t="appoggiatura">appoggiatura</button>.'),
  dict(t='Climbing from middle C', line='Now the tune climbs. It starts on middle C three times.',
   words=['Bars 5, 6 and 7 all start on middle C.', 'Each time the top is one step higher: G, then A, then B♭.', f'Bar 7 has a {W("triplet","triplet")}: three quick, even notes in one {W("beat","beat")}.',
-   f'Bar 8 stops on G, but it does not feel finished. This is a {W("halfclose","half close")}.', f'The two dots at the end are a {W("repeat","repeat sign")}. Go back to bar 1 and play it all again. You hear this when the whole piece plays.'],
+   f'In [[8|bar 8]] the tune stops on G, over the chord of C. C is note 5 of F major, so it does not feel finished. This is an {NM("halfclose","imperfect cadence")}, or half close.', f'The two dots at the end are a {W("repeat","repeat sign")}. Go back to bar 1 and play it all again. You hear this when the whole piece plays.'],
   more='The left hand holds C under bars 5 and 6, then walks up C, E, F to the C of bar 8. The half close is on C major, the dominant of F.'),
  dict(t='A darker colour', line='New notes come in: E♭ and F♯. The music turns darker.',
-  words=[f'Bar 9 has an {W("flat","E♭")} in the right hand and an {W("sharp","F♯")} in the left hand.', f'They pull the music to {W("gminor","G minor")}.', 'In bars 11 and 12 the right hand has F♯ too.', 'The pattern is still the same: two quavers, two crotchets.', 'Bar 12 ends like bar 4: a long note, then one step up.'],
+  words=[f'Bar 9 has an {W("flat","E♭")} in the right hand and an {W("sharp","F♯")} in the left hand.', f'They pull the music to {W("gminor","G minor")}.', f'In [[9|bar 9]] you hear F♯, A, C and E♭. They make a {NM("dim7","diminished seventh chord")}. It sounds tense.', 'In bars 11 and 12 the right hand has F♯ too.', 'The pattern is still the same: two quavers, two crotchets.', 'Bar 12 ends like bar 4: a long note, then one step up.'],
   more='Bar 9 is a diminished seventh chord (F♯ A C E♭) that resolves to G minor in bar 10. Bar 11 leads through D seventh, and bar 12 closes in G minor, with F♯ leaning up to G.'),
  dict(t='The same, one step lower', line='Play bars 9 to 12 again, but one step lower.',
-  words=['Bar 13 is bar 9, one step lower. Bar 14 is bar 10, one step lower. And so on!', f'This is called a {W("sequence","sequence")}.', 'Both hands do it. So you learn four bars and get eight.', 'Now we are back home in F major.'],
+  words=['Bar 13 is bar 9, one step lower. Bar 14 is bar 10, one step lower. And so on!', f'This is called a {NM("sequence","sequence")}.', 'Both hands do it. So you learn four bars and get eight.', 'Now we are back home in F major.'],
   more='Every note of bars 13-16, in both hands, is one step of the scale below the same note in bars 9-12. Some of these steps are a tone, some a semitone, so the music moves from G minor to F major. The E♭ and F♯ of bar 9 become D and E.'),
  dict(t='Home, and a surprise', line='The first tune is back. But the last bar does something new.',
-  words=['The right hand plays bars 1 to 4 again, note for note.', f'The left hand is simpler now: one long note in a bar, A and then B♭. These are {W("dottedminim","dotted minims")}. Count three.', f'In bar 20, listen to the left hand. We expect F, but it plays D. That is a {W("surprise","surprise ending")}.', f'The sign over the notes is a {W("pause","pause")}. Hold the last F in the right hand and the D in the left hand. Wait, then go on.'],
+  words=['The right hand plays bars 1 to 4 again, note for note.', f'The left hand is simpler now: one long note in a bar, A and then B♭. These are {W("dottedminim","dotted minims")}. Count three.', f'In [[20|bar 20]], listen to the left hand. We expect F, but it plays D. That is an {NM("surprise","interrupted cadence")}: a surprise ending.', f'The sign over the notes is a {W("pause","pause")}. Hold the last F in the right hand and the D in the left hand. Wait, then go on.'],
   more='Bar 20 is an interrupted cadence: the dominant (C) in bar 19 goes to D minor, not to F major. The pause is printed over both hands.'),
  dict(t='The real ending', line='The same four bars again. This time the left hand goes home.',
-  words=['The right hand plays the same notes once more.', 'Bars 21, 22 and 23 are the same as bars 17, 18 and 19.', 'In bar 24 the left hand plays F, C and a low F. Now it is really finished.', 'Play this time a little softer, or a little stronger? You choose.'],
+  words=['The right hand plays the same notes once more.', 'Bars 21, 22 and 23 are the same as bars 17, 18 and 19.', 'In bar 24 the left hand plays F, C and a low F. Now it is really finished.', f'From the chord of C in [[23|bar 23]] home to the chord of F in [[24|bar 24]]: that is a {NM("perfect","perfect cadence")}.', 'Play this time a little softer, or a little stronger? You choose.'],
   more='Bar 24 is the same as bar 4 in both hands: a perfect cadence, C to F. The edition of 1878 prints no loud or soft marks at all.'),
 ]
 KNOW = [
@@ -52,8 +53,11 @@ T = {
  'sharp': ('Sharp ( ♯ )', 'Play the very next key to the right.', 'F♯, bars 9, 11 and 12', [11, 12]),
  'sequence': ('Sequence', 'The same music again, starting on a higher or lower note.', 'bars 9-12, then 13-16 one step lower', [9, 16]),
  'appoggiatura': ('Appoggiatura', 'A note that leans. It does not fit the left hand at first, then it moves one step and fits. Say: a-poj-a-TOO-ra.', 'bars 4, 12, 16, 20 and 24. In bar 8 the long A leans down to G', [4, 4]),
- 'halfclose': ('Half close (imperfect cadence)', 'A stop that is not the end. You want the music to go on.', 'bars 7-8', [7, 8]),
- 'surprise': ('Surprise ending (interrupted cadence)', 'You expect the home note in the left hand. Another note comes.', 'bars 19-20', [19, 20]),
+ 'halfclose': ('Imperfect cadence (half close)', 'A phrase stops on the chord on note 5. It is a comma, not a full stop.', 'bars 7-8', [7, 8]),
+ 'surprise': ('Interrupted cadence (surprise ending)', 'The chord on note 5 goes to the chord on note 6, not home to the chord on note 1.', 'bars 19-20', [19, 20]),
+ 'motif': ('Motif', 'A short musical idea, only a few notes long, that comes back again and again.', 'two quavers and two crotchets, in 17 of the 24 bars', [1, 1]),
+ 'dim7': ('Diminished seventh chord', 'Four notes, each a minor 3rd above the last. It sounds tense and wants to move on.', 'F♯ A C E♭, bar 9', [9, 10]),
+ 'perfect': ('Perfect cadence (V to I)', 'The last two chords of a phrase: from the chord on note 5 to the chord on note 1, home. A full stop in music.', 'C to F, bars 23-24', [23, 24]),
  'repeat': ('Repeat sign', 'A double bar line with two dots. Go back and play that part again.', 'the end of bar 8', [8, 8]),
  'pause': ('Pause (fermata)', 'Hold the note longer than it is written.', 'bar 20', [20, 20]),
 }

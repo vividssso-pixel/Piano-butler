@@ -98,23 +98,11 @@ def build(SITE, c):
         body += f'''<section class="piece" id="piece{i+1}" data-p="{i}"><h3 class="band"><span class="pn {SC[p['sec']]}">{i+1}</span> {E(p['t'])} <small>{p['span']} · {SN[p['sec']]}</small></h3>
 <p>{E(p['line'])}</p><div class="score"></div><div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>{rbox.get(i, "")}
 <div class="roll"></div><div class="words">{''.join(f'<p>{w}</p>' for w in p['words'])}</div><details><summary>More detail</summary><p>{p['more']}</p></details>
-<p class="links"><a href="#rhythm">↑ Rhythm: how to count it</a> · <a href="{c['slug']}-practice.html#{i+1}">Practise this →</a></p></section>'''
+<p class="links"><a href="{c['slug']}-practice.html#{i+1}">Practise this →</a></p></section>'''
     know = ''.join(f'<div class="know"><h4>{i+1}. {t}</h4>{"".join(f"<p>{x}</p>" for x in ps)}<details><summary>More detail</summary><p>{E(m)}</p></details></div>' for i, (t, ps, m) in enumerate(c['KNOW']))
     B = lambda a, z: order[order.index(a):order.index(z) + 1]
     def hb(h): return ','.join(str(b) for b in unfold(B(h[0], tail.get(h[1], h[1]) if h[1] not in c['volta'] else h[1]), **signs))
     cards = ''.join(f'<div class="card" id="t-{k}"><h4>{n}</h4><p>{E(p) if "&" not in p else p}</p><p class="where"><b>In this piece:</b> {E(w)}</p>' + (f'<button class="btn ghost hear" data-b="{hb(h)}">▶ Hear it in the piece</button>' if h else '') + '</div>' for k, (n, p, w, h) in T.items())
-    def grid(bar, title, say, text):
-        n = len(say); R = [[''] * n, [''] * n]; U = c['bar']
-        for strike in (0, 1):   # first the held cells, then the struck ones: a held note never paints over a note struck on a later count (20 Dec)
-            for x in notes:
-                if x[0] != bar or x[7] == 3: continue
-                k0 = round(x[1] * n / U); k1 = max(k0 + 1, round((x[1] + x[2]) * n / U)); cc = 'l' if x[4] else 'r'
-                for k in [k0] if strike else range(k0 + 1, k1):
-                    if k < n: R[x[4]][k] = cc if strike else cc + ' hold'
-        st = f'style="grid-template-columns:34px repeat({n},1fr)"'
-        h = f'<div class="gr" {st}><span></span>' + ''.join(f'<div class="gc c {"big" if x.isdigit() else ""}" data-c="{k}">{x}</div>' for k, x in enumerate(say)) + '</div>'
-        for nm, r in zip(('right', 'left'), R): h += f'<div class="gr" {st}><span>{nm}</span>' + ''.join(f'<div class="gc {cc}" data-c="{k}"></div>' for k, cc in enumerate(r)) + '</div>'
-        return f'<div class="grid" data-bar="{bar}" data-n="{n}"><h4>{title} <small style="font-weight:500;color:var(--soft)">· bar {bar}</small></h4>{text}{h}<div class="row"><button class="btn gplay" data-r="my" data-my="▶ ">▶ Slow</button><button class="btn ghost gplay" data-r="1">▶ At speed</button></div></div>'
     sw = lambda x: f'<span class="sw" style="background:{x}"></span>'
     chips = lambda on: f'<div class="modes" role="navigation" aria-label="Mode">' + (f'<span class="on" aria-current="page">Analysis</span><a href="{c["slug"]}-practice.html">Practice</a>' if on else f'<a id="toA" href="{c["slug"]}.html">Analysis</a><span class="on" aria-current="page">Practice</span>') + '</div>'
     fw = lambda link: '<div class="fw" hidden><div class="fwh"><p class="fwT" aria-live="polite"></p><button class="fwX">■ Stop</button></div><div class="score"></div>' + ('<a class="fwl" href="#piece1">Read about this piece ↓</a>' if link else '') + '</div>'
@@ -123,15 +111,17 @@ def build(SITE, c):
 {band('The whole piece', 'top')}<section id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{M}</div>{band('Listen', 'listen', 'co')}<div class="row"><button class="btn" id="listenFirst">▶ Listen to the whole piece ({fmt(total)})</button></div>{fw(1)}</section>
 <p class="mapt">This is the whole piece. {c['maptext']} Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 {band('Know your piece', 'know')}{know}
-{band('Rhythm: how to count it', 'rhythm', 'co')}{c['rhythm']}
-<p class="legend">{sw('#f6b9a6')}right hand {sw('#9a9dc9')}left hand. Stripes: hold the note. One bar of clicks comes first.</p><div class="tempo"></div><p class="legend">Set your own speed, or tap the beat. It changes every “Slow” button on this page; “Listen” stays at speed. The mark on the slider is “At speed”.</p>{''.join(grid(*g) for g in c['grids'])}
-{band('Piece by piece', 'pieces')}<p>{c['count']} small pieces, in order. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p><p class="legend">The orange box on the score stands on the beat you hear. Count with it: the first beat of a bar is stronger. In the picture: {sw('#f3a58e')}right hand {sw('#9a9dc9')}left hand. Higher notes sit higher. Longer notes are longer.{c.get('slide', '')}</p><div class="tempo"></div>{body}
+{band('Piece by piece', 'pieces')}<p>{c['count']} small pieces, in order. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p><p class="legend">The orange box on the score stands on the beat you hear. Count with it: the first beat of a bar is stronger. In the picture: {sw('#f3a58e')}right hand {sw('#9a9dc9')}left hand. Higher notes sit higher. Longer notes are longer.{c.get('slide', '')}</p><div class="count"><b>How to count</b>{''.join(f'<p>{x}</p>' for x in c['count_how'])}</div><div class="tempo"></div><p class="legend">Set your own speed, or tap the beat. It changes every “Slow” button on this page; “Listen” stays at speed. The mark on the slider is “At speed”.</p>{body}
 {band('What the whole shows', 'whole')}<p class="bigline">{c['big']}</p><div class="row"><button class="btn" id="playWhole">▶ Play the whole piece ({fmt(total)})</button><a class="btn ghost" href="{c['slug']}-practice.html">Practise it →</a></div>{fw(0)}
 {band('Check yourself', 'check')}{''.join(f'<details class="know"><summary>{E(a)}</summary><p>{E(b)}</p></details>' for a, b in c['CHECK'])}
 <details class="know" id="words"><summary>Every word on this page</summary><div class="cards">{cards}</div></details>
 <details class="know"><summary>About the score and the sound</summary><p>{c['about']}</p></details>
 <div class="src"><b>Sources</b><ul>{''.join(f'<li>{x}</li>' for x in c['SOURCES'])}</ul><p>© 2026 Piano Butler. All rights reserved.</p></div></main>
 <div id="nowbar" hidden><div class="mini">{mini}</div><p id="nowT"></p><button id="nowX">■ Stop</button></div><a id="upMap" href="#map" hidden>↑ Map</a><div id="sheet" role="dialog" aria-live="polite" aria-label="What this word means" hidden><button class="btn ghost" id="sheetX" aria-label="Close">✕</button><div id="sheetC"></div></div>'''
+    def bar_link(m):      # [[21|bar 21]]: a link that jumps to that bar (barlink.js)
+        assert int(m[1]) in order, m[0]; return f'<button class="barl" data-b="{m[1]}">{m[2]}</button>'
+    ana = re.sub(r'\[\[(\d+)\|([^\]]+)\]\]', bar_link, ana); assert '[[' not in ana
+    named = re.findall(r'<b class="nm"><button class="w" data-t="(\w+)"', ana); assert len(named) == len(set(named)) and all(ana.count(f'data-t="{k}"') == 1 for k in named), 'a named term stands once'
     tabs, runs = '', []
     for i, p in enumerate(pieces):
         if runs and runs[-1][0] == p['sec']: runs[-1][1].append(i)
@@ -157,8 +147,8 @@ def build(SITE, c):
         if ry: dd['royal'] = rdata
         defs = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + ''.join(f'<path id="{k}" d="{x}"/>' for x, k in sym.items()) + '</defs></svg>'
         head = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Piano Butler</title><meta name="description" content="{d}"><link rel="canonical" href="https://thepianobutler.com/analysis/{nm}.html"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held=true;gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('practice.css') if kind else ''}</style></head><body>'''
-        out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + rd('engine.js') + (RY.js() if ry else '') + (rd('practice.js') if kind else '') + '</script></body></html>\n'
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held=true;gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('practice.css') if kind else ''}</style></head><body>'''
+        out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + rd('engine.js') + (RY.js() if ry else '') + (rd('barlink.js') if not kind else '') + (rd('practice.js') if kind else '') + '</script></body></html>\n'
         vis = re.sub(r'<script.*?</script>|<style.*?</style>', '', out, flags=re.S)
         for bad in BAD: assert bad not in vis, bad
         os.makedirs(SITE + '/analysis', exist_ok=True); open(f'{SITE}/analysis/{nm}.html', 'w').write(out); print(nm, len(out), 'heard', NH, fmt(total))

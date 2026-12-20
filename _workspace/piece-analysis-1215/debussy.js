@@ -110,43 +110,6 @@ D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;
  slow.addEventListener('click',function(){var on=slow.getAttribute('aria-pressed')!=='true';slow.setAttribute('aria-pressed',on?'true':'false');TP.paint();
   if(cur&&cur.owner===btn){stopAll();btn.click()}});
  });
-/* ---------- the rhythm layer: a grid that plays in time, at three speeds ---------- */
-D.rhythm.forEach(function(R){var el=document.getElementById(R.id);if(!el)return;var svg=el.querySelector('.grid'),btn=el.querySelector('.play'),exs=$$('.ex',el),cnt=el.querySelector('.cnt');
- var C=R.cells,nb=Math.round((R.e-R.s)),cw=Math.max(18,Math.min(44,620/(nb*C))),W=nb*C*cw+20,H=D.count?156:132,lane={0:[30,40],1:[78,40]};
- svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.maxWidth=Math.round(W*1.15)+'px';svg.parentNode.style.setProperty('--c',W);
- var h='',cells=[];for(var k=0;k<nb*C;k++){var x=10+k*cw,big=k%C===0,bar=k%(C*BPB)===0;
-  h+='<rect class="cl" data-k="'+k+'" x="'+(x+.5)+'" y="24" width="'+(cw-1)+'" height="100" fill="'+(Math.floor(k/C)%2?'#f6f5fb':'#fff')+'"/>';
-  var q=C===6&&k%2===0;h+='<line x1="'+x+'" x2="'+x+'" y1="'+(bar?4:big?18:24)+'" y2="124" stroke="'+(bar?'#26296b':big?'#9a9bbd':q?'#c9c8dc':'#eeedf4')+'" stroke-width="'+(bar?2:big?1.4:1)+'"/>';
-  if(big)h+='<text x="'+(x+4)+'" y="16" font-size="12" font-weight="700" fill="#26296b" font-family="Inter,system-ui,sans-serif">'+(bar?'bar '+(barOf(R.s+k/C))+' · ':'')+'beat '+((Math.floor(k/C)+Math.round(R.s))%BPB+1)+'</text>'}
- h+='<line x1="'+(10+nb*C*cw)+'" x2="'+(10+nb*C*cw)+'" y1="4" y2="124" stroke="#26296b" stroke-width="2"/>';
- var ns=D.notes.filter(function(n){return n[0]>=R.s-1e-6&&n[0]<R.e-1e-6}),blocks=[];
- /* one block per onset and hand (a chord is one block); its length to the note's written end (a tie makes it long) */
- /* the right hand's top note and the left hand's lowest note at each onset: the tune and the bass, not the inner voices */
- var seen={};ns.forEach(function(n){var k=n[0].toFixed(3)+'_'+n[4];var L=Math.min(n[1],R.e-n[0]),o=seen[k];if(o){if(n[4]===0?n[2]>o.m:n[2]<o.m){o.m=n[2];o.l=L}return}seen[k]={b:n[0],l:L,h:n[4],m:n[2]};blocks.push(seen[k])});
- blocks.forEach(function(o,i){var x=10+(o.b-R.s)*C*cw+1.5,w=Math.max(6,o.l*C*cw-3),y=lane[o.h][0];
-  h+='<rect class="bk" data-b="'+o.b+'" data-l="'+o.l+'" x="'+x.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+(lane[o.h][1]-6)+'" rx="5" fill="'+(o.h?'#26296b':'#e4572e')+'" opacity=".5"/>'});
- h+='<rect class="gph" x="10" y="20" width="'+cw+'" height="106" fill="none" stroke="#e4572e" stroke-width="3" rx="4" opacity="0"/>';
- /* the count line: one word under each cell, lit in time */
- /* the count words: slowly every small beat (1-9), at speed the big beats (1 + a); swapped when the speed changes */
- function wordsFor(m){var set=D.count&&D.count[m==='slow'?'slow':'fast'],cw0=set&&set[R.id],w=[];if(cw0)for(var k2=0;k2<nb*C;k2++)w.push(cw0[k2%cw0.length]);return w}
- var words=wordsFor('steady');
- words.forEach(function(wd,k){h+='<text class="cw" data-k="'+k+'" x="'+(10+k*cw+cw/2)+'" y="148" text-anchor="middle" font-size="'+(k%C===0?15:13)+'" font-weight="'+(k%C===0?800:600)+'" fill="'+(k%C===0?'#26296b':'#8d8fb3')+'" font-family="Inter,system-ui,sans-serif">'+esc(wd)+'</text>'});
- svg.innerHTML=h;var gph=svg.querySelector('.gph'),bks=$$('.bk',svg);
- var spans=$$('text.cw',svg);spans.forEach(function(t){t.setAttribute('data-f',t.getAttribute('fill'))});
- function clear(){gph.setAttribute('opacity','0');bks.forEach(function(b){b.setAttribute('opacity','.5')});spans.forEach(function(s){s.classList.remove('on');s.setAttribute('fill',s.getAttribute('data-f'))});clearRows(exs);el.removeAttribute('data-cell')}
- function light(b){var k=Math.max(0,Math.min(nb*C-1,Math.floor((b-R.s)*C+1e-6)));gph.setAttribute('x',10+k*cw);gph.setAttribute('opacity','1');var gw=svg.parentNode;if(gw.scrollWidth>gw.clientWidth+1){var gx=(10+k*cw)/W*gw.scrollWidth-gw.clientWidth*.35;if(Math.abs(gw.scrollLeft-gx)>gw.clientWidth*.3)gw.scrollLeft=Math.max(0,gx)}el.setAttribute('data-cell',k);el.setAttribute('data-beat',b.toFixed(3));
-  bks.forEach(function(r){var s=+r.getAttribute('data-b'),l=+r.getAttribute('data-l');r.setAttribute('opacity',b>=s&&b<s+l?'1':(b>=s+l?'.3':'.5'))});
-  spans.forEach(function(s,i){var on=i===k;s.classList.toggle('on',on);s.setAttribute('fill',on?'#e4572e':s.getAttribute('data-f'))});lightRows(R.rows,exs,b)}
- var mode='steady';function setWords(){var w=wordsFor(mode);spans.forEach(function(t,i){t.textContent=w[i]||'';var big=i%C===0;t.setAttribute('data-f',big?'#26296b':'#8d8fb3');if(!t.classList.contains('on'))t.setAttribute('fill',t.getAttribute('data-f'))})}
- $$('.spd button',el).forEach(function(sb){sb.addEventListener('click',function(){mode=sb.getAttribute('data-v');setWords();$$('.spd button',el).forEach(function(o){o.setAttribute('aria-pressed',o===sb?'true':'false')});
-  if(cur&&cur.owner===btn){stopAll();start()}})});
- var strip=[PBStrip(el.querySelector('.exs'))];strip[0].rows=R.rows;
- function start(from){var o=mode==='slow'?{clock:'steady',rate:TP.get()/D.base,ticks:true}:mode==='steady'?{clock:'steady',rate:1,ticks:true}:{clock:'rubato',rate:1,ticks:true};
-  o.strips=function(){return strip};var c=play(typeof from==='number'?from:R.s,R.e,o,btn,light,null);c.clear=clear;c.from=typeof from==='number'?from:R.s;c.again=mode==='slow'?start:null;c.mode=mode;ev('model_rhythm_play',{part:R.id,mode:mode})}
- btn.addEventListener('click',function(){if(cur&&cur.owner===btn){stopAll();return}start()});
- exs.forEach(function(x,i){x.addEventListener('click',function(e){start(tapBeat(R.rows[i]))})});
- svg.addEventListener('click',function(e){var r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)/r.width*W,k=Math.floor((xx-10)/cw);if(k<0||k>=nb*C)return;start(R.s+Math.floor(k/C))});
-});
 /* ---------- the Practice switch opens the piece you are reading ---------- */
 (function(){var a=document.querySelector('.modes a[href$="-practice.html"]');if(!a)return;var base=a.getAttribute('href');
  function upd(){var best=null;D.pieces.forEach(function(p){var el=document.getElementById(p.id);if(!el)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.5)best=p.id});a.setAttribute('href',base+(best?'#'+best:''))}

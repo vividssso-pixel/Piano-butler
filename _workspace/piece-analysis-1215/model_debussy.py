@@ -57,6 +57,8 @@ PIECES = [
   goal='The tune starts just after the beat, so it seems to float.',
   words=['[andante|Andante]: at a walking pace. Very soft: [pp|pp] and [consordina|con sordina].', 'First a short rest. Then the first notes come in, just after the beat.',
          'A [tie|tie] holds them over the next beat. Nothing new is played on it.',
+         'A note that starts between the beats and is held over the next beat is a **[syncopation|syncopation]**.',
+         'The tune moves in pairs of notes, a 3rd apart ([[1|bar 1]]). We say: in **[thirds|thirds]**.',
          'Some later notes do start on a beat. But the beat never feels heavy. The tune seems to float.'],
   more='9/8 (#D1): three dotted-crotchet beats a bar. Bar 1 opens with a quaver rest; the left hand’s F-A♭ enters on the second quaver and the right hand’s F-A♭ on the third, tied over beat 2 (syncopation: nothing is struck on beat 2). D♭-F then comes ON beat 3 and is tied over the bar line into bar 2, where C-E♭ comes on beat 2. Bar 3 has two duplets (two quavers in the time of three). con sordina and pp under bar 1 (#D1).',
   terms=['pp', 'tie', 'syncopation', 'consordina', 'andante', 'ninee'], pic='roll'),
@@ -82,6 +84,7 @@ PIECES = [
  dict(id='p5', sec='A′', title='The tune in chords', s=bb(15), e=bb(19), bars='bars 15-18',
   goal='Now the tune is played in thick chords, and the time may bend.',
   words=['Now the tune is played as thick chords, still very soft.',
+         'Both hands move together, chord by chord ([[15|bar 15]]): a **[chordal|chordal texture]**.',
          'Debussy writes [temporubato|Tempo rubato]: you may [rubato|stretch the time] a little.',
          'It starts with a [duplet|duplet]: a rest and a chord, two even steps in the time of three.'],
   more='Tempo rubato at bar 15 (#D1). The melody moves in chords in both hands, with tenuto lines in bars 15-16; bar 15 opens with a duplet (a quaver rest and a chord, two even quavers in the time of three) (#D1).',
@@ -90,8 +93,8 @@ PIECES = [
   goal='Little by little the music gets louder and livelier.',
   words=['Debussy writes [anime|peu à peu cresc. et animé]: little by little, louder and livelier.',
          'Listen for six notes spread evenly over a whole bar.',
-         'Then a bar of chords, three in each beat.'],
-  more='Bars 19 and 21: a group of six quavers spread over the whole bar (Fromont prints a 6-note group; Schirmer prints them as duplets) against the 9/8 pulse; bars 20 and 22: repeated quaver chords, three a beat (#D1).',
+         'Then a bar of repeated chords. The last one is held for a whole big beat.'],
+  more='Bars 19 and 21: a group of six quavers spread over the whole bar (Fromont prints a 6-note group; Schirmer prints them as duplets) against the 9/8 pulse; bars 20 and 22: repeated quaver chords, the last one held for the whole third beat (#D1).',
   terms=['anime', 'cresc', 'compound'], pic='roll'),
  dict(id='p7', sec='A′', title='The top, then quiet', s=bb(23), e=bb(27), bars='bars 23-26',
   goal='The climb reaches the top with big rolled chords, then fades.',
@@ -112,6 +115,7 @@ PIECES = [
  dict(id='p9', sec='B', title='The tune over the water', s=bb(31), e=bb(35), bars='bars 31-34',
   goal='The slow tune sings on top while the water keeps flowing.',
   words=['The water keeps flowing below.',
+         'One tune on top, a pattern under it ([[31|bar 31]]): that is **[melacc|melody and accompaniment]**.',
          'The tune on top climbs, slowly, to a high note.'],
   more='Bars 31-34 (#D1): the arpeggios continue; bars 31-32 repeat a bar; the melody rises to the B♭ of bar 34.',
   terms=['arpeggio', 'pedal'], pic='roll'),
@@ -126,6 +130,7 @@ PIECES = [
   words=['[enanimant|En animant]: getting livelier.',
          'Four sharps appear in the [keysig|key signature]: a new key, a new colour.',
          'Four sharps can mean [csminor|C-sharp minor] or E major. The music moves between such colours here.',
+         'Find C♯ on the piano ([[37|bar 37]]). It is the same black key as D♭, the home note of the start. Two names for one piano key are **[enharmonic|enharmonic]**.',
          '[cresc|più cresc.]: louder still.'],
   more='En animant, più cresc. at bar 37; a key signature of four sharps (C♯ minor or E major) for bars 37-42 (#D1). The harmony moves through several keys here (bar 41 is built on F♯); the page names only the key signature.',
   terms=['enanimant', 'csminor', 'keysig', 'cresc'], pic='roll'),
@@ -139,6 +144,7 @@ PIECES = [
   goal='Back to D-flat: calm, with a gently rocking left hand.',
   words=['[calmato|Calmato]: calm. Back to the [dflat|five flats] of the start.',
          'The left hand rocks gently in fast, even notes.',
+         'They are only A♭ and E♭, for four bars ([[43|bars 43 to 46]]), while the chords above them change: a **[pedalpoint|pedal point]**.',
          'Slow, soft chords move above it.'],
   more='Calmato, pp, key signature of D♭ major again (#D1); left-hand semiquavers, six a beat, under slow right-hand chords.',
   terms=['calmato', 'dflat', 'keysig'], pic='roll'),
@@ -153,6 +159,7 @@ PIECES = [
   goal='The floating tune of the start comes back, over flowing notes.',
   words=['[atempo|a Tempo 1°]: back to the first speed.',
          'Hear it? The floating tune from the start!',
+         'An earlier part that is played again is a **[reprise|reprise]** ([[51|bar 51]]).',
          'Now the flowing notes of the middle run underneath. [ppp|ppp]: softer than ever.'],
   more='a Tempo 1°, ppp (#D1): the opening melody in thirds returns (rhythm shifted: it enters after a dotted-crotchet rest), over left-hand semiquaver arpeggios.',
   terms=['atempo', 'ppp', 'arpeggio'], pic='roll'),
@@ -198,66 +205,10 @@ for _k, _l in _PT.items():
 assert PHRASES[0]['s'] == 0 and PHRASES[-1]['e'] == END and all(a['e'] == b['s'] for a, b in zip(PHRASES, PHRASES[1:]))
 assert PIECES[0]['s'] == 0 and PIECES[-1]['e'] == END and all(a['e'] == b['s'] for a, b in zip(PIECES, PIECES[1:]))
 
-# THE RHYTHM LAYER (her 16:20): four parts, one goal each. Spans from rhythm.json (part A) or the provisional set.
-RH = RHYTHM or {}
-def _span(k, s, e):
-    """the example span of part k: part A's rhythm.json gives 'examples' as [first bar, last bar] (the first one is used;
-    for compound time its 'plainest' bar 20, a quaver rest then quaver chords in threes, fits the three-cell grid best);
-    the provisional set gives s / e in beats."""
-    v = RH.get(k) or {}
-    if 's' in v: return (v['s'], v['e'])
-    if k == 'compound':
-        for x in v.get('plainest', []):
-            if x.get('bars') == [20]: return (bb(20), bb(21))
-    if v.get('examples'):
-        a, z = v['examples'][0]; return (bb(a), bb(z + 1))
-    return (s, e)
-RHYTHM_PARTS = [
- dict(id='r1', key='compound', title='Three big beats, each made of three', span=_span('compound', bb(20), bb(21)), cells=3,
-  goal='9/8 means three big beats in a bar, and each big beat holds three small ones.',
-  words=['The time signature says [ninee|9/8]. Nine small notes fit in a bar.',
-         'But we feel them in threes: three [dottedbeat|big beats], each made of three.',
-         'This is called [compound|compound time]. Watch the grid: three big columns, three cells in each.'],
-  terms=['ninee', 'compound', 'dottedbeat']),
- dict(id='r2', key='floating', title='The floating tune', span=_span('floating', 0, bb(3)), cells=3,
-  goal='The first notes start after the beat and are held across the next one, so the tune floats.',
-  words=['Count the big beats. Now watch where the tune’s first notes start.',
-         'They start just after beat 1. Then a [tie|tie] holds them right over beat 2.',
-         'A note that starts off the beat and is held over it is a [syncopation|syncopation].',
-         'Later notes do start on a beat, like beat 3. But they are held too, so the tune floats on.'],
-  terms=['tie', 'syncopation']),
- dict(id='r3', key='duplets', title='Two in the time of three', span=_span('duplets', bb(3), bb(4)), cells=6,
-  goal='A duplet puts two even notes where three would normally fit.',
-  words=['Usually a big beat holds three small notes, like beat 1 here.',
-         'On beats 2 and 3, Debussy puts just two notes, evenly spaced. That is a [duplet|duplet].',
-         'The first note is on the beat. The second comes exactly halfway: count “and”.'],
-  terms=['duplet']),
- dict(id='r4', key='arpeggio', title='The flowing arpeggios', span=_span('arpeggio', bb(27), bb(29)), cells=6,
-  goal='In the middle, the left hand plays six quick notes in each big beat.',
-  words=['In the middle part, the left hand flows.',
-         'Six quick notes fill each big beat: two for each small beat.',
-         'They are the notes of a chord, one at a time: an [arpeggio|arpeggio].'],
-  terms=['arpeggio']),
-]
-for _r in RHYTHM_PARTS:
-    if RH.get(_r['key'], {}).get('cells'): _r['cells'] = RH[_r['key']]['cells']
-
-# her counting words (counting.md, from her Handbook's rhythm chapters, part A). None until it exists: the page shows a
-# TODO line and no words are invented.
-# From counting.md (part A, 16 Dec): the Handbook (pp. 51-52) counts compound quavers "1 & a, 2 & a" ("&" as printed;
-# read "and"); for 9/8 that is "1 & a 2 & a 3 & a" (part A marks the 9/8 extension a proposal for her yes). The Handbook
-# has no words for duplets or for six semiquavers in a beat, so the six-cell grids show the same quaver words on every
-# other cell and a dot between: nothing is invented.
-_CM = os.path.join(DATA, 'counting.md')
-_F3 = ['1', '+', 'a', '2', '+', 'a', '3', '+', 'a']                       # at speed: the three big beats, "+" said "and"
-_S3 = [str(k) for k in range(1, 10)]                                    # slowly: every small beat, 1 to 9
-def _six(w): return [x for v in w for x in (v, '·')]                    # six-cell grids: a word on every other cell
-# per rhythm part and speed: the word under each cell of one bar. Bar 3 (duplets): beat 1 three quavers; beats 2 and 3 two
-# even notes, the second exactly halfway ("+" there, as the text says: count "and").
-COUNT = {'fast': {'r1': _F3, 'r2': _F3, 'r4': _six(_F3),
-                  'r3': _six(_F3[:3]) + ['2', '·', '·', '+', '·', '·', '3', '·', '·', '+', '·', '·']},
-         'slow': {'r1': _S3, 'r2': _S3, 'r3': _six(_S3), 'r4': _six(_S3)}}
-COUNT_NOTE = 'Slowly, count every small beat. At speed, count the three big beats. Say “and” for +.'
+# How to count, in three lines (her 21 Dec: the rhythm grids are out; the words "+" = "and" follow the Handbook, pp. 51-52)
+COUNT_HOW = ['Nine small beats in a bar, felt as three [dottedbeat|big beats] of three. This is [compound|compound time]. In [[5|bar 5]] the right hand plays all nine.',
+             'Slowly, count every small beat, 1 to 9. At speed, count the big ones: 1 + a 2 + a 3 + a (say “and” for +).',
+             'In [[3|bar 3]], beats 2 and 3 are each cut in two even halves, not in three. On beat 3 the first half is held over: the new note comes exactly halfway.']
 
 KNOW = [
  ('Who and when', ['Claude Debussy wrote it. He lived from 1862 to 1918.',
@@ -281,15 +232,21 @@ KNOW = [
 def T(name, kid, what, src, where, piece=None, other=''):
     return dict(name=name, kid=kid, what=what, src=src, where=where, piece=piece, other=other)
 NEW_TERMS = {
+ 'thirds': T('In thirds', 'Two notes at a time, with one letter name between them, such as F and A♭.', 'A line doubled at the interval of a 3rd.', 'Piano Butler Handbook (intervals); #D1: bars 1-2', 'The tune in bars 1 and 2', (0, bb(3))),
+ 'chordal': T('Chordal texture', 'All the notes move together, chord by chord, like people singing a hymn.', 'A kind of homophonic texture: every part moves in the same rhythm.', 'Piano Butler sheet “Texture”; #D1: bars 15-18', 'Bars 15-18', (bb(15), bb(17))),
+ 'melacc': T('Melody and accompaniment', 'One tune, and something quieter underneath that carries it.', 'A homophonic texture: the tune on top, a pattern (here arpeggios) below.', 'Piano Butler Handbook (texture); #D1: bars 27-36', 'From bar 27', (bb(31), bb(33))),
+ 'enharmonic': T('Enharmonic', 'One piano key with two names, such as C♯ and D♭.', 'Two spellings of the same sound.', 'Piano Butler Handbook (sharps and flats)', 'D♭ is the home note at the start; the same black key is written C♯ in bars 37-42', (bb(37), bb(38))),
+ 'pedalpoint': T('Pedal point', 'Low notes that stay while the chords above them change. It has nothing to do with the foot.', 'A held or repeated bass under changing harmony, here A♭ (the 5th note of D-flat major) with E♭.', 'Piano Butler sheet “Cadences and non-chord notes”; #D1: bars 43-46', 'Bars 43-46, left hand', (bb(43), bb(47))),
+ 'reprise': T('Reprise', 'An earlier part of the piece is played again.', 'The return of an earlier section.', 'Piano Butler sheet “Form”; #D1: bar 51', 'From bar 51', (bb(51), bb(53))),
  'compound': T('Compound time', 'Time where each big beat splits into three small beats.',
-   'A metre whose beat is a dotted note, divided into three: 6/8, 9/8, 12/8.', 'Piano Butler Learn (time signatures); #D1: 9/8', 'The whole piece is in 9/8', (bb(20), bb(21))),
+   'A metre whose beat is a dotted note, divided into three: 6/8, 9/8, 12/8.', 'Piano Butler Learn (time signatures); #D1: 9/8', 'The whole piece is in 9/8', (bb(5), bb(6))),
  'ninee': T('Nine-eight (9/8)', 'Nine quavers in a bar, felt as three big beats of three.',
    'Time signature 9/8: three dotted-crotchet beats in a bar, each divided into three quavers.', '#D1', 'At the start of the piece, and every bar', (0, bb(2))),
  'dottedbeat': T('Dotted crotchet beat', 'The big beat here is a crotchet with a dot: three quavers long.',
-   'In compound time the beat is a dotted crotchet (crotchet + quaver = three quavers).', 'Piano Butler Learn (note values)', 'Every big beat of the piece', (bb(20), bb(21))),
+   'In compound time the beat is a dotted crotchet (crotchet + quaver = three quavers).', 'Piano Butler Learn (note values)', 'Every big beat of the piece', (bb(5), bb(6))),
  'tie': T('Tie', 'A curved line joining two same notes: play once, hold for both.',
    'A tie joins two notes of the same pitch: the second is not played again; their lengths add up.', 'Piano Butler Learn (ties and slurs)', 'The tune in bars 1-8', (0, bb(3))),
- 'syncopation': T('Syncopation', 'A note that starts off the beat and is held over it.',
+ 'syncopation': T('Syncopation', 'A note that starts between the beats and is held over the next beat.',
    'Accent or onset placed between beats, often held across the next beat, so the beat is felt less.', 'Piano Butler Learn (rhythm)', 'The tune in bars 1-4', (0, bb(3))),
  'duplet': T('Duplet', 'Two even notes in the time of three. The first is on the beat, the second exactly halfway.',
    'Two notes of equal length occupying the time normally divided into three (marked 2), common in compound time.', '#D1: bars 3, 8, 13-18 and later; bars 19, 21, 23 are a 6-note group over the whole bar instead', 'Bars 3, 8, 13-18, 30, 33, 41, 53, 58, 65', (bb(3), bb(4))),
@@ -297,7 +254,7 @@ NEW_TERMS = {
    'Flexible tempo: some notes a little longer, others a little shorter, around a steady pulse.', 'Piano Butler Learn (tempo words)', 'From bar 15 (Tempo rubato); the whole piece is played with some', (bb(15), bb(17))),
  'temporubato': T('Tempo rubato', 'Words over bar 15: the time may bend a little.',
    'Tempo rubato: “robbed time”, a flexible tempo.', '#D1, bar 15', 'Bar 15', (bb(15), bb(17))),
- 'arpeggio': T('Arpeggio', 'The notes of a chord played one at a time, not together.',
+ 'arpeggio': T('Arpeggio', 'A chord spread up or down the piano, one note at a time.',
    'A broken chord: its notes one after another. A rolled chord (a wavy line before it) is the quickest kind.', '#D1: bars 27-42 (left hand)', 'Bars 27-42 and 66-71', (bb(27), bb(29))),
  'rolled': T('Rolled chord (arpeggiato)', 'A wavy line before a chord means: play its notes one after another, very fast, from the bottom up (arpeggiato).',
    'Arpeggiato: the chord is spread from its lowest note to its highest, quickly; the notes are held. On this page every chord with a wavy line sounds rolled, and its notes light one after another.', '#D1: wavy lines in bars 25-26 (both hands), 55 and 57 (left hand), 72 (both hands)', 'Bars 25-26, 55, 57 and 72', (bb(25), bb(27)), other='arpeggiated chord, spread chord'),
@@ -325,18 +282,18 @@ NEW_TERMS = {
    'D♭ major: key signature B♭, E♭, A♭, D♭, G♭.', '#D1', 'Bars 1-36 and 43-72', None),
  'csminor': T('Four sharps (C-sharp minor or E major)', 'Four sharps in the key signature: the sign of C-sharp minor, or of E major.',
    'Key signature F♯, C♯, G♯, D♯: shared by C♯ minor and E major. In bars 37-42 the music moves through several keys under it.', '#D1, bars 37-42', 'Bars 37-42', (bb(37), bb(39))),
- 'chord': T('Chord', 'Two or more notes played at the same time.', 'Notes sounded together.', 'Piano Butler Learn (chords)', 'Bars 9-10, both hands', (bb(9), bb(11))),
+ 'chord': T('Chord', 'Notes played together, usually three or more.', 'Notes sounded together.', 'Piano Butler Learn (chords)', 'Bars 9-10, both hands', (bb(9), bb(11))),
  'octave': T('Octave sign (8)', 'An 8 with a dotted line: play these notes one octave higher.',
    '8va: sound an octave above the written notes.', '#D1, bars 25-26 and 51-54', 'Bars 25-26 and 51-54', (bb(25), bb(26))),
  'coda': T('Coda', 'The ending part of a piece.', 'Coda: a closing section.', 'Piano Butler Learn (form words)', 'Bars 66-72', (bb(66), bb(69))),
  'clair': T('Clair de lune', 'French for “moonlight”. The name of this piece.', 'Clair de lune: moonlight (literally, light of the moon). Verlaine’s Fêtes galantes (1869) has a poem with the same name.', '#D1, title; #D5', 'The title', (0, bb(3))),
 }
-# terms always listed on the page (used in the rhythm layer, KNOW, map words)
+# terms always listed on the page (used in the counting lines, KNOW, map words)
 ALWAYS = ['compound', 'ninee', 'dottedbeat', 'tie', 'syncopation', 'duplet', 'rubato', 'arpeggio', 'rolled', 'pedal', 'pp', 'ppp',
           'consordina', 'andante', 'temporubato', 'anime', 'enanimant', 'calmato', 'morendo', 'atempo', 'keysig', 'dflat', 'csminor']
 
 TITLE = 'Debussy: Clair de lune — analysis, piece by piece, with score and sound'
-DESC = 'Debussy’s Clair de lune piece by piece: each part on our own engraving, played and lit as you listen, the floating rhythm made easy, then the whole piece on one map.'
+DESC = 'Debussy’s Clair de lune piece by piece: each part on our own engraving, played and lit as you listen, the floating tune explained, then the whole piece on one map.'
 BYLINE = 'Claude Debussy (1862-1918) · the third piece of Suite bergamasque · printed in 1905'
 WHOLE_LINE = 'The floating tune of the start comes home at the end, now floating over the flowing water of the middle.'
 QS = [('Why does the tune seem to float?', ['It starts just after the big beat.', 'Ties hold it over the next beat, so you hardly feel the beat.']),
