@@ -41,6 +41,12 @@ const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ?
     // counts light during clap along (rhythm section)
     const ct = await p.evaluate(() => new Promise(res => { document.getElementById('clapAll').click(); setTimeout(() => { const l = [...document.querySelectorAll('#rhythm ~ .counts .ct.lit')].length; window.pbStop(); res(l) }, 5300) }));
     ok(ct >= 1, tag + ' clap along lights the count under the notes');
+    // the map box stays lit for its whole line; the glow of "find the fingers" rests while the music plays
+    const steady = await p.evaluate(() => new Promise(res => { document.querySelector('.piece[data-line="2"] .play').click(); let n = 0, on = 0, glow = 0; const i = setInterval(() => { const l = [...document.querySelectorAll('.box.lit')]; if (!l.length && !n) return; n++; if (l.length === 1 && l[0].dataset.line === '2') on++; const k = document.querySelector('.wk.next:not(.lit)'); if (k && getComputedStyle(k).boxShadow !== 'none') glow++ }, 10); setTimeout(() => { clearInterval(i); pbStop(); res({ n, on, glow }) }, 2500) }));
+    ok(steady.n > 100 && steady.on === steady.n && steady.glow === 0, tag + ' map box steady, no glow while playing ' + JSON.stringify(steady));
+    // the count boxes change colour while they are lit
+    const ctc = await p.evaluate(() => new Promise(res => { document.querySelector('.piece[data-line="2"] .play').click(); setTimeout(() => { const l = document.querySelector('#line3 .ct.lit'), r = l && getComputedStyle(l).backgroundColor !== getComputedStyle(document.querySelector('#line3 .ct:not(.lit)')).backgroundColor; pbStop(); res(r) }, 900) }));
+    ok(ctc, tag + ' the lit count box changes colour');
     // practice: follow the glow on line 3
     await p.click('.ptab[data-p="2"]');
     ok(await p.$eval('#pscore', e => e.querySelectorAll('.nh').length) === 8, tag + ' practice line 3 score has 8 notes');
