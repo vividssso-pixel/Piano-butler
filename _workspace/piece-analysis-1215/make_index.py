@@ -7,7 +7,7 @@ A new piece: add one line to PIECES. A page in analysis/ that is in neither PIEC
 import glob, html, os, re, subprocess
 # file, status word (Ready = ready for her look; Fixing = a known fix is still open on the board)
 PIECES = [('hot-cross-buns', 'Ready'), ('mary-had-a-little-lamb', 'Ready'), ('twinkle-twinkle-little-star', 'Ready'), ('mozart-minuet-f-major-k2', 'Ready'), ('burgmuller-arabesque-op100-2', 'Ready'),
-          ('beethoven-fur-elise', 'Ready'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('satie-gymnopedie-1', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
+          ('beethoven-fur-elise', 'Ready'), ('mozart-sonata-c-major-k545-first-movement', 'Ready'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('satie-gymnopedie-1', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
 NOTE = {}
 PARKED = {'villa-lobos-moda-da-carranquinha-guide', 'bach-fantasia-c-minor-bwv-906', 'chopin-nouvelle-etude-1-f-minor',
           'burgmuller-arabesque-op100-2-preview'}   # the preview: a sample for her, in the line at the foot
