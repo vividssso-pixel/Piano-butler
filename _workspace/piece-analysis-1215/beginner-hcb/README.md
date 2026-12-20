@@ -61,3 +61,6 @@ Before, the box's sides stood just left of each notehead and its top and foot on
 - engrave_hcb.py: more room after 4/4 and before the bar line; lines 1, 2 and 4 are 67 mm wide (was 60), so beat 4 has a box of its own size. The notes, notes.json and the sound are unchanged.
 - t-box.js (new): every beat on every score at 320 / 390 / 1280 with six fonts: no cut. Run it after any change to the engraving.
 - The SVGs in eng/ are not kept in git; run engrave_hcb.py first.
+
+## 21 Dec 2026: three small repairs, as on Mary's page
+The count boxes change colour when they light; the map box stays lit for its whole line; the "find the fingers" glow rests while music plays. t-hcb.js checks all three. Score, notes and sound unchanged.

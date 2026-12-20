@@ -27,7 +27,7 @@ svg.eng{display:block;width:100%;height:auto;color:var(--navy)}.wl{display:flex;
 .know{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px 6px 40px;margin:0}.know li{margin:0 0 8px}
 .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.val{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .val svg{width:64px;height:56px;display:block;margin:0 auto 4px}.val b{display:block;font-size:20px}.val span{font-size:14px;color:var(--soft)}
-.counts{display:flex;gap:4px;margin:8px 0 0;max-width:460px}.ct{background:#fff;border:1px solid var(--line);border-radius:8px;text-align:center;padding:3px 0;line-height:1.2;transition:background .08s}
+.counts{display:flex;gap:4px;margin:8px 0 0;max-width:460px}.ct{background:#fff;border:1px solid var(--line);border-radius:8px;text-align:center;padding:3px 0;line-height:1.2;transition:background .08s}.ct.lit{background:#fbd9cf;border-color:var(--coral)}
 .ct b{display:block;font-size:15px}.ct i{display:block;font-size:14px;color:var(--soft);font-style:normal}
 .piece{border-top:1px solid var(--line);padding:24px 0 8px}.pn{display:inline-flex;width:34px;height:34px;border-radius:8px;color:#fff;align-items:center;justify-content:center;font:700 18px PF,Georgia,serif}
 .pn.a{background:var(--navy)}.pn.b{background:var(--coral)}
@@ -39,7 +39,7 @@ svg.eng{display:block;width:100%;height:auto;color:var(--navy)}.wl{display:flex;
 .wk{position:absolute;top:22px;bottom:0;background:#fff;border:1.5px solid var(--navy);border-radius:0 0 8px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px;font-weight:700;cursor:pointer}
 .bk{position:absolute;top:22px;height:72px;background:var(--navy);border-radius:0 0 5px 5px;z-index:2}
 .fn{position:absolute;top:0;width:24px;margin-left:-12px;text-align:center;font-weight:700;font-size:15px}.fn.use{color:var(--coral)}.fn.no{color:#b9bad2}
-.wk.lit{background:var(--coral);color:#fff;border-color:var(--coral)}.wk.next{box-shadow:inset 0 -6px 0 var(--coral);background:var(--tint)}.wk.good{background:#e3f1e8}
+.wk.lit{background:var(--coral);color:#fff;border-color:var(--coral)}.kb:not(.hearing) .wk.next{box-shadow:inset 0 -6px 0 var(--coral);background:var(--tint)}.wk.good{background:#e3f1e8}
 .ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.ptab{padding:10px 4px}.ptab.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;margin:10px 0}.step .msg:empty{display:none}.step h4 span{color:var(--coral)}
 .dots{display:flex;gap:10px;margin:6px 0}.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--navy);background:#fff;font-size:20px;cursor:pointer}.dot.done{background:var(--green);border-color:var(--green);color:#fff}
@@ -2004,7 +2004,7 @@ window.PBTempo=function(o){var K='pb_tempo_'+o.key,v=o.slow,t=null,taps=[],H=[].
  function cl(x){return Math.max(o.min,Math.min(o.max,Math.round(x)))}
  try{var s=+localStorage.getItem(K);if(s)v=cl(s)}catch(e){}
  var mk=(o.full-o.min)/(o.max-o.min);
- H.forEach(function(h){h.innerHTML='<div class="tps"><span class="tpl">Speed</span><button type="button" data-tp="'+o.slow+'">Slow '+o.slow+'</button><button type="button" data-tp="'+o.full+'">At speed '+o.full+'</button></div>'+
+ H.forEach(function(h){h.innerHTML='<div class="tps"><span class="tpl">Speed</span><button type="button" data-tp="'+o.slow+'">Slow<span class="n"> '+o.slow+'</span></button><button type="button" data-tp="'+o.full+'">At speed<span class="n"> '+o.full+'</span></button></div>'+
   '<div class="tpo" role="group" aria-label="Your own speed, in beats a minute"><button type="button" class="tpb" data-d="-1" aria-label="One beat a minute slower">−</button><output aria-live="off"></output><button type="button" class="tpb" data-d="1" aria-label="One beat a minute faster">+</button>'+
   '<span class="tsl"><i style="left:calc(11px + (100% - 22px) * '+mk.toFixed(4)+')"></i><input type="range" min="'+o.min+'" max="'+o.max+'" step="1" aria-label="Speed, beats a minute"></span><button type="button" class="tap" aria-label="Tap the beat to set the speed">Tap</button></div>'});
  function q(s){var r=[];H.forEach(function(h){r=r.concat([].slice.call(h.querySelectorAll(s)))});return r}
@@ -2048,11 +2048,11 @@ function clearLit(){document.querySelectorAll('.lit').forEach(function(e){e.clas
 function box(hosts,x,s,late,tag,at){var w=x<s,b=Math.floor(x+1e-6),li=Math.floor((w?s:b)/4),k=((b%4)+4)%4,half=Math.floor((x-b)*2+1e-6),q=w?s%4:k,E=D.edges[li],t=String(k+1)+(half&&li===2&&!w?'+':'');if(half&&li===2&&!w)t='+';
  hosts.forEach(function(h){var f=h.querySelector('.fr[data-l="'+li+'"]');if(f)PBBox(h).at(f,E[q],E[q+1]-E[q],t,k===0,2*k+half,late,tag,at,w)})}
 function H(q){return[].slice.call(document.querySelectorAll(q))}
-function stopAll(){PBBoxOff();document.querySelectorAll('.box.sel').forEach(function(b){b.classList.remove('sel')});document.getElementById('nowbar').hidden=true;if(cur){cur.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(cur.raf);var b=cur.btn;cur=null;if(b){b.classList.remove('on');b.textContent=b.dataset.label}clearLit()}}
+function stopAll(){PBBoxOff();KB.classList.remove('hearing');document.querySelectorAll('.box.sel').forEach(function(b){b.classList.remove('sel')});document.getElementById('nowbar').hidden=true;if(cur){cur.nodes.forEach(function(n){try{n.stop()}catch(e){}});cancelAnimationFrame(cur.raf);var b=cur.btn;cur=null;if(b){b.classList.remove('on');b.textContent=b.dataset.label}clearLit()}}
 window.pbStop=stopAll;window.pbCur=function(){return cur};
 /* play beats [s,e) at rate; opts: clap (clicks and a bar of count-in), click, count, btn, host (the scores that carry the box), my (follows the reader's speed), on: go on without a count-in, onNote(i), onEnd */
 function play(s,e,rate,opts){stopAll();ensure();opts=opts||{};var spb=60/D.tempo/rate,nodes=[],me={nodes:nodes,raf:0,btn:opts.btn,s:s,e:e,opts:opts};cur=me;
- if(me.btn){if(!me.btn.dataset.label)me.btn.dataset.label=me.btn.textContent;me.btn.classList.add('on');me.btn.textContent='■ Stop'}
+ KB.classList.add('hearing');if(me.btn){if(!me.btn.dataset.label)me.btn.dataset.label=me.btn.textContent;me.btn.classList.add('on');me.btn.textContent='■ Stop'}
  var ns=D.notes.filter(function(n){return n[0]>=s&&n[0]<e});
  load(ns.map(function(n){return n[2]})).then(function(){if(cur!==me)return;
   var ci=(opts.clap||opts.count)&&!opts.on?4:0,ck=opts.clap||opts.click,t0=ctx.currentTime+.12+ci*spb;
@@ -2066,7 +2066,7 @@ function play(s,e,rate,opts){stopAll();ensure();opts=opts||{};var spb=60/D.tempo
    if(k!==curN){if(curN>=0)setN(ns[curN],false);curN=k;if(k>=0){setN(ns[k],true);if(opts.onNote)opts.onNote(ns[k])}}
    if(now<end+.05)me.raf=requestAnimationFrame(tick);else{stopAll();if(opts.onEnd)opts.onEnd()}}
   me.raf=requestAnimationFrame(tick)})}
-function setN(n,on){lit('[data-x="'+n[4]+'"]',on);lit('[data-n="'+n[4]+'"]',on);lit('.box[data-line="'+(n[9]-1)+'"]',on);lit('.kb [data-m="'+n[2]+'"]',on)}
+function setN(n,on){lit('[data-x="'+n[4]+'"]',on);lit('[data-n="'+n[4]+'"]',on);if(on)H('.box').forEach(function(b){b.classList.toggle('lit',+b.dataset.line===n[9]-1)});lit('.kb [data-m="'+n[2]+'"]',on)}
 var TP=PBTempo({key:'hot-cross-buns',full:D.tempo,slow:Math.round(D.tempo*D.slow),min:30,max:Math.round(D.tempo*1.2),change:function(v){var c=cur;if(c&&c.opts.my){var o=Object.assign({},c.opts),f=c.s;if(c.x!=null&&c.x>=c.s){f=Math.floor(c.x);o.on=true}play(f,c.e,my(),o)}pbEv('hcb_tempo',{bpm:v})}});
 function my(){return TP.get()/D.tempo}
 function seg(line){return line==='all'?[0,16]:D.lines[+line]}
