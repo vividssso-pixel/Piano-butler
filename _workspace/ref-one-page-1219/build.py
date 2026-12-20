@@ -254,11 +254,16 @@ def words():
         sheet(slug, bl)
     return n
 
+LEDGERS = [0]
 if __name__ == '__main__':
     st = titles_out(blocks_of('staff-and-notes', 0))
     for b in st:
         for x in b.find_all(string=re.compile('line [24]$')): x.replace_with(str(x).replace('line ', 'line\u00a0'))
-    sheet('staff-and-notes', st)
+        for sv in b.select('svg[data-ref-grand]'):        # 21 Dec: neighbouring ledger lines no longer join (15 apart, were 17 long, now 13)
+            for ln in sv.find_all('line'):
+                if ln.get('stroke-width') == '1.3' and ln['y1'] == ln['y2'] and float(ln['x2']) - float(ln['x1']) == 17:
+                    ln['x1'] = f"{float(ln['x1']) + 2:g}"; ln['x2'] = f"{float(ln['x2']) - 2:g}"; LEDGERS[0] += 1
+    assert LEDGERS[0] == 10, LEDGERS; sheet('staff-and-notes', st)
     notes_rhythm(); ornaments(); print('signs', signs(), 'words', words())
     sheet('scales-and-intervals', blocks_of('scales-and-intervals', 0)[1:], '.rs-z+.rs-z{margin-top:0}')   # the title block of Scales is the sheet's own; Intervals keeps its bar
     ev = blocks_of('scales-and-intervals', 1); row = ev[0]
