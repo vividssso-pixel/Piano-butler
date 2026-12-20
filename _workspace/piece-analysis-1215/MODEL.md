@@ -88,9 +88,8 @@ under the title, a box goes to its piece; 390 touch / 1280 mouse). Then a fresh 
 a 7-year-old, and whether the whole view changes how the piece is seen (review-3.md).
 
 ## 7. Standing rules (her 16 Dec 19:20-20:59, run of 21:01, on Clair de lune)
-- **The standard page order.** 1) title, the one map with ▶ Play the whole, ▶ Listen first; 2) Know your piece; 3) Rhythm: how to count
-  it (the time signature named for the whole piece); 4) the pieces, each with a small "↑ Rhythm: how to count it" link
-  back; 5) "What the whole shows" and a second ▶ Play the whole (it lights the top map); practice is its own page. Then Every word (folded), Check yourself, the score and
+- **The standard page order.** 1) title, the one map with ▶ Play the whole, ▶ Listen first; 2) Know your piece; 3) the pieces, with
+  a small box "How to count" (one to three lines) at the top, no Rhythm section (section 13); 4) "What the whole shows" and a second ▶ Play the whole (it lights the top map); practice is its own page. Then Every word (folded), Check yourself, the score and
   sound fold, and **Sources** at the foot.
 - **Two independent read-throughs against the source before she sees a page.** Two fresh reviewers who did not type
   the notes each read the scans bar by bar against our engraving (every bar, both hands, accidentals, ties, rests,
@@ -101,7 +100,7 @@ a 7-year-old, and whether the whole view changes how the piece is seen (review-3
 - **Ties: one note-on.** A tied note is struck once and held for the whole tied length; a slur never re-strikes; a
   repeated note without a tie is struck again. The picture draws a tied note as one long bar. The rule lives in the
   data (`debussy/score/tools/make_notes.py` step 2b folds tie chains read from LilyPond's own Tie grobs,
-  `tools/ties.ly` + `tools/ties.py`), so every Listen, practice loop, rhythm grid and clip gets it.
+  `tools/ties.ly` + `tools/ties.py`), so every Listen, practice loop and clip gets it.
   Check: `python3 tools/tie_check.py <score.ly> <notes.json> <beat length in whole notes: Clair de lune 0.375, Mozart 0.25> [offset] [label]` lists every tie
   and fails on a second note-on (Clair de lune 115 tied notes, Mozart Rondo none: both OK).
 - **Rolled chords.** Every chord with a wavy line sounds rolled, bottom to top, quickly (`ROLL_STEP` 0.04 beats a note;
@@ -152,7 +151,7 @@ from that module (today they read model_mozart; make the module a parameter when
   `notes.py` also compares every pitch with a free encoding by someone else; do that whenever one exists.
 
 ## 9. The page order, the signs and the beat you can see (her 19 Dec 2026, 07:58-08:05; claude/director-queue-2026-12-18.md)
-- **The page:** Analysis | Practice switch, title, **the one map** with ▶ Listen to the whole, then Know your piece, Rhythm, the pieces, "What the whole shows" with a second
+- **The page:** Analysis | Practice switch, title, **the one map** with ▶ Listen to the whole, then Know your piece, the pieces (section 13: no Rhythm section), "What the whole shows" with a second
   ▶ Play, Check yourself, the words (folded), Sources. No second map. When the map is out of sight while the whole plays, a small bar at the top of the screen
   (`#nowbar`) shows the parts, the piece and ■ Stop.
 - **Two pages for every piece**, `<slug>.html` and `<slug>-practice.html`; each piece has one link "Practise this", and practice links back to the same piece.
@@ -191,7 +190,7 @@ from that module (today they read model_mozart; make the module a parameter when
 - **The reader's own tempo** (`onepage/tempo.js`): Slow / At speed, then one row: − number + (hold to run), a slider with a mark at "At speed", Tap. From 30 (Clair de lune 15) to 1.2 x the
   page's tempo; kept per piece on the device (`pb_tempo_<slug>`), shared by the analysis and the practice page. A change while it plays goes on from the same place. On analysis pages it
   sets every "Slow" button; "Listen" and the map stay at speed. Say what the number counts, and that the tempo is ours when the score prints none ("At speed", not "As written").
-- **Section bands**, every page: a full-width navy band for each section and each piece, coral for Listen and Rhythm (`h2.band`, `h3.band`, `.hd.band` in `beat.css`; `--mp` = the page's side padding).
+- **Section bands**, every page: a full-width navy band for each section and each piece, coral for Listen (`h2.band`, `h3.band`, `.hd.band` in `beat.css`; `--mp` = the page's side padding).
 - **Checks:** `t-place.js` (taps never move the page; the box on the score and on the screen; every notehead that lights is inside the box; − / + / hold / slider / Tap / kept / change while
   playing), `t-onepage.js`, `t-long.js`, `t-hcb.js` (at most 30 ms late on the screen when nothing else runs; under 0.1 ms off the notes). Run two at a time at most: more make late frames.
 
@@ -224,3 +223,17 @@ from that module (today they read model_mozart; make the module a parameter when
 - **Files:** `onepage/practice.css` and `onepage/practice.js`, loaded by `onepage/lib.py`, `model_practice.py` and `debussy_practice.py`. A new control goes into this row, or it does not go in.
 - **Checks:** `t-onepage.js` and `t-long.js` count the rows, look for anything past the edge, open the ... menu and make sure the block has no buttons in it.
 - **Where the count word stands** (below or between the staves) is measured in `count-place-1219/` and waits for her pick.
+
+## 13. No rhythm section; name the thing (her 21 Dec 2026; claude/decision-royal-talk-placement-2026-12-21.md)
+- **No rhythm section on an analysis page.** No "Rhythm: how to count it" band, no grids, no "↑ Rhythm" links. What helps someone count stands in **one to three short lines** in the box
+  "How to count" at the top of "Piece by piece" (short pages: `count_how` in `page.py`; long pages: `COUNT_HOW` in `model_mozart.py` and `model_debussy.py`). Say how many beats, how to count slowly,
+  and the one or two bars where counting is hard. Counting itself lives on the practice page: the beat box, Count, Click, the reader's own tempo. `t-rhythm.js` tested the old grids and is out of use.
+- **Name the thing.** Where the text describes something that has a proper name, say it in easy words first, then give the name in bold: "That is a **perfect cadence**." The reader learns the word where
+  the thing happens. The name opens its card (short pages `NM(key, text)`, long pages `**[key|words]**`).
+  1. Only a term that truly fits these notes. Check the notes in notes.json, then the meaning in the Handbook or one of our reference sheets. If it cannot be checked, or musicians would argue about it, leave it out.
+  2. Each term is named **once** on a page, in the piece where it happens (`lib.py` stops on a second one). One or two new names a piece at most.
+  3. A bar named in the count lines or beside a term is a link that jumps to it and marks it for a moment: `[[21|bar 21]]` (`onepage/barlink.js`, `barlink.css`).
+  4. No exam board, grade or syllabus is named.
+  5. The card says what the thing is in general, then "In this piece: …" with the bars. Nothing in this piece to play (a Picardy third in Gymnopédie No. 1): say "not here", and link the sheet that shows it.
+- **A fresh reviewer** checks every name and every bar number against notes.json and the sheets before she sees the page. The list of names per page goes with the report.
+- Checks: `t-onepage.js` and `t-long.js` (no rhythm section or link to one; every bar link lands on its bar; every name once).

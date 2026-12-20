@@ -1,0 +1,5 @@
+/* [[21|bar 21]] in the text: jump to that bar on the score, and mark it for a moment. Short pages: .bar[data-b]; long pages: a tile named by its alt text. */
+(function(){var T;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.barl');if(!a)return;var b=a.getAttribute('data-b');
+ var L=[].slice.call(document.querySelectorAll('.piece .bar[data-b="'+b+'"]')).concat([].slice.call(document.querySelectorAll('.pc .exs img[alt="The score, bar '+b+'"]')).map(function(i){return i.parentNode})).filter(function(x){return x.offsetParent});
+ if(!L.length)return;var P=a.closest('.piece,.pc'),x=L.filter(function(y){return P&&P.contains(y)})[0]||L[0];  /* a bar in two pieces: the one being read */x.scrollIntoView({block:'center',behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ document.querySelectorAll('.here').forEach(function(y){y.classList.remove('here')});x.classList.add('here');clearTimeout(T);T=setTimeout(function(){x.classList.remove('here')},3500)})})();

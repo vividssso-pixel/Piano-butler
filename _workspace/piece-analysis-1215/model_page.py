@@ -80,6 +80,8 @@ def mark(s):
         if k not in T and k not in M.NEW_TERMS: raise SystemExit(f'unknown term {k}')
         if k not in USED: USED.append(k)
         return f'<button type="button" class="tm" data-t="{k}">{txt}</button>'
+    s = re.sub(r'\[\[(\d+)\|([^\]]+)\]\]', lambda m: f'<button type="button" class="barl" data-b="{m[1]}">{m[2]}</button>', s)   # a bar named in the text is a link (MODEL.md 13)
+    s = re.sub(r'\*\*(\[[^\]]+\])\*\*', r'<b class="nm">\1</b>', s)                            # **[key|words]**: a thing is named
     s = re.sub(r'\[([a-z0-9]+)\|([^\]]+)\]', tm, s)
     s = C.cite(s, SRCUSED)
     return s
@@ -252,8 +254,11 @@ def piece_html(n, p):
             f'<details class="more"><summary>More detail</summary><div>{mark(p["more"])}</div></details>'
             f'<p class="topr"><a href="{SLUG}-practice.html#{p["id"]}">Practise this piece →</a></p></article>')
 
+BARL = open(os.path.join(HERE, 'onepage', 'barlink.css')).read()     # bar links and named terms: the analysis page only
+
 def build():
     pieces = ''.join(piece_html(i + 1, p) for i, p in enumerate(M.PIECES))
+    count = ''.join('<p>' + mark(x) + '</p>' for x in M.COUNT_HOW)
     know = ''.join(f'<div class="know"><h3>{E(h)}</h3>{"".join("<p>" + mark(x) + "</p>" for x in lines)}<details class="more"><summary>More detail</summary><div>{mark(more)}</div></details></div>' for h, lines, more in M.KNOW)
     # map rows on the time you HEAR: the first A twice (the repeat), then the rest (score beat b >= 16 sits at b + 16)
     RL = M.REPEAT[1] - M.REPEAT[0]; W = M.END + RL
@@ -288,7 +293,7 @@ def build():
             'pieces': [{'id': p['id'], 't': p['title'], 's': p['s'], 'e': p['e'], 'rows': p['rows'], 'sec': p['sec']} for p in M.PIECES],
             'pend': W, 'holds': [list(h) for h in HOLDS]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    js = TM.JS + open(os.path.join(HERE, 'model.js')).read()
+    js = TM.JS + open(os.path.join(HERE, 'model.js')).read() + open(os.path.join(HERE, 'onepage', 'barlink.js')).read()
     title = 'Mozart: Rondo from Sonata in C K. 545 — analysis, piece by piece, with score and sound'
     desc = 'Mozart’s Rondo from the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, with the whole piece on one map.'
     qs = [('What is a rondo? Show it in this piece.', ['One tune keeps coming home, with other music in between.', 'Here: A, B, A, C, A, then the coda. The tune is A.']),
@@ -299,7 +304,7 @@ def build():
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="{E(desc)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<style>{TM.nocom(CSS)}</style>
+<style>{TM.nocom(CSS + BARL)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -326,6 +331,7 @@ def build():
 <h2 class="band" id="pieces">Piece by piece</h2>
 <p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: count with it. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
+<div class="count"><b>How to count</b>{count}</div>
 {TM.TEMPO}
 {pieces}
 
