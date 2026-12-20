@@ -11,7 +11,6 @@ ex = B.ex
 CSS2 = """
 .k2{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-rows:auto repeat(8,1fr)}
 .k2 .op-box{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:27.5mm minmax(0,1fr) minmax(0,1fr);gap:0 10px;align-items:center;padding:4px 10px}
-.k2 .op-box.seven{grid-template-rows:auto repeat(7,1fr)}
 .k2 .op-box>div{display:flex;flex-direction:column;justify-content:center;height:100%;border-bottom:1px solid rgba(38,41,107,.1);font-weight:800;font-size:13.5px;white-space:nowrap;padding:3px 0}.k2 .op-box>div.l{border-bottom:0}
 .k2 small,.cnt{font-size:10.5px;font-weight:800;color:#c0431f}
 .gt{display:grid;align-items:stretch}.gt>div{display:flex;align-items:center;border-bottom:1px solid rgba(38,41,107,.1);padding:3px 0;font-size:11.5px;line-height:1.38;min-width:0}.gt>div.l{border-bottom:0}
@@ -32,6 +31,7 @@ import importlib
 page_is_open = B.mrs.page_is_open
 
 # ------------------------------------------------------------------ (i) Keys: signature | major | relative minor (her 19 Dec 17:26)
+# Both boxes share the same 8 rows, so sharps and flats stand level; the flats end with an empty row (21 Dec).
 def keys():
     M = [('c', 'C', 'A', ''), ('g', 'G', 'E', '1♯'), ('d', 'D', 'B', '2♯'), ('a', 'A', 'F♯', '3♯'), ('e', 'E', 'C♯', '4♯'), ('b', 'B', 'G♯', '5♯'), ('fis', 'F♯', 'D♯', '6♯'), ('cis', 'C♯', 'A♯', '7♯')]
     F = [('f', 'F', 'D', '1♭'), ('bes', 'B♭', 'G', '2♭'), ('ees', 'E♭', 'C', '3♭'), ('aes', 'A♭', 'F', '4♭'), ('des', 'D♭', 'B♭', '5♭'), ('ges', 'G♭', 'E♭', '6♭'), ('ces', 'C♭', 'A♭', '7♭')]
@@ -43,15 +43,15 @@ def keys():
         return f'{n} {mode}'
     def box(rows, title, cls=''):
         h = f'<div class="op-box{cls}"><div class="op-h" style="font-size:10.5px;white-space:normal;line-height:1.2">{title}</div><div class="op-h" style="font-size:10.5px">Major</div><div class="op-h" style="font-size:10.5px;white-space:normal;line-height:1.2">Relative minor</div>'
-        for i, (k, M_, m_, n) in enumerate(rows):
+        for i, (k, M_, m_, n) in enumerate(rows):      # no count under the major name: the signature shows it (her 21 Dec 00:21)
             l = ' class="l"' if i == len(rows) - 1 else ''
-            h += f'<div{l}>{ex("key-" + k, 1.3).replace("<svg ", "<svg data-k ", 1)}</div><div{l}><span>{nm(M_, "major")}<small style="display:block">{n or "none"}</small></span></div><div{l}>{nm(m_, "minor")}</div>'
+            h += f'<div{l}>{ex("key-" + k, 1.3).replace("<svg ", "<svg data-k ", 1)}</div><div{l}>{nm(M_, "major")}</div><div{l}>{nm(m_, "minor")}</div>'
         return h + '</div>'
     order = ('<div class="op-box" style="display:grid;grid-template-columns:27mm 1fr 27mm 1fr;gap:10px;align-items:center;font-size:11.5px;line-height:1.45">'
              f'{ex("key-cis", 1.35)}<div><b style="font-weight:800">Sharps: F C G D A E B</b><br>Always in this order. A semitone above the last sharp is the major key.</div>'
              f'{ex("key-ces", 1.35)}<div><b style="font-weight:800">Flats: B E A D G C F</b><br>The sharps backwards. The second-last flat names the major key (one flat: F major).</div></div>')
     n = note('The relative minor shares its major’s signature; its key note is three semitones lower. Enharmonic, one key with two names: B and C♭, F♯ and G♭, C♯ and D♭ major; G♯ and A♭, D♯ and E♭, A♯ and B♭ minor.')
-    S('keys', [order, '<div class="k2">' + box(M, 'Key signature: sharps') + box(F, 'Key signature: flats', ' seven') + '</div>', n])
+    S('keys', [order, '<div class="k2">' + box(M, 'Key signature: sharps') + box(F, 'Key signature: flats') + '</div>', n])
     return len(linked)
 
 # ------------------------------------------------------------------ (j) Intervals; Scale patterns
