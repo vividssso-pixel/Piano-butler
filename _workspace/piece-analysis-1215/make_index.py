@@ -6,7 +6,7 @@ Title, composer line and "for beginners" are read from each page; the date is th
 A new piece: add one line to PIECES. A page in analysis/ that is in neither PIECES nor PARKED stops the script."""
 import glob, html, os, re, subprocess
 # file, status word (Ready = ready for her look; Fixing = a known fix is still open on the board)
-PIECES = [('hot-cross-buns', 'Ready'), ('mary-had-a-little-lamb', 'Ready'), ('mozart-minuet-f-major-k2', 'Ready'), ('burgmuller-arabesque-op100-2', 'Ready'),
+PIECES = [('hot-cross-buns', 'Ready'), ('mary-had-a-little-lamb', 'Ready'), ('twinkle-twinkle-little-star', 'Ready'), ('mozart-minuet-f-major-k2', 'Ready'), ('burgmuller-arabesque-op100-2', 'Ready'),
           ('beethoven-fur-elise', 'Ready'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('satie-gymnopedie-1', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
 NOTE = {}
 PARKED = {'villa-lobos-moda-da-carranquinha-guide', 'bach-fantasia-c-minor-bwv-906', 'chopin-nouvelle-etude-1-f-minor',
@@ -29,7 +29,7 @@ for slug, st in PIECES:
     h1 = txt(re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)[1])
     sub = txt(re.search(r'</h1>\s*<p[^>]*>(.*?)</p>', s, re.S)[1])
     level = 'For beginners' if 'Piece analysis · for beginners' in s else ''
-    if slug in ('hot-cross-buns', 'mary-had-a-little-lamb'): who, rest = 'Traditional', ''
+    if slug in ('hot-cross-buns', 'mary-had-a-little-lamb', 'twinkle-twinkle-little-star'): who, rest = 'Traditional', ''
     else:
         who, _, rest = sub.partition(' · ')
         assert re.search(r'\(\d{4}-\d{4}\)$', who), who
