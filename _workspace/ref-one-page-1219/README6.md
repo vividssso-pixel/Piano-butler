@@ -14,3 +14,7 @@ What was wrong: LilyPond already put one note of each 2nd on the other side, but
 The other 20 sheets hold no chord with a 2nd: read from the sources; the ten sheets with music were also looked at as pictures. Time signatures is the app's own print and has no chords.
 Checks: the unchanged scripts first gave all 23 built PDFs pixel for pixel; after, only these four differ; the same words; the same number of drawn signs; one A4 page each; 300 dpi crops looked at. No fresh reviewer, no real print.
 Seen, not changed (an open sheet she has approved): on The staff and the clefs the ledger lines of neighbouring notes join into one line at the top right and the bottom left.
+
+## 21 Dec 2026: Reference 09 Keys and key signatures (the Director's note, her 21 Dec 00:21)
+`build2.py` keys(): the coral count under each major name ("1♯", "none") is out, the drawn signature shows it; both boxes share the same 8 rows, so sharps and flats stand level and the flats end with an empty row.
+The unchanged scripts first gave the old keys.pdf pixel for pixel. After: one A4 page, same words but the 15 counts, QR code decodes, looked at. Only keys.pdf and its two pictures changed; the kit ../open-shelf-1220 has new lists.
