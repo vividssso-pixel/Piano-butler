@@ -105,10 +105,12 @@ def build(SITE, c):
     cards = ''.join(f'<div class="card" id="t-{k}"><h4>{n}</h4><p>{E(p) if "&" not in p else p}</p><p class="where"><b>In this piece:</b> {E(w)}</p>' + (f'<button class="btn ghost hear" data-b="{hb(h)}">▶ Hear it in the piece</button>' if h else '') + '</div>' for k, (n, p, w, h) in T.items())
     def grid(bar, title, say, text):
         n = len(say); R = [[''] * n, [''] * n]; U = c['bar']
-        for x in notes:
-            if x[0] != bar or x[7] == 3: continue
-            k0 = round(x[1] * n / U); k1 = max(k0 + 1, round((x[1] + x[2]) * n / U)); cc = 'l' if x[4] else 'r'
-            for k in range(k0, min(n, k1)): R[x[4]][k] = cc if k == k0 else cc + ' hold'
+        for strike in (0, 1):   # first the held cells, then the struck ones: a held note never paints over a note struck on a later count (20 Dec)
+            for x in notes:
+                if x[0] != bar or x[7] == 3: continue
+                k0 = round(x[1] * n / U); k1 = max(k0 + 1, round((x[1] + x[2]) * n / U)); cc = 'l' if x[4] else 'r'
+                for k in [k0] if strike else range(k0 + 1, k1):
+                    if k < n: R[x[4]][k] = cc if strike else cc + ' hold'
         st = f'style="grid-template-columns:34px repeat({n},1fr)"'
         h = f'<div class="gr" {st}><span></span>' + ''.join(f'<div class="gc c {"big" if x.isdigit() else ""}" data-c="{k}">{x}</div>' for k, x in enumerate(say)) + '</div>'
         for nm, r in zip(('right', 'left'), R): h += f'<div class="gr" {st}><span>{nm}</span>' + ''.join(f'<div class="gc {cc}" data-c="{k}"></div>' for k, cc in enumerate(r)) + '</div>'
