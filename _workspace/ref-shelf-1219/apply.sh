@@ -3,6 +3,7 @@
 # (B) the six groups and the order of the reference sheets on Books & Sheets. It opens nothing. Run once, then push.
 # Commits only the files it changes; does not push. Stops before changing anything if a file is not as expected.
 cd "$(dirname "$0")/../.." || exit 1
+echo "This kit is now part of _workspace/open-shelf-1220/apply.sh: please run that one. Nothing done."; exit 1
 K=_workspace/ref-shelf-1219; FILES=$(awk '{print $2}' $K/md5-after.txt)
 [ -z "$(git status --porcelain --untracked-files=no -- printables.html $FILES)" ] || { echo "STOP: one of the files has changes that are not committed yet. Nothing done."; exit 1; }
 sheets() { python3 - "$K" "$1" <<'P'

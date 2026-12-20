@@ -1,5 +1,7 @@
 # The reference shelf kit (Director's note 19 Dec 17:34)
 
+**20 Dec: use `../open-shelf-1220/apply.sh` instead. It does this and opens all 24 sheets in one step; apply.sh here stops. Its files are still used by that kit.**
+
 She runs: `bash _workspace/ref-shelf-1219/apply.sh`, then pushes. **It opens nothing.** It only touches what is already public:
 
 - A: the three open sheets get their number in the header (REFERENCE 01 The staff and the clefs, 02 Notes, rests and rhythm, 03 Time signatures): 3 PDFs, 6 pictures, md5 guards.
