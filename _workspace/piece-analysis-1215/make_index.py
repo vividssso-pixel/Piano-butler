@@ -6,10 +6,11 @@ Title, composer line and "for beginners" are read from each page; the date is th
 A new piece: add one line to PIECES. A page in analysis/ that is in neither PIECES nor PARKED stops the script."""
 import glob, html, os, re, subprocess
 # file, status word (Ready = ready for her look; Fixing = a known fix is still open on the board)
-PIECES = [('hot-cross-buns', 'Ready'), ('mozart-minuet-f-major-k2', 'Ready'), ('burgmuller-arabesque-op100-2', 'Ready'),
-          ('beethoven-fur-elise', 'Ready'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
+PIECES = [('hot-cross-buns', 'Ready'), ('mary-had-a-little-lamb', 'Ready'), ('mozart-minuet-f-major-k2', 'Ready'), ('burgmuller-arabesque-op100-2', 'Ready'),
+          ('beethoven-fur-elise', 'Ready'), ('mozart-rondo-sonata-c-major-k545', 'Ready'), ('satie-gymnopedie-1', 'Ready'), ('debussy-clair-de-lune', 'Ready')]
 NOTE = {}
-PARKED = {'villa-lobos-moda-da-carranquinha-guide', 'bach-fantasia-c-minor-bwv-906', 'chopin-nouvelle-etude-1-f-minor'}
+PARKED = {'villa-lobos-moda-da-carranquinha-guide', 'bach-fantasia-c-minor-bwv-906', 'chopin-nouvelle-etude-1-f-minor',
+          'burgmuller-arabesque-op100-2-preview'}   # the preview: a sample for her, in the line at the foot
 A = 'analysis/'
 have = {os.path.basename(f)[:-5] for f in glob.glob(A + '*.html')} - {'index'}
 known = {p for p, _ in PIECES} | PARKED
@@ -28,7 +29,7 @@ for slug, st in PIECES:
     h1 = txt(re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)[1])
     sub = txt(re.search(r'</h1>\s*<p[^>]*>(.*?)</p>', s, re.S)[1])
     level = 'For beginners' if 'Piece analysis · for beginners' in s else ''
-    if slug == 'hot-cross-buns': who, rest = 'Traditional', ''
+    if slug in ('hot-cross-buns', 'mary-had-a-little-lamb'): who, rest = 'Traditional', ''
     else:
         who, _, rest = sub.partition(' · ')
         assert re.search(r'\(\d{4}-\d{4}\)$', who), who
@@ -58,7 +59,7 @@ h1{{font:700 42px/1.1 PF,Georgia,serif;margin:6px 0 10px}}.lead{{color:var(--sof
 <p class="lead">All the piece pages in one place while they are being checked. Search engines are asked not to list them.</p>
 <div class="cards">
 {cards}</div>
-<p class="parked">Parked: <a href="villa-lobos-moda-da-carranquinha-guide.html">Villa-Lobos, A moda da carranquinha</a>, a guide to use with your own book.</p>
+<p class="parked">Parked: <a href="villa-lobos-moda-da-carranquinha-guide.html">Villa-Lobos, A moda da carranquinha</a>, a guide to use with your own book. Sample: <a href="burgmuller-arabesque-op100-2-preview.html">L’arabesque, a preview page</a>.</p>
 </main></body></html>
 '''
 open(A + 'index.html', 'w', encoding='utf8').write(page)
