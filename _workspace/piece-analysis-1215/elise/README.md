@@ -44,3 +44,13 @@ In piece 2 the pedal release sign of bar 4 stands under the upbeat, as printed, 
 ## 19 Dec 2026, evening: the royal conversations (MODEL.md section 11)
 Her OK on the sample (cd09f8f) reached the run in the Director's note of 17:53. Both clips are on the analysis page, with the cast strip above the first: piece 1 "Whose tune is it?" (37 s) and piece 13 "The King’s one note" (35 s).
 Sound, script and times stay in `../../royal-talk-1219/`; `page.py` copies the mp3s to `analysis/media/beethoven-fur-elise/royal/`. Every note in clips.json was compared with today's notes.json: no difference.
+
+## 21 Dec 2026: the talks under the title, a lighter top (a TRIAL on this page only, HELD)
+Her 00:55-01:03 and claude/decision-royal-talk-placement-2026-12-21.md. `page.py` says `topline=True`; the code is `../onepage/topline.py`, `topline.css`, `topline.js` (the practice page and every other piece come out byte for byte as before).
+- Title, then both talks as big buttons with the cast strip; then one sticky line (▶ Whole piece, A 1 2 …, Practice →). One small score window at the foot of the screen serves the line, the whole and the talks (words + the score line that sounds).
+  It moves to the top only when the foot would cover the button just tapped. At the bars of a talk only "👑 The talk about these bars ↑" is left.
+- On a phone the two big buttons scroll away and the line stays (56 px): a small ▶ at its left, "Practice →" at its right end.
+- The full map (order heard, keys) was not thrown away: it stands under "What the whole shows".
+- Gone: the bands "The whole piece" and "Listen", the small bar at the top, "↑ Map" (the line does their work).
+- Check: `node ../onepage/t-line.js http://localhost:8765 beethoven-fur-elise order.json` (widths 320, 390, 768, 1100, 1280). t-onepage.js, t-place.js and t-royal.js still hold for the other pages; on THIS analysis page they look for the old top.
+- After her OK: fold `topline.adapt()` into engine.js, give it to the other pieces, write the rule into MODEL.md. If she says no: take `topline=True` out and rebuild; the old page comes back.
