@@ -2629,7 +2629,7 @@ function PlaceHB({ onOpen, onClose }) {
   const ks = PLACE_PAPER.map(x => x[0]);
   const [phase, setPhase] = useState('ask'), [i, setI] = useState(0), [items, setItems] = useState(null), [runKey, setRunKey] = useState(0), [last, setLast] = useState(null), [startK, setStartK] = useState(null);
   const ask = (n) => { setI(n); setItems(placeHbItems(ks[n])); setRunKey(x => x + 1); setPhase('run'); };
-  const finish = (k) => { setStartK(k); try { localStorage.setItem(PLACE_KEY, JSON.stringify({ hb: 1, grade: k, at: Date.now() })); } catch (e) {} setPhase('done'); };
+  const finish = (k) => { setStartK(k); try { localStorage.setItem(PLACE_KEY, JSON.stringify({ hb: 1, grade: k, at: Date.now(), ear: (loadPlace() || {}).ear })); } catch (e) {} setPhase('done'); };
   const done = (r) => { const right = r.filter(x => x.ok).length, pass = right >= PLACE_PASS; setLast({ right, total: r.length, pass });
     if (pass && i + 1 < ks.length) { setPhase('climb'); return; } finish(ks[pass ? Math.min(i + 1, ks.length - 1) : i]); if (pass && i + 1 >= ks.length) setLast({ right, total: r.length, pass, top: true }); };
   const shell = (body) => <div data-testid="placement" data-phase={phase} style={{...chkBox(false),margin:'12px 0 0',textAlign:'left'}}>
@@ -24774,7 +24774,7 @@ function Placement({ onOpen, onClose }) {
     setRes(out);
     if (tr === 'piano') { setDown(false); setLast(null); setPhase('turn'); return; }
     const piano = lads.piano[out.piano] || lads.piano[lads.piano.length - 1], th = out.theory >= lads.theory.length ? null : lads.theory[out.theory];
-    try { localStorage.setItem(PLACE_KEY, JSON.stringify({ piano: piano.k, theory: th ? th.n : 7, at: Date.now(), review: [...new Set(review)] })); } catch (e) {}
+    try { localStorage.setItem(PLACE_KEY, JSON.stringify({ piano: piano.k, theory: th ? th.n : 7, at: Date.now(), review: [...new Set(review)], ear: (loadPlace() || {}).ear })); } catch (e) {}
     setPhase('done');
   };
   const done = (r) => {
@@ -42257,44 +42257,46 @@ function L4Ladder({ test }) {
 // drill record, so practice in the grade rooms counts here too, and it follows the student's link). 8 of 10 suggests the next
 // step; nothing is locked. Sing from the page is out (her 20:43 "3. 아니"); writing it down waits until the basics are done
 // (her "2. 기본적인거 끝내고 물어봐줘"). Skill 11 (listen and describe) comes when it is built.
+// a step's third item: the grade whose exam test it is (the ear check's grade suggestion reads it)
 const EAR_SKILLS = [
   { id: 'beat', en: 'Beat and metre', ko: '박과 박자', line: ['Feel the beat, find beat 1, hear two or three.', '박을 느끼고, 첫 박을 찾고, 두 박인지 세 박인지 들어요.'],
-    steps: [['time-signatures', 3], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13]] },
+    steps: [['time-signatures', 3, 'Prelim'], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13]] },
   { id: 'rhythm', en: 'Rhythm', ko: '리듬', line: ['Hear a rhythm, then clap it back.', '리듬을 듣고, 따라 쳐요.'],
-    steps: [['ear-prep', 2], ['listen-sing', 2], ['listen-write', 2], ['listen-write', 4], ['listen-23', 2], ['listen-4', 14], ['listen-3', 4], ['listen-4', 15], ['listen-5', 4]] },
+    steps: [['ear-prep', 2], ['listen-sing', 2, 'Prelim'], ['listen-write', 2], ['listen-write', 4, 'Grade 1'], ['listen-23', 2, 'Grade 2'], ['listen-4', 14], ['listen-3', 4, 'Grade 3'], ['listen-4', 15, 'Grade 4'], ['listen-5', 4, 'Grade 5']] },
   { id: 'updown', en: 'Higher or lower', ko: '높을까, 낮을까', line: ['Low or high, up or down, and find the note.', '낮은지 높은지, 위인지 아래인지, 그리고 그 음 찾기.'],
-    steps: [['ear-prep', 1], ['listen-sing', 1], ['ear-prep', 4], ['ear-prep', 5]] },
+    steps: [['ear-prep', 1], ['listen-sing', 1, 'Prelim'], ['ear-prep', 4], ['ear-prep', 5]] },
   { id: 'home', en: 'Home note', ko: '으뜸음', line: ['Hear where the tune wants to end.', '선율이 끝나고 싶은 음을 들어요.'],
-    steps: [['listen-write', 1]] },
+    steps: [['listen-write', 1, 'Grade 1']] },
   { id: 'sing', en: 'Sing it back', ko: '듣고 따라 부르기', line: ['Hear a tune, keep it in your head, sing it.', '선율을 듣고, 기억하고, 불러요.'],
-    steps: [['ear-prep', 3], ['listen-sing', 3], ['listen-write', 3], ['listen-23', 3], ['listen-3', 5], ['listen-7', 3], ['listen-8', 3]] },
+    steps: [['ear-prep', 3], ['listen-sing', 3, 'Prelim'], ['listen-write', 3, 'Grade 1'], ['listen-23', 3, 'Grade 2'], ['listen-3', 5, 'Grade 3'], ['listen-7', 3, 'Grade 7'], ['listen-8', 3, 'Grade 8']] },
   { id: 'interval', en: 'Intervals', ko: '음정', line: ['From the keynote: sing up to the note, then name the gap.', '으뜸음에서: 그 음까지 불러 올라가고, 음정 이름을 말해요.'],
-    steps: [['listen-4', 21], ['listen-4', 22], ['listen-4', 23], ['listen-3', 2], ['listen-4', 24], ['listen-4', 25], ['listen-4', 26], ['listen-5', 1], ['listen-6', 1]] },
+    steps: [['listen-4', 21], ['listen-4', 22], ['listen-4', 23], ['listen-3', 2, 'Grade 3'], ['listen-4', 24], ['listen-4', 25], ['listen-4', 26, 'Grade 4'], ['listen-5', 1, 'Grade 5'], ['listen-6', 1, 'Grade 6']] },
   { id: 'parts', en: 'Hear the parts', ko: '두 성부 듣기', line: ['Two notes or two lines at once: sing one of them.', '두 음이나 두 줄이 함께: 그중 하나를 불러요.'],
-    steps: [['listen-23', 1], ['listen-3', 1], ['listen-4', 31], ['listen-4', 32], ['listen-4', 33], ['listen-4', 34], ['listen-4', 35], ['listen-5', 2], ['listen-6', 3], ['listen-7', 4], ['listen-8', 4]] },
+    steps: [['listen-23', 1, 'Grade 2'], ['listen-3', 1, 'Grade 3'], ['listen-4', 31], ['listen-4', 32], ['listen-4', 33], ['listen-4', 34], ['listen-4', 35, 'Grade 4'], ['listen-5', 2, 'Grade 5'], ['listen-6', 3, 'Grade 6'], ['listen-7', 4, 'Grade 7'], ['listen-8', 4, 'Grade 8']] },
   { id: 'chords', en: 'Chords', ko: '화음', line: ['Hear the notes inside a chord, then its kind and position.', '화음 속 음을 듣고, 그다음 종류와 자리를 들어요.'],
-    steps: [['listen-4', 41], ['listen-4', 42], ['listen-4', 43], ['listen-4', 44], ['listen-4', 45], ['listen-4', 46], ['listen-5', 3], ['listen-6', 2], ['listen-7', 1], ['listen-8', 1]] },
+    steps: [['listen-4', 41], ['listen-4', 42], ['listen-4', 43], ['listen-4', 44], ['listen-4', 45], ['listen-4', 46, 'Grade 4'], ['listen-5', 3, 'Grade 5'], ['listen-6', 2, 'Grade 6'], ['listen-7', 1, 'Grade 7'], ['listen-8', 1, 'Grade 8']] },
   { id: 'cadence', en: 'Cadences', ko: '종지', line: ['Hear how a phrase ends.', '프레이즈가 어떻게 끝나는지 들어요.'],
-    steps: [['listen-6', 4], ['listen-7', 2], ['listen-8', 2]] },
+    steps: [['listen-6', 4, 'Grade 6'], ['listen-7', 2, 'Grade 7'], ['listen-8', 2, 'Grade 8']] },
 ];
 // a step's drill and level, as ConceptView takes them (the Grade 4 ladder's steps are levels of listen-4 outside its level list)
-function earStep(d, n) {
+function earStep(d, n, g) {
   const dd = DRILLS.find(x => x.id === d); if (!dd || !dd.concept) return null;
   const C = dd.concept, lv = (C.levels || []).find(l => l.n === n) || (d === 'listen-4' ? L4_STEPS.find(s => s.n === n) : null);
   if (!lv) return null;
-  return { d, n, lv, conc: (C.levels || []).includes(lv) ? C : { ...C, levels: [lv] }, name: lvName(lv.label || lv.en || '') };
+  return { d, n, g: g || null, lv, conc: (C.levels || []).includes(lv) ? C : { ...C, levels: [lv] }, name: lvName(lv.label || lv.en || '') };
 }
 const earBest = (d, n) => { const r = getRecord(d, n, 'lesson'); return r && typeof r.best === 'number' ? r.best : null; };
 // two levels with the same name read as one: the later one says it is harder; no grade in a name
 function earSteps(skill) {
-  const seen = {}; return skill.steps.map(([d, n]) => earStep(d, n)).filter(Boolean).map(s => { const nm = s.name.replace(/\s*\((?:Grade|Level) [^)]*\)/, ''), k = (seen[nm] = (seen[nm] || 0) + 1); return { ...s, name: nm + (k === 2 ? t(' · harder', ' · 더 어렵게') : k > 2 ? t(' · harder still', ' · 더욱 어렵게') : '') }; });
+  const seen = {}; return skill.steps.map(([d, n, g]) => earStep(d, n, g)).filter(Boolean).map(s => { const nm = s.name.replace(/\s*\((?:Grade|Level) [^)]*\)/, ''), k = (seen[nm] = (seen[nm] || 0) + 1); return { ...s, name: nm + (k === 2 ? t(' · harder', ' · 더 어렵게') : k > 2 ? t(' · harder still', ' · 더욱 어렵게') : '') }; });
 }
-function SkillLadder({ skill }) {
+function SkillLadder({ skill, ear }) {
   const steps = earSteps(skill);
   const [open, setOpen] = useState(null), [, bump] = useState(0);
   useEffect(() => { const iv = setInterval(() => bump(x => x + 1), 1500); return () => clearInterval(iv); }, []);
-  const best = steps.map(s => earBest(s.d, s.n)), next = steps.findIndex((s, j) => !(best[j] >= 8));
-  return <div data-skill-ladder={skill.id}>
+  const c0 = ear && ear.start && ear.start[skill.id] != null ? ear.start[skill.id] : 0;   // the ear check's start: the steps below it count as known
+  const best = steps.map(s => earBest(s.d, s.n)), next = steps.findIndex((s, j) => j >= c0 && !(best[j] >= 8));
+  return <div data-skill-ladder={skill.id} data-check-start={c0}>
     <div style={{fontSize:13.5,color:'var(--muted)',lineHeight:1.45,margin:'0 0 8px'}}>{t('Small steps, easy to hard. Get 8 of 10 right and the next step is ready. You can open any step at any time.', '쉬운 것부터 어려운 것까지 작은 단계로 가요. 10개 중 8개를 맞히면 다음 단계로 가요. 어느 단계든 언제나 열 수 있어요.')}</div>
     {steps.map((s, j) => { const b = best[j], ok = b >= 8, here = j === next, on = open === j, key = s.d + ':' + s.n;
       return <React.Fragment key={key}>
@@ -42303,7 +42305,7 @@ function SkillLadder({ skill }) {
             border:'1.5px solid ' + (on || here ? 'var(--coral)' : 'var(--navy-line)'),background:on ? '#fbe3da' : '#fff',color:'var(--navy)'}}>
           <span style={{width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:900,fontSize:14,background:ok ? 'var(--navy)' : '#fff',color:ok ? '#fff' : 'var(--navy)',border:'1.5px solid var(--navy)'}}>{ok ? '✓' : j + 1}</span>
           <span style={{fontSize:14.5,fontWeight:800,lineHeight:1.3}}>{s.name}</span>
-          <span style={{fontSize:12.5,fontWeight:900,color:here ? 'var(--coral)' : 'var(--muted)',whiteSpace:'nowrap'}}>{b != null ? b + '/10' : ''}{here ? (b != null ? ' · ' : '') + t('next', '다음') : ''}</span>
+          <span style={{fontSize:12.5,fontWeight:900,color:here ? 'var(--coral)' : 'var(--muted)',whiteSpace:'nowrap'}}>{b != null ? b + '/10' : ''}{here ? (b != null ? ' · ' : '') + (ear && j === c0 && !(b >= 8) ? t('start here', '여기부터') : t('next', '다음')) : ''}</span>
         </button>
         {on && <div style={{margin:'2px 0 12px'}} data-step-open={key}>
           {b >= 8 && j + 1 < steps.length && <div style={{display:'flex',gap:10,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',background:'#fff',border:'1.5px solid var(--navy-line)',borderRadius:12,padding:'8px 12px',margin:'0 0 8px'}}>
@@ -42316,37 +42318,138 @@ function SkillLadder({ skill }) {
 }
 // the skills home: my exam (a door into that grade's room, with its tests and mock exam) and the skills, each a ladder
 function EarSkillsHome({ onGrade }) {
-  const [sk, setSk] = useState(null), [, bump] = useState(0);
-  const ex = loadExam(), rooms = HB_ROOMS.filter(r => r.ear), grades = rooms.map(r => ROOM_GRADE[r.id]).filter(g => g && g !== 'Beginner');
-  const [pick, setPick] = useState(ex && grades.includes(ex) ? ex : '');
-  const gname = (x) => (LANG === 'ko' ? (x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
+  const [sk, setSk] = useState(null), [mode, setMode] = useState('home'), [ear, setEar] = useState(() => loadEarCheck());
+  const rooms = HB_ROOMS.filter(r => r.ear && EAR_GRADES.includes(ROOM_GRADE[r.id])), ex = loadExam(), ready = ear ? earReady(ear.start) : null;
+  const sugg = ear ? EAR_GRADES[ready ? Math.min(EAR_GRADES.indexOf(ready) + 1, EAR_GRADES.length - 1) : 0] : null;
   const S = sk && EAR_SKILLS.find(x => x.id === sk);
+  const top = (el) => { try { window.scrollTo(0, 0); } catch (e) {} return el; };
   if (S) return <div data-ear-skill={S.id}>
-    <button type="button" className="ghost-btn" style={{margin:'0 0 8px'}} onClick={() => setSk(null)}>{t('← All skills', '← 모든 기술')}</button>
+    <button type="button" className="ghost-btn" style={{margin:'0 0 8px'}} onClick={() => setSk(null)}>{t('← Ear training', '← 청음')}</button>
     <div style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:22,fontWeight:900,color:'var(--navy)',margin:'0 0 2px'}}>{t(S.en, S.ko)}</div>
     <div style={{fontSize:14,color:'var(--muted)',margin:'0 0 10px'}}>{t(S.line[0], S.line[1])}</div>
-    <SkillLadder skill={S}/>
+    <SkillLadder skill={S} ear={ear}/>
   </div>;
+  if (mode === 'check') return <EarCheck onCancel={() => setMode('home')} onDone={(e) => { setEar(e); setMode('result'); top(); }}/>;
+  if (mode === 'result' && ear) return <div>
+    <button type="button" className="ghost-btn" style={{margin:'0 0 8px'}} onClick={() => setMode('home')}>{t('← Ear training', '← 청음')}</button>
+    <EarCheckResult ear={ear} onGrade={onGrade} onSkill={(id) => { setSk(id); top(); }} onAgain={() => setMode('check')}/>
+  </div>;
+  const order = [ex, sugg].filter((g, j, a) => g && EAR_GRADES.includes(g) && a.indexOf(g) === j);
+  const grades = order.concat(EAR_GRADES.filter(g => !order.includes(g)));
   return <div data-ear-home="1">
-    <div className="card" data-ear-lens={pick || ''} style={{padding:'12px 14px',margin:'0 0 14px',border:'1.5px solid var(--coral)',borderRadius:14,background:'#fff'}}>
-      <div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>{t('My exam', '내 시험')}</div>
-      <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginTop:6}}>
-        <select aria-label={t('My exam grade', '내 시험 급')} value={pick} onChange={(e) => setPick(e.target.value)} style={{font:'inherit',fontSize:15,fontWeight:800,color:'var(--navy)',padding:'6px 8px',borderRadius:10,border:'1.5px solid var(--navy-line)',background:'#fff'}}>
-          <option value="">{t('Choose a grade', '급을 골라요')}</option>
-          {grades.map(g => <option key={g} value={g}>{gname(g)}</option>)}
-        </select>
-        <button type="button" className="primary-btn" style={{width:'auto',padding:'8px 14px'}} disabled={!pick} onClick={() => onGrade(pick)}>{t('My exam tests and mock exam ›', '내 시험 문항과 모의시험 ›')}</button>
+    <div className="card" data-ear-check-card={ear ? 'done' : 'new'} style={{padding:'12px 14px',margin:'0 0 14px',border:'1.5px solid var(--coral)',borderRadius:14,background:'#fff'}}>
+      <div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Where should you start?', '어디서 시작할까요?')}</div>
+      {ear ? <div style={{fontSize:14.5,color:'var(--navy)',fontWeight:700,lineHeight:1.45,margin:'4px 0 8px'}}>{ready ? t('From your ear check: the ' + earGradeName(ready) + ' tests are within reach.', '청음 진단으로 보면 ' + earGradeName(ready) + ' 문항은 할 만해요.') : t('From your ear check: start with the skills, from their first steps.', '청음 진단으로 보면: 기술들을 첫 단계부터 시작해요.')}</div>
+        : <div style={{fontSize:14.5,color:'var(--muted)',lineHeight:1.45,margin:'4px 0 8px'}}>{t('The ear check, about 10 minutes: a few questions from every skill. It shows where to start on each ladder and which skills to dig into.', '청음 진단, 10분쯤: 기술마다 몇 문제씩. 사다리마다 어디서 시작할지, 어느 기술을 파고들지 알려 줘요.')}</div>}
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        {ear && <button type="button" className="primary-btn" style={{width:'auto',padding:'8px 14px'}} onClick={() => setMode('result')}>{t('See my result ›', '내 결과 보기 ›')}</button>}
+        <button type="button" className={ear ? 'ghost-btn' : 'primary-btn'} style={ear ? undefined : {width:'auto',padding:'8px 14px'}} data-ear-check-start onClick={() => setMode('check')}>{ear ? t('Do it again', '다시 하기') : t('Start the ear check ›', '청음 진단 시작 ›')}</button>
       </div>
     </div>
-    <div style={{fontSize:15,color:'var(--muted)',lineHeight:1.5,margin:'0 0 10px'}}>{t('Or train one skill at a time, from the first small step.', '아니면 기술 하나씩, 첫 작은 단계부터 연습해요.')}</div>
+    <div style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:19,fontWeight:900,color:'var(--navy)',margin:'0 0 2px'}}>{t('Exam practice · mock exams', '시험 연습 · 모의시험')}</div>
+    <div style={{fontSize:13.5,color:'var(--muted)',margin:'0 0 8px'}}>{t("Each grade's listening tests, one by one, then all of them as a mock exam.", '급마다 청음 문항을 하나씩, 그다음 전부 모의시험으로.')}</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))',gap:8,margin:'0 0 16px'}}>
+      {grades.map(g => { const r = rooms.find(x => ROOM_GRADE[x.id] === g); if (!r) return null; const n = auralTestsOf(r).length, mine = g === ex, sug = g === sugg;
+        return <button key={g} type="button" data-ear-grade={g} onClick={() => onGrade(g)} style={{display:'block',textAlign:'left',padding:'10px 12px',borderRadius:12,border:'1.5px solid ' + (mine || sug ? 'var(--coral)' : 'var(--navy-line)'),background:'#fff',cursor:'pointer',font:'inherit',width:'100%'}}>
+          {(mine || sug) && <div style={{fontSize:11,fontWeight:900,letterSpacing:'0.06em',textTransform:'uppercase',color:'var(--coral)'}}>{mine ? t('My exam', '내 시험') : t('Suggested', '추천')}</div>}
+          <div style={{fontSize:17,fontWeight:900,color:'var(--navy)'}}>{earGradeName(g)}</div>
+          <div style={{fontSize:12.5,color:'var(--muted)'}}>{t(n + ' tests · mock exam', n + '가지 문항 · 모의시험')}</div>
+        </button>; })}
+    </div>
+    <div style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:19,fontWeight:900,color:'var(--navy)',margin:'0 0 2px'}}>{t('Skills, step by step', '기술별로 한 단계씩')}</div>
+    <div style={{fontSize:13.5,color:'var(--muted)',margin:'0 0 8px'}}>{t('Train one skill at a time, from the first small step.', '기술 하나씩, 첫 작은 단계부터 연습해요.')}</div>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(210px,1fr))',gap:10}}>
       {EAR_SKILLS.map(x => { const st = earSteps(x), done = st.filter(s => earBest(s.d, s.n) >= 8).length;
-        return <button key={x.id} type="button" data-ear-skill-card={x.id} onClick={() => setSk(x.id)} style={{display:'block',textAlign:'left',padding:'14px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',width:'100%'}}>
+        return <button key={x.id} type="button" data-ear-skill-card={x.id} onClick={() => { setSk(x.id); top(); }} style={{display:'block',textAlign:'left',padding:'14px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',width:'100%'}}>
           <div style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:19,fontWeight:900,color:'var(--navy)'}}>{t(x.en, x.ko)}</div>
           <div style={{fontSize:13,color:'var(--muted)',margin:'3px 0 6px',lineHeight:1.35}}>{t(x.line[0], x.line[1])}</div>
           <div style={{fontSize:12.5,fontWeight:900,color:done ? 'var(--navy)' : 'var(--muted)'}}>{t(done + ' of ' + st.length + (st.length === 1 ? ' step' : ' steps'), st.length + '단계 중 ' + done + '단계')}</div>
         </button>; })}
     </div>
+  </div>;
+}
+// ─── The ear check (her 21 Dec 21:11-21:13: "테스트를 해줘야 어디구간을 파고들어야할지 알것같은데", "응") ───
+// About ten minutes: each skill is probed from the middle of its ladder, 2 questions a probe (both right: go up; else go
+// down), at most 3 probes a skill. The result: where to start on each ladder, the two skills to dig into, and which grade's
+// mock exam is within reach. Kept in the placement store (pb_place_v1, key 'ear'), which follows the student's link.
+const EAR_GRADES = ['Prelim', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'];
+const EAR_CHECK_PROBE = 2, EAR_CHECK_MAXP = 3;
+const loadEarCheck = () => { const p = loadPlace(); return p && p.ear && typeof p.ear === 'object' && p.ear.start ? p.ear : null; };
+const saveEarCheck = (ear) => { try { const p = loadPlace() || {}; localStorage.setItem(PLACE_KEY, JSON.stringify({ ...p, ear })); } catch (e) {} };
+// the grade whose every exam test sits below the check's start on its ladder (the steps carry the grade whose test they are)
+function earReady(start) {
+  let ready = null;
+  for (const g of EAR_GRADES) {
+    const ok = EAR_SKILLS.every(sk => { const st = earSteps(sk), s0 = start[sk.id] == null ? 0 : start[sk.id]; return st.every((x, j) => x.g !== g || j < s0); });
+    if (!ok) break; ready = g;
+  }
+  return ready;
+}
+const earGradeName = (x) => (LANG === 'ko' ? (x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
+function EarCheck({ onDone, onCancel }) {
+  const skills = useMemo(() => EAR_SKILLS.map(sk => ({ sk, st: earSteps(sk) })).filter(x => x.st.length), []);
+  const first = (n) => ({ lo: 0, hi: n - 1, cur: Math.floor((n - 1) / 2), probes: 0, k: 0, passed: -1 });
+  const [si, setSi] = useState(0), [pr, setPr] = useState(() => first(skills[0].st.length));
+  const [start, setStart] = useState({}), [asked, setAsked] = useState(0);
+  const cur = skills[si], step = cur.st[pr.cur];
+  const [q, setQ] = useState(() => step.conc.generate(step.lv, null)), [given, setGiven] = useState(null);
+  const total = skills.length;
+  const finishSkill = (passed) => {
+    const s = { ...start, [cur.sk.id]: passed + 1 }; setStart(s);
+    if (si + 1 >= total) { const ear = { at: Date.now(), start: s, n: Object.fromEntries(skills.map(x => [x.sk.id, x.st.length])) }; saveEarCheck(ear); onDone(ear); return; }
+    const nx = skills[si + 1], p = first(nx.st.length), stp = nx.st[p.cur];
+    setSi(si + 1); setPr(p); setGiven(null); setQ(stp.conc.generate(stp.lv, null));
+  };
+  const nextQ = () => {
+    const ok = given && given.ok, k = pr.k + 1;
+    if (ok && k < EAR_CHECK_PROBE) { setPr({ ...pr, k }); setGiven(null); setQ(step.conc.generate(step.lv, q)); return; }
+    // the probe is over: both right = passed this step
+    const pass = ok, lo = pass ? pr.cur + 1 : pr.lo, hi = pass ? pr.hi : pr.cur - 1, passed = pass ? pr.cur : pr.passed, probes = pr.probes + 1;
+    if (lo > hi || probes >= EAR_CHECK_MAXP) { finishSkill(passed); return; }
+    const c2 = Math.floor((lo + hi) / 2), s2 = cur.st[c2];
+    setPr({ lo, hi, cur: c2, probes, k: 0, passed }); setGiven(null); setQ(s2.conc.generate(s2.lv, null));
+  };
+  const answer = (ans) => { if (given) return; let ok = false; try { ok = ans !== null && ans !== undefined && !!step.conc.check(q, ans); } catch (e) {} setGiven({ ans, ok, timedOut: false }); setAsked(a => a + 1); };
+  const Q = step.conc.Question;
+  return <div data-ear-check={cur.sk.id} data-ear-check-step={step.d + ':' + step.n}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,margin:'0 0 6px'}}>
+      <div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Ear check · skill ' + (si + 1) + ' of ' + total, '청음 진단 · 기술 ' + total + '개 중 ' + (si + 1))}</div>
+      <button type="button" className="ghost-btn" style={{minHeight:34,padding:'4px 12px'}} onClick={onCancel}>{t('Stop', '그만')}</button>
+    </div>
+    <div style={{height:6,borderRadius:3,background:'var(--navy-line)',overflow:'hidden',margin:'0 0 10px'}}><div style={{height:'100%',width:Math.round(si / total * 100) + '%',background:'var(--navy)'}}/></div>
+    <div style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:21,fontWeight:900,color:'var(--navy)'}}>{t(cur.sk.en, cur.sk.ko)}</div>
+    <div style={{fontSize:13.5,color:'var(--muted)',margin:'2px 0 10px'}}>{step.name}</div>
+    <div className="card" style={{padding:'12px 12px'}}>
+      <Q key={q.uid || q.key || String(asked)} q={q} level={step.lv} given={given} locked={!!given} onAnswer={answer}/>
+      {given ? <div style={{marginTop:8}}>{lwMsg(given.ok ? t('Right ✓', '맞아요 ✓') : t('Not right. That is fine: the check finds where to start.', '틀렸어요. 괜찮아요: 진단은 시작할 곳을 찾는 거예요.'), given.ok ? BK.green : BK.coral)}
+        {lwRow(<button type="button" className="primary-btn" style={{width:'auto',padding:'8px 16px'}} data-ear-check-next onClick={nextQ}>{t('Next ›', '다음 ›')}</button>)}</div>
+        : lwRow(<button type="button" className="ghost-btn" style={lwBtn} data-ear-check-dunno onClick={() => answer(null)}>{t("I don't know", '모르겠어요')}</button>)}
+    </div>
+  </div>;
+}
+function EarCheckResult({ ear, onGrade, onSkill, onAgain }) {
+  const rows = EAR_SKILLS.map(sk => { const st = earSteps(sk), s0 = ear.start[sk.id] == null ? 0 : ear.start[sk.id]; return { sk, st, s0, frac: st.length ? s0 / st.length : 1 }; }).filter(x => x.st.length);
+  const top = Math.max(...rows.map(x => x.frac)), weak = rows.slice().sort((a, b) => a.frac - b.frac).filter(x => x.frac < 1 && x.frac < top).slice(0, 2).map(x => x.sk.id);   // all alike: no skill singled out
+  const ready = earReady(ear.start), nextG = EAR_GRADES[ready ? EAR_GRADES.indexOf(ready) + 1 : 0];
+  const date = new Date(ear.at).toLocaleDateString(LANG === 'ko' ? 'ko-KR' : 'en-AU', { day: 'numeric', month: 'short' });
+  return <div data-ear-result={ready || 'none'}>
+    <div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Your ear check · ' + date, '나의 청음 진단 · ' + date)}</div>
+    <div style={{fontSize:15,color:'var(--navy)',fontWeight:800,lineHeight:1.45,margin:'4px 0 10px'}}>
+      {ready ? t('The ' + earGradeName(ready) + ' tests are within reach.', earGradeName(ready) + ' 문항은 할 만해요.') : t('Start with the skills below, from their first steps.', '아래 기술들을 첫 단계부터 시작해요.')}
+      {nextG ? ' ' + t('Working towards ' + earGradeName(nextG) + '.', earGradeName(nextG) + '을 향해 가요.') : ''}</div>
+    {(ready || nextG) && <div style={{display:'flex',gap:8,flexWrap:'wrap',margin:'0 0 12px'}}>
+      {ready && <button type="button" className="primary-btn" style={{width:'auto',padding:'8px 14px'}} onClick={() => onGrade(ready)}>{t(earGradeName(ready) + ' mock exam ›', earGradeName(ready) + ' 모의시험 ›')}</button>}
+      {nextG && <button type="button" className="ghost-btn" onClick={() => onGrade(nextG)}>{t(earGradeName(nextG) + ' tests ›', earGradeName(nextG) + ' 문항 ›')}</button>}</div>}
+    {rows.map(x => { const done = x.s0 >= x.st.length, dig = weak.includes(x.sk.id);
+      return <button key={x.sk.id} type="button" data-ear-result-skill={x.sk.id} data-start={x.s0} data-dig={dig ? '1' : '0'} onClick={() => onSkill(x.sk.id)}
+        style={{display:'block',width:'100%',textAlign:'left',padding:'9px 12px',margin:'0 0 6px',borderRadius:12,border:'1.5px solid ' + (dig ? 'var(--coral)' : 'var(--navy-line)'),background:'#fff',cursor:'pointer',font:'inherit'}}>
+        <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'baseline'}}>
+          <span style={{fontSize:15,fontWeight:900,color:'var(--navy)'}}>{t(x.sk.en, x.sk.ko)}</span>
+          {dig && <span style={{fontSize:11.5,fontWeight:900,color:'var(--coral)',whiteSpace:'nowrap'}}>{t('Dig in here', '여기부터 파고들기')}</span>}</div>
+        <div style={{height:6,borderRadius:3,background:'var(--navy-line)',overflow:'hidden',margin:'6px 0 5px'}}><div style={{height:'100%',width:Math.round(x.frac * 100) + '%',background:'var(--navy)'}}/></div>
+        <div style={{fontSize:13,color:'var(--muted)'}}>{done ? t('Every step done ✓', '모든 단계 통과 ✓') : t('Start at step ' + (x.s0 + 1) + ': ' + x.st[x.s0].name, (x.s0 + 1) + '단계부터: ' + x.st[x.s0].name)}</div>
+      </button>; })}
+    <div style={{marginTop:8}}><button type="button" className="ghost-btn" onClick={onAgain}>{t('Do the check again', '진단 다시 하기')}</button></div>
   </div>;
 }
 function EarOnly() {
