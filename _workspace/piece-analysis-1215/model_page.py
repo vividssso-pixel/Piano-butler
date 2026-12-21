@@ -345,13 +345,13 @@ def build():
 {TM.FW("p1")}</section>
 <p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 
-<details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
+<details class="more pnl" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
 <h2 class="band" id="ask">Do you know this piece?</h2>
 <p>Questions for you. Try to answer out loud first, then open one to check.</p>
 <div class="qs">{qh}</div>
 
-<details class="more"><summary>The whole score, and how the sound was made</summary><div>
+<details class="more pnl"><summary>The whole score, and how the sound was made</summary><div>
 <p>The score is the public-domain 1878 edition: Mozarts Werke, Serie 20 (Breitkopf &amp; Härtel), pp. 180-181, from the scan at IMSLP (#56442, PDF scanned by PL-LZu; Public Domain).</p>
 <p><a href="media/{SLUG}/score-{SLUG}.pdf">Download the score (PDF)</a> · <a href="media/{SLUG}/score-{SLUG}-notes.pdf">With our bar numbers (PDF)</a></p>
 <p>The sound: we typed every note of that edition ourselves, bar by bar, and checked it against the scan. The page plays those notes with our piano samples. Tempo: {M.TEMPO} beats a minute (the score asks only for Allegretto). The Butler and Clara are computer voices.</p>
@@ -382,15 +382,13 @@ LSN = """
 # "Do you know this piece?" (her 21 Dec 19:14, 19:18): the eight areas of general knowledge, a question to you,
 # a model answer a child can say in one or two sentences, and the Level from which it is asked.
 QA = [
- ('Signs, words and the title', [
-  ('½', 'What does the title, Rondo, tell you?', 'It is the name of the plan. One tune keeps coming back, with other music in between.', 'FT'),
+ ('Signs and words', [
   ('½', 'What does Allegretto ask you to do?', 'Play fairly fast: a little slower than Allegro.', 'WH; M6'),
   ('½', 'In bar 52 there is a pause sign over a rest. What do you do there?', 'Wait in silence a little longer, then go on.', 'SG; M9'),
  ]),
  ('Keys', [
   ('½', 'What key are you playing in?', 'C major. The key signature has no sharps or flats, and the piece ends on C.', 'M6; M9'),
   ('2', 'Where does the music go to a new key?', 'At bar 8 it goes to G major: look for F♯. At bar 28 it goes to A minor: look for G♯ soon after.', 'M6; M9'),
-  ('2', 'When is it home in C major again?', 'Each time the tune comes back: from bar 20, and from bar 52.', 'M6'),
  ]),
  ('The plan', [
   ('5', 'Can you say the plan with letters?', 'A B A C A, then a coda. A is the tune.', 'M6; FT'),
@@ -413,12 +411,12 @@ QA = [
  ('This movement in the sonata', [
   ('7', 'Where does this Rondo come in the sonata?', 'Last of three. First a fast Allegro in C major, then an Andante, at a walking pace, in G major and 3/4.', 'KV; M10; WH'),
  ]),
- ('Other music of the time', [
-  ('7', 'What other kinds of music were written then?', 'Symphonies, for orchestra, and string quartets, for two violins, a viola and a cello.', 'KVS; KVQ'),
- ]),
 ]
 
 QA_CSS = """
+details.more.pnl{margin:18px 0;background:#ebebf4;border-radius:10px;padding:2px 16px}
+details.more.pnl>summary{font-size:16px;color:var(--navy);min-height:44px;padding:10px 0}
+details.more.pnl>div{color:var(--navy)}
 .qa{font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6d6f9c;margin:22px 0 4px}
 .qs summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .qs .qq{flex:1;text-align:left}
