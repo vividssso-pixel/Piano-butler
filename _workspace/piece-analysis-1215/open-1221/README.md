@@ -1,5 +1,7 @@
 # Open three piece pages (prepared 21 Dec 2026, NOT applied)
 
+**DO NOT RUN YET.** Her 21 Dec 13:11: how the piece pages open (all at once, a preview-style opening, a few first) is decided first. This kit is one of those options (a few first); the Director brings it to her with the others. If another way is chosen, leave this folder unused.
+
 The Director's note of 21 Dec 11:52: one opening kit for Für Elise, Minuet in F (K. 2) and Gymnopédie No. 1, each with its practice page. She runs it: `bash _workspace/piece-analysis-1215/open-1221/apply.sh`, then `git push`.
 
 What it changes (9 files, one commit, nothing pushed):
