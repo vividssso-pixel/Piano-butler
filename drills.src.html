@@ -18180,7 +18180,7 @@ function HbEar({ r }) {
           </div>
         </div>
       </div>); })}
-    {!pre && <div style={{fontSize:12.5,color:'var(--muted)',lineHeight:1.45,margin:'6px 2px 0'}}>{t('Based on the aural tests of the AMEB 2026 syllabus. Check the current syllabus with your teacher before an exam.', 'AMEB 2026 실러버스의 청음 시험을 바탕으로 했어요. 시험 전에는 선생님과 최신 실러버스를 확인하세요.')}</div>}
+    {!pre && <div style={{fontSize:12.5,color:'var(--muted)',lineHeight:1.45,margin:'6px 2px 0'}}>{t('Check the current syllabus with your teacher before an exam.', '시험 전에는 선생님과 최신 실러버스를 확인하세요.')}</div>}
   </div>);
 }
 function HbEarHub() {   // her 17 Nov: the ten Ear training rooms in one room on the Playing and listening floor
@@ -18326,7 +18326,7 @@ function HbAuralRoom({ r }) {
           t('Missed it? Keep going to the end; one slip costs little.', '놓쳤나요? 끝까지 계속해요. 한 번의 실수는 별것 아니에요.'),
           t('It is fine to whistle if your voice is breaking.', '변성기라면 휘파람으로 해도 괜찮아요.')].map((x, i) => <div key={i}>• {x}</div>)}
       </div>
-      <div style={{fontSize:12.5,color:'var(--muted)',lineHeight:1.45,margin:'12px 2px 0'}}>{typeof window !== 'undefined' && window.PB_EAR ? t('Based on the ' + g + ' aural tests. Check the current syllabus with your teacher before an exam.', '청음 시험을 바탕으로 했어요. 시험 전에는 선생님과 최신 실러버스를 확인하세요.') : t('Based on the aural tests of the AMEB 2026 syllabus (Manual of Syllabuses, section 21). Check the current syllabus with your teacher before an exam.', 'AMEB 2026 실러버스의 청음 시험(Manual of Syllabuses, 21항)을 바탕으로 했어요. 시험 전에는 선생님과 최신 실러버스를 확인하세요.')}</div></>}
+      <div style={{fontSize:12.5,color:'var(--muted)',lineHeight:1.45,margin:'12px 2px 0'}}>{t('Based on the ' + g + ' aural tests. Check the current syllabus with your teacher before an exam.', '청음 시험을 바탕으로 했어요. 시험 전에는 선생님과 최신 실러버스를 확인하세요.')}</div></>}
     </>}
   </div>);
 }
@@ -38583,14 +38583,14 @@ function lsPair(prev) {   // Build AA: two notes at least a third apart (two whi
   return { a, b, answer: b > a ? 'up' : 'down' };
 }
 const LS_DIR = { up: () => t('Higher', '더 높아요'), down: () => t('Lower', '더 낮아요'), same: () => t('The same', '같아요') };
-const lsDirIcon = (c, s = 30) => (c === 'up' ? birdIcon(s) : c === 'down' ? turtleIcon(s) : <span style={{fontSize:s * 0.8,fontWeight:900,lineHeight:1,color:BK.ink}}>=</span>);
+const lsDirIcon = (c, s = 30) => (c === 'up' || c === 'down' ? <span style={{fontSize:s * 0.9,fontWeight:900,lineHeight:1,color:BK.ink}}>{c === 'up' ? '↑' : '↓'}</span> : <span style={{fontSize:s * 0.8,fontWeight:900,lineHeight:1,color:BK.ink}}>=</span>);
 // the keys from low to high, two keys lit (the first red, the second navy), the bear at the low end and the bird at the high end
 function LsTwoKeys({ a, b, show = true, k = 1.1, ic = 34, nums = true }) {   // the first note pale, the second red; 1 and 2 on the keys
   const lit = {}; if (a != null) lit[a] = 'pale'; if (show && b != null) lit[b] = 'cor';
   const r = hpKeysRaw('C', { hands: 'R', span: [21, 38], fingers: false, letters: false, names: false, mc: false, pale: false, lit, W: 14, H: 46 });
   const kx = (d) => r.x0 + (d - r.d0 + 0.5) * r.W, num = (d, n, col) => <text key={n} x={kx(d)} y={r.top + r.H - 7} textAnchor="middle" fontSize="10" fontWeight="900" fill={col} style={{fontFamily:'Inter, sans-serif'}}>{n}</text>;
-  return <div style={{display:'flex',alignItems:'center',gap:6,justifyContent:'center'}}>{turtleIcon(ic)}<svg viewBox={r.vb.join(' ')} style={{flex:'1 1 auto',minWidth:0,maxWidth:r.vb[2] * k,display:'block'}} aria-hidden="true"><g dangerouslySetInnerHTML={{__html: r.svg}}/>
-    {nums && a != null && (a !== b || !show) && num(a, '1', BK.ink)}{nums && show && b != null && num(b, a === b ? '1 2' : '2', '#fff')}</svg>{birdIcon(ic)}</div>;
+  return <div style={{display:'flex',alignItems:'center',gap:6,justifyContent:'center'}}><span style={{fontSize:12,fontWeight:900,color:BK.muted}}>{t('low', '낮게')}</span><svg viewBox={r.vb.join(' ')} style={{flex:'1 1 auto',minWidth:0,maxWidth:r.vb[2] * k,display:'block'}} aria-hidden="true"><g dangerouslySetInnerHTML={{__html: r.svg}}/>
+    {nums && a != null && (a !== b || !show) && num(a, '1', BK.ink)}{nums && show && b != null && num(b, a === b ? '1 2' : '2', '#fff')}</svg><span style={{fontSize:12,fontWeight:900,color:BK.muted}}>{t('high', '높게')}</span></div>;
 }
 function LsUpDownPad({ onResult }) {
   const [q, setQ] = useState(null), [ans, setAns] = useState(null), [run, setRun] = useState(0), stop = useRef(null);
@@ -38601,7 +38601,7 @@ function LsUpDownPad({ onResult }) {
   return (
     <div className="try-box" style={actBox} data-ls="updown">
       <div style={actTitle}>{t('Higher or lower?', '높을까, 낮을까?')}</div>
-      <div style={actNote}>{LANG === 'ko' ? <>두 음을 들어요. 두 번째 음은 <b>더 높을까요</b>(하늘의 새 쪽으로 위), <b>더 낮을까요</b>(땅의 곰 쪽으로 아래)?</> : <>Listen to two notes. Is the second <b>higher</b> (up towards the bird in the sky) or <b>lower</b> (down towards the bear in the sea)?</>}</div>
+      <div style={actNote}>{LANG === 'ko' ? <>두 음을 들어요. 두 번째 음은 <b>더 높을까요</b>(오른쪽, 위로), <b>더 낮을까요</b>(왼쪽, 아래로)?</> : <>Listen to two notes. Is the second <b>higher</b> (to the right, up) or <b>lower</b> (to the left, down)?</>}</div>
       <LsTwoKeys a={q && ans ? q.a : null} b={q && ans ? q.b : null}/>
       <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}>
         <button className="ghost-btn" style={lsBtn} onClick={fresh}>{q ? t('▶ New pair', '▶ 새 두 음') : t('▶ Play two notes', '▶ 두 음 듣기')}</button>
@@ -38633,7 +38633,7 @@ function LsFindPad({ onResult }) {
       <div style={actNote}>{LANG === 'ko' ? <>음 하나를 들어요. <b>"라"로 따라 불러요</b>. 그다음 C 자리에서 찾아요: 쳐 보고, 들어 보고, 더 높을까요 낮을까요?</> : <>Hear one note. <b>Sing it on "la"</b>. Then find it in C position: play, listen, higher or lower?</>}</div>
       <LsKeys lit={lit} onTap={tap} letters={found}/>
       {lsMsg(d == null ? t('Tap ▶ to hear a note.', '▶을 누르면 음이 나와요.') : found ? t('That\'s it: ' + hpLet(d) + (tries.length ? '.' : ', first time!') + ' Sing it again with the key.', '찾았어요: ' + hpLet(d) + (tries.length ? '.' : ', 한 번에!') + ' 건반과 함께 다시 불러요.')
-        : last == null ? t('Sing it, then find it.', '불러 보고, 찾아요.') : d > last ? t('Higher: towards the bird.', '더 높아요: 새 쪽으로.') : t('Lower: towards the bear.', '더 낮아요: 곰 쪽으로.'), found ? BK.green : last != null ? BK.coral : undefined)}
+        : last == null ? t('Sing it, then find it.', '불러 보고, 찾아요.') : d > last ? t('Higher: go right.', '더 높아요: 오른쪽으로.') : t('Lower: go left.', '더 낮아요: 왼쪽으로.'), found ? BK.green : last != null ? BK.coral : undefined)}
       <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginTop:8}}>
         <button className="ghost-btn" style={lsBtn} onClick={fresh}>{d == null ? t('▶ Play a note', '▶ 음 듣기') : t('▶ New note', '▶ 새 음')}</button>
         {d != null && <button className="ghost-btn" style={lsBtn} onClick={() => lsPlay(d, 1.1)}>{t('♪ Again', '♪ 다시 듣기')}</button>}
@@ -38705,7 +38705,7 @@ function lsLbPages(scr = false) {
         <div style={{fontFamily:LB_SERIF,fontSize:50,fontWeight:900,color:BK.ink,lineHeight:1.02,margin:'4px 0 0'}}>{t('Ear Training, Prelim', '청음, Prelim')}</div>
       </div></LbOnly>
       <LbPic h={170}><div style={{width:'100%',maxWidth:620,margin:'0 auto'}}><LsTwoKeys a={28} b={32} k={2.2} ic={48} nums={false}/>
-        <div style={{display:'flex',justifyContent:'space-between',fontSize:13,fontWeight:900,color:BK.muted,marginTop:6,padding:'0 4px'}}><span>{t('← lower: down to the bear', '← 낮게: 곰 쪽으로')}</span><span>{t('higher: up to the bird →', '높게: 새 쪽으로 →')}</span></div></div></LbPic>
+        <div style={{display:'flex',justifyContent:'space-between',fontSize:13,fontWeight:900,color:BK.muted,marginTop:6,padding:'0 4px'}}><span>{t('← lower: left', '← 낮게: 왼쪽')}</span><span>{t('higher: right →', '높게: 오른쪽 →')}</span></div></div></LbPic>
       <LbSay size={18}>{t('Ears first. Listen, sing it back, then find it on the keys.', '귀가 먼저예요. 듣고, 따라 부르고, 그다음 건반에서 찾아요.')}</LbSay>
       <LbGuess q={t('When the music stops, should your clapping stop too?', '음악이 멈추면 손뼉도 멈춰야 할까요?')} a={t('No: the beat keeps going, counting inside.', '아니요. 속으로 세면서 박은 계속 가요.')} page={2}/>
       <div className="lb-toc" style={{display:'grid',gridTemplateColumns:scr ? '1fr' : '1fr 1fr',gap:20}}>
@@ -38759,9 +38759,9 @@ function lsLbPages(scr = false) {
     </LbPage>,
     // 4. up or down
     <LbPage key="4" no={4} chId={ch} kicker={t('Step 3', '3단계')} title={t('Higher or lower', '높을까, 낮을까?')}
-      teacher={<>{t('Play two notes, at least a third apart: wide apart first, then closer. The child shows the answer with the body: arm up like the bird, down like the bear. Watch for "up" meaning "louder": play the second note soft and higher, or loud and lower.', '두 음을 3도 이상 떨어뜨려, 처음엔 멀리, 그다음 가깝게 쳐 주세요. 아이는 몸으로 답해요: 새처럼 팔을 위로, 곰처럼 아래로. "위로"를 "더 크게"로 헷갈리는지 봐 주세요: 두 번째 음을 여리고 높게, 또는 세고 낮게 쳐 보세요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=1')}>
+      teacher={<>{t('Play two notes, at least a third apart: wide apart first, then closer. The child shows the answer with the body: arm up for higher, down for lower. Watch for "up" meaning "louder": play the second note soft and higher, or loud and lower.', '두 음을 3도 이상 떨어뜨려, 처음엔 멀리, 그다음 가깝게 쳐 주세요. 아이는 몸으로 답해요: 높으면 팔을 위로, 낮으면 아래로. "위로"를 "더 크게"로 헷갈리는지 봐 주세요: 두 번째 음을 여리고 높게, 또는 세고 낮게 쳐 보세요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=1')}>
       <LbLive still={<LbPic h={150}><div style={{width:'100%',maxWidth:620,margin:'0 auto'}}><LsTwoKeys a={28} b={31} k={2.2} ic={48}/></div></LbPic>} live={<LsUpDownPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>두 번째 음이 더 높으면 <b>위로</b>: 오른쪽, 하늘의 <b>새</b> 쪽. 더 낮으면 <b>아래로</b>: 왼쪽, 땅의 <b>곰</b> 쪽. 높고 낮음은 크고 작음과 달라요.</> : <>If the second note is higher, it goes <b>up</b>: to the right, towards the <b>bird</b> in the sky. Lower goes <b>down</b>: to the left, towards the <b>bear</b> down on the ground. High and low are not loud and soft.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>두 번째 음이 더 높으면 <b>위로</b>: 건반의 <b>오른쪽</b>. 더 낮으면 <b>아래로</b>: 건반의 <b>왼쪽</b>. 높고 낮음은 크고 작음과 달라요.</> : <>If the second note is higher, it goes <b>up</b>: to the <b>right</b> on the keys. Lower goes <b>down</b>: to the <b>left</b> on the keys. High and low are not loud and soft.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [
         <>선생님이 두 음을 쳐요. 눈을 감고 들어요. 더 높으면 팔을 위로, 더 낮으면 아래로.</>,
         <>세 음: 위로-위로, 아래로-아래로, 위로-아래로? 팔로 모양을 그려요.</>,
@@ -38771,8 +38771,8 @@ function lsLbPages(scr = false) {
         <>Three notes: up-up, down-down, or up-down? Draw the shape with your arm.</>,
         <>Swap: you play two notes, your teacher guesses.</>,
       ]}/>
-      <LbChallenge>{t('Eyes closed, two notes: say "bird!" if the second is higher, "bear!" if it is lower.', '눈을 감고 두 음을 들어요: 두 번째가 더 높으면 "새!", 더 낮으면 "곰!"')}</LbChallenge>
-      <LbRemember>{t('Higher: up to the bird. Lower: down to the bear.', '높게: 새 쪽으로. 낮게: 곰 쪽으로.')}</LbRemember>
+      <LbChallenge>{t('Eyes closed, two notes: say "up!" if the second is higher, "down!" if it is lower.', '눈을 감고 두 음을 들어요: 두 번째가 더 높으면 "위!", 더 낮으면 "아래!"')}</LbChallenge>
+      <LbRemember>{t('Higher: up, to the right. Lower: down, to the left.', '높게: 위로, 오른쪽. 낮게: 아래로, 왼쪽.')}</LbRemember>
     </LbPage>,
     // 6. sing it back
     <LbPage key="5" no={5} chId={ch} kicker={t('Step 4', '4단계')} title={t('Sing it back', '따라 부르기')}
@@ -38819,7 +38819,7 @@ function LsTeacher() {
       say="“Listen to the end, then echo it on the beat.”"/>
     <TcBlock page={4} title="Higher or lower" answers={<>{tcAns('PLAY', ['two notes wide apart (C, then a high G); then closer, but always a third or more', 'one soft and higher, one loud and lower: up is not louder'])}</>}
       watch="“Up” heard as “louder”. Mix the dynamics so only the pitch gives the answer."
-      say="“Higher: up to the bird. Lower: down to the bear.”"/>
+      say="“Higher: up, to the right. Lower: down, to the left.”"/>
   </>);
   P(<>
     <TcBlock page={5} title="Sing it back" answers={<>{tcAns('THREE NOTES', LS_SING[3].map(lstDegLetters))}{tcAns('FIVE NOTES', LS_SING[5].map(lstDegLetters), 7)}{tcAns('SIX NOTES', LS_SING[6].map(lstDegLetters), 13)}</>}
@@ -38912,11 +38912,11 @@ function LsQuestion({ q, given, locked, onAnswer, pixel }) {
     const lit2 = done ? { [q.answer]: 'cor' } : {};
     const last = tries[tries.length - 1], tap = (d) => { lsPlay(d, 0.6); if (locked || done || !heard) return; if (d === q.answer || tries.length >= LS_FIND_TRIES - 1) { pick1(d); return; } setTries(x => x.concat([d])); };
     body = <div style={{marginBottom:6}}><LsKeys lit={lit2} letters={done} onTap={tap}/>
-      {!done && <div data-ls-hint={last == null ? '' : q.answer > last ? 'up' : 'down'} style={{textAlign:'center',marginTop:8,fontSize:pixel ? 11 : 14.5,fontWeight:800,color:last == null ? 'var(--muted)' : BK.coral}}>{!heard ? t('Press ▶ to hear the note.', '▶을 눌러 음을 들어요.') : last == null ? t('Sing it, then play a key. Listen: is your note higher or lower?', '불러 보고 건반을 쳐 봐요. 들어 봐요: 내 음이 더 높아요, 낮아요?') : q.answer > last ? t('Higher: towards the bird. Try again.', '더 높아요: 새 쪽으로. 다시 쳐 봐요.') : t('Lower: towards the bear. Try again.', '더 낮아요: 곰 쪽으로. 다시 쳐 봐요.')}</div>}</div>;
+      {!done && <div data-ls-hint={last == null ? '' : q.answer > last ? 'up' : 'down'} style={{textAlign:'center',marginTop:8,fontSize:pixel ? 11 : 14.5,fontWeight:800,color:last == null ? 'var(--muted)' : BK.coral}}>{!heard ? t('Press ▶ to hear the note.', '▶을 눌러 음을 들어요.') : last == null ? t('Sing it, then play a key. Listen: is your note higher or lower?', '불러 보고 건반을 쳐 봐요. 들어 봐요: 내 음이 더 높아요, 낮아요?') : q.answer > last ? t('Higher: go right. Try again.', '더 높아요: 오른쪽으로. 다시 쳐 봐요.') : t('Lower: go left. Try again.', '더 낮아요: 왼쪽으로. 다시 쳐 봐요.')}</div>}</div>;
   } else {
     const cols = q.kind === 'rhythm' || q.kind === 'tune' || q.kind === 'updown' ? 2 : q.kind === 'shape' ? 4 : 3;
     const label = (c) => q.kind === 'updown' ? <>{lsDirIcon(c, 28)}<span style={{fontSize:fs,fontWeight:900}}>{LS_DIR[c]()}</span></>
-      : q.kind === 'hml' ? <>{c === 'low' ? turtleIcon(30) : c === 'high' ? birdIcon(30) : lsMidC(24)}<span style={{fontSize:fs,fontWeight:900}}>{LS_HML[c]()}</span></>
+      : q.kind === 'hml' ? <>{c === 'low' ? lsDirIcon('down', 30) : c === 'high' ? lsDirIcon('up', 30) : lsMidC(24)}<span style={{fontSize:fs,fontWeight:900}}>{LS_HML[c]()}</span></>
       : q.kind === 'shape' ? lsShapePic(c, pixel ? 44 : 56)
       : <span style={{fontSize:fs + 1,fontWeight:900}}>{LS_SAME[c]()}</span>;
     const vis = q.kind === 'rhythm' ? <div style={{display:'flex',justifyContent:'center',gap:14,margin:'0 0 10px'}}>{[0, 1].map(j => <span key={j} style={{padding:'6px 14px',borderRadius:16,fontWeight:900,fontSize:14,border:'2px solid ' + (lit === j ? BK.coral : BK.line),background:lit === j ? '#fbe3da' : '#fff',color:BK.ink}}>{t('Rhythm ', '리듬 ') + (j + 1)}</span>)}</div>
@@ -38924,8 +38924,8 @@ function LsQuestion({ q, given, locked, onAnswer, pixel }) {
       : q.kind === 'updown' && done ? <div style={{margin:'0 0 10px'}}><LsTwoKeys a={q.a} b={q.b}/></div> : null;
     body = <>{vis}<div style={{display:'grid',gridTemplateColumns:'repeat(' + cols + ',minmax(0,1fr))',gap:8}}>{q.choices.map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:btnPad,display:'flex',flexDirection:'column',alignItems:'center',gap:4}} onClick={() => pick1(c)}>{label(c)}</button>)}</div></>;
   }
-  const why = !done ? null : q.kind === 'updown' ? t(q.answer === 'up' ? 'Higher: up towards the bird.' : 'Lower: down towards the bear.', q.answer === 'up' ? '더 높아요: 새 쪽으로 위.' : '더 낮아요: 곰 쪽으로 아래.')
-    : q.kind === 'hml' ? t(q.answer === 'low' ? 'Low: down with the bear.' : q.answer === 'high' ? 'High: up with the bird.' : 'In the middle, near middle C.', q.answer === 'low' ? '낮은 음: 곰과 함께 아래.' : q.answer === 'high' ? '높은 음: 새와 함께 위.' : '가운데, 가운데 도 근처.')
+  const why = !done ? null : q.kind === 'updown' ? t(q.answer === 'up' ? 'Higher: up, to the right.' : 'Lower: down, to the left.', q.answer === 'up' ? '더 높아요: 위로, 오른쪽.' : '더 낮아요: 아래로, 왼쪽.')
+    : q.kind === 'hml' ? t(q.answer === 'low' ? 'Low: far to the left.' : q.answer === 'high' ? 'High: far to the right.' : 'In the middle, near middle C.', q.answer === 'low' ? '낮은 음: 왼쪽 끝 쪽.' : q.answer === 'high' ? '높은 음: 오른쪽 끝 쪽.' : '가운데, 가운데 도 근처.')
     : q.kind === 'rhythm' ? t(q.answer === 'same' ? 'The same rhythm twice.' : 'Different: listen for where the walks and run-nings change.', q.answer === 'same' ? '같은 리듬이 두 번.' : '달라요: 타와 티-티가 어디서 바뀌는지 들어 봐요.')
     : q.kind === 'tune' ? t(q.answer === 'same' ? 'The same tune twice.' : 'Different: one note changed.', q.answer === 'same' ? '같은 선율이 두 번.' : '달라요: 한 음이 바뀌었어요.')
     : q.kind === 'shape' ? t('It went ' + lsShapeName(q.answer) + '.', lsShapeName(q.answer) + ' 갔어요.')
@@ -38996,7 +38996,7 @@ const epPicShape = () => lsRawPic('<polyline points="12,34 40,10 68,28" fill="no
 // bear, Clara, bird: low, middle, high (raised step by step)
 const epHml = (big, scr) => { const k = scr ? 1 : 1.75;   // larger on paper
   return <div style={{display:'flex',justifyContent:'center',alignItems:'flex-end',gap:scr ? 26 : 60,width:'100%'}}>
-  {[[turtleIcon((big ? 84 : 62) * k), t('low', '낮은')], [lsMidC((big ? 48 : 38) * k), t('middle', '가운데')], [birdIcon((big ? 84 : 62) * k), t('high', '높은')]].map(([ic, w], j) =>
+  {[[lsDirIcon('down', (big ? 60 : 44) * k), t('low', '낮은')], [lsMidC((big ? 48 : 38) * k), t('middle', '가운데')], [lsDirIcon('up', (big ? 60 : 44) * k), t('high', '높은')]].map(([ic, w], j) =>
     <div key={j} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:5,marginBottom:j * (big ? 24 : 18) * k}}>{ic}<span style={{fontSize:scr ? 14 : 18,fontWeight:900,color:j === 1 ? BK.coral : BK.ink}}>{w}</span></div>)}</div>; };
 
 function epLbPages(scr = false) {
@@ -39004,7 +39004,7 @@ function epLbPages(scr = false) {
   const checks5 = [[epPicHml(), t('I hear whether a note is low, in the middle or high', '음이 낮은지, 가운데인지, 높은지 들어요')], [epPicRhythm(), t('I hear whether two rhythms are the same', '두 리듬이 같은지 들어요')],
     [epPicTune(), t('I hear whether two tunes are the same', '두 선율이 같은지 들어요')], [epPicShape(), t('I hear which way three notes go', '세 음이 어느 쪽으로 가는지 들어요')], [lsPicFind(), t('I sing a note, then find it on the keys', '음 하나를 부르고, 건반에서 찾아요')]];
   const pen = (x) => <PenArt shapes={x.shapes} vb={x.vb} style={{width:90}}/>;
-  const toc = [[t('Bear, middle C or bird?', '곰, 가운데 도, 새?'), 2], [t('Same rhythm, or not?', '같은 리듬일까?'), 3], [t('Same tune, or not?', '같은 선율일까?'), 4], [t('Which way did it go?', '어느 쪽으로 갔을까?'), 5], [t('Find your note', '내 음 찾기'), 6], [t('My five checks', '나의 다섯 가지 확인'), 7]];
+  const toc = [[t('Low, middle or high?', '낮은 음, 가운데 음, 높은 음?'), 2], [t('Same rhythm, or not?', '같은 리듬일까?'), 3], [t('Same tune, or not?', '같은 선율일까?'), 4], [t('Which way did it go?', '어느 쪽으로 갔을까?'), 5], [t('Find your note', '내 음 찾기'), 6], [t('My five checks', '나의 다섯 가지 확인'), 7]];
   const row = (lab, el, col) => <div style={{display:'flex',alignItems:'center',gap:8}}><span style={{width:78,fontSize:12.5,fontWeight:900,color:col || BK.muted}}>{lab}</span><div style={{flex:1,minWidth:0}}>{el}</div></div>;
   return [
     <LbPage key="1" no={1} chId={ch} teacher={<>{t('Before the graded aural tests: five quick listening games. In the app each step is a round of five questions with a streak and stars; the best round is kept on this device. Away from the screen each one is a game with the body: crouch, stand tall and flap; thumbs up or down; draw the path in the air; swap roles and let the child try to catch you out. The Preliminary tests start in chapter ' + bkChapterNo('listen-sing') + '.', '등급 청음 시험 전에: 빠른 듣기 놀이 다섯 가지. 앱에서는 단계마다 다섯 문제 한 판, 연속 기록과 별이 있고, 가장 좋은 판은 이 기기에 남아요. 화면 밖에서는 몸으로 하는 놀이예요: 웅크리고, 서고, 퍼덕이기; 엄지 위로 아래로; 공중에 길 그리기; 역할을 바꿔서 아이가 선생님을 속여 보기. Prelim 시험은 ' + bkChapterNo('listen-sing') + '장에서 시작해요.')}</>} qr={bkLink('drill=' + ch + '&lock=1')}>
@@ -39014,7 +39014,7 @@ function epLbPages(scr = false) {
       </div></LbOnly>
       <LbPic h={190}>{epHml(true, scr)}</LbPic>
       <LbSay size={18}>{t('A warm-up for your ears: quick rounds of five. How many in a row?', '귀 준비운동: 다섯 문제씩 빠르게. 몇 개 연속으로 맞힐까요?')}</LbSay>
-      <LbGuess q={t('Close your eyes. Is the piano\'s lowest note nearer your left hand or your right?', '눈을 감아요. 피아노의 가장 낮은 음은 왼손 쪽일까요, 오른손 쪽일까요?')} a={t('Your left: down with the bear.', '왼손 쪽이에요. 곰과 함께 아래로.')} page={2}/>
+      <LbGuess q={t('Close your eyes. Is the piano\'s lowest note nearer your left hand or your right?', '눈을 감아요. 피아노의 가장 낮은 음은 왼손 쪽일까요, 오른손 쪽일까요?')} a={t('Your left.', '왼손 쪽이에요.')} page={2}/>
       <div className="lb-toc" style={{display:'grid',gridTemplateColumns:scr ? '1fr' : '1fr 1fr',gap:20}}>
         <LbOnly print><div>
           <div className="lb-toc-h" style={{fontFamily:LB_SERIF,fontSize:20,fontWeight:800,marginBottom:6}}>{t('In this chapter', '이 챕터에서는')}</div>
@@ -39027,21 +39027,21 @@ function epLbPages(scr = false) {
       </div>
       <LbOnly print><LbDrillStrip id={ch}/></LbOnly>
     </LbPage>,
-    <LbPage key="2" no={2} chId={ch} kicker={t('Step 1', '1단계')} title={t('Bear, middle C or bird?', '곰, 가운데 도, 새?')}
-      teacher={<>{t('Low, middle or high: the first listening there is. The app plays one note from three places far apart: low, two octaves below middle C; the middle, around middle C; high, two octaves above. Away from the screen, play a note and the child answers with the body: crouch like the bear, stand tall on the ground, flap like the bird. Watch for high meaning loud: play a soft high note and a loud low one.', '낮은 음, 가운데 음, 높은 음: 가장 첫 듣기예요. 앱은 멀리 떨어진 세 곳 중 하나에서 음 하나를 쳐요: 낮은 음은 가운데 도보다 두 옥타브 아래, 가운데는 가운데 도 근처, 높은 음은 두 옥타브 위. 화면 밖에서는 선생님이 음을 치고 아이가 몸으로 답해요: 곰처럼 웅크리기, 땅 위에 똑바로 서기, 새처럼 퍼덕이기. "높다"를 "크다"로 헷갈리는지 봐 주세요: 여린 높은 음과 센 낮은 음을 쳐 보세요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=1')}>
+    <LbPage key="2" no={2} chId={ch} kicker={t('Step 1', '1단계')} title={t('Low, middle or high?', '낮은 음, 가운데 음, 높은 음?')}
+      teacher={<>{t('Low, middle or high: the first listening there is. The app plays one note from three places far apart: low, two octaves below middle C; the middle, around middle C; high, two octaves above. Away from the screen, play a note and the child answers with the body: crouch for low, stand tall for the middle, arms up for high. Watch for high meaning loud: play a soft high note and a loud low one.', '낮은 음, 가운데 음, 높은 음: 가장 첫 듣기예요. 앱은 멀리 떨어진 세 곳 중 하나에서 음 하나를 쳐요: 낮은 음은 가운데 도보다 두 옥타브 아래, 가운데는 가운데 도 근처, 높은 음은 두 옥타브 위. 화면 밖에서는 선생님이 음을 치고 아이가 몸으로 답해요: 낮으면 웅크리기, 가운데면 똑바로 서기, 높으면 팔 올리기. "높다"를 "크다"로 헷갈리는지 봐 주세요: 여린 높은 음과 센 낮은 음을 쳐 보세요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=1')}>
       <LbLive still={<LbPic h={170}>{epHml(false, scr)}</LbPic>} live={<QuickRound kind="hml" id="ep-hml"/>}/>
-      <LbSay>{LANG === 'ko' ? <>모든 음은 사는 곳이 있어요. <b>낮은</b> 음은 곰과 바다에, <b>가운데</b> 음은 땅 위 가운데 도에, <b>높은</b> 음은 새와 하늘에. 다섯 개 빠르게: 몇 개 연속으로 맞힐까요?</> : <>Every note lives somewhere: <b>low</b> down with the bear, <b>in the middle</b> on the ground, around middle C, or <b>high</b> up with the bird. Five quick ones: how many in a row?</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>모든 음은 건반에 자리가 있어요. <b>낮은</b> 음은 왼쪽에, <b>가운데</b> 음은 가운데 도 근처에, <b>높은</b> 음은 오른쪽에. 다섯 개 빠르게: 몇 개 연속으로 맞힐까요?</> : <>Every note has a place on the keys: <b>low</b> on the left, <b>in the middle</b> around middle C, or <b>high</b> on the right. Five quick ones: how many in a row?</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [
-        <>선생님이 음 하나를 쳐요. 낮으면 곰처럼 웅크리고, 가운데면 땅 위에 똑바로 서고, 높으면 새처럼 날개를 퍼덕여요.</>,
+        <>선생님이 음 하나를 쳐요. 낮으면 웅크리고, 가운데면 똑바로 서고, 높으면 팔을 위로 올려요.</>,
         <>이번엔 빠르게: 세 음 연달아, 동작 세 개.</>,
         <>바꿔요: 내가 치고, 선생님이 움직여요. 선생님을 헷갈리게 할 수 있을까요?</>,
       ] : [
-        <>Your teacher plays a note. Low: crouch like the bear. Middle: stand tall on the ground. High: flap like the bird.</>,
+        <>Your teacher plays a note. Low: crouch. Middle: stand tall. High: arms up.</>,
         <>Faster now: three notes in a row, three moves.</>,
         <>Swap: you play, your teacher moves. Can you catch them out?</>,
       ]}/>
       <LbChallenge>{t('Five notes, five right moves in a row.', '음 다섯 개, 맞는 동작 다섯 번 연속.')}</LbChallenge>
-      <LbRemember>{t('Low, middle, high: bear, middle C, bird.', '낮은, 가운데, 높은: 곰, 가운데 도, 새.')}</LbRemember>
+      <LbRemember>{t('Low on the left, middle around middle C, high on the right.', '낮은 음은 왼쪽, 가운데 음은 가운데 도 근처, 높은 음은 오른쪽.')}</LbRemember>
     </LbPage>,
     <LbPage key="3" no={3} chId={ch} kicker={t('Step 2', '2단계')} title={t('Same rhythm, or not?', '같은 리듬일까?')}
       teacher={<>{t('Two one-bar rhythms on one note, one after the other: walks, run-nings and holds, chapter ' + bkChapterNo('pulse') + '\'s words. The child answers the same or different. If "different" is a guess, ask where it changed: the start, the middle or the end. Swapping roles is the best part: to trick you, the child has to hold a rhythm and change it on purpose.', '한 음으로 한 마디 리듬 두 개를 차례로: 타, 티-티, 길게, ' + bkChapterNo('pulse') + '장의 낱말이에요. 아이는 같은지 다른지 답해요. "달라요"가 짐작이면 어디서 바뀌었는지 물어보세요: 처음, 가운데, 끝. 역할 바꾸기가 제일 좋아요: 선생님을 속이려면 아이가 리듬을 붙잡고 일부러 바꿔야 하니까요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=2')}>
@@ -39084,7 +39084,7 @@ function epLbPages(scr = false) {
     <LbPage key="5" no={5} chId={ch} kicker={t('Step 4', '4단계')} title={t('Which way did it go?', '어느 쪽으로 갔을까?')}
       teacher={<>{t('Three notes near middle C, by step or a small skip: up and up, down and down, up then down, or down then up. Drawing the path on paper, a dot for each note joined up, is the first step towards reading the staff: up the page is up in sound.', '가운데 도 근처의 세 음, 한 칸이나 작은 건너뛰기로: 위로 위로, 아래로 아래로, 위로 그다음 아래로, 아래로 그다음 위로. 종이에 음마다 점을 찍고 이어 그리는 것이 오선 읽기의 첫걸음이에요: 종이 위쪽이 소리도 위쪽.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=4')}>
       <LbLive still={<LbPic h={150}><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:scr ? 6 : 18,width:'100%',maxWidth:scr ? 560 : 640,margin:'0 auto'}}>{LS_SHAPES.map(sh => <div key={sh} style={{textAlign:'center'}}>{lsShapePic(sh, scr ? 60 : 130)}<div style={{fontSize:scr ? 12 : 15,fontWeight:800,color:BK.muted,marginTop:4}}>{lsShapeName(sh)}</div></div>)}</div></LbPic>} live={<QuickRound kind="shape" id="ep-shape"/>}/>
-      <LbSay>{LANG === 'ko' ? <>세 음이 길을 만들어요: 새 쪽으로 <b>위로</b>, 곰 쪽으로 <b>아래로</b>, 그리고 한 번 더. 들으면서 손가락으로 공중에 그려요.</> : <>Three notes make a path: <b>up</b> towards the bird or <b>down</b> towards the bear, then once more. Draw it in the air as you listen.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>세 음이 길을 만들어요: <b>위로</b>(오른쪽), <b>아래로</b>(왼쪽), 그리고 한 번 더. 들으면서 손가락으로 공중에 그려요.</> : <>Three notes make a path: <b>up</b> (to the right) or <b>down</b> (to the left), then once more. Draw it in the air as you listen.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [
         <>선생님이 세 음을 쳐요. 손가락 하나로 공중에 길을 그려요.</>,
         <>이제 종이에: 음마다 점 하나, 점을 이어요.</>,
@@ -39095,7 +39095,7 @@ function epLbPages(scr = false) {
         <>Swap: you draw a path, your teacher plays it. Did it sound like your drawing?</>,
       ]}/>
       <LbChallenge>{t('Five paths drawn right in a row.', '길 다섯 개를 연속으로 맞게 그리기.')}</LbChallenge>
-      <LbRemember>{t('Up to the bird, down to the bear.', '위로는 새, 아래로는 곰.')}</LbRemember>
+      <LbRemember>{t('Up: right. Down: left.', '위로는 오른쪽, 아래로는 왼쪽.')}</LbRemember>
     </LbPage>,
     <LbPage key="6" no={6} chId={ch} kicker={t('Step 5', '5단계')} title={t('Find your note', '내 음 찾기')}
       teacher={<>{t('Sing first, then find it: the voice holds the note while the hand looks for it. Only C position (C to G) for now. If the child plays a wrong key, ask "higher or lower?" before they try again.', '먼저 부르고, 그다음 찾아요: 손이 찾는 동안 목소리가 그 음을 붙잡고 있어요. 지금은 C 자리(C부터 G)만 써요. 틀린 건반을 치면 다시 치기 전에 "더 높아? 더 낮아?"를 물어봐 주세요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=5')}>
@@ -39141,9 +39141,9 @@ function EpTeacher() {
   P(<>
     <div style={{fontFamily:LB_SERIF,fontSize:28,fontWeight:900,color:BK.ink,margin:'2px 0 2px'}}>Teacher copy · {bkChapterName('ear-prep')}</div>
     <div style={{fontSize:12.5,color:BK.muted,margin:'0 0 12px',lineHeight:1.5}}>No Workbook for this chapter: every step is by ear. In the app each step is a quick round of five questions with a streak and stars; away from the screen each one is a game with the body. Each block faces its Lesson Book page and gives you material to play, the same as the app uses. The graded tests start in chapter {bkChapterNo('listen-sing')}.</div>
-    <TcBlock page={2} title="Bear, middle C or bird?" answers={<>{tcAns('PLAY ONE NOTE', ['LOW: C to G, two octaves below middle C', 'MIDDLE: the B below middle C, middle C, or D', 'HIGH: B to E, around two octaves above middle C'])}</>}
+    <TcBlock page={2} title="Low, middle or high?" answers={<>{tcAns('PLAY ONE NOTE', ['LOW: C to G, two octaves below middle C', 'MIDDLE: the B below middle C, middle C, or D', 'HIGH: B to E, around two octaves above middle C'])}</>}
       watch="High heard as loud. Play a soft high note and a loud low one, so only the pitch gives the answer."
-      say="“Low, middle, high: bear, middle C, bird.”"/>
+      say="“Low on the left, middle around middle C, high on the right.”"/>
     <TcBlock page={3} title="Same rhythm, or not?" answers={<>{tcAns('CLAP TWO, ONE BAR EACH', [[0, 0], [1, 6], [2, 2], [3, 8], [5, 6]].map(([a, b]) => rw(LS_R1[a]) + '  /  ' + rw(LS_R1[b]) + (a === b ? '  (the same)' : '  (different)')))}</>}
       watch="Answering before the second rhythm ends. Listen to the end of both; then ask where it changed."
       say="“Listen to the end of both.”"/>
@@ -39154,7 +39154,7 @@ function EpTeacher() {
       say="“Sing the first one inside.”"/>
     <TcBlock page={5} title="Which way did it go?" answers={<>{tcAns('PLAY THREE NOTES', ['C D E: up, then up', 'G F E: down, then down', 'C E D: up, then down', 'E C D: down, then up'])}</>}
       watch="Drawing with the whole arm too late. Draw while the notes sound, one finger, one dot a note."
-      say="“Up to the bird, down to the bear.”"/>
+      say="“Up: right. Down: left.”"/>
     <TcBlock page={6} title="Find your note" answers={<>{tcAns('PLAY', ['one note from C position (C to G); the child sings it, then finds it'])}</>}
       watch="Hunting along the keys. Ask “higher or lower?” before the next try."
       say="“Sing it, then find it: higher or lower?”"/>
@@ -41412,8 +41412,8 @@ function L2DyadPad({ any = false, onResult, fixed }) {
   return (
     <div className="try-box" style={actBox} data-l2={any ? 'any' : 'dyad'}>
       <div style={actTitle}>{any ? t('Any two notes', '어떤 두 음이든') : t('Two notes at once', '두 음을 함께')}</div>
-      <div style={actNote}>{LANG === 'ko' ? <>두 음이 <b>함께</b> 울려요(두 번). <b>{askW}</b>을 흥얼거리고, 건반에서 찾아요. 높은 음은 새 쪽, 낮은 음은 곰 쪽.{any ? '' : ' 두 음은 장3도나 완전5도 떨어져 있어요.'}</>
-        : <>Two notes sound <b>together</b> (twice). Hum <b>{askW}</b>, then find it on the keys. Higher is the bird's, lower the bear's.{any ? '' : ' The two are a major 3rd or a perfect 5th apart.'}</>}</div>
+      <div style={actNote}>{LANG === 'ko' ? <>두 음이 <b>함께</b> 울려요(두 번). <b>{askW}</b>을 흥얼거리고, 건반에서 찾아요.{any ? '' : ' 두 음은 장3도나 완전5도 떨어져 있어요.'}</>
+        : <>Two notes sound <b>together</b> (twice). Hum <b>{askW}</b>, then find it on the keys.{any ? '' : ' The two are a major 3rd or a perfect 5th apart.'}</>}</div>
       {heard && <div style={{textAlign:'center',fontSize:16,fontWeight:900,color:BK.coral,margin:'0 0 6px'}}>{x.ask === 'hi' ? t('Sing the higher note ↑', '높은 음을 불러요 ↑') : t('Sing the lower note ↓', '낮은 음을 불러요 ↓')}</div>}
       <SpKb lo={0} hi={12} W={34} H={86} lit={lit} names={res ? { [a]: l2Let(a), [b]: l2Let(b) } : { 0: 'C' }} onTap={tap} label={t('Find the note you sang', '부른 음 찾기')}/>
       {l2Msg(!heard ? t('Tap ▶ to hear the two notes.', '▶를 누르면 두 음이 나와요.') : res ? t(l2Let(a) + ' and ' + l2Let(b) + ': a ' + l2IvName(a, b) + '. ' + (res.ok ? 'First time!' : 'Found it.'), l2Let(a) + '와 ' + l2Let(b) + ': ' + l2IvName(a, b) + '. ' + (res.ok ? '한 번에!' : '찾았어요.'))
@@ -41563,10 +41563,10 @@ function l2LbPages(scr = false, g = 2) {   // Build CC: Grade 2 and Grade 3 are 
     if (x === 'dyad') return <LbPage key={no} no={no} chId={ch} kicker={kick} title={NAME.dyad}
       teacher={<>{t('Grade 2: two notes played together, a major 3rd or a perfect 5th apart, within an octave from middle C; the child hums or sings the higher or the lower one, as asked. Played twice. If it is hard, play the two one after the other, then together again; the top note is usually easier to hear first.', '2급: 장3도나 완전5도 떨어진 두 음을 함께 쳐요(가운데 도부터 한 옥타브 안). 아이는 묻는 대로 높은 음이나 낮은 음을 흥얼거리거나 불러요. 두 번 들려줘요. 어려우면 두 음을 하나씩 친 다음 다시 함께 쳐 주세요. 보통 위의 음이 먼저 잘 들려요.')}</>} qr={qr}>
       <LbLive still={dyadStill([[0, 4], [5, 12]])} live={<L2DyadPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>두 음이 <b>함께</b> 울려요. 선생님이 묻는 음을 흥얼거려요: <b>높은 음</b>(새 쪽)이나 <b>낮은 음</b>(곰 쪽). 그다음 건반에서 찾아요.</> : <>Two notes sound <b>together</b>. Hum the one your teacher asks for: <b>the higher</b> (the bird's) or <b>the lower</b> (the bear's). Then find it on the keys.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>두 음이 <b>함께</b> 울려요. 선생님이 묻는 음을 흥얼거려요: <b>높은 음</b>이나 <b>낮은 음</b>. 그다음 건반에서 찾아요.</> : <>Two notes sound <b>together</b>. Hum the one your teacher asks for: <b>the higher</b> or <b>the lower</b>. Then find it on the keys.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [<>선생님이 두 음을 함께 두 번 쳐요. 높은 음부터 흥얼거려 봐요.</>, <>이번엔 낮은 음. 어려우면 선생님이 두 음을 하나씩 쳐 줘요.</>, <>흥얼거린 음을 건반에서 찾아요.</>]
         : [<>Your teacher plays two notes together, twice. Hum the higher one first.</>, <>Now the lower one. If it is hard, your teacher plays them one at a time.</>, <>Find the note you hummed on the keys.</>]}/>
-      <LbChallenge>{t('Your teacher plays two notes together: hum the one they ask for, the bird\'s or the bear\'s.', '선생님이 두 음을 함께 치면 묻는 음을 흥얼거려요: 새 쪽이나 곰 쪽.')}</LbChallenge>
+      <LbChallenge>{t('Your teacher plays two notes together: hum the one they ask for, the higher or the lower.', '선생님이 두 음을 함께 치면 묻는 음을 흥얼거려요: 높은 음이나 낮은 음.')}</LbChallenge>
       <LbRemember>{t('Two at once: pick one out and hum it.', '함께 울리는 두 음: 하나를 골라 흥얼거려요.')}</LbRemember>
     </LbPage>;
     if (x === 'any') return <LbPage key={no} no={no} chId={ch} kicker={kick} title={NAME.any}
@@ -41624,7 +41624,7 @@ function l2LbPages(scr = false, g = 2) {   // Build CC: Grade 2 and Grade 3 are 
       </div></LbOnly>
       {dyadStill(g === 3 ? [[2, 5], [0, 9]] : [[0, 4], [0, 7]])}
       <LbSay size={18}>{g === 3 ? t('Your ears for Grade 3: any two notes at once, the notes of the scale from home, two or three, and longer tunes.', '3급의 귀: 함께 울리는 어떤 두 음이든, 집에서 세는 음계의 음, 두 박·세 박, 더 긴 선율.') : t('Your ears for Grade 2: two notes at once, a passage clapped back, and a longer tune sung back.', '2급의 귀: 함께 울리는 두 음, 따라 치는 리듬, 따라 부르는 더 긴 선율.')}</LbSay>
-      {g === 3 ? <LbGuess q={t('Two notes together, close or far apart: which pair is harder to pick one from?', '함께 울리는 두 음, 가까운 쌍과 먼 쌍: 어느 쪽에서 하나를 골라내기가 더 어려울까요?')} a={t('The close ones.', '가까운 쌍이에요.')} page={2}/> : <LbGuess q={t('Two notes sound together. Can you hum just one of them?', '두 음이 함께 울려요. 그중 하나만 흥얼거릴 수 있을까요?')} a={t('Yes: the higher (the bird\'s) or the lower (the bear\'s).', '네. 높은 음(새 쪽)이나 낮은 음(곰 쪽).')} page={2}/>}
+      {g === 3 ? <LbGuess q={t('Two notes together, close or far apart: which pair is harder to pick one from?', '함께 울리는 두 음, 가까운 쌍과 먼 쌍: 어느 쪽에서 하나를 골라내기가 더 어려울까요?')} a={t('The close ones.', '가까운 쌍이에요.')} page={2}/> : <LbGuess q={t('Two notes sound together. Can you hum just one of them?', '두 음이 함께 울려요. 그중 하나만 흥얼거릴 수 있을까요?')} a={t('Yes: the higher or the lower.', '네. 높은 음이나 낮은 음.')} page={2}/>}
       <div className="lb-toc" style={{display:'grid',gridTemplateColumns:scr ? '1fr' : '1fr 1fr',gap:20}}>
         <LbOnly print><div>
           <div className="lb-toc-h" style={{fontFamily:LB_SERIF,fontSize:20,fontWeight:800,marginBottom:6}}>{t('In this chapter', '이 챕터에서는')}</div>
@@ -41831,8 +41831,8 @@ function L4TwoPad({ onResult, fixed, early = false, once = false, allow = 0 }) {
   return (
     <div className="try-box" style={actBox} data-l4="two">
       <div style={actTitle}>{t('Two parts: sing one', '두 성부: 하나를 불러요')}</div>
-      <div style={actNote}>{once ? t('Two notes together, then two more. Sing the two notes of ' + askW + ', then find them on the keys in order.', '두 음이 함께, 그다음 두 음이 더 울려요. ' + askW + '의 두 음을 부르고, 건반에서 차례로 찾아요.') : LANG === 'ko' ? <>두 음씩 <b>두 번</b> 함께 울려요(전체를 두 번). 외워서 <b>{heard ? askW : t('the part you are told', '알려 주는 성부')}</b>의 두 음을 부르고, 건반에서 차례로 찾아요. 윗성부는 새, 아랫성부는 곰.</>
-        : <>Two notes together, <b>twice in a row</b> (all of it played twice). From memory, sing the two notes of <b>{heard ? askW : t('the part you are told', '알려 주는 성부')}</b>, then find them on the keys in order. The higher part is the bird's, the lower the bear's.</>}</div>
+      <div style={actNote}>{once ? t('Two notes together, then two more. Sing the two notes of ' + askW + ', then find them on the keys in order.', '두 음이 함께, 그다음 두 음이 더 울려요. ' + askW + '의 두 음을 부르고, 건반에서 차례로 찾아요.') : LANG === 'ko' ? <>두 음씩 <b>두 번</b> 함께 울려요(전체를 두 번). 외워서 <b>{heard ? askW : t('the part you are told', '알려 주는 성부')}</b>의 두 음을 부르고, 건반에서 차례로 찾아요.</>
+        : <>Two notes together, <b>twice in a row</b> (all of it played twice). From memory, sing the two notes of <b>{heard ? askW : t('the part you are told', '알려 주는 성부')}</b>, then find them on the keys in order.</>}</div>
       {(heard || early) && <div style={{textAlign:'center',fontSize:16,fontWeight:900,color:BK.coral,margin:'0 0 6px'}}>{x.ask === 'hi' ? t('Sing the higher part ↑', '윗성부를 불러요 ↑') : t('Sing the lower part ↓', '아랫성부를 불러요 ↓')}</div>}
       <SpKb lo={0} hi={12} W={34} H={86} lit={lit} names={done ? Object.fromEntries(x.pr.flat().map(k => [k, l4Let(k)])) : { 0: 'C' }} onTap={tap} label={t('Find the part you sang', '부른 성부 찾기')}/>
       {lwMsg(!heard ? t('Tap ▶ to hear the two parts.', '▶를 누르면 두 성부가 나와요.') : done ? t(askW.charAt(0).toUpperCase() + askW.slice(1) + ': ' + part.map(l4Let).join(' then ') + '. ' + (miss ? 'Found it.' : 'First time!'), askW + ': ' + part.map(l4Let).join(', 그다음 ') + '. ' + (miss ? '찾았어요.' : '한 번에!'))
@@ -41960,7 +41960,7 @@ function l4LbPages(scr = false) {
     <LbPage key="3" no={3} chId={ch} kicker={t('Step 2', '2단계')} title={t('Two parts: sing one', '두 성부: 하나를 불러요')}
       teacher={<>{t('Grade 4: two intervals played one after the other, in two parts, within an octave from middle C; the child sings the higher or the lower part (two notes) from memory, as asked. Played twice. If it is hard, play each part alone once, then both again; the top part is usually easier first.', '4급: 두 음정을 차례로, 두 성부로 쳐요(가운데 도부터 한 옥타브 안). 아이는 묻는 대로 윗성부나 아랫성부(두 음)를 외워서 불러요. 두 번 들려줘요. 어려우면 각 성부를 한 번씩 따로 친 다음 다시 함께 쳐 주세요. 보통 윗성부가 먼저 잘 들려요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=2')}>
       <LbLive still={twoStill(L4_TWO[0])} live={<L4TwoPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>두 음씩 두 번 울려요. 위의 두 음이 <b>윗성부</b>(새), 아래의 두 음이 <b>아랫성부</b>(곰). 묻는 성부의 두 음을 외워서 불러요.</> : <>Two notes together, twice in a row. The top two notes are <b>the higher part</b> (the bird's), the bottom two <b>the lower part</b> (the bear's). Sing the two notes of the part you are asked for, from memory.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>두 음씩 두 번 울려요. 위의 두 음이 <b>윗성부</b>, 아래의 두 음이 <b>아랫성부</b>. 묻는 성부의 두 음을 외워서 불러요.</> : <>Two notes together, twice in a row. The top two notes are <b>the higher part</b>, the bottom two <b>the lower part</b>. Sing the two notes of the part you are asked for, from memory.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [<>선생님이 두 음정을 차례로 두 번 쳐요. 윗성부를 불러요.</>, <>이번엔 아랫성부. 어려우면 선생님이 한 성부만 쳐 줘요.</>, <>부른 두 음을 건반에서 찾아요.</>]
         : [<>Your teacher plays the two intervals, twice. Sing the higher part.</>, <>Now the lower part. If it is hard, your teacher plays one part alone.</>, <>Find the two notes you sang on the keys.</>]}/>
       <LbRemember>{t('Two parts at once: follow one line.', '두 성부가 함께: 한 줄만 따라가요.')}</LbRemember>
@@ -42100,7 +42100,8 @@ function genL4Step(lv, prev) {
   if (lv.kind === 'ikey') { const { x, key } = fresh(() => pick(L4_KEYS)); return { ...base, k: x, answer: 'ok', choices: [], key }; }
   if (lv.kind === 'icount') { const { x, key } = fresh(() => ({ k: pick(L4_KEYS), n: pick([2, 3, 4, 5]) })); return { ...base, k: x.k, n: x.n, answer: x.n, choices: [2, 3, 4, 5], key }; }
   if (lv.kind === 'iname') { const { x, key } = fresh(() => pick(lv.set)); return { ...base, k: 0, n: x, answer: x, choices: lv.set, key }; }
-  if (lv.kind === 'd1') { const { x, key } = fresh(() => pick(L4_TWO)[rnd(2)]); return { ...base, iv: x, ask: lv.ask, answer: 'ok', choices: [], key }; }
+  // her 21 Dec 19:25: no F-B (the tritone) in the one-interval steps
+  if (lv.kind === 'd1') { const { x, key } = fresh(() => pick(L4_TWO.flat().filter(iv => iv[1] - iv[0] !== 6))); return { ...base, iv: x, ask: lv.ask, answer: 'ok', choices: [], key }; }
   if (lv.kind === 'd2') { const { x, key } = fresh(() => pick(L4_TWO)); return { ...base, pr: x, ask: lv.ask, answer: 'ok', choices: [], key }; }
   if (lv.kind === 'tbroken' || lv.kind === 'tbm') { const { x, key } = fresh(() => [pick([0, 2, 5, 7]), 'maj', 0]); return { ...base, tri: x, answer: 'ok', choices: [], key }; }
   const { x, key } = fresh(() => pick(lv.set)); return { ...base, tri: x, answer: 'ok', choices: [], key };
@@ -42133,7 +42134,7 @@ function L4FindPad({ play, targets, show, lo = -5, hi = 16, allow = 2, ask, onRe
     {lwMsg(!heard ? t('Tap ▶ to hear it.', '▶를 눌러 들어요.')
       : res ? (res.ok ? t('Yes: ' + targets.map(l4KeyName).join(', then ') + '.' + (miss ? '' : ' First time!'), '맞아요: ' + targets.map(l4KeyName).join(', 그다음 ') + '.' + (miss ? '' : ' 한 번에!'))
         : t('Not right: it was ' + targets.map(l4KeyName).join(', then ') + '. Listen to it again, and sing it with the key.', '이번엔 아니에요: ' + targets.map(l4KeyName).join(', 그다음 ') + '였어요. 다시 듣고 건반과 함께 불러요.'))
-      : last != null ? (want > last ? t('Higher: towards the bird. Sing it again, then try.', '더 높아요: 새 쪽으로. 다시 불러 보고 찾아요.') : t('Lower: towards the bear. Sing it again, then try.', '더 낮아요: 곰 쪽으로. 다시 불러 보고 찾아요.'))
+      : last != null ? (want > last ? t('Higher: go right. Sing it again, then try.', '더 높아요: 오른쪽으로. 다시 불러 보고 찾아요.') : t('Lower: go left. Sing it again, then try.', '더 낮아요: 왼쪽으로. 다시 불러 보고 찾아요.'))
       : targets.length > 1 ? t('Sing it, then find note ' + (got + 1) + ' of ' + targets.length + '.', '부르고, ' + targets.length + '개 중 ' + (got + 1) + '번째를 찾아요.') : t('Sing it out loud, then find it.', '소리 내어 부르고, 찾아요.'),
       res ? (res.ok ? BK.green : BK.coral) : last != null ? BK.coral : undefined)}
     {lwRow(<><button className="ghost-btn" style={lwBtn} onClick={p}>{t('▶ Play', '▶ 듣기')}</button>
@@ -42350,8 +42351,8 @@ function L5TwoPad({ onResult, fixed }) {
   return (
     <div className="try-box" style={actBox} data-l5="two">
       <div style={actTitle}>{t('Three intervals: sing one part', '세 음정: 한 성부를 불러요')}</div>
-      <div style={actNote}>{LANG === 'ko' ? <>두 음씩 <b>세 번</b>, 천천히 울려요(전체를 두 번). 외워서 <b>{askW}</b>의 세 음을 부르고, 건반에서 차례로 찾아요. 윗성부는 새, 아랫성부는 곰: 한 줄만 따라가요.</>
-        : <>Two notes together, <b>three times</b>, slowly (all of it played twice). From memory, sing the three notes of <b>{askW}</b>, then find them on the keys in order. The higher part is the bird's, the lower the bear's: follow one line.</>}</div>
+      <div style={actNote}>{LANG === 'ko' ? <>두 음씩 <b>세 번</b>, 천천히 울려요(전체를 두 번). 외워서 <b>{askW}</b>의 세 음을 부르고, 건반에서 차례로 찾아요. 한 줄만 따라가요.</>
+        : <>Two notes together, <b>three times</b>, slowly (all of it played twice). From memory, sing the three notes of <b>{askW}</b>, then find them on the keys in order. Follow one line.</>}</div>
       {heard && <div style={{textAlign:'center',fontSize:16,fontWeight:900,color:BK.coral,margin:'0 0 6px'}}>{x.ask === 'hi' ? t('Sing the higher part ↑', '윗성부를 불러요 ↑') : t('Sing the lower part ↓', '아랫성부를 불러요 ↓')}</div>}
       <SpKb lo={0} hi={12} W={34} H={86} lit={lit} names={done ? Object.fromEntries(x.pr.flat().map(k => [k, l4Let(k)])) : { 0: 'C' }} onTap={tap} label={t('Find the part you sang', '부른 성부 찾기')}/>
       {lwMsg(!heard ? t('Tap ▶ to hear the two parts.', '▶를 누르면 두 성부가 나와요.') : done ? t(askW.charAt(0).toUpperCase() + askW.slice(1) + ': ' + part.map(l4Let).join(', ') + '. ' + (miss ? 'Found it.' : 'First time!'), askW + ': ' + part.map(l4Let).join(', ') + '. ' + (miss ? '찾았어요.' : '한 번에!'))
@@ -42440,7 +42441,7 @@ function l5LbPages(scr = false) {
     <LbPage key="3" no={3} chId={ch} kicker={t('Step 2', '2단계')} title={t('Three intervals: sing one part', '세 음정: 한 성부를 불러요')}
       teacher={<>{t('Grade 5: three intervals played one after the other, slowly, in two parts, within an octave from middle C; the child sings the higher or the lower part (three notes) from memory, as asked. Played twice. The progressions move in parallel 3rds and 6ths, in contrary motion, or with one part still: follow one line.', '5급: 세 음정을 차례로 천천히, 두 성부로 쳐요(가운데 도부터 한 옥타브 안). 아이는 묻는 대로 윗성부나 아랫성부(세 음)를 외워서 불러요. 두 번 들려줘요. 진행은 나란한 3도와 6도, 반대 방향, 또는 한 성부가 머무는 모양이에요: 한 줄만 따라가요.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=2')}>
       <LbLive still={twoStill(L5_TWO[1])} live={<L5TwoPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>두 음씩 세 번. 위의 세 음이 <b>윗성부</b>(새), 아래의 세 음이 <b>아랫성부</b>(곰). 두 성부가 같이 갈 수도, 반대로 갈 수도, 하나는 머물 수도 있어요.</> : <>Two notes together, three times. The top three notes are <b>the higher part</b> (the bird's), the bottom three <b>the lower part</b> (the bear's). The parts may move together, apart, or one may stay still.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>두 음씩 세 번. 위의 세 음이 <b>윗성부</b>, 아래의 세 음이 <b>아랫성부</b>. 두 성부가 같이 갈 수도, 반대로 갈 수도, 하나는 머물 수도 있어요.</> : <>Two notes together, three times. The top three notes are <b>the higher part</b>, the bottom three <b>the lower part</b>. The parts may move together, apart, or one may stay still.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [<>선생님이 세 음정을 천천히 두 번 쳐요. 윗성부를 불러요.</>, <>이번엔 아랫성부. 어려우면 선생님이 한 성부만 쳐 줘요.</>, <>부른 세 음을 건반에서 찾아요.</>]
         : [<>Your teacher plays the three intervals slowly, twice. Sing the higher part.</>, <>Now the lower part. If it is hard, your teacher plays one part alone.</>, <>Find the three notes you sang on the keys.</>]}/>
       <LbRemember>{t('Two parts, three moves: follow one line.', '두 성부, 세 걸음: 한 줄만 따라가요.')}</LbRemember>
@@ -42686,8 +42687,8 @@ function PartsPad({ onResult, fixed, set, bpm = 60, rungs, title, note, tag = 't
   );
 }
 function L6TwoPad(p) { return <PartsPad set={L6_TWO} bpm={60} rungs={[[2, t('First two', '처음 둘')], [4, t('All four, like the test', '넷 모두, 시험처럼')]]} title={t('Four intervals: sing one part', '네 음정: 한 성부를 불러요')}
-  note={LANG === 'ko' ? <>두 음씩 <b>네 번</b>, 두 성부로(전체를 두 번). 외워서 묻는 성부의 네 음을 부르고, 건반에서 차례로 찾아요. 윗성부는 새, 아랫성부는 곰. 처음엔 <b>둘만</b>, 그다음 넷.</>
-    : <>Two notes together, <b>four times</b>, in two parts (all of it played twice). From memory, sing the four notes of the part asked for, then find them on the keys in order. The higher part is the bird's, the lower the bear's. First <b>just two</b>, then all four.</>} {...p}/>; }
+  note={LANG === 'ko' ? <>두 음씩 <b>네 번</b>, 두 성부로(전체를 두 번). 외워서 묻는 성부의 네 음을 부르고, 건반에서 차례로 찾아요. 처음엔 <b>둘만</b>, 그다음 넷.</>
+    : <>Two notes together, <b>four times</b>, in two parts (all of it played twice). From memory, sing the four notes of the part asked for, then find them on the keys in order. First <b>just two</b>, then all four.</>} {...p}/>; }
 
 // ── step 4: a short piece in a major key, the tonic chord first: does it end perfect (V–I) or plagal (IV–I)? ──
 const CAD_N = { perfect: ['perfect', '정격종지', 'V → I'], plagal: ['plagal', '변격종지', 'IV → I'], interrupted: ['interrupted', '거짓종지', 'V → vi'], imperfect: ['imperfect', '반종지', '… → V'] };
@@ -42842,7 +42843,7 @@ function l6LbPages(scr = false) {
     <LbPage key="4" no={4} chId={ch} kicker={t('Step 3', '3단계')} title={t('Four intervals: sing one part', '네 음정: 한 성부를 불러요')}
       teacher={<>{t('Grade 6: four intervals played one after the other in two parts, within an octave from middle C; the child sings the higher or the lower part (four notes) from memory, as asked. Played twice. One more interval than Grade 5. The first rung is the first two intervals only.', '6급: 네 음정을 차례로 두 성부로 쳐요(가운데 도부터 한 옥타브 안). 아이는 묻는 대로 윗성부나 아랫성부(네 음)를 외워서 불러요. 두 번 들려줘요. 5급보다 음정이 하나 더. 첫 걸음은 처음 두 음정만.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=3')}>
       <LbLive still={<LbPic h={150}><div style={{width:'100%',maxWidth:440,margin:'0 auto'}}><PartsLines P={L6_TWO[3]}/></div></LbPic>} live={<L6TwoPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>두 줄이 함께 가요. 위의 줄은 <b>새</b>, 아래 줄은 <b>곰</b>. 한 줄만 눈으로 따라가듯 귀로 따라가요.</> : <>Two lines move together. The top line is <b>the bird's</b>, the bottom line <b>the bear's</b>. Follow one line with your ear, as your eye would.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>두 줄이 함께 가요: <b>위의 줄</b>과 <b>아래 줄</b>. 한 줄만 눈으로 따라가듯 귀로 따라가요.</> : <>Two lines move together. A <b>top line</b> and a <b>bottom line</b>. Follow one line with your ear, as your eye would.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [<>선생님이 처음 두 음정을 쳐요. 윗성부를 불러요.</>, <>이제 네 음정 모두, 두 번. 아랫성부를 불러요.</>, <>부른 네 음을 건반에서 찾아요.</>]
         : [<>Your teacher plays the first two intervals. Sing the higher part.</>, <>Now all four, twice. Sing the lower part.</>, <>Find the four notes you sang on the keys.</>]}/>
       <LbRemember>{t('Two parts, four moves: follow one line.', '두 성부, 네 걸음: 한 줄만 따라가요.')}</LbRemember>
@@ -43005,8 +43006,8 @@ const L7_TWO = [
   [[5, 9], [7, 11], [9, 12], [7, 11], [5, 9], [4, 7]],
 ].map(l6Pairs);
 function L7TwoPad(p) { return <PartsPad set={L7_TWO} bpm={60} tag="two7" rungs={[[3, t('First three', '처음 셋')], [6, t('All six, like the test', '여섯 모두, 시험처럼')]]} title={t('Six notes: sing one part', '여섯 음: 한 성부를 불러요')}
-  note={LANG === 'ko' ? <>두 음씩 <b>여섯 번</b>, 두 성부로 천천히(전체를 두 번). 외워서 묻는 성부의 여섯 음을 부르고, 건반에서 차례로 찾아요. 윗성부는 새, 아랫성부는 곰. 처음엔 <b>셋만</b>.</>
-    : <>Two notes together, <b>six times</b>, slowly, in two parts (all of it played twice). From memory, sing the six notes of the part asked for, then find them on the keys in order. The higher part is the bird's, the lower the bear's. First <b>just three</b>.</>} {...p}/>; }
+  note={LANG === 'ko' ? <>두 음씩 <b>여섯 번</b>, 두 성부로 천천히(전체를 두 번). 외워서 묻는 성부의 여섯 음을 부르고, 건반에서 차례로 찾아요. 처음엔 <b>셋만</b>.</>
+    : <>Two notes together, <b>six times</b>, slowly, in two parts (all of it played twice). From memory, sing the six notes of the part asked for, then find them on the keys in order. First <b>just three</b>.</>} {...p}/>; }
 const L7CadPad = (p) => <CadPad cads={['perfect', 'plagal', 'interrupted']} tag="cad7" {...p}/>;
 const L7PosPad = (p) => <L6PosPad quals={['maj', 'min']} {...p}/>;
 // ── make: a tune of my own to remember ──
@@ -43101,7 +43102,7 @@ function l7LbPages(scr = false) {
     <LbPage key="5" no={5} chId={ch} kicker={t('Step 4', '4단계')} title={t('Six notes: sing one part', '여섯 음: 한 성부를 불러요')}
       teacher={<>{t('Grade 7: a two-part phrase of not more than six notes, note against note, within an octave from middle C, played slowly; the child hums or sings the higher or the lower part from memory. Two more notes than Grade 6. The first rung is the first three only.', '7급: 여섯 음까지의 두 성부 프레이즈, 음 대 음, 가운데 도부터 한 옥타브 안에서 천천히; 아이는 윗성부나 아랫성부를 외워서 흥얼거리거나 불러요. 6급보다 두 음 더. 첫 걸음은 처음 셋만.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=4')}>
       <LbLive still={<LbPic h={150}><div style={{width:'100%',maxWidth:440,margin:'0 auto'}}><PartsLines P={L7_TWO[1]}/></div></LbPic>} live={<L7TwoPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>여섯 걸음, 두 줄. 묻는 줄만 귀로 따라가요: 위는 <b>새</b>, 아래는 <b>곰</b>.</> : <>Six steps, two lines. Follow only the line asked for: the top is <b>the bird</b>, the bottom <b>the bear</b>.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <>여섯 걸음, 두 줄. 묻는 줄만 귀로 따라가요: <b>위의 줄</b>이나 <b>아래 줄</b>.</> : <>Six steps, two lines. Follow only the line asked for: the <b>top</b> or the <b>bottom</b>.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [<>선생님이 처음 세 음을 쳐요. 윗성부를 불러요.</>, <>이제 여섯 음 모두, 두 번. 아랫성부를 불러요.</>, <>부른 음을 건반에서 찾아요.</>]
         : [<>Your teacher plays the first three. Sing the higher part.</>, <>Now all six, twice. Sing the lower part.</>, <>Find the notes you sang on the keys.</>]}/>
       <LbRemember>{t('Six moves: follow one line.', '여섯 걸음: 한 줄만 따라가요.')}</LbRemember>
@@ -43210,8 +43211,8 @@ const L8_TWO = [   // two parts, the lower one with a few passing notes (quavers
   { hi: [[9, 1], [10, 1], [12, 1], [10, 1], [9, 2]], lo: [[5, 1], [7, .5], [5, .5], [4, 1], [7, 1], [5, 2]] },
 ];
 function L8TwoPad(p) { return <PartsPad set={L8_TWO} bpm={60} only="lo" tag="two8" rungs={[[2, t('The first two beats', '처음 두 박')], [99, t('All of it, like the test', '전체, 시험처럼')]]} title={t('The lower part, passing notes and all', '아랫성부, 경과음까지')}
-  note={LANG === 'ko' ? <>두 성부 프레이즈(전체를 두 번). 8급은 언제나 <b>아랫성부</b>(곰)을 물어요. 아랫성부에는 <b>경과음</b>이 몇 개: 두 음 사이를 한 걸음씩 잇는 짧은 음. 외워서 흥얼거리거나 부르고, 건반에서 차례로 찾아요.</>
-    : <>A two-part phrase (all of it played twice). Grade 8 always asks for <b>the lower part</b> (the bear's). It has <b>a few passing notes</b>: short notes that join two notes step by step. From memory, hum or sing it, then find it on the keys in order.</>} {...p}/>; }
+  note={LANG === 'ko' ? <>두 성부 프레이즈(전체를 두 번). 8급은 언제나 <b>아랫성부</b>을 물어요. 아랫성부에는 <b>경과음</b>이 몇 개: 두 음 사이를 한 걸음씩 잇는 짧은 음. 외워서 흥얼거리거나 부르고, 건반에서 차례로 찾아요.</>
+    : <>A two-part phrase (all of it played twice). Grade 8 always asks for <b>the lower part</b>. It has <b>a few passing notes</b>: short notes that join two notes step by step. From memory, hum or sing it, then find it on the keys in order.</>} {...p}/>; }
 const L8CadPad = (p) => <CadPad cads={['perfect', 'plagal', 'interrupted', 'imperfect']} tag="cad8" {...p}/>;
 const L8PosPad = (p) => <L6PosPad quals={['maj', 'min', 'dim']} {...p}/>;
 // ── make: chord colours: one root, four triads ──
@@ -43296,10 +43297,10 @@ function l8LbPages(scr = false) {
     <LbPage key="5" no={5} chId={ch} kicker={t('Step 4', '4단계')} title={t('The lower part, passing notes and all', '아랫성부, 경과음까지')}
       teacher={<>{t('Grade 8: you play a two-part phrase with a few passing notes; the child hums, sings or plays the lower part from memory. The passing notes are quavers joining two notes a 3rd apart by step. The first rung is the first two beats.', '8급: 선생님이 경과음이 몇 개 있는 두 성부 프레이즈를 쳐요; 아이는 아랫성부를 외워서 흥얼거리거나 부르거나 쳐요. 경과음은 3도 떨어진 두 음을 한 걸음씩 잇는 8분음표. 첫 걸음은 처음 두 박.')}</>} qr={bkLink('drill=' + ch + '&tab=drill&level=4')}>
       <LbLive still={<LbPic h={150}><div style={{width:'100%',maxWidth:440,margin:'0 auto'}}><PartsLines P={L8_TWO[1]}/></div></LbPic>} live={<L8TwoPad/>}/>
-      <LbSay>{LANG === 'ko' ? <>아랫줄, <b>곰</b>를 따라가요. 경과음은 두 음 사이를 <b>한 걸음씩 잇는</b> 짧은 음.</> : <>Follow the lower line, <b>the bear's</b>. Passing notes are short notes that <b>join two notes step by step</b>.</>}</LbSay>
+      <LbSay>{LANG === 'ko' ? <><b>아랫줄</b>을 따라가요. 경과음은 두 음 사이를 <b>한 걸음씩 잇는</b> 짧은 음.</> : <>Follow <b>the lower line</b>. Passing notes are short notes that <b>join two notes step by step</b>.</>}</LbSay>
       <LbPiano steps={LANG === 'ko' ? [<>선생님이 처음 두 박을 쳐요. 아랫성부를 불러요.</>, <>전체, 두 번. 아랫성부를 흥얼거려요.</>, <>그 아랫성부를 건반에서 쳐요.</>]
         : [<>Your teacher plays the first two beats. Sing the lower part.</>, <>All of it, twice. Hum the lower part.</>, <>Play that lower part on the keys.</>]}/>
-      <LbRemember>{t('The bear, passing notes and all.', '곰, 경과음까지.')}</LbRemember>
+      <LbRemember>{t('The lower line, passing notes and all.', '아랫줄, 경과음까지.')}</LbRemember>
     </LbPage>,
     <LbPage key="6" no={6} chId={ch} kicker={t('Check-up', '점검')} title={t('My four checks', '나의 네 가지 확인')}
       teacher={<>{t('Each one with you at the piano, away from the screen, as in the exam. Use material the child has not heard or seen this week; the teacher copy has phrases to show.', '하나씩 화면 없이 피아노 앞에서, 시험처럼. 이번 주에 듣거나 보지 않은 재료로; 선생님용에 보여 줄 프레이즈가 있어요.')}</>}>
@@ -43376,7 +43377,7 @@ function L8Teacher() {
   P(<>
     <TcBlock page={5} title="The lower part, passing notes and all" answers={<>{tcAns('PLAY; THE LOWER PART IS', L8_TWO.map(lower))}</>}
       watch="Passing notes left out (the child sings only the beats). Ask for the in-between notes: “what joined them?”"
-      say="“The bear, passing notes and all.”"/>
+      say="“The lower line, passing notes and all.”"/>
     <TcBlock page={6} title="My four checks" answers={<div style={{fontSize:12,color:BK.ink,lineHeight:1.5}}>Each one with you at the piano, away from the screen. The drill's level 5 mixes all four, as the exam does.</div>}/>
   </>);
   return <>{pages}</>;
@@ -81545,18 +81546,18 @@ const lsUpDownQ = (n, prev) => { const x = lsPair(prev && prev.x); return { x, k
   opts: ['up', 'down'].map(id => ({ id, label: () => <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>{lsDirIcon(id, 28)}{LS_DIR[id]()}</span> })),
   ans: x.answer, ok: (v) => v === x.answer, play: () => lsSeq([x.a, x.b], 750),
   fig: (c) => ({ mid: <LsTwoKeys a={c.res ? x.a : null} b={c.res ? x.b : null}/> }),
-  yes: x.answer === 'up' ? ['Higher: up towards the bird.', '더 높아요: 새 쪽으로 위.'] : ['Lower: down towards the turtle.', '더 낮아요: 거북이 쪽으로 아래.'],
-  no: x.answer === 'up' ? ['It was higher: up towards the bird. The keys show where.', '더 높았어요: 새 쪽으로 위. 건반이 어디인지 보여 줘요.'] : ['It was lower: down towards the turtle. The keys show where.', '더 낮았어요: 거북이 쪽으로 아래. 건반이 어디인지 보여 줘요.'] }; };
+  yes: x.answer === 'up' ? ['Higher: up, to the right.', '더 높아요: 위로, 오른쪽.'] : ['Lower: down, to the left.', '더 낮아요: 아래로, 왼쪽.'],
+  no: x.answer === 'up' ? ['It was higher: up, to the right. The keys show where.', '더 높았어요: 위로, 오른쪽. 건반이 어디인지 보여 줘요.'] : ['It was lower: down, to the left. The keys show where.', '더 낮았어요: 아래로, 왼쪽. 건반이 어디인지 보여 줘요.'] }; };
 const lsFindQ = (n, prev) => { let d, g = 0; do { d = 28 + Math.floor(Math.random() * 5); } while (prev && prev.d === d && g++ < 10);
   return { d, kind: 'tapkey', retry: true, prompt: ['Hear the note, sing it on "la", then find it in C position.', '음을 듣고 "라"로 불러 본 다음, C 자리에서 찾아요.'], ok: (v) => v === d, play: () => lsPlay(d, 1.1),
     fig: (c) => ({ mid: <LsKeys lit={c.res === 'ok' ? { [d]: 'cor' } : {}} letters={c.res === 'ok'} onTap={(k) => { lsPlay(k, 0.6); if (c.res !== 'ok') c.pick(k); }}/> }),
-    yes: ['That\'s it: ' + hpLet(d) + '. Sing it with the key.', '찾았어요: ' + hpLet(d) + '. 건반과 함께 불러요.'], no: (k) => (d > k ? ['Higher: towards the bird. Sing it again, then try.', '더 높아요: 새 쪽으로. 다시 불러 보고 쳐요.'] : ['Lower: towards the turtle. Sing it again, then try.', '더 낮아요: 거북이 쪽으로. 다시 불러 보고 쳐요.']) }; };
+    yes: ['That\'s it: ' + hpLet(d) + '. Sing it with the key.', '찾았어요: ' + hpLet(d) + '. 건반과 함께 불러요.'], no: (k) => (d > k ? ['Higher: go right. Sing it again, then try.', '더 높아요: 오른쪽으로. 다시 불러 보고 쳐요.'] : ['Lower: go left. Sing it again, then try.', '더 낮아요: 왼쪽으로. 다시 불러 보고 쳐요.']) }; };
 const lsAdd = (id, i, en, ko, benEn, bko, make) => { const spec = lbhSpec('listen-sing', i, { make });
   TOOLS.push({ id, ch: 'concept', title: en, blurb: benEn, hidden: true, get kicker() { return t('Aural', '청음') + ' · ' + t('Ear training, Prelim', '청음, Prelim'); }, C: () => <KqEngine spec={spec}/> });
   lbhRetitle(id, en, ko, benEn, bko); };
 lsAdd('ls-beat', 1, 'Keep the beat', '박 지키기', 'In two or three, slow to quick; the music stops, the beat goes on.', '두 박이나 세 박, 느리게부터 빠르게까지. 음악이 멈춰도 박은 계속.', lsTapQ(LsBeatPad, (n) => ({ meter: n % 2 ? 3 : 2, speed: ['slow', 'moderate', 'quick'][Math.floor(n / 2) % 3], fixed: true }), ['Tap every beat; keep going through the quiet bars.', '박마다 쳐요. 조용한 마디에서도 계속 가요.']));
 lsAdd('ls-echo', 2, 'Echo the rhythm', '리듬 메아리', 'Two bars heard, two bars tapped back.', '두 마디 듣고, 두 마디 따라 치기.', lsTapQ(LsEchoPad, (n) => ({ fixed: LS_ECHO[n % LS_ECHO.length] }), ['Listen to two bars, then tap them straight back.', '두 마디를 듣고, 바로 이어서 똑같이 쳐요.'], ['Echoed on the beat ✓', '박에 맞춰 메아리 ✓']));
-lsAdd('ls-updown', 3, 'Higher or lower', '높을까, 낮을까?', 'Higher: up to the bird. Lower: down to the turtle.', '높으면 새 쪽으로, 낮으면 거북이 쪽으로.', lsUpDownQ);
+lsAdd('ls-updown', 3, 'Higher or lower', '높을까, 낮을까?', 'Higher: up, to the right. Lower: down, to the left.', '높으면 오른쪽, 낮으면 왼쪽.', lsUpDownQ);
 lsAdd('ls-sing', 4, 'Sing it back', '따라 부르기', 'Listen, sing, play: three notes, then five or six.', '듣고, 부르고, 치기: 세 음, 그다음 다섯·여섯 음.', lsTapQ(LsSingPad, (n) => ({ fixed: LS_SING[[3, 5, 6][n % 3]][Math.floor(n / 3) % 6] }), ['Listen, sing it back on "la", then play it in C position.', '듣고, "라"로 따라 부른 다음, C 자리에서 쳐요.'], ['Listen, sing, play ✓', '듣고, 부르고, 치기 ✓']));
 
 
@@ -81710,21 +81711,21 @@ const epAdd = (id, i, en, ko, benEn, bko, make) => { const spec = lbhSpec('ear-p
   TOOLS.push({ id, ch: 'concept', title: en, blurb: benEn, hidden: true, get kicker() { return t('Aural', '청음') + ' · ' + t('Ear prep', '청음 준비'); }, C: () => <KqEngine spec={spec}/> });
   lbhRetitle(id, en, ko, benEn, bko); };
 const EP_PROMPT = { hml: ['Listen: low, in the middle, or high?', '들어 봐요: 낮은 음, 가운데 음, 높은 음?'], rhythm: ['Two rhythms: the same, or different?', '리듬 두 개: 같을까요, 다를까요?'], tune: ['Two tunes: the same, or different?', '선율 두 개: 같을까요, 다를까요?'], shape: ['Three notes: which way did they go?', '세 음: 어느 쪽으로 갔을까요?'] };
-const epWhy = (q) => q.kind === 'hml' ? (q.answer === 'low' ? ['Low: down with the turtle.', '낮은 음: 거북이와 함께 아래.'] : q.answer === 'high' ? ['High: up with the bird.', '높은 음: 새와 함께 위.'] : ['In the middle, near middle C.', '가운데, 가운데 도 근처.'])
+const epWhy = (q) => q.kind === 'hml' ? (q.answer === 'low' ? ['Low: far to the left.', '낮은 음: 왼쪽 끝 쪽.'] : q.answer === 'high' ? ['High: far to the right.', '높은 음: 오른쪽 끝 쪽.'] : ['In the middle, near middle C.', '가운데, 가운데 도 근처.'])
   : q.kind === 'shape' ? ['It went ' + q.answer.split('').map(c => (c === 'u' ? 'up' : 'down')).join(', then ') + '.', q.answer.split('').map(c => (c === 'u' ? '위로' : '아래로')).join(', 그다음 ') + ' 갔어요.']
   : q.answer === 'same' ? [q.kind === 'rhythm' ? 'The same rhythm twice.' : 'The same tune twice.', q.kind === 'rhythm' ? '같은 리듬이 두 번.' : '같은 선율이 두 번.'] : [q.kind === 'rhythm' ? 'Different: listen for where the walks and run-nings change.' : 'Different: one note changed.', q.kind === 'rhythm' ? '달라요: 타와 티-티가 어디서 바뀌는지 들어 봐요.' : '달라요: 한 음이 바뀌었어요.'];
 const epQ = (kind) => (n, prev) => { const q = genLsQuestion({ kind }, prev && prev.q), spb = 60 / 96;
   const play = () => { if (kind === 'hml') lsPlay(q.d, 1.2); else if (kind === 'shape') lsSeq(q.ds, 620);
     else if (kind === 'rhythm') { const ts = []; lsBar(q.a, 0, spb, ts); lsBar(q.b, 5 * spb * 1000, spb, ts); }
     else { lsSeq(q.a.map(f => hpFingerD('C', 'R', f)), 480); setTimeout(() => lsSeq(q.b.map(f => hpFingerD('C', 'R', f)), 480), 4 * 480 + 700); } };
-  const label = (c) => () => <span style={{display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>{kind === 'hml' ? <>{c === 'low' ? turtleIcon(30) : c === 'high' ? birdIcon(30) : lsMidC(24)}{LS_HML[c]()}</> : kind === 'shape' ? lsShapePic(c, 56) : LS_SAME[c]()}</span>;
+  const label = (c) => () => <span style={{display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>{kind === 'hml' ? <>{c === 'low' ? lsDirIcon('down', 30) : c === 'high' ? lsDirIcon('up', 30) : lsMidC(24)}{LS_HML[c]()}</> : kind === 'shape' ? lsShapePic(c, 56) : LS_SAME[c]()}</span>;
   const why = epWhy(q);
   return { q, key: q.key, kind: 'choice', cols: kind === 'shape' ? 4 : kind === 'hml' ? 3 : 2, prompt: EP_PROMPT[kind], opts: q.choices.map(c => ({ id: c, label: label(c) })), ans: q.answer, ok: (v) => v === q.answer, play,
     fig: () => ({ mid: null }), yes: why, no: [why[0] + ' Listen again: ♪ Again.', why[1] + ' 다시 들어 봐요: ♪ 다시.'] }; };
-epAdd('ep-hml', 1, 'Turtle, middle C or bird?', '거북이, 가운데 도, 새?', 'Low, middle or high: one note at a time.', '낮은, 가운데, 높은: 한 음씩.', epQ('hml'));
+epAdd('ep-hml', 1, 'Low, middle or high?', '낮은 음, 가운데 음, 높은 음?', 'Low, middle or high: one note at a time.', '낮은, 가운데, 높은: 한 음씩.', epQ('hml'));
 epAdd('ep-rhythm', 2, 'Same rhythm, or not?', '같은 리듬일까?', 'Two rhythms: listen to the end of both.', '리듬 두 개: 둘 다 끝까지 들어요.', epQ('rhythm'));
 epAdd('ep-tune', 3, 'Same tune, or not?', '같은 선율일까?', 'Two tunes: did one note change?', '선율 두 개: 한 음이 바뀌었을까?', epQ('tune'));
-epAdd('ep-shape', 4, 'Which way did it go?', '어느 쪽으로 갔을까?', 'Up to the bird, down to the turtle.', '위로는 새, 아래로는 거북이.', epQ('shape'));
+epAdd('ep-shape', 4, 'Which way did it go?', '어느 쪽으로 갔을까?', 'Up: right. Down: left.', '위로는 오른쪽, 아래로는 왼쪽.', epQ('shape'));
 epAdd('ls-find', 5, 'Find your note', '내 음 찾기', 'Sing it, then find it: higher or lower?', '부르고, 찾아요: 더 높아? 더 낮아?', lsFindQ);   // from the old Listen and Sing
 
 // ══ Build AK: Scales Further on the Home (Technique, after Playing scales) ══
