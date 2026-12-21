@@ -60,9 +60,10 @@ for key, slug, lvl, name in AMEB:
     tw = 'technical-work-checklist-' + lvl
     d = meta_desc(tw)
     m = re.search(r'numbered ([A-Z0-9]+\.1-[A-Z0-9]+\.\d+)', d)
-    items[tw] = {'t': name + ' technical work checklist',
-                 'd': 'Every technical work requirement for ' + name + ' on one page (' + m.group(1) +
-                      '), with circles to colour each time one is clean.', 'open': is_open(tw)}
+    # her 21 Dec 22:04-22:33: rebuilt without the AMEB book's exercise titles, then opened
+    items[tw] = {'t': 'AMEB ' + name + ' technical work checklist',
+                 'd': 'The numbered scales and arpeggios for ' + name + ' on one page (' + m.group(1) +
+                      '), with lines to write in your technical exercises.', 'open': is_open(tw)}
     lists[slug] = {'lead': tw, 'more': [s['page'] for s in INV['singles'] if not s.get('hold') and key in s['grades']]}
 for board in ('ameb', 'abrsm', 'trinity'):
     p = 'diploma-programme-planner-' + board
