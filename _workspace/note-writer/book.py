@@ -154,8 +154,8 @@ def tune(bars, ts, clef_mode, tsig=True, final=True, bh=10.0):
         for j, (sx, y, e, up) in stems.items():
             o += f'<line x1="{sx}" x2="{sx}" y1="{y}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
             if heads[j]['d'] == 0.5 and j not in beamed:
-                if up: o += f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.4,2.0 2.4,3.2 3.6,4.8 C5.2,6.9 5.3,9.6 4.2,12.0 C3.8,12.9 3.2,13.6 2.6,14.1 C2.5,14.2 2.3,14.1 2.4,13.9 C3.3,12.9 3.9,11.7 3.9,10.4 C3.9,8.9 3.2,7.7 2.3,6.9 C1.5,6.2 0.6,5.6 0,4.5 Z" fill="{N}"/>'
-                else: o += f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.35,0 C0.4,2.0 2.4,3.2 3.6,4.8 C5.2,6.9 5.3,9.6 4.2,12.0 C3.8,12.9 3.2,13.6 2.6,14.1 C2.5,14.2 2.3,14.1 2.4,13.9 C3.3,12.9 3.9,11.7 3.9,10.4 C3.9,8.9 3.2,7.7 2.3,6.9 C1.5,6.2 0.6,5.6 0,4.5 Z" fill="{N}"/>'
+                if up: o += f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.4,2.2 2.8,3.4 4.0,5.4 C5.4,7.7 5.0,10.8 3.0,13.8 C2.9,14.0 2.6,13.9 2.7,13.7 C4.2,11.0 4.1,8.8 2.9,7.4 C2.0,6.4 0.8,5.8 0,4.6 Z" fill="{N}"/>'
+                else: o += f'<path transform="translate({sx - .15},{e}) scale(1.05,-0.85)" d="M0,0 L0.35,0 C0.4,2.2 2.8,3.4 4.0,5.4 C5.4,7.7 5.0,10.8 3.0,13.8 C2.9,14.0 2.6,13.9 2.7,13.7 C4.2,11.0 4.1,8.8 2.9,7.4 C2.0,6.4 0.8,5.8 0,4.6 Z" fill="{N}"/>'
         for j, hd in enumerate(heads):
             slot = (bw - 5.5) * wts[j] / tw; bw_ = bh if gen.NAMES == 'letters' else 12
             if ZZ[0]: o += box(hd['x'], by + (bh + 1.5) * ((sum(len(b_) for b_ in bars[:bi]) + j) % 2), h=bh, w=bw_)
