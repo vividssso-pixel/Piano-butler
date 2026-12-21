@@ -42425,7 +42425,7 @@ function EarSkillsHome({ onGrade }) {
     <div className="card" data-ear-check-card={ear ? 'done' : 'new'} style={{padding:'12px 14px',margin:'0 0 14px',border:'1.5px solid var(--coral)',borderRadius:14,background:'#fff'}}>
       <div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Where should you start?', '어디서 시작할까요?')}</div>
       {ear ? <div style={{fontSize:14.5,color:'var(--navy)',fontWeight:700,lineHeight:1.45,margin:'4px 0 8px'}}>{ready ? t('From your ear check: the ' + earGradeName(ready) + ' tests are within reach.', '청음 진단으로 보면 ' + earGradeName(ready) + ' 문항은 할 만해요.') : t('From your ear check: start with the skills, from their first steps.', '청음 진단으로 보면: 기술들을 첫 단계부터 시작해요.')}</div>
-        : <div style={{fontSize:14.5,color:'var(--muted)',lineHeight:1.45,margin:'4px 0 8px'}}>{t('The ear check, about 10 minutes: a few questions from every skill. It shows where to start on each ladder and which skills to dig into.', '청음 진단, 10분쯤: 기술마다 몇 문제씩. 사다리마다 어디서 시작할지, 어느 기술을 파고들지 알려 줘요.')}</div>}
+        : <div style={{fontSize:14.5,color:'var(--muted)',lineHeight:1.45,margin:'4px 0 8px'}}>{t('The ear check, about 5 minutes: a few questions from every skill. It shows where to start on each ladder and which skills to dig into.', '청음 진단, 5분쯤: 기술마다 몇 문제씩. 사다리마다 어디서 시작할지, 어느 기술을 파고들지 알려 줘요.')}</div>}
       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
         {ear && <button type="button" className="primary-btn" style={{width:'auto',padding:'8px 14px'}} onClick={() => setMode('result')}>{t('See my result ›', '내 결과 보기 ›')}</button>}
         <button type="button" className={ear ? 'ghost-btn' : 'primary-btn'} style={ear ? undefined : {width:'auto',padding:'8px 14px'}} data-ear-check-start onClick={() => setMode('check')}>{ear ? t('Do it again', '다시 하기') : t('Start the ear check ›', '청음 진단 시작 ›')}</button>
@@ -42454,12 +42454,12 @@ function EarSkillsHome({ onGrade }) {
   </div>;
 }
 // ─── The ear check (her 21 Dec 21:11-21:13: "테스트를 해줘야 어디구간을 파고들어야할지 알것같은데", "응") ───
-// About ten minutes: each skill starts at its easiest step and climbs (her 21:32 "쉬운것부터 해보고 가능하면 어려운걸"):
-// 2 questions a step, both right to climb; long ladders climb two steps at a time, and a miss after a jump tries the step
-// in between once; a skill stops at its first miss or after 6 steps. The result: where to start on each ladder, the two skills to dig into, and which grade's
+// About five minutes (her 23:29 "너무긴데"): each skill starts at its easiest step and climbs (her 21:32 "쉬운것부터 해보고 가능하면 어려운걸"):
+// one question a step; right climbs to the middle of the ladder, then to its top; a miss after a jump tries the step half
+// way back once; at most 3 questions a skill (27 in all). The result: where to start on each ladder, the two skills to dig into, and which grade's
 // mock exam is within reach. Kept in the placement store (pb_place_v1, key 'ear'), which follows the student's link.
 const EAR_GRADES = ['Prelim', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'];
-const EAR_CHECK_PROBE = 2, EAR_CHECK_MAXP = 6;
+const EAR_CHECK_PROBE = 1, EAR_CHECK_MAXP = 3;
 const loadEarCheck = () => { const p = loadPlace(); return p && p.ear && typeof p.ear === 'object' && p.ear.start ? p.ear : null; };
 const saveEarCheck = (ear) => { try { const p = loadPlace() || {}; localStorage.setItem(PLACE_KEY, JSON.stringify({ ...p, ear })); } catch (e) {} };
 // the grade whose every exam test sits below the check's start on its ladder (the steps carry the grade whose test they are)
@@ -42474,7 +42474,7 @@ function earReady(start) {
 const earGradeName = (x) => (LANG === 'ko' ? (x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
 function EarCheck({ onDone, onCancel }) {
   const skills = useMemo(() => EAR_SKILLS.map(sk => ({ sk, st: earSteps(sk) })).filter(x => x.st.length), []);
-  const first = (n) => ({ cur: 0, stride: n > 6 ? 2 : 1, n, probes: 0, k: 0, passed: -1, back: false });
+  const first = (n) => ({ cur: 0, stride: Math.max(1, Math.ceil((n - 1) / 2)), n, probes: 0, k: 0, passed: -1, back: false });
   const [si, setSi] = useState(0), [pr, setPr] = useState(() => first(skills[0].st.length));
   const [start, setStart] = useState({}), [asked, setAsked] = useState(0);
   const cur = skills[si], step = cur.st[pr.cur];
@@ -42493,7 +42493,7 @@ function EarCheck({ onDone, onCancel }) {
     const passed = ok ? pr.cur : pr.passed, probes = pr.probes + 1;
     let c2 = -1, back = false;
     if (ok && !pr.back && pr.cur < pr.n - 1) c2 = Math.min(pr.cur + pr.stride, pr.n - 1);   // climb
-    else if (!ok && !pr.back && pr.cur - 1 > pr.passed) { c2 = pr.cur - 1; back = true; }   // missed after a jump: the step in between, once
+    else if (!ok && !pr.back && pr.cur - 1 > pr.passed) { c2 = pr.passed + Math.ceil((pr.cur - pr.passed) / 2); back = true; }   // missed after a jump: half way back, once
     if (c2 < 0 || probes >= EAR_CHECK_MAXP) { finishSkill(passed); return; }
     const s2 = cur.st[c2];
     setPr({ ...pr, cur: c2, probes, k: 0, passed, back }); setGiven(null); setQ(s2.conc.generate(s2.lv, null));
@@ -58681,7 +58681,7 @@ function TsQuestion({ q, given, locked, onAnswer, pixel }) {
     function start() {
       if (done || phase !== 'ready') return;
       T.clear(); taps.current = [];
-      const r = tsPlayRow({ n: BARS * top, len: 2 * top, snd: [], top }, { accent: false, voiceIn: true, silent: true }); if (!r) return; run.current = r;
+      const r = tsPlayRow({ n: BARS * top, len: 2 * top, snd: [], top }, { accent: true, voiceIn: true, silent: true }); if (!r) return; run.current = r;
       r.at.forEach((a, i) => T.at(r, a, () => { setPhase(i < top ? 'count' : 'go'); if (i < top) setCnt(i + 1); setLit(i < top ? -1 : i - top); }));
       T.at(r, r.at[top] + BARS * top * r.spb + 0.05, () => {
         setPhase('scoring'); setLit(-1);
@@ -58695,10 +58695,15 @@ function TsQuestion({ q, given, locked, onAnswer, pixel }) {
     const res = done && given.ans && typeof given.ans === 'object' ? given.ans : null;
     return <div>
       <BoardTrack b={board} pixel={pixel}/>
-      {prompt(t('Press ▶ Start. One bar of clicks to count in, then the four bars below: keep counting out loud and tap only on 1.', '▶ 시작을 누르면 한 마디를 먼저 세고, 그다음 아래 네 마디: 소리 내어 계속 세면서 1에서만 쳐요.'))}
+      {prompt(t('Press ▶ Start. The big number counts down. When it says TAP!, tap. Then tap each time TAP! comes back (every 1).', '▶ 시작을 누르면 큰 숫자가 거꾸로 세요. TAP!이 나오면 쳐요. 그다음에도 TAP!이 나올 때마다 (1마다) 쳐요.'))}
       <TsCountIn top={top} count={cnt} on={phase === 'count' || phase === 'go'} pixel={pixel}/>
       {staff(tsBar4(top), { D: 30, strong: true, mid: false, lit }, null, 600)}
-      <div style={{textAlign:'center',fontSize:13,fontWeight:800,color:pixel ? '#f6f6fb' : BK.muted,minHeight:18,margin:'2px 0 4px'}}>{phase === 'count' ? t('Count in: ', '먼저 세기: ') + cnt : phase === 'go' ? t('Bar ' + (Math.floor(lit / top) + 1) + ' of 4: tap on 1!', '네 마디 중 ' + (Math.floor(lit / top) + 1) + '마디: 1에서 쳐요!') : ''}</div>
+      {(() => { const on1 = phase === 'go' && lit >= 0 && lit % top === 0, left = top - Math.max(cnt, 1) + 1;   // count down to the first 1, then TAP! on each 1
+        const big = phase === 'count' ? String(left) : phase === 'go' ? (on1 ? t('TAP!', 'TAP!') : String(lit % top + 1)) : '';
+        return <div data-ts-cue={phase === 'count' ? 'count' : on1 ? 'tap' : phase === 'go' ? 'wait' : ''} style={{textAlign:'center',minHeight:58,margin:'2px 0 6px'}}>
+          {big && <div style={{display:'inline-block',minWidth:120,padding:'4px 16px',borderRadius:12,fontSize:on1 ? 40 : 34,lineHeight:1.2,fontWeight:900,color:on1 ? '#fff' : pixel ? '#f6f6fb' : BK.ink,background:on1 ? BK.coral : 'transparent',border:'2px solid ' + (on1 ? BK.coral : phase === 'count' ? BK.ink : 'transparent')}}>{big}</div>}
+          <div style={{fontSize:12.5,fontWeight:800,color:pixel ? '#f6f6fb' : BK.muted,marginTop:2}}>{phase === 'count' ? t('Get ready: tap when it says TAP!', '준비: TAP!이 나오면 쳐요') : phase === 'go' ? t('Bar ' + (Math.floor(lit / top) + 1) + ' of 4', '네 마디 중 ' + (Math.floor(lit / top) + 1) + '마디') : ''}</div>
+        </div>; })()}
       {!done && phase === 'ready' && <div style={{textAlign:'center',marginBottom:8}}><button className={pixel ? 'pixel-btn' : 'ghost-btn'} onClick={start} style={{fontSize:15,padding:'10px 18px'}}>{t('▶ Start', '▶ 시작')}</button></div>}
       {!done && <PlPad on={phase === 'count' || phase === 'go'} onTap={onTap} h={64} status={false} label={t('TAP ON EVERY 1', '1박마다 쳐요')}/>}
       {res && <div style={{textAlign:'center',fontSize:15,fontWeight:900,marginTop:8,color:res.ok ? BK.green : BK.coral}}>{t('Strong beats on time: ' + res.hits + ' of ' + res.total + (res.extra ? ' · extra taps: ' + res.extra : ''), '제때 친 센박: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ' · 더 친 것: ' + res.extra + '개' : ''))}</div>}
