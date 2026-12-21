@@ -31,6 +31,7 @@ TITLES.update({
     'staff-and-keyboard-paper.pdf':          'Staff and keyboard paper',
     'technical-work-preliminary.pdf':        'AMEB Preliminary technical work checklist',
     'weekly-practice.pdf':                   'Weekly practice sheet',
+    'technical-work-blank.pdf':              'Technical work checklist: write your own',   # 21 Dec 2026, her 22:04-22:06
 })
 for g in range(1, 9): TITLES[f'technical-work-grade-{g}.pdf'] = f'AMEB Grade {g} technical work checklist'
 root, write = sys.argv[1], '--write' in sys.argv
