@@ -312,10 +312,7 @@ def build():
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
 <h1>Rondo from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
-<h2 class="band" id="top">The whole piece</h2>
-<section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
-<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div>{TM.FW("p1")}</section>
-<p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
+<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div>
 
 <h2 class="band co" id="listen">Listen first</h2>
 <section class="box listen" aria-label="Listen first">
@@ -339,6 +336,11 @@ def build():
 <div class="bar">The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
 <div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({wt})">▶ Play the whole piece ({wt})</button></div>{TM.FW()}
 <p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
+
+<h2 class="band" id="top">The whole piece</h2>
+<section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
+{TM.FW("p1")}</section>
+<p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 
 <details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
