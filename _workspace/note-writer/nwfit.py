@@ -1,8 +1,9 @@
 # Build nw1.py, measure every page in Chrome, drop a row where a page overflows, repeat; report.
-# python3 nwfit.py letters|doremi
+# python3 nwfit.py letters|doremi [book number, default 1]
 import json, subprocess, sys, asyncio
 from playwright.async_api import async_playwright
 names = sys.argv[1] if len(sys.argv) > 1 else 'letters'
+bk = sys.argv[2] if len(sys.argv) > 2 else '1'   # book number: nw<bk>.py
 async def measure(path):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -38,13 +39,13 @@ async def measure(path):
         })''')
         await b.close(); return r
 
-FITF = f'nw1-{names}-fit.json'
+FITF = f'nw{bk}-{names}-fit.json'
 fit = {}
 json.dump(fit, open(FITF, 'w'))
 for it in range(8):
-    r_ = subprocess.run(['python3', 'nw1.py', '--names', names], capture_output=True, text=True)
+    r_ = subprocess.run(['python3', f'nw{bk}.py', '--names', names], capture_output=True, text=True)
     if r_.returncode: print(r_.stderr[-3000:]); sys.exit(1)
-    res = asyncio.run(measure(f'/home/claude/nw/nw1-{names}.html'))
+    res = asyncio.run(measure(f'/home/claude/nw/nw{bk}-{names}.html'))
     bad = [r for r in res if r['over'] > 0.2]
     if not bad: break
     for r in bad: fit[r['key']] = fit.get(r['key'], 0) + 1
