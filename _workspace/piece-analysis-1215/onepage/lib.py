@@ -146,6 +146,7 @@ def build(SITE, c):
     used = set(re.findall(r'data-t="(\w+)"', ana)); assert used <= set(T), used - set(T); assert used == set(T), f'a word without a place in the text: {set(T) - used}'
     css = rd('page.css') + rd('beat.css')
     for kind, bd in (('', ana), ('-practice', prac)):
+        bodyc = ' class="cmid"' if c.get('count_at') == 'mid' else ''   # the count word between the staves (MODEL.md 15)
         nm = c['slug'] + kind; t = c['title'] if not kind else c['ptitle']; d = c['desc'] if not kind else c['pdesc']
         dd = dict(D, lines=L, joins={k: v for k, v in jl.items() if (k[0] == 'j') == bool(kind)})
         ry = bool(rdata) and not kind
@@ -155,7 +156,7 @@ def build(SITE, c):
         OPEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'open.json')))      # pages she has opened (her kit writes the slug here, so a rebuild keeps them open)
         ROBOTS, HELD = ('index, follow', 'false') if c['slug'] in OPEN else ('noindex, nofollow', 'true')
         head = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="{ROBOTS}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Piano Butler</title><meta name="description" content="{d}"><link rel="canonical" href="https://thepianobutler.com/analysis/{nm}.html"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held={HELD};gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('topline.css') if tl else ''}{rd('practice.css') if kind else ''}</style></head><body>'''
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held={HELD};gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('topline.css') if tl else ''}{rd('practice.css') if kind else ''}</style></head><body{bodyc}>'''
         out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + eng + (rd('topline.js') if tl else RY.js() if ry else '') + (rd('barlink.js') if not kind else '') + (rd('practice.js') if kind else '') + '</script></body></html>\n'
         vis = re.sub(r'<script.*?</script>|<style.*?</style>', '', out, flags=re.S)
         for bad in BAD: assert bad not in vis, bad

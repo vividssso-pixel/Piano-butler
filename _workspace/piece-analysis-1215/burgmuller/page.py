@@ -6,7 +6,7 @@ from content import *
 from score import *
 for p in PIECES: p.update(show=list(range(p['bars'][0], p['bars'][1] + 1)), span='bars %d-%d' % p['bars'])
 PIECES[5]['span'] = 'bars 24-27, and 28 the second time'
-build(sys.argv[1], dict(slug='burgmuller-arabesque-op100-2', ev='arab', bpm=152, bar=2, order=list(range(1, 34)), bl={b: 2 for b in range(1, 34)}, label={b: str(b) for b in range(1, 34)}, next={10: 0, 27: 0, 9: 10},
+build(sys.argv[1], dict(count_at='mid', slug='burgmuller-arabesque-op100-2', ev='arab', bpm=152, bar=2, order=list(range(1, 34)), bl={b: 2 for b in range(1, 34)}, label={b: str(b) for b in range(1, 34)}, next={10: 0, 27: 0, 9: 10},
  rep_start=REP_START, rep_end=REP_END, volta=VOLTA, heard=HEARD, pieces=PIECES, joins=[[6, 7], [11, 12], [15, 16], [19, 20], [23, 24], [26, 28], [31, 32]],
  stretch={18: [1.08, 1.18], 19: [1.35, 1.6], 33: [1.9, 1.9]}, rates=[.35, .5, .7, .85, 1], names={'A': 'A', 'B': 'B', 'A′': 'A′', 'Coda': 'Coda'}, cls={'A': 'A', 'B': 'B', 'A′': 'A2', 'Coda': 'C'},
  parts=[(0, 10, 'A', 'A'), (10, 18, 'A', 'A again'), (18, 26, 'B', 'B'), (26, 34, 'A′', 'A′'), (34, 42, 'B', 'B again'), (42, 49, 'A′', 'A′ again'), (49, 55, 'Coda', 'Coda')],
