@@ -61,3 +61,10 @@ Her 00:55-01:03 and claude/decision-royal-talk-placement-2026-12-21.md. `page.py
 - A phone held sideways: the words row in the window is two lines high (was one: the Butler's pedal-point line was cut). The line is below the first screen there at the top of the page (as before; the test no longer asks it).
 - Not done: the window is placed when a talk starts and on resize, not again while the reader scrolls.
 - t-line.js gains 844 x 390 and 1280 x 650 and checks that the window covers neither the button nor the line (where the line stays).
+
+## 21 Dec 2026, noon: the lighter top on every short page (her 10:21 OK; the Director's note 11:52)
+- `topline=True` now also in `mozart-k2/`, `satie/`, `k545i/`, `burgmuller/` page.py. MODEL.md section 14 holds the rule. A piece without talks keeps the line (topline.talks returns nothing).
+- topline.js: a talk's window turns to the next piece's score when its bars run on (L'arabesque talk 2); both windows shrink their score step by step on short screens (#win too: Gymnopédie at
+  1280 x 650 and 844 x 390); topline.css: wide chips for long section names. Für Elise's page changes only by these shared files.
+- `onepage/open.json` (empty): the slugs she has opened; lib.py writes `index, follow` and `held=false` for them, so a rebuild keeps an opened page open. The kit `../open-1221/` fills it.
+- t-line.js: the no-talks checks, and the piece it plays at the end is piece 9 or the last one (the Minuet has six), waiting up to 40 s (Gymnopédie's piece 9 is 22 s).

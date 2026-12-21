@@ -237,3 +237,20 @@ from that module (today they read model_mozart; make the module a parameter when
   5. The card says what the thing is in general, then "In this piece: …" with the bars. Nothing in this piece to play (a Picardy third in Gymnopédie No. 1): say "not here", and link the sheet that shows it.
 - **A fresh reviewer** checks every name and every bar number against notes.json and the sheets before she sees the page. The list of names per page goes with the report.
 - Checks: `t-onepage.js` and `t-long.js` (no rhythm section or link to one; every bar link lands on its bar; every name once).
+
+## 14. The lighter top (her 21 Dec 2026, 00:55-01:03 and 10:21 "다 오케이"; claude/decision-royal-talk-placement-2026-12-21.md): every analysis page
+- **Order at the top:** title, then the royal talks as big buttons with the cast strip (only where the piece has talks), then **one sticky line**: ▶ Whole piece, the section letters and
+  piece numbers in score order (A 1 2 | B 3 4 …), Practice →. No big map at the top, no "The whole piece" / "Listen" bands, no small bar at the top, no "↑ Map".
+- **One small score window** at the foot of the screen serves the line, the whole and the talks. It takes the free stretch of the screen: the foot when it fits there, else above the button
+  just tapped; it never covers that button, and covers the line only if no stretch is tall enough. If still too tall, its score draws smaller. Nothing on the page moves.
+- **The full map** (order heard, keys, loudness) is kept under "What the whole shows".
+- **On a phone** the big buttons scroll away and the line sticks at the top (56 px): a small ▶ at its left, Practice → at its right end; the line slides sideways when it is long.
+- **Talk words** appear one line at a time in the window while a talk plays; at the bars of a talk only "👑 The talk about these bars ↑" is left.
+- **A piece without talks** keeps the sticky line and loses nothing else (no talks block, no links at the bars).
+- **A talk whose bars run into the next piece** turns the window to that piece's score (L'arabesque, talk 2, bars 18-21).
+- **Short screens** (a phone held sideways, a laptop 650 px high): both windows draw their score line smaller, step by step, until they fit the room left (never below 40 %), so the beat box,
+  the button just tapped and the stuck line stay free. A section name longer than two letters ("Middle", "Coda") gets a wider chip.
+- **Files:** `page.py` says `topline=True`; the code is `onepage/topline.py`, `topline.css`, `topline.js` (`lib.py` loads them). Short pages on it (21 Dec): Für Elise, Minuet K. 2, L'arabesque,
+  Gymnopédie No. 1, Mozart K. 545 first movement. Beginner pages are NOT changed (her 21 Dec 01:00). The Rondo and Clair de lune (own builders, `model_page.py`, `debussy_page.py`, `model.js`)
+  get it at their next polish.
+- **Check:** `node onepage/t-line.js <base> <slug> order.json` (widths 320, 390, 768, 1100, 1280, 844 x 390, 1280 x 650; a page without talks gets the no-talks checks).
