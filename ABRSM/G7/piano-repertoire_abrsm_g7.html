@@ -208,6 +208,7 @@ const YT_API_KEY = "AIzaSyAUydn17tJCoduix-iv7f7bKfXweIrR6Mg"; // ← paste your 
 function useVideoModal() {
     const [modal, setModal] = React.useState(null); // { videoId, title }
     const open = React.useCallback(async (composer, title) => {
+        if (window.pbVideo) { window.pbVideo.open(composer.split(',')[0].trim() + ' ' + title + ' piano', title); return; }
         setModal({ videoId: null, title: title, loading: true });
         try {
             const q = encodeURIComponent(composer.split(',')[0].trim() + ' ' + title + ' piano');
@@ -572,6 +573,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
   (window.adsbygoogle = window.adsbygoogle || []).push({});
 })();
 </script>
+<script src="../../lib/pb-video.js?v=1221a" defer></script>
 <script src="../../lib/pb-measure.js?v=1210b" data-band="1" data-who="1" data-sheets="1" defer></script>
 </body>
 </html>
