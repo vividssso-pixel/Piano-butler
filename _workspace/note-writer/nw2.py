@@ -186,8 +186,8 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, done=False, ring=3, hp
     if tsig:
         t1, t2 = ts.split('/')
         for tt in ([top] + ([btop] if btop else [])):
-            for dg, mid_ in ((t1, tt + S), (t2, tt + 3 * S)):
-                o += f'<text x="{tx + 2.6}" y="{mid_ + 0.72 * S * 1.35 / 2}" text-anchor="middle" font-family="PF" font-weight="700" font-size="{2.6 * S}" style="font-variant-numeric:lining-nums" fill="{N}">{dg}</text>'
+            for dg, mid_ in ((t1, tt + S), (t2, tt + 3 * S)):   # each digit fills two spaces: baseline on the middle / bottom line (Playfair digits are 0.72 em)
+                o += f'<text x="{tx + 2.6}" y="{mid_ + 0.98 * S}" text-anchor="middle" font-family="PF" font-weight="700" font-size="{2.75 * S}" style="font-variant-numeric:lining-nums" fill="{N}">{dg}</text>'
     x0 = tx + (8.5 if tsig else 0); bws = [1 + 1.4 * len(b_) for b_ in bars]; BW = [(W - x0) * v / sum(bws) for v in bws]
     ylo = top; yhi = (btop if btop else top) + 4 * S
     cur_st = T; geo = []; boxes = []; ylow = [0]
