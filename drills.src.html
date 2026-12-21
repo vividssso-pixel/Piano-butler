@@ -1020,7 +1020,7 @@ function DrillFeedback({ given, isGame, drill, q }) {
     <div style={{color:isGame?'#8fd3b9':'var(--good)',fontWeight:800,fontSize:isGame?11:17}}>{isGame ? 'NICE!' : t('Correct!', '정답!')}</div>
   ) : (
     <div style={{color:isGame?'#f08c70':'var(--bad)',fontWeight:800,fontSize:isGame?9:15,lineHeight:1.6}}>
-      {given.timedOut ? (isGame ? 'TIME UP! ' : t('Time’s up: ', '시간이 다 됐어요. ')) : (isGame ? 'MISS! ' : t('Not quite: ', '아쉬워요. '))}
+      {given.timedOut ? (isGame ? 'TIME UP! ' : t('Time’s up: ', '시간이 다 됐어요. ')) : (isGame ? 'MISS! ' : drill && /^(ear-prep|listen-)/.test(drill.id) ? t('Not right: ', '이번엔 아니에요. ') : t('Not quite: ', '아쉬워요. '))}
       {q && q.answer === 'ok' ? (isGame ? 'NOT FIRST TIME' : t('not all of it first time. Try the next one!', '한 번에 다 맞히지는 못했어요. 다음 문제도 해 봐요!'))   // her 21 Dec 18:06: was "it was done"
         : isGame ? 'IT WAS ' + drill.answerLabel(q).toUpperCase() : t('it was ' + drill.answerLabel(q), '정답: ' + drill.answerLabel(q))}
     </div>
@@ -18230,7 +18230,7 @@ function AuralQuiz({ drill, level, onResult, once }) {
   let lab = ''; try { lab = C.answerLabel ? C.answerLabel(q) : ''; } catch (e) {}
   return <div style={{margin:'4px 0 0'}} data-aural-quiz={drill + ':' + level}>
     <Q key={q.uid || q.key} q={q} level={lv} given={given} locked={!!given} onAnswer={onAnswer}/>
-    {given && <div style={{marginTop:8}}>{lwMsg(given.ok ? t('Right ✓', '맞아요 ✓') : (lab && lab !== t('done', '완료') ? t('Not quite. The answer: ', '아쉬워요. 답: ') + lab : t('Not quite: listen again and compare.', '아쉬워요: 다시 듣고 비교해 봐요.')), given.ok ? BK.green : BK.coral)}
+    {given && <div style={{marginTop:8}}>{lwMsg(given.ok ? t('Right ✓', '맞아요 ✓') : (lab && lab !== t('done', '완료') ? t('Not right. The answer: ', '이번엔 아니에요. 답: ') + lab : t('Not right: listen again and compare.', '이번엔 아니에요: 다시 듣고 비교해 봐요.')), given.ok ? BK.green : BK.coral)}
       {!once && lwRow(<button className="ghost-btn" style={lwBtn} onClick={next}>{t('▶ Another one', '▶ 하나 더')}</button>)}</div>}
   </div>;
 }
@@ -41173,7 +41173,7 @@ function LwWritePad({ onResult, fixed }) {
       {rqStaffEl(res ? lwDictItems(D) : lwBuiltItems(D.ts, mine), { counts: res ? undefined : false, hearts: false })}
       {res && <div style={{fontSize:12.5,fontWeight:900,color:BK.muted,textAlign:'center',marginTop:2}}>{t('You wrote:', '내가 적은 것:')}</div>}
       {res && rqStaffEl(lwBuiltItems(D.ts, mine), { counts: false, hearts: false })}
-      {lwMsg(res ? (res.ok ? t('Exactly right ✓', '딱 맞았어요 ✓') : t('Not quite: compare your bars with the answer above.', '조금 달라요: 위의 답과 내 마디를 비교해 봐요.')) : note || (full ? t('Both bars full: check it.', '두 마디가 찼어요: 확인해요.') : t('Bar ' + (cur + 1) + ': ' + (D.ts - used(cur)) + ' beat' + (D.ts - used(cur) > 1 ? 's' : '') + ' to fill.', (cur + 1) + '마디: ' + (D.ts - used(cur)) + '박 남았어요.')), res ? (res.ok ? BK.green : BK.coral) : note ? BK.coral : undefined)}
+      {lwMsg(res ? (res.ok ? t('Exactly right ✓', '딱 맞았어요 ✓') : t('Not right: compare your bars with the answer above.', '조금 달라요: 위의 답과 내 마디를 비교해 봐요.')) : note || (full ? t('Both bars full: check it.', '두 마디가 찼어요: 확인해요.') : t('Bar ' + (cur + 1) + ': ' + (D.ts - used(cur)) + ' beat' + (D.ts - used(cur) > 1 ? 's' : '') + ' to fill.', (cur + 1) + '마디: ' + (D.ts - used(cur)) + '박 남았어요.')), res ? (res.ok ? BK.green : BK.coral) : note ? BK.coral : undefined)}
       {!res && <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,marginTop:8}}>
         <button className="choice-btn" onClick={() => add(1)} style={{display:'flex',flexDirection:'column',alignItems:'center',padding:'6px 4px'}} aria-label={t('crotchet', '4분음표')}><Glyph item={NV_NOTES[2]} size={44}/><span style={{fontSize:12,fontWeight:900}}>{t('1 beat', '1박')}</span></button>
         <button className="choice-btn" onClick={() => add(2)} style={{display:'flex',flexDirection:'column',alignItems:'center',padding:'6px 4px'}} aria-label={t('minim', '2분음표')}><Glyph item={NV_NOTES[1]} size={44}/><span style={{fontSize:12,fontWeight:900}}>{t('2 beats', '2박')}</span></button>
@@ -42258,7 +42258,6 @@ function L4Ladder({ test }) {
 // wrong: "Not right", the answer, and the music again.
 const L4_PLUS = [
   { n: 51, t: 'plus', kind: 'm234', en: 'Two, three or four beats in a bar?', ko: '한 마디에 두 박, 세 박, 네 박?' },
-  { n: 52, t: 'plus', kind: 'tempo', en: 'Getting faster, getting slower, or the same?', ko: '빨라질까, 느려질까, 그대로일까?' },
   { n: 53, t: 'plus', kind: 'flast', en: 'The last note: higher or lower than the first?', ko: '마지막 음: 첫 음보다 높을까, 낮을까?' },
   { n: 54, t: 'plus', kind: 'mmaj', en: 'Major or minor?', ko: '장조일까, 단조일까?' },
   { n: 55, t: 'plus', kind: 'fin', en: 'Finished, or not finished?', ko: '끝났을까, 안 끝났을까?' },
@@ -42346,7 +42345,7 @@ function EarPlusQ({ q, given, locked, onAnswer, pixel }) {
 // a step's third item: the grade whose exam test it is (the ear check's grade suggestion reads it)
 const EAR_SKILLS = [
   { id: 'beat', en: 'Beat and metre', ko: '박과 박자', line: ['Feel the beat, find beat 1, hear two or three.', '박을 느끼고, 첫 박을 찾고, 두 박인지 세 박인지 들어요.'],
-    steps: [['time-signatures', 3, 'Prelim'], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13], ['listen-4', 51], ['listen-4', 52]] },
+    steps: [['time-signatures', 3, 'Prelim'], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13], ['listen-4', 51]] },
   { id: 'rhythm', en: 'Rhythm', ko: '리듬', line: ['Hear a rhythm, then clap it back.', '리듬을 듣고, 따라 쳐요.'],
     steps: [['ear-prep', 2], ['listen-sing', 2, 'Prelim'], ['listen-write', 2], ['listen-write', 4, 'Grade 1'], ['listen-23', 2, 'Grade 2'], ['listen-4', 14], ['listen-3', 4, 'Grade 3'], ['listen-4', 15, 'Grade 4'], ['listen-5', 4, 'Grade 5']] },
   { id: 'updown', en: 'Higher or lower', ko: '높을까, 낮을까', line: ['Low or high, up or down, and find the note.', '낮은지 높은지, 위인지 아래인지, 그리고 그 음 찾기.'],
