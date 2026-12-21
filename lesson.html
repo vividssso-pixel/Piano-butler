@@ -170,7 +170,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   // Same call as drills' pbRpc: POST /rest/v1/rpc/<fn> with the anon key, 8 s timeout.
   async function rpc(fn, args){
     if (demo) return fn === 'pb_lesson_info'
-      ? { ok: true, data: { name: 'Clara', lessons: [{ day: 'Monday', time: '16:00' }], minutes: 30, server_time: new Date().toISOString() } }
+      ? { ok: true, data: { name: 'Clara', lessons: [{ day: 'Monday', time: '16:00' }, null], minutes: 30, server_time: new Date().toISOString() } }
       : fn === 'pb_avail_get' ? { ok: true, data: { ok: true, from: 'none', avail: { cells: ['Tuesday 16:00', 'Tuesday 16:30', 'Thursday 15:30', 'Thursday 16:00'], pref: [{ day: 'Thursday', time: '15:30' }], note: '' } } }
       : fn === 'pb_save_avail' ? { ok: true, data: { ok: true, at: new Date().toISOString() } }
       : { ok: true, data: { ok: true, hours_before: Math.round((new Date(args.p_lesson_at) - Date.now()) / 36e4) / 10 } };
@@ -203,8 +203,11 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   }
   function nextLessons(from){
     var out = [], base = syd(from);
-    (info.lessons || []).forEach(function(l){
-      var wd = DAY_NAMES.indexOf(l.day), hm = /^(\d{1,2}):(\d{2})/.exec(l.time || '');
+    // pb_lesson_info sends [first, null] for a student with one lesson a week (jsonb_strip_nulls keeps null array
+    // elements), so skip every entry that is not a { day, time } object (Studio, 21 Dec: the blank page found live).
+    (Array.isArray(info.lessons) ? info.lessons : []).forEach(function(l){
+      if (!l || typeof l !== 'object') return;
+      var wd = DAY_NAMES.indexOf(l.day), hm = /^(\d{1,2}):(\d{2})/.exec(typeof l.time === 'string' ? l.time : '');
       if (wd < 0 || !hm) return;
       for (var k = 0; k < 21; k++) {
         var cal = new Date(Date.UTC(base.y, base.mo - 1, base.d + k));
