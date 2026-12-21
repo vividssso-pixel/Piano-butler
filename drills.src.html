@@ -42369,11 +42369,12 @@ function EarSkillsHome({ onGrade }) {
   </div>;
 }
 // ─── The ear check (her 21 Dec 21:11-21:13: "테스트를 해줘야 어디구간을 파고들어야할지 알것같은데", "응") ───
-// About ten minutes: each skill is probed from the middle of its ladder, 2 questions a probe (both right: go up; else go
-// down), at most 3 probes a skill. The result: where to start on each ladder, the two skills to dig into, and which grade's
+// About ten minutes: each skill starts at its easiest step and climbs (her 21:32 "쉬운것부터 해보고 가능하면 어려운걸"):
+// 2 questions a step, both right to climb; long ladders climb two steps at a time, and a miss after a jump tries the step
+// in between once; a skill stops at its first miss or after 6 steps. The result: where to start on each ladder, the two skills to dig into, and which grade's
 // mock exam is within reach. Kept in the placement store (pb_place_v1, key 'ear'), which follows the student's link.
 const EAR_GRADES = ['Prelim', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'];
-const EAR_CHECK_PROBE = 2, EAR_CHECK_MAXP = 3;
+const EAR_CHECK_PROBE = 2, EAR_CHECK_MAXP = 6;
 const loadEarCheck = () => { const p = loadPlace(); return p && p.ear && typeof p.ear === 'object' && p.ear.start ? p.ear : null; };
 const saveEarCheck = (ear) => { try { const p = loadPlace() || {}; localStorage.setItem(PLACE_KEY, JSON.stringify({ ...p, ear })); } catch (e) {} };
 // the grade whose every exam test sits below the check's start on its ladder (the steps carry the grade whose test they are)
@@ -42388,7 +42389,7 @@ function earReady(start) {
 const earGradeName = (x) => (LANG === 'ko' ? (x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
 function EarCheck({ onDone, onCancel }) {
   const skills = useMemo(() => EAR_SKILLS.map(sk => ({ sk, st: earSteps(sk) })).filter(x => x.st.length), []);
-  const first = (n) => ({ lo: 0, hi: n - 1, cur: Math.floor((n - 1) / 2), probes: 0, k: 0, passed: -1 });
+  const first = (n) => ({ cur: 0, stride: n > 6 ? 2 : 1, n, probes: 0, k: 0, passed: -1, back: false });
   const [si, setSi] = useState(0), [pr, setPr] = useState(() => first(skills[0].st.length));
   const [start, setStart] = useState({}), [asked, setAsked] = useState(0);
   const cur = skills[si], step = cur.st[pr.cur];
@@ -42404,10 +42405,13 @@ function EarCheck({ onDone, onCancel }) {
     const ok = given && given.ok, k = pr.k + 1;
     if (ok && k < EAR_CHECK_PROBE) { setPr({ ...pr, k }); setGiven(null); setQ(step.conc.generate(step.lv, q)); return; }
     // the probe is over: both right = passed this step
-    const pass = ok, lo = pass ? pr.cur + 1 : pr.lo, hi = pass ? pr.hi : pr.cur - 1, passed = pass ? pr.cur : pr.passed, probes = pr.probes + 1;
-    if (lo > hi || probes >= EAR_CHECK_MAXP) { finishSkill(passed); return; }
-    const c2 = Math.floor((lo + hi) / 2), s2 = cur.st[c2];
-    setPr({ lo, hi, cur: c2, probes, k: 0, passed }); setGiven(null); setQ(s2.conc.generate(s2.lv, null));
+    const passed = ok ? pr.cur : pr.passed, probes = pr.probes + 1;
+    let c2 = -1, back = false;
+    if (ok && !pr.back && pr.cur < pr.n - 1) c2 = Math.min(pr.cur + pr.stride, pr.n - 1);   // climb
+    else if (!ok && !pr.back && pr.cur - 1 > pr.passed) { c2 = pr.cur - 1; back = true; }   // missed after a jump: the step in between, once
+    if (c2 < 0 || probes >= EAR_CHECK_MAXP) { finishSkill(passed); return; }
+    const s2 = cur.st[c2];
+    setPr({ ...pr, cur: c2, probes, k: 0, passed, back }); setGiven(null); setQ(s2.conc.generate(s2.lv, null));
   };
   const answer = (ans) => { if (given) return; let ok = false; try { ok = ans !== null && ans !== undefined && !!step.conc.check(q, ans); } catch (e) {} setGiven({ ans, ok, timedOut: false }); setAsked(a => a + 1); };
   const Q = step.conc.Question;
