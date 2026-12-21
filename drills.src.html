@@ -78297,8 +78297,12 @@ function sfOpenEvent() {
     const q = new URLSearchParams(location.search); if (q.get('tool') !== 'scale-finder') return;
     SF_OPEN_SENT = true;
     const f = q.get('from'); let ref = ''; try { ref = document.referrer ? new URL(document.referrer).pathname : ''; } catch (e) { ref = ''; }
-    const from = ['book', 'repertoire', 'practise', 'learn'].includes(f) ? f : /\/drills(\.html)?$/.test(ref) ? 'app' : 'direct';
-    if (typeof window.gtag === 'function') window.gtag('event', 'scale_finder_open', { from });
+    // Dollhouse, 14 Dec (board: count arrivals from the single sheets): ?from=sheet-<name> -> 'sheet', ?from=key-<slug> (the Scales key pages) -> 'key';
+    // the exact page goes in from_page. Everything else as before.
+    const fam = /^(sheet|key)-[a-z0-9-]+$/.test(f || '') ? f.split('-')[0] : null;
+    const from = ['book', 'repertoire', 'practise', 'learn'].includes(f) ? f : fam ? fam : /\/drills(\.html)?$/.test(ref) ? 'app' : 'direct';
+    const ev = fam ? { from, from_page: f } : { from };
+    if (typeof window.gtag === 'function') window.gtag('event', 'scale_finder_open', ev);
   } catch (e) {}
 }
 // Her 9 Dec (board: Scale finder <-> Scales and Chords): one quiet line under the relative key, naming the page of the scale on
