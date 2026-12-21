@@ -296,7 +296,7 @@ def build():
             'pend': W, 'holds': [list(h) for h in HOLDS]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     js = TM.JS + open(os.path.join(HERE, 'model.js')).read() + open(os.path.join(HERE, 'onepage', 'barlink.js')).read()
-    title = 'Mozart: Rondo, 3rd movement of the Sonata in C K. 545 — analysis, piece by piece, with score and sound'
+    title = 'Mozart: Sonata in C K. 545 - 3rd movement: Rondo — analysis, piece by piece, with score and sound'
     desc = 'Mozart’s Rondo, the 3rd movement of the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, with the whole piece on one map.'
     qh = ''
     for area, items in QA:
@@ -315,7 +315,7 @@ def build():
 <main>
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
-<h1>3rd movement: Rondo, from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
+<h1>Sonata in C, K. 545 - 3rd movement: Rondo</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
 <div class="ctl lsn mus"><span class="tg">Music only</span><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div>
 
 <h2 class="band" id="listen">Listen first</h2>
