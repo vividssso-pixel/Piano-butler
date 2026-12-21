@@ -2942,6 +2942,7 @@ function sayCount(ctx, when, word, vol = 1) {
     _count.last = { g, at };
     _clickNodes.push(s); return true;
   }
+  if (_mtOffline) { _mtVoiceMissing = true; return false; }   // a bar being rendered for the metronome's loop
   try {
     if (!window.speechSynthesis) return false;
     const ms = Math.max(0, (when - ctx.currentTime) * 1000 - 70);
@@ -3318,6 +3319,150 @@ function TempoQuestion({ q, level, given, locked, onAnswer, pixel, stats }) {
 // ─── Tempo Race: hands-on round (Phase 111) ──────────────────────────────────────
 function termForBpm(bpm) { return TEMPO_TERMS.reduce((b, t) => Math.abs(t.demo - bpm) < Math.abs(b.demo - bpm) ? t : b, TEMPO_TERMS[0]); }
 // 1. A metronome with a swinging arm: drag the speed, see which tempo word it is -- or tap your own tempo.
+// ─── The metronome keeps playing when the window is hidden or the phone screen goes off (her 21 Dec 23:19, 23:32) ───
+// Before: clicks were scheduled 0.25 s ahead by a 40 ms timer; a hidden tab slows timers (about once a second, later once a
+// minute) and a phone pauses the page with the screen off, so the clicks stopped or stuttered. Now one bar is rendered once
+// (the same sounds, through the same limiter, in an OfflineAudioContext) and LOOPED, so no timer is needed while it plays:
+//  - 'web': an AudioBufferSourceNode with loop = true on the page's AudioContext (computers);
+//  - 'media': the same bar as a WAV in an <audio loop> element with Media Session (title "Metronome", play / pause), so a
+//    phone treats it as playing media (iPhone, iPad, Android); the file holds about 30 s of whole bars. ?mtmode=web|media forces one (tests).
+// A setting change is rendered again and comes in at the next bar line. The lights follow the playing audio's own clock.
+const MT_LOOP_MODE = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('mtmode'); if (q === 'web' || q === 'media') return q;
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'media';
+  } catch (e) {}
+  return 'web';
+})();
+let _mtOffline = false, _mtVoiceMissing = false;   // while a bar is rendered: no live speech fallback; note a voice file not loaded yet
+const MT_SILENT_WAV = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==';
+let _mtEls = null;   // two players: the next bar's sound is loaded in the other one and started at the bar line
+function mtEls() {
+  if (_mtEls) return _mtEls;
+  try { _mtEls = [0, 1].map(i => { const a = new Audio(); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); a.dataset.testid = 'mt-loop-audio-' + i; return a; }); } catch (e) { _mtEls = null; }
+  return _mtEls;
+}
+// Called inside the Start button's own click: wakes the AudioContext and, on a phone, lets both <audio> players play later
+// (a phone only lets a page start sound from a tap).
+function mtUnlock() {
+  getAudio();
+  if (MT_LOOP_MODE !== 'media') return;
+  (mtEls() || []).forEach(a => { try { if (a.paused) { a.src = MT_SILENT_WAV; const p = a.play(); if (p && p.then) p.then(() => { if (a.src === MT_SILENT_WAV) a.pause(); }).catch(() => {}); } } catch (e) {} });
+}
+// One bar, rendered: schedule(ctx, t) puts one bar's sounds on ctx starting at t. A few bars are rendered and the middle
+// one kept, so a click's tail from the bar before and a counted word that starts just before its beat are in the loop.
+async function mtRenderBar(sr, barLen, schedule) {
+  const side = Math.max(1, Math.ceil(1.0 / barLen)), n = 2 * side + 1;
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const len = Math.ceil(barLen * sr);
+  const oc = new OC(1, Math.ceil((n * barLen + 0.05) * sr), sr);
+  const keep = _clickNodes, last = _count.last;
+  _clickNodes = []; _count.last = null; _mtOffline = true; _mtVoiceMissing = false;
+  try { for (let b = 0; b < n; b++) schedule(oc, b * barLen + 0.0001); }
+  finally { _mtOffline = false; _clickNodes = keep; _count.last = last; }
+  const missing = _mtVoiceMissing;
+  const out = await oc.startRendering();
+  const src = out.getChannelData(0), buf = new Float32Array(len), from = Math.round(side * barLen * sr);
+  for (let i = 0; i < len; i++) buf[i] = src[from + i] || 0;
+  return { data: buf, sr, barLen, missing };
+}
+function mtWav(data, sr) {   // 16-bit mono PCM WAV
+  const n = data.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, data[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return new Blob([b], { type: 'audio/wav' });
+}
+// The playing loop. set(spec) renders spec's bar and brings it in (at once the first time, then at the next bar line);
+// where() = { bar, pos } of the sound you hear now (pos in seconds into the bar), or null.
+function mtLoop(onStopByPhone) {
+  const ctx = getAudio(); if (!ctx) return null;
+  const L = { mode: MT_LOOP_MODE, cur: null, token: 0, alive: true, retry: null, ourPause: false, t0: 0, bar0: 0, url: null, wrap: { last: 0, bar: 0 } };
+  const lat = () => outLatency(ctx);
+  const nextLine = (c, t) => c.t0 + Math.ceil((t - c.t0) / c.barLen - 1e-6) * c.barLen;
+  L.set = async (spec) => {
+    const my = ++L.token;
+    let r;
+    try { r = await mtRenderBar(ctx.sampleRate, spec.barLen, spec.schedule); } catch (e) { return; }
+    if (!L.alive || my !== L.token) return;
+    clearTimeout(L.retry);
+    if (r.missing) L.retry = setTimeout(() => { if (L.alive && my === L.token) L.set(spec); }, 700);   // a voice file came in after Start: render again
+    if (L.mode === 'web') {
+      const ab = ctx.createBuffer(1, r.data.length, r.sr); ab.copyToChannel ? ab.copyToChannel(r.data, 0) : ab.getChannelData(0).set(r.data);
+      const s = ctx.createBufferSource(); s.buffer = ab; s.loop = true; s.connect(ctx.destination);   // the limiter is already in the rendered bar
+      const old = L.cur, now = ctx.currentTime;
+      let at = old ? nextLine(old, now + 0.03) : now + 0.1;
+      if (old && at < now + 0.03) at += old.barLen;
+      s.start(at); if (old) { try { old.src.stop(at); } catch (e) {} }
+      const bars = old ? old.bars + Math.round((at - old.t0) / old.barLen) : 0;
+      L.prev = old; L.cur = { src: s, t0: at, barLen: r.barLen, unit: spec.unit, bars };
+    } else {
+      const els = mtEls(); if (!els) return;
+      // a media player leaves a short gap where a loop starts again (measured: about 12 ms in Chromium), so the file holds
+      // about 30 s of whole bars and that seam comes once every 30 s, not every bar
+      const k = Math.max(1, Math.round(30 / r.barLen)), long = new Float32Array(r.data.length * k);
+      for (let j = 0; j < k; j++) long.set(r.data, j * r.data.length);
+      const url = URL.createObjectURL(mtWav(long, r.sr)), old = L.cur;
+      const a = old ? els[1 - els.indexOf(old.el)] : els[0];
+      L.ourPause = true; try { a.pause(); } catch (e) {} a.src = url; a.loop = true; L.ourPause = false;
+      try { a.load(); } catch (e) {}
+      await new Promise(res => { if (a.readyState >= 3) return res(); const ok = () => { a.removeEventListener('canplaythrough', ok); res(); }; a.addEventListener('canplaythrough', ok); setTimeout(res, 1500); });
+      if (!L.alive || my !== L.token) { URL.revokeObjectURL(url); return; }
+      const go = () => {
+        if (!L.alive || my !== L.token) return;
+        const p = a.play(); if (p && p.catch) p.catch(() => {});
+        if (old && old.el !== a) { L.ourPause = true; try { old.el.pause(); } catch (e) {} L.ourPause = false; }
+        if (L.url) URL.revokeObjectURL(L.url); L.url = url;
+        L.cur = { el: a, barLen: r.barLen, unit: spec.unit, bars: old ? old.bars + L.wrap.bar + 1 : 0 }; L.wrap = { last: 0, bar: 0 };
+      };
+      if (!old || old.el.paused) go();
+      else { const left = old.barLen - (old.el.currentTime % old.barLen); setTimeout(go, Math.max(0, left * 1000 - 8)); }
+      try {
+        if (navigator.mediaSession) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: 'Metronome', artist: 'Piano Butler', album: spec.label || '' });
+          navigator.mediaSession.playbackState = 'playing';
+          navigator.mediaSession.setActionHandler('play', () => { const el = L.cur ? L.cur.el : a, p2 = el.play(); if (p2 && p2.catch) p2.catch(() => {}); navigator.mediaSession.playbackState = 'playing'; });
+          navigator.mediaSession.setActionHandler('pause', () => { if (onStopByPhone) onStopByPhone(); });
+          try { navigator.mediaSession.setActionHandler('stop', () => { if (onStopByPhone) onStopByPhone(); }); } catch (e) {}
+        }
+      } catch (e) {}
+      if (!L.onPause) { L.onPause = (ev) => { if (!L.ourPause && L.alive && L.cur && ev.target === L.cur.el && onStopByPhone) onStopByPhone(); }; els.forEach(x => x.addEventListener('pause', L.onPause)); }
+    }
+  };
+  L.where = () => {
+    const c = L.cur; if (!c) return null;
+    if (L.mode === 'web') {
+      const now = ctx.currentTime - lat(); let t = now - c.t0;
+      if (t < 0) { const p = L.prev; if (!p) return null; t = now - p.t0; if (t < 0) return null; return { bar: p.bars + Math.floor(t / p.barLen), pos: t % p.barLen, unit: p.unit }; }
+      return { bar: c.bars + Math.floor(t / c.barLen), pos: t % c.barLen, unit: c.unit };
+    }
+    const a = c.el; if (!a || a.paused || !(a.currentTime >= 0)) return null;
+    const pos = a.currentTime % c.barLen;
+    if (pos + 0.05 < L.wrap.last) L.wrap.bar++;
+    L.wrap.last = pos;
+    return { bar: c.bars + L.wrap.bar, pos, unit: c.unit };
+  };
+  L.stop = () => {
+    L.alive = false; L.token++; clearTimeout(L.retry);
+    const c = L.cur; L.cur = null;
+    if (L.mode === 'web') { if (c) { try { c.src.stop(); } catch (e) {} } }
+    else {
+      (mtEls() || []).forEach(a => { L.ourPause = true; try { a.pause(); } catch (e) {} L.ourPause = false; if (L.onPause) a.removeEventListener('pause', L.onPause); });
+      if (L.url) { URL.revokeObjectURL(L.url); L.url = null; }
+      try { if (navigator.mediaSession) { navigator.mediaSession.playbackState = 'paused'; navigator.mediaSession.setActionHandler('pause', null); navigator.mediaSession.setActionHandler('play', null); } } catch (e) {}
+    }
+  };
+  return L;
+}
+// Lights: one animation frame loop reading where(); calls show(bar, pos) only while the page is visible (frames stop when hidden).
+function mtLights(L, show) {
+  let raf = 0, live = true;
+  const f = () => { if (!live) return; const w = L.where(); show(w); raf = requestAnimationFrame(f); };
+  raf = requestAnimationFrame(f);
+  return () => { live = false; cancelAnimationFrame(raf); };
+}
 // ─── Phase 129: a full metronome (metres, subdivisions, groupings) ───────────────
 const METERS = [
   { id: '2/4', kind: 'simple', beats: 2 }, { id: '3/4', kind: 'simple', beats: 3 }, { id: '4/4', kind: 'simple', beats: 4 },
@@ -3371,27 +3516,36 @@ function MetronomeDial() {
   const k = m.kind === 'odd' ? 1 : subOpts.some(([v]) => v === sub) ? sub : 1;
   const grid = meterGrid(m, k, grp, cmode);
   const tmo = termForBpm(m.kind === 'odd' || qMode ? bpm / 2.5 : bpm), idx = TEMPO_TERMS.indexOf(tmo);
+  // her 21 Dec 23:19 / 23:32: one bar rendered and looped (mtLoop), so it keeps playing in a hidden tab or with the screen off
+  const loopRef = useRef(null), gridRef = useRef(null);
+  const [sndTick, setSndTick] = useState(0);
+  gridRef.current = { events: grid.events, qMode };
   useEffect(() => {
     if (!run) return;
-    const ctx = getAudio(); if (!ctx) return;
     stopClicks();
-    const unit = 60 / bpm, barLen = grid.units * unit, lat = outLatency(ctx), t0 = ctx.currentTime + 0.1;
-    let bar = 0, i = 0, alive = true; const vis = [];
-    const pump = () => {
-      while (alive) {
-        const e = grid.events[i], at = t0 + bar * barLen + e.at * unit;
-        if (at > ctx.currentTime + 0.25) break;
-        if ((e.level > 0 || (qMode && e.big)) && SOUND.count === 'voice' && e.sub === 0 && m.kind !== 'odd' && sayCount(ctx, at, String(e.beat + 1), 1)) {}
-        else if (e.level === 0 && SOUND.count === 'voice' && k === 2 && sayCount(ctx, at, 'and', 0.6)) {}
-        else metroClick(ctx, at, e.level, e.level === 2 ? 0.34 : e.level === 1 ? 0.24 : qMode && e.big ? 0.14 : 0.1);
-        const idx2 = i, isBeat = qMode ? e.big : e.level > 0;
-        vis.push(setTimeout(() => { if (!alive) return; setCur(idx2); if (isBeat) setSide(s => 1 - s); }, Math.max(0, (at + lat - ctx.currentTime) * 1000)));
-        i++; if (i >= grid.events.length) { i = 0; bar++; }
-      }
-    };
-    pump(); const iv = setInterval(pump, 40);
-    return () => { alive = false; clearInterval(iv); vis.forEach(clearTimeout); stopClicks(); setCur(-1); };
-  }, [run, bpm, mid, k, grp, cmode]);
+    const L = mtLoop(() => setRun(false)); if (!L) return;
+    loopRef.current = L;
+    let lastSnd = JSON.stringify(SOUND);
+    const sw = setInterval(() => { const j = JSON.stringify(SOUND); if (j !== lastSnd) { lastSnd = j; setSndTick(x => x + 1); } }, 500);   // a sound setting changed: render the bar again
+    const off = mtLights(L, w => {
+      if (!w || !w.unit) { setCur(-1); return; }
+      const g = gridRef.current, evs = g.events; let idx = -1, beats = 0, nb = 0;
+      evs.forEach((e, j) => { const isB = g.qMode ? e.big : e.level > 0; if (isB) nb++; if (e.at * w.unit <= w.pos + 1e-6) { idx = j; if (isB) beats++; } });
+      setCur(c => c === idx ? c : idx);
+      const sd = (w.bar * nb + beats) % 2; setSide(x => x === sd ? x : sd);
+    });
+    return () => { clearInterval(sw); off(); L.stop(); loopRef.current = null; setCur(-1); };
+  }, [run]);
+  useEffect(() => {
+    const L = loopRef.current; if (!run || !L) return;
+    const unit = 60 / bpm, evs = grid.events, q = qMode, kk = k, odd = m.kind === 'odd';
+    L.set({ unit, barLen: grid.units * unit, label: bpm + ' BPM · ' + mid, schedule: (c, t) => evs.forEach(e => {
+      const at = t + e.at * unit;
+      if ((e.level > 0 || (q && e.big)) && SOUND.count === 'voice' && e.sub === 0 && !odd && sayCount(c, at, String(e.beat + 1), 1)) {}
+      else if (e.level === 0 && SOUND.count === 'voice' && kk === 2 && sayCount(c, at, 'and', 0.6)) {}
+      else metroClick(c, at, e.level, e.level === 2 ? 0.34 : e.level === 1 ? 0.24 : q && e.big ? 0.14 : 0.1);
+    }) });
+  }, [run, bpm, mid, k, grp, cmode, sndTick]);
   function tap() {
     const now = performance.now();
     taps.current = taps.current.filter(x => now - x < 3000).concat(now);
@@ -3458,7 +3612,7 @@ function MetronomeDial() {
         })}
       </div>
       <div style={{display:'flex',gap:6,justifyContent:'center'}}>
-        <button className="ghost-btn" onClick={() => setRun(r => !r)}>{run ? t('■ Stop', '■ 멈춤') : t('▶ Start', '▶ 시작')}</button>
+        <button className="ghost-btn" onClick={() => { if (!run) mtUnlock(); setRun(r => !r); }}>{run ? t('■ Stop', '■ 멈춤') : t('▶ Start', '▶ 시작')}</button>
         <button className="ghost-btn" onClick={tap} style={{minWidth:90}}>{t('Tap', '탭')}</button>
       </div>
       <div style={{fontSize:12.5,color:'var(--muted)',textAlign:'center',marginTop:6,lineHeight:1.4}}>
@@ -3724,24 +3878,32 @@ function MetroDialSite() {
   const showTerm = m.kind !== 'odd' && !qMode;
   const custKey = JSON.stringify(cust);
   const setC = (c) => { setCust(c); mdSaveCustom(c); };
+  // her 21 Dec 23:19 / 23:32: one bar rendered and looped (mtLoop), so it keeps playing in a hidden tab or with the screen off;
+  // a change comes in at the next bar line; the dots follow the playing sound's own clock
+  const loopRef = useRef(null), evsRef = useRef(evs);
+  evsRef.current = evs;
+  const sndKey = JSON.stringify(snd);
   useEffect(() => {
     if (!run) return;
-    const ctx = getAudio(); if (!ctx) return;
     stopClicks();
-    const unit = 60 / bpm, lat = outLatency(ctx), t0 = ctx.currentTime + 0.1, st = { bar: 0, i: 0 }, vis = []; let alive = true;
-    clock.current = { ctx, t0, unit, lat };
-    const pump = () => {
-      if (!alive) return;
-      mdPump(st, evs, t0, unit, pulses.length, ctx.currentTime + 0.25, (e, at) => {
-        mdSound(ctx, e, at);
-        if (window.__mdLog) window.__mdLog.push(at - t0);   // automated timing tests only
-        if (e.first) { const p = e.pulse; vis.push(setTimeout(() => { if (alive) setCur(p); }, Math.max(0, (at + lat - ctx.currentTime) * 1000))); }
-      });
-      if (vis.length > 64) vis.splice(0, vis.length - 64);
-    };
-    pump(); const iv = setInterval(pump, 40);
-    return () => { alive = false; clearInterval(iv); vis.forEach(clearTimeout); stopClicks(); setCur(-1); clock.current = null; };
-  }, [run, bpm, mid, grp, cmode, sub, custKey]);
+    const L = mtLoop(() => setRun(false)); if (!L) return;
+    loopRef.current = L;
+    const off = mtLights(L, w => {
+      let p = -1;
+      if (w && w.unit) evsRef.current.forEach(e => { if (e.first && e.at * w.unit <= w.pos + 1e-6) p = e.pulse; });
+      setCur(c => c === p ? c : p);
+    });
+    return () => { off(); L.stop(); loopRef.current = null; setCur(-1); clock.current = null; };
+  }, [run]);
+  useEffect(() => {
+    const L = loopRef.current; if (!run || !L) return;
+    const unit = 60 / bpm, ev = evs;
+    clock.current = { unit };
+    L.set({ unit, barLen: pulses.length * unit, label: bpm + ' BPM · ' + m.id, schedule: (c, t) => ev.forEach(e => {
+      mdSound(c, e, t + e.at * unit);
+      if (window.__mdLog && c instanceof (window.OfflineAudioContext || Object)) window.__mdLog.push(t + e.at * unit);   // automated timing tests only
+    }) });
+  }, [run, bpm, mid, grp, cmode, sub, custKey, sndKey]);
   // −1 / +1: a tap is one step, holding repeats (14 a second, then faster after 1.5 s)
   const stepT = useRef(null), stepI = useRef(null), byPointer = useRef(false);
   const step = d => setBpm(b => Math.max(30, Math.min(240, b + d)));
@@ -3848,7 +4010,7 @@ function MetroDialSite() {
             <div className="mt-grid" style={{gridTemplateColumns:'repeat(2,1fr)'}}>{voiceNames.map(([v, l]) => { const on = isVoice && (snd.voice || 'heart') === v; return <button key={v} type="button" className={'mt-opt' + (on ? ' on' : '')} style={{justifyContent:'center'}} aria-pressed={on} onClick={soundPick({ count: 'voice', voice: v })}>{l}</button>; })}</div>
           </MtMenu>
         </div>
-        <button type="button" className="md-go" data-testid="mt-go" aria-pressed={run} onClick={() => setRun(r => !r)}>
+        <button type="button" className="md-go" data-testid="mt-go" aria-pressed={run} onClick={() => { if (!run) mtUnlock(); setRun(r => !r); }}>
           {run ? <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#f8f1de"/></svg> : <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8 L14 8 L3 14.2 Z" fill="#f8f1de"/></svg>}
           {run ? t('Stop', '멈춤') : t('Start', '시작')}
         </button>
