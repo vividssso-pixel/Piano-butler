@@ -41101,7 +41101,7 @@ function LwClapPad({ onResult, fixed }) {
     <div className="try-box" style={actBox} data-lw="clap">
       <div style={actTitle}>{t('Clap it back', '따라 치기')}</div>
       <div style={actNote}>{LANG === 'ko' ? <>짧은 리듬을 <b>두 번</b> 들어요(두 박 또는 세 박). 그다음 클릭에 맞춰 똑같이 쳐요. 음표는 친 다음에 보여요.</> : <>Hear a short passage <b>twice</b> (in two or in three). Then tap it back with the clicks. The notes show afterwards.</>}</div>
-      {!fixed && spChips(LW_CLAP.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
+      {fixed == null && spChips(LW_CLAP.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
       {ecRow(E, (f) => { reset(); f(); })}
       {res ? rqStaffEl(items, { marks: res.marks, hearts: false, ...ecWords(E) }) : E.see && !E.full ? rqStaffEl(items, { hearts: false, ...ecWords(E) }) : <div style={{textAlign:'center',fontSize:14,fontWeight:900,color:BK.muted,margin:'6px 0'}}>{t(top === 2 ? 'Two beats in a bar' : 'Three beats in a bar', top === 2 ? '한 마디에 두 박' : '한 마디에 세 박')} · {t(['Not heard yet', 'Heard once', 'Heard twice'][Math.min(heard, 2)], ['아직 안 들었어요', '한 번 들었어요', '두 번 들었어요'][Math.min(heard, 2)])}</div>}
       {lwMsg(phase === 'listen' ? t('Listen…', '들어요…') : phase === 'count' ? t('Get ready…', '준비…') : phase === 'tap' ? t('Tap it back!', '따라 쳐요!') : res ? t('On time: ' + res.hits + ' of ' + res.total + (res.extra ? ' · extra taps: ' + res.extra : '') + (res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ' · 더 친 것: ' + res.extra : '') + (res.ok ? ' ✓' : '')) : '', res ? (res.ok ? BK.green : BK.coral) : undefined)}
@@ -41140,7 +41140,7 @@ function LwPhrasePad({ onResult, fixed }) {
     <div className="try-box" style={actBox} data-lw="phrase">
       <div style={actTitle}>{t('Sing it with its rhythm', '리듬까지 따라 부르기')}</div>
       <div style={actNote}>{LANG === 'ko' ? <>이번 선율에는 리듬이 있어요: <b>타</b>, <b>티-티</b>, <b>길게</b>. 두 번 듣고, 리듬까지 똑같이 "라"로 불러요. 그다음 C 자리 오른손으로 쳐요.</> : <>This tune has its own rhythm: <b>walk</b>, <b>run-ning</b>, <b>hold</b>. Hear it twice, sing it back on "la" with the same rhythm, then play it in C position, right hand.</>}</div>
-      {!fixed && spChips(LW_PH.map((_, j) => [j, String(j + 1)]), i, reset)}
+      {fixed == null && spChips(LW_PH.map((_, j) => [j, String(j + 1)]), i, reset)}
       <LwPills ph={ph} got={got} lit={lit} show={done}/>
       {done && <SingStaff notes={ph.map(([d, b]) => ({ d, dur: b }))}/>}
       <div style={{margin:'8px 0 4px'}}><LsKeys lit={lit2} onTap={tap} letters={done}/></div>
@@ -41476,7 +41476,7 @@ function L2ClapPad({ onResult, fixed, askMetre = true }) {   // Build CC: askMet
       <div style={actTitle}>{askMetre ? t('Clap it back: two or three?', '따라 치고, 두 박? 세 박?') : t('Clap it back', '따라 치기')}</div>
       <div style={actNote}>{LANG === 'ko' ? <>리듬을 <b>두 번</b> 들어요. 그다음 클릭에 맞춰 똑같이 쳐요{askMetre ? <>, 그리고 <b>두 박인지 세 박인지</b> 말해요</> : null}. 이번에는 <b>점4분음표와 8분음표</b>(길게, 짧게)도 나와요.</>
         : <>Hear the passage <b>twice</b>. Then tap it back with the clicks{askMetre ? <> and say: <b>two or three</b> beats in a bar?</> : '.'} Now with <b>the dotted crotchet and quaver</b> too (long, short).</>}</div>
-      {!fixed && spChips(L2_CLAP.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
+      {fixed == null && spChips(L2_CLAP.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
       {ecRow(E, (f) => { reset(); f(); })}
       {met || (res && (!E.full || !askMetre)) ? rqStaffEl(items, { marks: res.marks, hearts: false, ...ecWords(E) }) : E.see && !E.full ? rqStaffEl(items, { hearts: false, ...ecWords(E) }) : <div style={{textAlign:'center',fontSize:14,fontWeight:900,color:BK.muted,margin:'6px 0'}}>{t(['Not heard yet', 'Heard once', 'Heard twice'][heard], ['아직 안 들었어요', '한 번 들었어요', '두 번 들었어요'][heard])}</div>}
       {l2Msg(phase === 'listen' ? t('Listen…', '들어요…') : phase === 'count' ? t('Get ready…', '준비…') : phase === 'tap' ? t('Tap it back!', '따라 쳐요!') : res && !met ? t('On time: ' + res.hits + ' of ' + res.total + (E.full && askMetre ? '. Two or three?' : res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (E.full && askMetre ? '. 두 박? 세 박?' : res.ok ? ' ✓' : ''))
@@ -41516,7 +41516,7 @@ function L2SingPad({ onResult, fixed }) {
       <div style={actTitle}>{t('Sing a longer tune', '더 긴 선율 따라 부르기')}</div>
       <div style={actNote}>{LANG === 'ko' ? <>이번 선율은 더 길고, <b>건너뛰는 음</b>도 있어요. 두 번 듣고, <b>음과 리듬을 둘 다</b> "라"로 불러요. 그다음 건반에서 쳐요.</>
         : <>This tune is longer, with <b>skips</b> as well as steps. Hear it twice, sing it back on "la" with <b>the notes and the rhythm</b>, then play it.</>}</div>
-      {!fixed && spChips(L2_PH.map((_, j) => [j, String(j + 1)]), i, (j) => reset(j, 0))}
+      {fixed == null && spChips(L2_PH.map((_, j) => [j, String(j + 1)]), i, (j) => reset(j, 0))}
       {fixed == null && spChips([[0, t('First half', '앞 절반')], [1, t('Second half', '뒤 절반')], [2, t('The whole tune', '선율 전체')]], half, (h) => reset(i, h))}
       <L2Pills ph={ph} got={got} lit={lit} show={done}/>
       {done && <SingStaff notes={ph.map(([k, b]) => ({ d: 28 + L2_DIA[k], dur: b }))} beats={4}/>}
