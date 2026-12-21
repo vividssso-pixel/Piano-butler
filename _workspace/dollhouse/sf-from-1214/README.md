@@ -27,8 +27,13 @@ patch.py is unchanged (its one replacement still matches exactly once). New guar
 Checks (cloud Chromium, 15 Dec): tests/t.js 36 / 36 OK (nine arrivals at 390 and 1280, before and after, values as in the table); screenshots before / after pixel-identical at 390 and 1280. apply.sh tried on a scratch git copy: commits the three drills files once, a second run stops.
 Why it matters now: the 28 key pages are OPEN since 15 Dec (876394b) and their Scale finder link carries ?from=key-<slug>; until this is applied those arrivals count as 'direct'.
 
+## Re-guarded 21 Dec 2026 (scheduled run, the Director's note)
+On 21 Dec she applied the shelves kit first (2674b08, 10:20 Sydney), so this apply.sh stopped (it expected b7a14e1's 25233cb0…).
+patch.py is unchanged (its one replacement still matches exactly once in 2674b08's source). New guards: src 44569517… (2674b08's) → patched a5d0c55c…; build app b0b14661…, html 090981b0… (v=ddc17bac1d). The unpatched source builds byte for byte to the committed drills.app.js (8ce2e1bf…) and drills.html (b608a9f4…) (built in the Mac's Linux shell, node 22).
+Checks (cloud Chromium, 21 Dec): tests/t.js 36 / 36 OK (nine arrivals at 390 and 1280, before and after, values as in the table); screenshots before / after pixel-identical at 390 and 1280. apply.sh tried on a scratch git copy: commits the three drills files once (built md5s equal the tested ones), a second run stops. `out0/` and `out/` now hold the 21 Dec before / after builds.
+
 ## To apply (hers)
-`bash _workspace/dollhouse/sf-from-1214/apply.sh`, then push. It stops unless drills.src.html is b7a14e1's.
+`bash _workspace/dollhouse/sf-from-1214/apply.sh`, then push. It stops unless drills.src.html is 2674b08's.
 If another drills change lands first, a run re-guards this script.
 
 ## Note for the Director
