@@ -627,6 +627,7 @@ function searchCorpus(query, eraFilter, gradeFilter, syllabusFilter) {
 }
 
 // ── Piece card ───────────────────────────────────────────────────────────────
+function pbSeriesLabel(s) { /* series chip words (21 Dec) */ if (!s) return s; var m = /^S(?:eries\s*)?(\d+)$/.exec(s); if (m) return 'Series ' + m[1]; if (s === 'Manual') return 'Manual list'; if (s === 'AustAnth' || s === 'Aust Anthology' || s === 'Anthology') return 'Australian Anthology'; return s; }
 function PieceCard({ p, openVideo }) {
     const sb = SYLLABUS_BADGE[p._syllabus] || SYLLABUS_BADGE['AMEB'];
     const eraClass = ERA_TAG_CLASS[p.era] || '';
@@ -639,18 +640,7 @@ function PieceCard({ p, openVideo }) {
     // Series badge
     const seriesBadge = (() => {
         if (!p.s) return null;
-        const map = {
-            S19:      { bg:'#dbe8f5', color:'#2a5a8a', label:'S19' },
-            S18:      { bg:'#e0daf5', color:'#4a2a9a', label:'S18' },
-            S17:      { bg:'#ead8f5', color:'#6a2a9a', label:'S17' },
-            AustAnth: { bg:'#fdf0d8', color:'#8a6a20', label:'AustAnth' },
-            Manual:   { bg:'#eeeef6', color:'#6d6f9c', label:'Manual' },
-            S4:       { bg:'#d8f0e8', color:'#1a7a50', label:'S4' },
-            S3:       { bg:'#d8f0e8', color:'#1a7a50', label:'S3' },
-            S2:       { bg:'#d8f0e8', color:'#1a7a50', label:'S2' },
-            S1:       { bg:'#d8f0e8', color:'#1a7a50', label:'S1' },
-        };
-        return map[p.s] || null;
+        return { label: pbSeriesLabel(p.s) };
     })();
 
     return (
@@ -694,7 +684,7 @@ function PieceCard({ p, openVideo }) {
                         {bdg(sb.bg, sb.color, sb.label)}
                         {showGrade && bdg('#eeeef6', '#6d6f9c', p._grade)}
                         {listBadge}
-                        {seriesBadge && bdg(seriesBadge.bg, seriesBadge.color, seriesBadge.label)}
+                        {seriesBadge && <span style={{display:'inline-flex',alignItems:'center',fontSize:11,fontWeight:800,padding:'2px 8px',borderRadius:6,background:'#ebebf4',color:'#26296b',lineHeight:1.5}}>{seriesBadge.label}</span>}
                         {p.era && bdg(ec.bg, ec.color, p.era)}
                     </div>
                 );
@@ -1077,7 +1067,7 @@ function RandomPickModal({ onClose, openVideo }) {
                                             {p.nat && <span><b style={{color:'#8a8cb0'}}>Nationality</b> {p.nat}</span>}
                                             {p.key && p.key !== 'Variable' && <span><b style={{color:'#8a8cb0'}}>Key</b> {p.key}</span>}
                                             {p.l && <span><b style={{color:'#8a8cb0'}}>List</b> {p.l}</span>}
-                                            {p.s && <span><b style={{color:'#8a8cb0'}}>Series</b> {p.s}</span>}
+                                            {p.s && (/^Series /.test(pbSeriesLabel(p.s)) ? <span><b style={{color:'#8a8cb0'}}>Series</b> {pbSeriesLabel(p.s).slice(7)}</span> : <span><b style={{color:'#8a8cb0'}}>{pbSeriesLabel(p.s)}</b></span>)}
                                         </div>
                                         {p.focus && p.focus.length > 0 && (
                                             <div style={{display:'flex',flexWrap:'wrap',gap:5}}>
