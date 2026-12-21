@@ -296,15 +296,17 @@ def build():
     js = TM.JS + open(os.path.join(HERE, 'model.js')).read() + open(os.path.join(HERE, 'onepage', 'barlink.js')).read()
     title = 'Mozart: Rondo from Sonata in C K. 545 — analysis, piece by piece, with score and sound'
     desc = 'Mozart’s Rondo from the Sonata in C, K. 545, piece by piece: each part on the 1878 score, played and lit as you listen, explained in plain words, with the whole piece on one map.'
-    qs = [('What is a rondo? Show it in this piece.', ['One tune keeps coming home, with other music in between.', 'Here: A, B, A, C, A, then the coda. The tune is A.']),
-          ('Where does the music visit other keys?', ['B visits G major (bars 8-20).', 'C visits A minor (bars 28-52), passing through D minor.']),
-          ('Is this Rondo easy to play?', ['The notes lie well under the hands. The hard part is evenness: steady fast notes, light dots, a quiet left hand.'])]
-    qh = ''.join(f'<details><summary>{E(q)}</summary><ul>{"".join("<li>" + E(x) + "</li>" for x in a)}</ul></details>' for q, a in qs)
+    qh = ''
+    for area, items in QA:
+        qh += f'<h3 class="qa">{E(area)}</h3>'
+        for lv, q, a, src in items:
+            qh += (f'<details><summary><span class="qq">{E(q)}</span><span class="lv">from Level {lv}</span></summary>'
+                   f'<p class="an">{E(a)} <span class="qs-src">({E(C.cite(src, SRCUSED))})</span></p></details>')
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: not linked, not in the sitemap. --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="{E(desc)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<style>{TM.nocom(CSS + BARL + LSN)}</style>
+<style>{TM.nocom(CSS + BARL + LSN + QA_CSS)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -345,7 +347,8 @@ def build():
 
 <details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
-<h2 class="band">Check yourself</h2>
+<h2 class="band" id="ask">Do you know this piece?</h2>
+<p>Questions for you. Try to answer out loud first, then open one to check. Each says from which level you meet it.</p>
 <div class="qs">{qh}</div>
 
 <details class="more"><summary>The whole score, and how the sound was made</summary><div>
@@ -374,6 +377,57 @@ LSN = """
 .listen .big{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}
 .listen .big[aria-pressed=true]{background:var(--navy);color:#fff}
 .listen .parts button[aria-current=true]{color:var(--navy)}
+"""
+
+# "Do you know this piece?" (her 21 Dec 19:14, 19:18): the eight areas of general knowledge, a question to you,
+# a model answer a child can say in one or two sentences, and the Level from which it is asked.
+QA = [
+ ('Signs, words and the title', [
+  ('½', 'What does the title, Rondo, tell you?', 'It is the name of the plan. One tune keeps coming back, with other music in between.', 'FT'),
+  ('½', 'What does Allegretto ask you to do?', 'Play fairly fast: a little slower than Allegro.', 'WH; M6'),
+  ('½', 'In bar 52 there is a pause sign over a rest. What do you do there?', 'Wait in silence a little longer, then go on.', 'SG; M9'),
+ ]),
+ ('Keys', [
+  ('½', 'What key are you playing in?', 'C major. The key signature has no sharps or flats, and the piece ends on C.', 'M6; M9'),
+  ('2', 'Where does the music go to a new key?', 'At bar 8 it goes to G major: look for F♯. At bar 28 it goes to A minor: look for G♯ soon after.', 'M6; M9'),
+  ('2', 'When is it home in C major again?', 'Each time the tune comes back: from bar 20, and from bar 52.', 'M6'),
+ ]),
+ ('The plan', [
+  ('5', 'Can you say the plan with letters?', 'A B A C A, then a coda. A is the tune.', 'M6; FT'),
+  ('5', 'What are B and C called?', 'Episodes: the music between the returns of the tune. B is in G major, C in A minor.', 'FT; M6'),
+  ('5', 'Where does the coda start?', 'In bar 60. The coda ends the whole piece.', 'M10; FO'),
+ ]),
+ ('When it was written', [
+  ('5', 'Which period does this music come from?', 'The Classical period, about 1750 to 1820.', 'PE'),
+  ('5', 'When and where did Mozart write it?', 'In Vienna, in June 1788.', 'KV'),
+ ]),
+ ('How it sounds Classical', [
+  ('5', 'What makes it sound Classical?', 'A clear tune on top with a light accompaniment, in tidy four-bar phrases.', 'PE; M8'),
+  ('5', 'Can you find an Alberti bass?', 'In the left hand from bar 8: C G E G. A broken chord: low, high, middle, high.', 'M9; FT'),
+  ('5', 'How do the dots, curves and loud and soft help?', 'Short, light dots against smooth slurs, and clear changes like mf, p, f and sfp.', 'M7'),
+ ]),
+ ('The composer', [
+  ('7', 'Who was Mozart?', 'Wolfgang Amadeus Mozart, born in Salzburg in 1756, died in Vienna in 1791. A composer, and a pianist, violinist, organist and conductor too.', 'MB'),
+  ('7', 'What else did he write that summer?', 'Three symphonies. One of them is nicknamed the Jupiter Symphony.', 'KVS'),
+  ('7', 'Which composer did Mozart learn from?', 'Joseph Haydn. Mozart dedicated six string quartets to him.', 'KVQ'),
+ ]),
+ ('This movement in the sonata', [
+  ('7', 'Where does this Rondo come in the sonata?', 'Last of three. First a fast Allegro in C major, then an Andante, at a walking pace, in G major and 3/4.', 'KV; M10; WH'),
+  ('7', 'How does it fit with the other two?', 'Fast, then calmer, then lively again. It brings the sonata home to C major.', 'KV; M10'),
+ ]),
+ ('Other music of the time', [
+  ('7', 'What other kinds of music were written then?', 'Symphonies, for orchestra, and string quartets, for two violins, a viola and a cello.', 'KVS; KVQ'),
+  ('7', 'How is a sonata different from a symphony?', 'A sonata is for one or two players. A symphony is for a whole orchestra.', 'KP; KVS'),
+ ]),
+]
+
+QA_CSS = """
+.qa{font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6d6f9c;margin:22px 0 4px}
+.qs summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.qs .qq{flex:1;text-align:left}
+.qs .lv{flex:none;font:600 12px Inter,system-ui,sans-serif;color:#6d6f9c;background:#ebebf4;border-radius:999px;padding:2px 9px}
+.qs .an{margin:0 0 12px;font-size:16px}
+.qs .qs-src{font-size:13px;color:var(--soft)}
 """
 
 if __name__ == '__main__':

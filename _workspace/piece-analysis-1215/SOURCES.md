@@ -46,6 +46,11 @@ for Mozart and Chopin, also computed by LilyPond from the Mutopia Project transc
 | M7b | The 1878 score's dynamics and words above were read on its pp. 180-181; other editions differ (the Mutopia transcription, from an unnamed edition, has p at the start, mp at bar 44 and no sfp or legato) | AMA vs MUT-M |
 | M8 | The tune's phrases: bars 1-4 and 5-8 | AMA (the slur and the f in bar 4; the same upbeat chords start bar 5) |
 | M9 | Our note-for-note encoding of AMA pp. 180-181 (rondo/body.ly, 16 Dec 2026), checked system by system against the scan by the run (cmp images) and by a fresh reviewer (review-3.md: 3 notes and a missing cresc. fixed). Keys read from those notes: G major bars 8-20 (F♯, G major chords); A minor bars 28-52 (G♯, E and A minor chords); D minor bars 33-34 and 46-47 (left hand D-F and A chords, C♯, B♭); bar 19 chromatic A-A♭-G-F♯; arpeggios of E and A minor bars 36-39; Alberti bass bars 8-11 (C-G-E-G) and 60-67 | AMA; rondo/body.ly |
+| M10 | The 1878 score: the Andante (p. 177) is in 3/4 with one sharp, p dolce, beginning on B over a G major left hand (G major); in the Rondo the coda begins in bar 60 | AMA (BSB bsb11363278 scan 187, read 21 Dec in her Chrome); M6 |
+| KV | KV 545: Vienna, 26 June 1788; movements Allegro, Andante, Allegretto; first print Vienna 1805 | Köchel Catalogue online, Mozarteum, kv.mozarteum.at/en/work/sonata-in-c-for-clavier-6255 (read 21 Dec) |
+| KVS | The symphony the most important orchestral genre of the Classical period; three symphonies in summer 1788, among them the Jupiter Symphony, KV 551 | Köchel Catalogue online, kv.mozarteum.at/en/work/symphony-in-g-minor-6309 |
+| KVQ | Mozart dedicated six string quartets (Opus 10) to Haydn; a string quartet is for 2 violins, viola and violoncello | Köchel Catalogue online, kv.mozarteum.at/en/work/5855 and KV 428 (…-5183) |
+| MB+ | Born Salzburg 27 Jan 1756, died Vienna 5 Dec 1791; composer, pianist, violinist, organist and conductor | BnF catalogue authority record ark:/12148/cb14027233b (read 21 Dec) |
 
 ## Chopin, Trois Nouvelles Études No. 1 in F minor
 | # | Fact | Source |
