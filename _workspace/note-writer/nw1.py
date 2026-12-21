@@ -318,10 +318,12 @@ def read_play(wk, rng, ans, key, kick, nlines_default=3, title='A new line to re
         how = (f'<b>1.</b> Clap the rhythm and count {cnt} in every bar. <b>2.</b> Ring every {what}: there {"is" if nsk == 1 else "are"} {nsk}. '
                f'<b>3.</b> Write the names in the boxes. <b>4.</b> Play it slowly, looking at the page, not at your hand. The first name and the first {what} are done.' if i == 0 else
                f'Clap and count {cnt}, ring every {what} (there {"is" if nsk == 1 else "are"} {nsk}), write the names, play.')
+        body += '<div class="grow"></div>' if i else ''   # spare room shared between the lines (no day ticks since 21 Dec)
         body += act(i + 1, f'Line {i + 1}' + (f' · {ts} time' if wk.get('tsnew') or len(wk['ts']) > 1 else ''), how, fig, 2 if i == 0 else 3)
     LINES[w] = LINES.get(w, []) + out; ans['lines'] = [dict(ts=o_['ts'], notes=o_['notes'], skips=o_['skips']) for o_ in out]
+    body += '<div class="grow"></div>'
     body += f'<div class="card" style="margin-top:2.5mm;font-size:10.5pt"><b style="color:{C}">Play it:</b> {fingers_text(wk)}.</div>'
-    body += ticks(['I clapped it', 'I played it'])
+    # no day ticks under the lines (her 21 Dec 22:26: not needed; the page ends with How did it feel? and Checked)
     return body
 
 def week_pages(wk, ANS):
