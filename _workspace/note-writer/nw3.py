@@ -278,8 +278,8 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 ylow.append(e)
                 o += f'<line x1="{sx}" x2="{sx}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
                 if h1['d'] == .5:   # a single quaver: its flag
-                    o += (f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.5,2.4 2.6,3.6 3.8,5.6 C5.0,7.6 4.6,10.6 2.9,13.4 C2.8,13.6 2.6,13.5 2.7,13.3 C3.9,10.9 3.8,8.7 2.7,7.3 C1.8,6.2 0.7,5.6 0,4.4 Z" fill="{N}"/>' if h1['up'] else
-                          f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.35,0 C0.5,2.4 2.6,3.6 3.8,5.6 C5.0,7.6 4.6,10.6 2.9,13.4 C2.8,13.6 2.6,13.5 2.7,13.3 C3.9,10.9 3.8,8.7 2.7,7.3 C1.8,6.2 0.7,5.6 0,4.4 Z" fill="{N}"/>')   # a classic engraved flag
+                    o += (f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.4,2.0 2.4,3.2 3.6,4.8 C5.2,6.9 5.3,9.6 4.2,12.0 C3.8,12.9 3.2,13.6 2.6,14.1 C2.5,14.2 2.3,14.1 2.4,13.9 C3.3,12.9 3.9,11.7 3.9,10.4 C3.9,8.9 3.2,7.7 2.3,6.9 C1.5,6.2 0.6,5.6 0,4.5 Z" fill="{N}"/>' if h1['up'] else
+                          f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.35,0 C0.4,2.0 2.4,3.2 3.6,4.8 C5.2,6.9 5.3,9.6 4.2,12.0 C3.8,12.9 3.2,13.6 2.6,14.1 C2.5,14.2 2.3,14.1 2.4,13.9 C3.3,12.9 3.9,11.7 3.9,10.4 C3.9,8.9 3.2,7.7 2.3,6.9 C1.5,6.2 0.6,5.6 0,4.5 Z" fill="{N}"/>')   # a classic engraved flag
             k += 1
         last = bi == len(bars) - 1 and final
         xb = bx + bw - (2.0 if last else 0)
