@@ -86,7 +86,7 @@ for key, slug, pre, book in LEVELS:
 <div class="rh"><span>THE PIANO BUTLER</span><span>TECHNICAL WORK · %(LABEL)s</span></div>
 <h1>%(label)s technical work</h1>
 <div class="content"><p class="sub">The %(what)s for AMEB Piano %(label)s in the 2026 syllabus, numbered %(pre)s.1-%(pre)s.%(total)d, and lines to write in your technical exercises.</p>
-<div class="key"><span class="lz">This lists the Comprehensive syllabus. Piano for Leisure candidates prepare a smaller selection: use the blank sheet, <b>Technical work checklist: write your own</b>.</span></div>
+<div class="key"><span class="lz">This lists the Comprehensive syllabus. Piano for Leisure candidates prepare a smaller selection: use the blank sheet, <b>Technical work checklist</b>.</span></div>
 <div class="body%(two)s"><div class="in">%(ex)s<div class="cols">%(secs)s</div></div></div>
 <p class="src">Requirements as listed in the AMEB publication <i>Piano Technical work %(book)s</i> (2018), which the AMEB Piano Syllabus 2026 names for %(label)s. Speeds, the exercise music and the full rules are in that book and the syllabus. Piano Butler is independent and is not affiliated with AMEB.</p></div>
 <div class="ft"><span class="l">%(bow)s<span>The fingers for every scale: <b>Scales</b>, a free book, and the <b>Scale finder</b>.<br>Free at thepianobutler.com/%(page)s</span></span><span class="q">%(qr)s</span></div>
@@ -119,11 +119,11 @@ body = ('<div class="content bk"><p class="sub">Write in what you are preparing,
         '<div class="top"><div class="s gl"><span>Grade or exam</span><i></i></div>' + slot_hd('Technical exercises') + slot_rows(BL_EX) + '</div>'
         '<div class="cols2"><div class="c">' + slot_hd('Scales') + slot_rows(BL_SC) + '</div><div class="c">' + slot_hd('Arpeggios') + slot_rows(BL_AR) + slot_hd('Other') + slot_rows(BL_OT) + '</div></div>'
         '</div></div>')
-doc = ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Technical work checklist: write your own</title><style>' + FONTS + '\n' + CSS + '\n' + BCSS +
-       '</style></head><body><div class="pg">\n<div class="rh"><span>THE PIANO BUTLER</span><span>TECHNICAL WORK \u00b7 WRITE YOUR OWN</span></div>\n'
-       '<h1>Technical work: write your own</h1>\n' + body + '\n</div></body></html>')
+doc = ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Technical work checklist</title><style>' + FONTS + '\n' + CSS + '\n' + BCSS +
+       '</style></head><body><div class="pg">\n<div class="rh"><span>THE PIANO BUTLER</span><span>TECHNICAL WORK CHECKLIST</span></div>\n'
+       '<h1>Technical work checklist</h1>\n' + body + '\n</div></body></html>')
 open(os.path.join(OUT, 'technical-work-blank.html'), 'w').write(doc)
 made.append(dict(key='blank', slug='blank', name='technical-work-blank', page=page, label='Write your own', rows=BL_EX + BL_SC + BL_AR + BL_OT, ex=BL_EX, sc=BL_SC, ar=BL_AR, ot=BL_OT, url=url,
-                 blank=True, title='Technical work checklist: write your own', head='Technical work: write your own'))
+                 blank=True, title='Technical work checklist', head='Technical work checklist'))
 json.dump(made, open(os.path.join(OUT, 'made.json'), 'w'), indent=1)
 print('\n'.join('%s %s rows=%d ex=%d' % (m['name'], m['page'], m['rows'], m['ex']) for m in made))
