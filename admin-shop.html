@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Shop admin · Piano Butler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- Shop admin, v1 (Studio room, 21 Dec 2026; her 22:42 "관리자, 전지적시점 모드"). Only for her account: the page uses the
+     dashboard's own sign-in (login.html, same browser), and EVERY read and action is checked on the server (row level
+     security and pb_is_admin() in migrations/2026-12-21_phaseJ_payments.sql). Opening this address without her sign-in shows
+     nothing: a stranger's browser is refused by the database, not by this page. A separate page, not a dashboard tab: the shop
+     is the business, not her studio; teacher-dashboard.html is her daily tool (550 KB, at Babel's size note) and stays as it is. -->
+<style>
+:root{--bg:#fbfaf6;--card:#fff;--ink:#26296b;--soft:#6d6f9c;--line:#e2e1ec;--coral:#e4572e;--good:#2e8a6e;--goodbg:#e8f4ee;--warn:#b8421f;--warnbg:#fdece5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(14px,env(safe-area-inset-left,0px)) 60px max(14px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .brand{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:19px}.top .brand span{color:var(--coral)}
+.top .who{margin-left:auto;font-size:13px;color:var(--soft)}
+.top a{color:var(--ink)}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:30px;margin:14px 0 2px}
+.sub{color:var(--soft);margin:0 0 16px;font-size:14px}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:2px 8px}
+.pill.test{background:#fff6d6;color:#7a5a00;border:1px solid #ecd68a}.pill.live{background:var(--goodbg);color:var(--good)}
+.pill.free{background:#eef0fb;color:var(--ink)}.pill.ref{background:var(--warnbg);color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:700}
+.tile b{font-family:"Playfair Display",Georgia,serif;font-size:26px;line-height:1.2}
+.tile span{display:block;font-size:12.5px;color:var(--soft)}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:24px 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);padding:5px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);background:#faf9fd}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;font:inherit;font-size:12.5px;font-weight:700;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn[disabled]{opacity:.5;cursor:wait}
+.email{word-break:break-all}
+.linkbox{margin-top:6px;background:#f4f3fa;border-radius:8px;padding:6px 8px;font-size:11.5px;word-break:break-all}
+.grant{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.6fr) auto;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.grant label{font-size:12px;font-weight:700;color:var(--soft);display:grid;gap:3px}
+.grant input,.grant select{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);background:#fff;min-width:0}
+.msg{margin:10px 0;padding:11px 14px;border-radius:10px;font-size:14px}
+.msg.warn{background:var(--warnbg);color:var(--warn)}.msg.ok{background:var(--goodbg);color:var(--good)}
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer}
+.empty{color:var(--soft);font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px}
+/* phones: the purchases table becomes cards */
+@media (max-width:720px){
+  .grant{grid-template-columns:1fr}
+  table.cards, table.cards tbody, table.cards tr, table.cards td{display:block;width:100%}
+  table.cards thead{display:none}
+  table.cards tr{border-bottom:1px solid var(--line);padding:8px 4px}
+  table.cards td{border:0;padding:3px 8px}
+  table.cards td.n{text-align:left}
+  table.cards td[data-l]::before{content:attr(data-l) ": ";font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:700}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">Piano <span>Butler</span></span><span class="pill test">Shop admin</span>
+    <span class="who" id="who"></span><a href="teacher-dashboard.html">Dashboard</a></div>
+  <div id="gate"><div class="msg" style="background:#f4f3fa;color:var(--soft)">Checking your sign-in…</div></div>
+  <div id="app" hidden>
+    <h1>The shop</h1>
+    <p class="sub">Every sale, link and product. Refunds themselves are done in Stripe; here you mark them so the download closes.</p>
+    <div class="tabs" role="group" aria-label="Show"><button type="button" data-m="all" aria-pressed="true">Test and live</button><button type="button" data-m="test" aria-pressed="false">Test only</button><button type="button" data-m="live" aria-pressed="false">Live only</button></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="msg" id="flash" role="status" hidden></div>
+
+    <h2>Purchases</h2>
+    <div id="purchases"></div>
+
+    <h2>Totals</h2>
+    <div class="tabs" role="group" aria-label="Totals by"><button type="button" data-g="day" aria-pressed="true">By day</button><button type="button" data-g="month" aria-pressed="false">By month</button><button type="button" data-g="product" aria-pressed="false">By product</button></div>
+    <div id="totals"></div>
+
+    <h2>Give a free copy</h2>
+    <form class="grant" id="grant">
+      <label>Product<select id="g-product"></select></label>
+      <label>Email (optional)<input id="g-email" type="email" maxlength="320" autocomplete="off" placeholder="parent@example.com"></label>
+      <label>Note (only you see it)<input id="g-note" maxlength="500" placeholder="e.g. my student, or replacement"></label>
+      <button class="btn primary" type="submit">Make a link</button>
+    </form>
+    <div id="g-out"></div>
+
+    <h2>Products</h2>
+    <div id="products"></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var SB_URL = 'https://icefqxaccclwasnfzgnp.supabase.co';
+  // The PUBLIC anon key (the dashboard's own). Every read below also carries her signed-in token; the database decides.
+  var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljZWZxeGFjY2Nsd2FzbmZ6Z25wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjgzMTgsImV4cCI6MjA5MjY0NDMxOH0.lZ8BO_L8iOtET8RtUuk9trkf9bQbLqR8K6rKEfPtmtQ';
+  var SITE = location.origin;
+  var $ = function(id){ return document.getElementById(id); };
+  var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_ANON) : null;
+  var jwt = null, mode = 'all', group = 'day', P = [], PR = [];
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(c){ return 'A$' + ((c || 0) / 100).toFixed(2); }
+  function syd(s, opt){ return new Date(s).toLocaleString('en-AU', Object.assign({ timeZone: 'Australia/Sydney' }, opt)); }
+  function dayKey(s){ return syd(s, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'); }
+  function monthKey(s){ return dayKey(s).slice(0, 7); }
+  function flash(t, good){ var f = $('flash'); f.textContent = t; f.className = 'msg ' + (good ? 'ok' : 'warn'); f.hidden = !t; }
+  async function api(method, path, body){
+    var r = await fetch(SB_URL + path, { method: method,
+      headers: { apikey: SB_ANON, authorization: 'Bearer ' + jwt, 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined });
+    var j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, body: j };
+  }
+  function gate(html){ $('gate').innerHTML = html; $('gate').hidden = false; $('app').hidden = true; }
+
+  function shown(){ return P.filter(function(p){ return mode === 'all' || (mode === 'live') === !!p.livemode; }); }
+  function counted(p){ return p.kind === 'paid' && !p.refunded_at; }
+  function drawTiles(){
+    var L = shown(), now = new Date(), today = dayKey(now.toISOString()), month = monthKey(now.toISOString());
+    function sum(f){ return L.filter(function(p){ return counted(p) && f(p); }).reduce(function(a, p){ return a + p.amount_cents; }, 0); }
+    function n(f){ return L.filter(function(p){ return counted(p) && f(p); }).length; }
+    var t = [['Today', sum(function(p){ return dayKey(p.created_at) === today; }), n(function(p){ return dayKey(p.created_at) === today; }) + ' sold'],
+             ['This month', sum(function(p){ return monthKey(p.created_at) === month; }), n(function(p){ return monthKey(p.created_at) === month; }) + ' sold'],
+             ['All time', sum(function(){ return true; }), n(function(){ return true; }) + ' sold'],
+             ['Free copies', null, 'given by you']];
+    $('tiles').innerHTML = t.map(function(x){ return '<div class="tile"><small>' + x[0] + '</small><b>' + (x[1] == null ? L.filter(function(p){ return p.kind === 'free'; }).length : money(x[1])) + '</b><span>' + esc(x[2]) + '</span></div>'; }).join('');
+  }
+  function title(id){ var p = PR.filter(function(x){ return x.id === id; })[0]; return p ? p.title : id; }
+  function status(p){
+    var s = p.livemode ? '<span class="pill live">live</span>' : '<span class="pill test">test</span>';
+    if (p.kind === 'free') s += ' <span class="pill free">free</span>';
+    if (p.refunded_at) s += ' <span class="pill ref">refunded</span>';
+    return s;
+  }
+  function drawPurchases(){
+    var L = shown();
+    if (!L.length) { $('purchases').innerHTML = '<div class="empty">No purchases yet.</div>'; return; }
+    var expired = function(p){ return new Date(p.expires_at) <= new Date(); };
+    $('purchases').innerHTML = '<table class="cards"><thead><tr><th>Date</th><th>Product</th><th>Buyer</th><th class="n">Amount</th><th>Mode</th><th class="n">Downloads</th><th>Link until</th><th>Actions</th></tr></thead><tbody>' +
+      L.map(function(p){
+        return '<tr data-id="' + p.id + '"><td data-l="Date">' + esc(syd(p.created_at, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</td>' +
+          '<td data-l="Product">' + esc(title(p.product_id)) + (p.note ? '<div style="color:var(--soft);font-size:12px">' + esc(p.note) + '</div>' : '') + '</td>' +
+          '<td data-l="Buyer" class="email">' + esc(p.buyer_email || '—') + '</td>' +
+          '<td data-l="Amount" class="n">' + money(p.amount_cents) + '</td>' +
+          '<td data-l="Mode">' + status(p) + '</td>' +
+          '<td data-l="Downloads" class="n">' + p.downloads + ' / ' + p.max_downloads + '</td>' +
+          '<td data-l="Link until"' + (expired(p) ? ' style="color:var(--warn)"' : '') + '>' + esc(syd(p.expires_at, { day: 'numeric', month: 'short', year: 'numeric' })) + (expired(p) ? ' (expired)' : '') + '</td>' +
+          '<td><div class="acts">' + (p.refunded_at ? '' : '<button class="btn" data-a="fresh">Fresh link</button>') +
+          '<button class="btn" data-a="' + (p.refunded_at ? 'unrefund' : 'refund') + '">' + (p.refunded_at ? 'Undo refunded' : 'Mark refunded') + '</button></div><div class="out"></div></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function drawTotals(){
+    var L = shown().filter(counted), rows = {}, key = group === 'day' ? function(p){ return dayKey(p.created_at); } : group === 'month' ? function(p){ return monthKey(p.created_at); } : function(p){ return title(p.product_id); };
+    L.forEach(function(p){ var k = key(p); rows[k] = rows[k] || { n: 0, c: 0 }; rows[k].n++; rows[k].c += p.amount_cents; });
+    var ks = Object.keys(rows).sort(); if (group !== 'product') ks.reverse();
+    if (!ks.length) { $('totals').innerHTML = '<div class="empty">Nothing sold yet' + (mode === 'live' ? ' in live mode' : '') + '.</div>'; return; }
+    $('totals').innerHTML = '<table><thead><tr><th>' + (group === 'day' ? 'Day' : group === 'month' ? 'Month' : 'Product') + '</th><th class="n">Sold</th><th class="n">Amount</th></tr></thead><tbody>' +
+      ks.map(function(k){ return '<tr><td>' + esc(k) + '</td><td class="n">' + rows[k].n + '</td><td class="n">' + money(rows[k].c) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p class="sub" style="margin-top:6px">Paid sales only, refunds left out. Stripe\u2019s fee is taken by Stripe and is not shown here.</p>';
+  }
+  function drawProducts(){
+    $('g-product').innerHTML = PR.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.title) + '</option>'; }).join('');
+    if (!PR.length) { $('products').innerHTML = '<div class="empty">No products.</div>'; return; }
+    $('products').innerHTML = '<table class="cards"><thead><tr><th>Product</th><th>Licence</th><th class="n">Price</th><th class="n">List price</th><th>File (private)</th><th>On sale</th></tr></thead><tbody>' +
+      PR.map(function(p){
+        return '<tr data-pid="' + esc(p.id) + '"><td data-l="Product">' + esc(p.title) + '</td><td data-l="Licence">' + esc(p.licence) + '</td>' +
+          '<td data-l="Price" class="n">' + money(p.price_cents) + '</td><td data-l="List price" class="n">' + (p.list_price_cents ? money(p.list_price_cents) : '—') + '</td>' +
+          '<td data-l="File" style="font-size:12px">' + esc(p.file_path) + '</td>' +
+          '<td data-l="On sale"><label class="switch"><input type="checkbox" data-a="active"' + (p.active ? ' checked' : '') + '> ' + (p.active ? 'On' : 'Off') + '</label></td></tr>';
+      }).join('') + '</tbody></table><p class="sub" style="margin-top:6px">Prices are placeholders until you say yes; they change in Supabase (Table editor &gt; products).</p>';
+  }
+  function drawAll(){ drawTiles(); drawPurchases(); drawTotals(); drawProducts(); }
+  async function load(){
+    var a = await api('GET', '/rest/v1/purchases?select=*&order=created_at.desc&limit=1000');
+    var b = await api('GET', '/rest/v1/products?select=*&order=sort.asc,id.asc');
+    if (a.status !== 200 || b.status !== 200) { flash('Could not load the shop data (' + a.status + '/' + b.status + ').', false); return false; }
+    P = a.body || []; PR = b.body || []; drawAll(); return true;
+  }
+  function linkOf(token){ return SITE + '/buy/success.html?t=' + token; }
+  function showLink(box, url){
+    box.innerHTML = '<div class="linkbox"></div><button class="btn" type="button">Copy</button>';
+    box.querySelector('.linkbox').textContent = url;
+    box.querySelector('button').onclick = function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ b.textContent = 'Copied'; }, function(){ b.textContent = 'Select and copy'; }); };
+  }
+  document.addEventListener('click', async function(e){
+    var t = e.target.closest && e.target.closest('[data-m],[data-g],button[data-a]'); if (!t) return;
+    if (t.dataset.m) { mode = t.dataset.m; t.parentNode.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b === t)); }); drawAll(); return; }
+    if (t.dataset.g) { group = t.dataset.g; t.parentNode.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b === t)); }); drawTotals(); return; }
+    var tr = t.closest('tr'), id = tr && Number(tr.dataset.id); if (!id) return;
+    t.disabled = true;
+    if (t.dataset.a === 'fresh') {
+      var r = await api('POST', '/rest/v1/rpc/pb_admin_fresh_link', { p_id: id });
+      t.disabled = false;
+      if (r.body && r.body.ok) { var keep = tr.querySelector('.out'); await load(); var row = document.querySelector('tr[data-id="' + id + '"] .out'); showLink(row || keep, linkOf(r.body.token)); flash('A fresh link: 10 downloads, 30 days. The old link no longer works.', true); }
+      else flash('No fresh link (' + ((r.body && r.body.reason) || r.status) + ').', false);
+    } else {
+      var on = t.dataset.a === 'refund';
+      if (on && !confirm('Mark this purchase refunded? Its download link stops working. (The money is refunded in Stripe, not here.)')) { t.disabled = false; return; }
+      var r2 = await api('POST', '/rest/v1/rpc/pb_admin_set_refunded', { p_id: id, p_refunded: on });
+      if (r2.body && r2.body.ok) { await load(); flash(on ? 'Marked refunded. Remember to refund it in Stripe if you have not.' : 'Refunded mark taken off.', true); }
+      else { t.disabled = false; flash('Not changed (' + ((r2.body && r2.body.reason) || r2.status) + ').', false); }
+    }
+  });
+  document.addEventListener('change', async function(e){
+    var c = e.target; if (!c.matches || !c.matches('input[data-a="active"]')) return;
+    var pid = c.closest('tr').dataset.pid; c.disabled = true;
+    var r = await api('POST', '/rest/v1/rpc/pb_admin_set_product', { p_id: pid, p_active: c.checked });
+    if (r.body && r.body.ok) { await load(); flash(c.checked ? 'On sale.' : 'Taken off sale. The buy page no longer offers it; links already bought still work.', true); }
+    else { c.checked = !c.checked; c.disabled = false; flash('Not changed.', false); }
+  });
+  $('grant').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true;
+    var r = await api('POST', '/rest/v1/rpc/pb_admin_grant', { p_product_id: $('g-product').value, p_email: $('g-email').value, p_note: $('g-note').value });
+    btn.disabled = false;
+    if (r.body && r.body.ok) { await load(); showLink($('g-out'), linkOf(r.body.token)); $('g-email').value = ''; $('g-note').value = ''; flash('Free copy made. Send this link yourself: 10 downloads, 30 days.', true); }
+    else flash('No free copy (' + ((r.body && r.body.reason) || r.status) + ').', false);
+  });
+
+  (async function(){
+    if (!sb) { gate('<div class="msg warn">The sign-in library did not load. Check the internet connection and reload.</div>'); return; }
+    var s = await sb.auth.getSession();
+    var session = s && s.data && s.data.session;
+    if (!session) { gate('<div class="msg warn">Please sign in first: <a href="login.html">sign in</a>, then open this page again.</div>'); return; }
+    jwt = session.access_token;
+    var adm = await api('POST', '/rest/v1/rpc/pb_is_admin', {});
+    if (adm.status === 404) { gate('<div class="msg warn">The shop is not set up in the database yet (migration J has not been run).</div>'); return; }
+    if (adm.body !== true) { gate('<div class="msg warn">This account is not the shop admin.</div>'); return; }
+    $('who').textContent = 'Signed in as the shop admin';
+    $('gate').hidden = true; $('app').hidden = false;
+    await load();
+  })();
+})();
+</script>
+</body>
+</html>
