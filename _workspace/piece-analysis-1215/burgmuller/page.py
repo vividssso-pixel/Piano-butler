@@ -23,4 +23,4 @@ build(sys.argv[1], dict(slug='burgmuller-arabesque-op100-2', ev='arab', bpm=152,
  ptext='Eight small pieces, one at a time. A number like 1+2 is a join: the end of one piece and the start of the next.', speedtext='The speed is beats in a minute. 152 is the speed printed in the score. Bars 18 and 19 slow down, as the score asks, and the beat slows with them.',
  about='We typed every note from the first edition, then two readers compared every bar with the two old editions. The engraving and the bar numbers are ours, the fingering is his own (1851). Both endings are counted, so the last bar is 33. The sound plays this same score with sampled piano notes. The score prints very short marks on the left hand only in bars 1 and 2; we keep the left hand short and light after that too.',
  pics=dict(royal2a=[18, 19], royal2b=[20, 21]), royal=[dict(piece=2, dir='../royal/arabesque', id='1-who-runs-now'), dict(piece=4, dir='../royal/arabesque', id='2-do-not-leave-it-there', strip=['royal2a', 'royal2b'])],
- KNOW=KNOW, T=T, CHECK=CHECK, SOURCES=SOURCES))
+ topline=True, KNOW=KNOW, T=T, CHECK=CHECK, SOURCES=SOURCES))

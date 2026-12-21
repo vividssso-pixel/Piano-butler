@@ -94,7 +94,7 @@ def build(SITE, c):
     total = secs(heard); T = c['T']
     # ---- pieces
     body = ''; rbox, rdata = RY.make(SITE, c['slug'], c['royal'], label, {n[8]: n[2] * q for n in notes}) if c.get('royal') else ({}, [])
-    if c.get('topline'): talk, rbox = TL.talks(c['royal'], rbox, label)      # the talks stand under the title, a small link at their bars
+    if c.get('topline'): talk, rbox = TL.talks(c.get('royal', []), rbox, label)      # the talks stand under the title, a small link at their bars
     for i, p in enumerate(pieces):
         body += f'''<section class="piece" id="piece{i+1}" data-p="{i}"><h3 class="band"><span class="pn {SC[p['sec']]}">{i+1}</span> {E(p['t'])} <small>{p['span']} · {SN[p['sec']]}</small></h3>
 <p>{E(p['line'])}</p><div class="score"></div><div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>{rbox.get(i, "")}
@@ -152,8 +152,10 @@ def build(SITE, c):
         if ry: dd['royal'] = rdata
         tl = c.get('topline') and not kind; eng = TL.adapt(rd('engine.js')) if tl else rd('engine.js')
         defs = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + ''.join(f'<path id="{k}" d="{x}"/>' for x, k in sym.items()) + '</defs></svg>'
-        head = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Piano Butler</title><meta name="description" content="{d}"><link rel="canonical" href="https://thepianobutler.com/analysis/{nm}.html"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held=true;gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('topline.css') if tl else ''}{rd('practice.css') if kind else ''}</style></head><body>'''
+        OPEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'open.json')))      # pages she has opened (her kit writes the slug here, so a rebuild keeps them open)
+        ROBOTS, HELD = ('index, follow', 'false') if c['slug'] in OPEN else ('noindex, nofollow', 'true')
+        head = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="{ROBOTS}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Piano Butler</title><meta name="description" content="{d}"><link rel="canonical" href="https://thepianobutler.com/analysis/{nm}.html"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held={HELD};gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('topline.css') if tl else ''}{rd('practice.css') if kind else ''}</style></head><body>'''
         out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + eng + (rd('topline.js') if tl else RY.js() if ry else '') + (rd('barlink.js') if not kind else '') + (rd('practice.js') if kind else '') + '</script></body></html>\n'
         vis = re.sub(r'<script.*?</script>|<style.*?</style>', '', out, flags=re.S)
         for bad in BAD: assert bad not in vis, bad

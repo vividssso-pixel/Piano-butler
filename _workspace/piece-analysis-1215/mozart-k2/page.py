@@ -20,4 +20,4 @@ build(sys.argv[1], dict(slug='mozart-minuet-f-major-k2', ev='k2', bpm=108, bar=3
  ptext='Six small pieces, one at a time. A number like 1+2 is a join: the end of one piece and the start of the next. Pieces 5 and 6 have the same right hand as piece 1. Piece 4 is piece 3, one step lower.',
  speedtext='The speed is beats in a minute. 108 is the speed of “Listen”. It is our choice: the edition of 1878 gives no speed. At the pause in bar 20 the beat waits too.',
  about='We engraved the score ourselves from the edition of 1878, with its slurs and its pause. We compared every note with a second, free encoding of that edition, and with the first print of 1828 in the bars we could read there. The edition of 1878 gives no speed, no loud and soft, and no fingering. The sound plays this same score with sampled piano notes; its loud and soft are ours.',
- KNOW=KNOW, T=T, CHECK=CHECK, SOURCES=SOURCES))
+ topline=True, KNOW=KNOW, T=T, CHECK=CHECK, SOURCES=SOURCES))

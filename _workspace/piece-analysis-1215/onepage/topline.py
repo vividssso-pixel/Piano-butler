@@ -7,6 +7,7 @@ def one(s, a, b):
     assert s.count(a) == 1, (s.count(a), a[:90]); return s.replace(a, b)
 def talks(royal, rbox, label):
     """the two clips from royal.make()'s boxes -> one block; and {piece index: the small link at its bars}"""
+    if not royal: return '', rbox      # a piece without talks keeps the sticky line and loses nothing else
     all_ = ''.join(rbox[i] for i in sorted(rbox)); cast = re.search(r'<div class="cast".*?</div></div>', all_, re.S)[0]
     H = re.findall(r'data-r="(\d+)"><div class="ryh"><button class="btn">▶ Listen \((\d+) s\)</button><b>(.*?)</b></div><audio preload="none" src="(.*?)"></audio><ol class="ryw"[^>]*>(.*?)</ol>', all_, re.S)
     H.sort(key=lambda x: int(x[0])); assert len(H) == len(royal); bt = fo = ''; link = {}
@@ -28,7 +29,7 @@ def line(c, spans, NH, total, SC):
     g = ''
     for r, (s, ps) in enumerate(runs):
         a, z = first[ps[0]][0], max(last[i] for i in ps); n = c['names'][s]
-        g += f'<span class="lg" role="group" aria-label="Part {E(n)}"><button class="ls {SC[s]}" data-r="{r}" data-s="{a}" data-e="{z}" aria-label="Play part {E(n)}, pieces {ps[0]+1} to {ps[-1]+1}">{E(n)}</button>'
+        g += f'<span class="lg" role="group" aria-label="Part {E(n)}"><button class="ls {SC[s]}{' wd' if len(n) > 2 else ''}" data-r="{r}" data-s="{a}" data-e="{z}" aria-label="Play part {E(n)}, pieces {ps[0]+1} to {ps[-1]+1}">{E(n)}</button>'
         g += ''.join(f'<button class="pb lp" data-p="{i}" data-r="{r}" data-s="{first[i][0]}" data-e="{first[i][1]}" aria-label="Play piece {i+1}: {E(P[i]["t"])}">{i+1}</button>' for i in ps) + '</span>'
     g += f'<a class="lpr" href="{c["slug"]}-practice.html">Practice →</a>'      # on a phone, at the end of the line once the big button has scrolled away
     assert first[0][0] == 0 and max(last.values()) == NH
