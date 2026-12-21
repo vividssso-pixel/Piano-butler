@@ -273,13 +273,13 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 k += 2; continue
             if h1['d'] < 4:
                 sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S
-                L_ = 3.5 if h1['d'] == .5 else 3.0   # a flag needs a longer stem
+                L_ = (3.5 if h1['up'] else 4.2) if h1['d'] == .5 else 3.0   # a flag needs a longer stem; a down flag a little more, to clear the head
                 e = min(h1['y'] - L_ * S, ym) if h1['up'] else max(h1['y'] + L_ * S, ym)
                 ylow.append(e)
                 o += f'<line x1="{sx}" x2="{sx}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
                 if h1['d'] == .5:   # a single quaver: its flag
                     o += (f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.4,2.2 2.8,3.4 4.0,5.4 C5.4,7.7 5.0,10.8 3.0,13.8 C2.9,14.0 2.6,13.9 2.7,13.7 C4.2,11.0 4.1,8.8 2.9,7.4 C2.0,6.4 0.8,5.8 0,4.6 Z" fill="{N}"/>' if h1['up'] else
-                          f'<path transform="translate({sx - .15},{e}) scale(1.05,-0.8)" d="M0,0 L0.35,0 C0.6,2.6 2.4,3.8 3.4,5.4 C4.4,7.0 4.5,9.2 4.0,11.4 C3.95,11.6 3.7,11.6 3.72,11.4 C4.0,9.4 3.7,8.0 2.8,7.0 C1.9,6.0 0.7,5.4 0,4.2 Z" fill="{N}"/>')   # a classic engraved flag
+                          f'<path transform="translate({sx - .15},{e}) scale(1.1,-1.25)" d="M0,0 L0.35,0 C0.6,2.6 2.4,3.8 3.4,5.4 C4.4,7.0 4.5,9.2 4.0,11.4 C3.95,11.6 3.7,11.6 3.72,11.4 C4.0,9.4 3.7,8.0 2.8,7.0 C1.9,6.0 0.7,5.4 0,4.2 Z" fill="{N}"/>')   # a classic engraved flag
             k += 1
         last = bi == len(bars) - 1 and final
         xb = bx + bw - (2.0 if last else 0)
