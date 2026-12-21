@@ -265,10 +265,11 @@ def read_play(wk, rng, ans, key, kick, nlines_default=3, title=''):
         how = (f'<b>1.</b> Clap the rhythm and count {cnt} in every bar. <b>2.</b> Ring every {what}: there {"is" if nr_ == 1 else "are"} {nr_}. '
                f'<b>3.</b> Write the names in the boxes. <b>4.</b> Play it slowly, eyes on the page. The first name and {what} are done.' if i == 0 else
                f'Clap and count {cnt}, ring every {what} (there {"is" if nr_ == 1 else "are"} {nr_}), write the names, play.') + hp
+        body += '<div class="grow"></div>' if i else ''   # spare room shared between the lines (no day ticks since 21 Dec)
         body += act(i + 1, f'Line {i + 1} · {ts} time', how, fig, 2 if i == 0 else 3)
         plays.append(f'<b>Line {i + 1}:</b> {pos_text(p)}')
     M.LINES[w] = M.LINES.get(w, []) + out; ans['lines'] = [dict(ts=o_['ts'], notes=o_['notes'], skips=o_['skips']) for o_ in out]
-    body += M.ticks(['I clapped it', 'I played it'])
+    # no day ticks under the lines (her 21 Dec 22:26)
     return body
 
 # ---------- How far? ----------
