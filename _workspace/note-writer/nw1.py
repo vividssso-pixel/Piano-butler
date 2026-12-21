@@ -368,8 +368,15 @@ def week_pages(wk, ANS):
         mt = 'Meet the notes'
     else:
         fr_ = FIT.get(key, 0)
-        body = which_key(wk, rng, ans, big=True, shrink=max(0, fr_ - 2)).replace('<i>2</i>', '<i>1</i>', 1)
-        body += (filler(wk, rng, ans, 2) if fr_ <= 1 else filler(wk, rng, ans, 2, say=True) if fr_ == 2 else '<div class="grow"></div>')
+        body = which_key(wk, rng, ans, big=True, shrink=max(0, fr_ - 3)).replace('<i>2</i>', '<i>1</i>', 1)
+        if fr_ == 0:   # two rows, so the page has no empty middle
+            tr = [p for p in pool if dnum(p) >= 28]; bs = [p for p in pool if dnum(p) <= 28]
+            st_ = T if len(tr) >= len(bs) else B; pp = tr if st_ == T else bs
+            rr = [seq(pp, 10, rng) for _ in range(2)]
+            for r_ in rr: ans.setdefault('fill', []).append(r_)
+            body += sact(2, 'Name them on one staff', 'Write the name of each note. The first is done.', ''.join(note_row(st_, r_, 'name', i == 0, pad_pitches=pp)[0] for i, r_ in enumerate(rr)), 1)
+        else:
+            body += (filler(wk, rng, ans, 2) if fr_ == 1 else filler(wk, rng, ans, 2, say=True) if fr_ == 2 else '<div class="grow"></div>')
         mt = 'Meet the notes again' if not grand or w > 7 else 'Meet the grand staff'
     body += links_line(wk)
     page(key, rhR, f'Week {w} · Page 1 · {mt}', title, fill(wk['remember']), body)
