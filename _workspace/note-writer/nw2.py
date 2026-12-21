@@ -46,7 +46,7 @@ WEEKS = [
          remember='{B} sits on the second line. {A} sits in the bottom space. {G} sits on the bottom line.',
          read='A 5th: count five notes, both ends included. In a five-finger position it is thumb to little finger.',
          links='Handbook pp. 35-36, Intervals &nbsp;·&nbsp; Workbook pp. 21-22'),
-    dict(w=6, cl=B, pool=BAS2, new=['F2'], title='Bass clef: {F}, every line and space', rh=RH1 + [3, 'qq', 'r2'], rnew=['r2'], ts=['4/4', '3/4'], iv='num', ivmax=5, ring=5,
+    dict(w=6, cl=B, pool=BAS2, new=['F2'], title='Bass clef: {F}, every line and space', rh=RH1 + [3, 'qq', 'r2'], rnew=['r2'], ts=['4/4'], iv='num', ivmax=5, ring=5,
          pos=[('L', 'F2'), ('L', 'C3'), ('L', 'G2')],
          remember='Low {F} sits in the space under the bass staff. Lines from the bottom: {G} {B} {D} {F} {A}, Great Big Dragons Fly Away. Spaces: {A} {C} {E} {G}, All Cows Eat Grass.',
          read='A minim rest is two beats of silence. It sits on the middle line.',
@@ -95,7 +95,7 @@ RING = {3: '3rd', 4: '4th', 5: '5th'}
 def bar_shapes(beats, vals, last=False):
     sh = {4: [[1, 1, 1, 1], [1, 1, 2], [2, 1, 1], [1, 2, 1], [2, 2], [4], [1, 1, 1, 'r'], [1, 'r', 1, 1], [2, 1, 'r'], [1, 1, 'r', 1],
               [3, 1], [1, 3], [1, 'qq', 1, 1], ['qq', 1, 2], [1, 1, 'qq', 1], ['qq', 'qq', 2], [2, 'qq', 1], [2, 'r2'], ['qq', 1, 1, 1], [1, 1, 'r2'], ['r2', 2]],
-          3: [[1, 1, 1], [2, 1], [1, 2], [1, 1, 'r'], [2, 'r'], [1, 'r', 1], [3], ['qq', 1, 1], [1, 'qq', 1], [2, 'qq'], ['qq', 2], [1, 'r2']]}[beats]
+          3: [[1, 1, 1], [2, 1], [1, 2], [1, 1, 'r'], [2, 'r'], [1, 'r', 1], [3], ['qq', 1, 1], [1, 'qq', 1], [2, 'qq'], ['qq', 2]]}[beats]   # no minim rest on beats 2-3 of 3/4 (21 Dec review)
     ok = [s for s in sh if all(v in vals for v in s)]
     if last: ok = [s for s in ok if s[-1] in (2, 3, 4) and 'r' not in s and 'r2' not in s]
     return ok

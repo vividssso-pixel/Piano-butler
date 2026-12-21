@@ -1,0 +1,444 @@
+# The Piano Butler Note Writer, rebuilt: Book 3 "Sharps, flats and keys" (21 Dec 2026; plan: claude/plan-note-writer-2026-12-19.md,
+# DECIDED 21:14: Book 3 = sharps, flats, naturals; tone and semitone; C, G, F major; no ledger lines beyond Book 2's; letters only).
+# Built on nw1.py (Book 1, unchanged) like nw2.py: new here are signs in the reading lines (shown as a printed page shows them:
+# a sign lasts to the bar line, the key signature makes its sharps or flats), ties, the dotted crotchet and quaver,
+# "Tone or semitone?", and a ring on every sign or on every note the key signature changes. Simple and practical (her 22:30).
+# python3 nw3.py  ->  nw3-letters.html, nw3-letters-answers.json, nw3-letters-lines.json
+import sys, json, os, math, random, inspect
+sys.argv = [sys.argv[0], '--names', 'letters', '--book', '3']
+import nw1 as M
+import gen, book
+from gen import N, C, MUTE, PALE, S, W, HW, dnum, name, BOTTOM, ypos, staff_lines, clef, head, ledger_svg, box, svg, room, act
+from book import T, B, G, sact, rows_for, grand_frame, staff_of, rest_svg, mini_staff
+
+BOOKNO = 3
+L7 = 'CDEFGAB'
+def nat(lo, hi):
+    a, b = dnum(lo), dnum(hi); return [L7[d % 7] + str(d // 7) for d in range(a, b + 1)]
+def inkey(ns, key):   # the white notes as the key signature makes them
+    return [(q[0] + key[q[0]] + q[-1]) if q[0] in key else q for q in ns]
+TRE = nat('C4', 'G5'); BAS = nat('F2', 'C4'); ALL = nat('F2', 'G5')
+RH2 = [1, 2, 4, 'r', 3, 'qq', 'r2']                 # Books 1-2
+GM, FM = {'F': '#'}, {'B': 'b'}
+DPOS = ['D4', 'E4', 'F#4', 'G4', 'A4']; FPOS = ['F4', 'G4', 'A4', 'Bb4', 'C5']
+WEEKS = [
+    dict(w=1, cl=T, sep=True, pool=TRE + ['F#4', 'C#5'], new=['F#4', 'C#5'], title='Sharps: {F}\u266F and {C}\u266F', rh=RH2, ts=['4/4', '3/4'], ring='sign',
+         pos=[('R', DPOS), ('R', ['A4', 'B4', 'C#5', 'D5', 'E5']), ('R', DPOS)],
+         remember='A sharp \u266F raises a note to the very next key on the right. It sits on the note\'s line or space and lasts to the bar line.',
+         read='The sign lasts to the bar line: a second {F}\u266F in the same bar has no sign of its own.'),
+    dict(w=2, cl=T, sep=True, pool=TRE + ['F#4', 'C#5', 'Bb4', 'Eb4'], new=['Bb4', 'Eb4'], title='Flats: {B}\u266D and {E}\u266D', rh=RH2, ts=['3/4', '4/4'], ring='sign',
+         pos=[('R', FPOS), ('R', ['C4', 'D4', 'Eb4', 'F4', 'G4']), ('R', FPOS)],
+         remember='A flat \u266D lowers a note to the very next key on the left. It also lasts to the bar line.',
+         read='Look at the sign before the note, then find the black key.'),
+    dict(w=3, cl=T, sep=True, chrom=True, pool=TRE + ['F#4', 'Fn4', 'Bb4', 'Bn4', 'C#5', 'Cn5'], new=['Fn4', 'Bn4'], title='Naturals', rh=RH2, ts=['4/4', '3/4'], ring='sign',
+         pos=[('R', ['D4', 'E4', 'F4', 'F#4', 'G4', 'A4']), ('R', ['F4', 'G4', 'A4', 'Bb4', 'B4', 'C5'])],
+         remember='A natural \u266E cancels a sharp or a flat: the note is the white key again. A bar line cancels them all.',
+         read='{F}\u266F, then a \u266E: the same finger plays the white key.'),
+    dict(w=4, cl=B, sep=True, pool=BAS + ['F#3', 'Bb2'], new=['F#3', 'Bb2'], title='Bass clef: {F}\u266F and {B}\u266D', rh=RH2 + ['tie'], rnew=['tie'], ts=['4/4', '3/4'], ring='sign',
+         pos=[('L', ['D3', 'E3', 'F#3', 'G3', 'A3']), ('L', ['F2', 'G2', 'A2', 'Bb2', 'C3']), ('L', ['D3', 'E3', 'F#3', 'G3', 'A3'])],
+         remember='On the bass staff the signs work the same way: \u266F one key to the right, \u266D one key to the left.',
+         read='A tie joins two notes of the same pitch: play the first and hold it for both.'),
+    dict(w=5, cl=G, sep=True, tsem=True, pool=ALL + ['F#3', 'Bb3', 'F#4', 'Bb4'], new=[], review=True, title='Tones and semitones', rh=RH2 + ['tie'], ts=['3/4', '4/4'], ring='sign',
+         pos=[('LR', ['D3', 'E3', 'F#3', 'G3', 'A3'], DPOS), ('LR', ['F3', 'G3', 'A3', 'Bb3', 'C4'], FPOS)],
+         remember='A semitone is the very next key, black or white. A tone is two semitones: one key in between.',
+         ivcard='{E} to {F} and {B} to {C} are semitones: there is no black key between them.',
+         read='Circle every sign before you play.'),
+    dict(w=6, cl=T, key=GM, tsem=True, pool=inkey(TRE, GM), new=[], review=True, title='G major: one sharp', rh=RH2 + ['tie'], ts=['4/4', '3/4'], ring='key',
+         pos=[('R', DPOS), ('R', ['C5', 'D5', 'E5', 'F#5', 'G5']), ('R', ['E4', 'F#4', 'G4', 'A4', 'B4'])],
+         remember='G major has one sharp, {F}\u266F. It sits on the {F} line at the start of every staff, so every {F} is {F}\u266F.',
+         ivcard='A major scale goes tone, tone, semitone, tone, tone, tone, semitone. From {G}, the 7th note must be {F}\u266F.',
+         read='The key signature makes every {F} an {F}\u266F: circle them before you play.'),
+    dict(w=7, cl=T, key=FM, tsem=True, pool=inkey(TRE, FM), new=[], review=True, title='F major: one flat', rh=RH2 + ['tie', 'dq'], rnew=['dq'], ts=['4/4', '3/4'], ring='key',
+         pos=[('R', FPOS), ('R', ['Bb4', 'C5', 'D5', 'E5', 'F5']), ('R', ['E4', 'F4', 'G4', 'A4', 'Bb4'])],
+         remember='F major has one flat, {B}\u266D. It sits on the middle line at the start of every staff, so every {B} is {B}\u266D.',
+         ivcard='From {F}, the 4th note must be {B}\u266D to keep the major scale\'s semitone between the 3rd and 4th notes.',
+         read='A dotted crotchet lasts one and a half beats. The quaver after it is on the +.'),
+    dict(w=8, cl=B, key=GM, tsem=True, pool=inkey(BAS, GM), new=[], review=True, title='Bass clef in G major', rh=RH2 + ['tie', 'dq'], ts=['3/4', '4/4'], ring='key',
+         pos=[('L', ['D3', 'E3', 'F#3', 'G3', 'A3']), ('L', ['C3', 'D3', 'E3', 'F#3', 'G3']), ('L', ['F#2', 'G2', 'A2', 'B2', 'C3'])],
+         remember='On the bass staff the sharp of G major sits on the {F} line too: the fourth line.',
+         read='Every {F} is {F}\u266F, high or low.'),
+    dict(w=9, cl=B, key=FM, tsem=True, pool=inkey(BAS, FM), new=[], review=True, title='Bass clef in F major', rh=RH2 + ['tie', 'dq'], ts=['4/4', '3/4'], ring='key',
+         pos=[('L', ['F2', 'G2', 'A2', 'Bb2', 'C3']), ('L', ['Bb2', 'C3', 'D3', 'E3', 'F3']), ('L', ['F3', 'G3', 'A3', 'Bb3', 'C4'])],
+         remember='On the bass staff the flat of F major sits on the {B} line: the second line.',
+         read='Every {B} is {B}\u266D, high or low.'),
+    dict(w=10, cl=G, sep=True, chrom=True, tsem=True, pool=ALL + ['F#3', 'Bb3', 'F#4', 'Bb4', 'Fn3', 'Bn3', 'Fn4', 'Bn4'], new=[], review=True, title='Signs on both staves', rh=RH2 + ['tie', 'dq'], ts=['3/4', '4/4'], ring='sign',
+         pos=[('LR', ['D3', 'E3', 'F3', 'F#3', 'G3', 'A3'], ['D4', 'E4', 'F4', 'F#4', 'G4', 'A4']), ('LR', ['F3', 'G3', 'A3', 'Bb3', 'B3', 'C4'], ['F4', 'G4', 'A4', 'Bb4', 'B4', 'C5'])],
+         remember='A sign lasts to the bar line, and only on its own line or space.',
+         read='Circle every sign before you play.'),
+    dict(w=11, cl=T, key=GM, tsem=True, pool=inkey(TRE, GM), new=[], review=True, holiday=True, title='Review week 1', rh=RH2 + ['tie', 'dq'], ts=['4/4', '3/4'], ring='key',
+         pos=[('R', DPOS), ('R', ['E4', 'F#4', 'G4', 'A4', 'B4'])],
+         remember='G major: every {F} is {F}\u266F.', read=''),
+    dict(w=12, cl=B, key=FM, tsem=True, pool=inkey(BAS, FM), new=[], review=True, holiday=True, title='Review week 2', rh=RH2 + ['tie', 'dq'], ts=['3/4', '4/4'], ring='key',
+         pos=[('L', ['F2', 'G2', 'A2', 'Bb2', 'C3']), ('L', ['Bb2', 'C3', 'D3', 'E3', 'F3'])],
+         remember='F major: every {B} is {B}\u266D.', read=''),
+]
+for wk in WEEKS:
+    wk['pool'] = [q for q in wk['pool'] if not (gen.sign(q) == '' and q[0] + 'n' + q[-1] in wk['pool'])]
+    wk.setdefault('game', 'odd'); wk.setdefault('review', not wk['new']); wk.setdefault('fingers', None); wk.setdefault('hand', '')
+    wk.setdefault('iv', 'num'); wk.setdefault('ivmax', 5); wk.setdefault('links', '')
+META = dict(sub='Sharps, flats and keys', kb=('F2', 'G5'))
+M.WEEKS = WEEKS; book.WEEKS = WEEKS; M.META = META; book.META = META; M.ALL = ALL
+M.BOOKNO = BOOKNO; book.BOOK = BOOKNO
+M.RH = RH = 'The Piano Butler · Note Writer · Book 3'; book.RH = RH
+FITF = 'nw3-letters-fit.json'
+M.FIT = FIT = json.load(open(FITF)) if os.path.exists(FITF) else {}
+book.FIT = FIT
+NUM = {1: '2nd', 2: '3rd', 3: '4th', 4: '5th'}
+
+def midi(p):
+    return 12 * int(p[-1]) + {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[p[0]] + {'#': 1, 'b': -1}.get(gen.sign(p), 0)
+def real(p): return p.replace('n', '') if gen.sign(p) == 'n' else p
+def signs(bars, key):
+    """The sign a printed page shows before each note: a sign lasts to the bar line, on its own line or space."""
+    out = []; tied = False
+    for bar in bars:
+        st = {}
+        for el in bar:
+            p = el[0]
+            if p == 'r': continue
+            k = p[0] + p[-1]; alt = gen.sign(p); cur = st.get(k, key.get(p[0], ''))
+            out.append('' if (alt == cur or tied) else (alt or 'n')); st[k] = alt   # a note tied over the bar line keeps its sign without a new one
+            tied = len(el) > 2
+    return out
+
+# ---------- reading lines ----------
+def bar_shapes(beats, vals, last=False):
+    sh = {4: [[1, 1, 1, 1], [1, 1, 2], [2, 1, 1], [1, 2, 1], [2, 2], [4], [1, 1, 1, 'r'], [1, 'r', 1, 1], [2, 1, 'r'], [1, 1, 'r', 1],
+              [3, 1], [1, 3], [1, 'qq', 1, 1], ['qq', 1, 2], [1, 1, 'qq', 1], ['qq', 'qq', 2], [2, 'qq', 1], [2, 'r2'], ['qq', 1, 1, 1], [1, 1, 'r2'], ['r2', 2],
+              ['dq', 2], [2, 'dq'], ['dq', 1, 1], [1, 1, 'dq'], ['dq', 'dq']],
+          3: [[1, 1, 1], [2, 1], [1, 2], [1, 1, 'r'], [2, 'r'], [1, 'r', 1], [3], ['qq', 1, 1], [1, 'qq', 1], [2, 'qq'], ['qq', 2], [1, 'r2'], ['dq', 1], [1, 'dq']]}[beats]
+    if beats == 3: sh = [s for s in sh if s != [1, 'r2']]
+    ok = [s for s in sh if all(v in vals for v in s)]
+    if last: ok = [s for s in ok if s[-1] in (2, 3, 4) and 'r' not in s and 'r2' not in s]
+    return ok
+def line_pool(wk, i):
+    p = wk['pos'][i % len(wk['pos'])]
+    return p, sorted(set(p[1] + (p[2] if p[0] == 'LR' else [])), key=lambda q: (dnum(q), midi(q)))
+CNAME = {'C3': 'bass C', 'C4': 'middle C', 'C5': 'treble C'}
+def pos_text(p):
+    def one(hand, ns):
+        ds = sorted(set(dnum(q) for q in ns)); lo = min(ns, key=dnum)
+        grp = ['/'.join(name(q) for q in ns if dnum(q) == d) for d in ds]
+        fs = '1 2 3 4 5' if hand == 'R' else '5 4 3 2 1'
+        lo_ = CNAME.get(lo, name(lo))
+        return (f'right hand, thumb on {lo_}' if hand == 'R' else f'left hand, little finger on {lo_}') + f' ({" ".join(grp)} = {fs})'
+    if p[0] == 'LR': return one('L', p[1]) + '; ' + one('R', p[2])
+    return one(p[0], p[1])
+def staff_in(p, hp):   # on the grand staff: the staff of the hand that plays the note
+    if hp and hp[0] == 'LR':
+        if p in hp[1] and p not in hp[2]: return B
+        if p in hp[2] and p not in hp[1]: return T
+    return staff_of(p)
+def make_line(wk, rng, nbars, ts, prev_lines, i):
+    p, pool = line_pool(wk, i)
+    key = wk.get('key', {})
+    ds = sorted(set(dnum(q) for q in pool))
+    if p[0] == 'LR': homes = [q for q in pool if dnum(q) in (ds[0], ds[-1])]
+    elif key: homes = [q for q in pool if q[0] == {'F': 'G', 'B': 'F'}[next(iter(key))]]   # a line in a key ends on its home note
+    else: homes = [q for q in pool if dnum(q) in (ds[0], ds[len(ds) // 2], ds[-1])]
+    beats = int(ts.split('/')[0]); vals = set(wk['rh']); mx = wk['ivmax'] - 1
+    for _ in range(60000):
+        shapes = [rng.choice(bar_shapes(beats, vals)) for _ in range(nbars - 1)] + [rng.choice(bar_shapes(beats, vals, last=True))]
+        if sum(s.count('r') + s.count('r2') for s in shapes) > 1: continue
+        if 'qq' in vals and sum(s.count('qq') for s in shapes) == 0 and rng.random() < .6: continue
+        if 'dq' in vals and sum(s.count('dq') for s in shapes) == 0 and rng.random() < .6: continue
+        if any(not any(v in s for s in shapes) for v in wk.get('rnew', []) if v != 'tie'): continue
+        if shapes[0][0] in ('r', 'r2'): continue
+        tie_at = None   # a tie over one bar line: the last note of a bar held into the first note of the next
+        if 'tie' in vals:
+            cands = [b for b in range(nbars - 1) if shapes[b][-1] in (1, 2, 3) and shapes[b + 1][0] in (1, 2)]
+            if cands and ('tie' in wk.get('rnew', []) or rng.random() < .5): tie_at = rng.choice(cands)
+            elif 'tie' in wk.get('rnew', []): continue
+        seq_ = []   # the notes in order: index of the first note of each bar
+        firsts, n = [], 0
+        for s in shapes:
+            firsts.append(n)
+            n += sum(2 if v in ('qq', 'dq') else 0 if v in ('r', 'r2') else 1 for v in s)
+        tie_idx = firsts[tie_at + 1] if tie_at is not None else None
+        ps = [rng.choice(pool)]; ok = True
+        for k in range(1, n):
+            if k == tie_idx: ps.append(ps[-1]); continue
+            cur = dnum(ps[-1]); opts = []
+            for d, wt in ((1, 4), (-1, 4), (2, 3), (-2, 3), (3, 2.2), (-3, 2.2), (4, 1.6), (-4, 1.6), (0, 1.2)):
+                if abs(d) > mx: continue
+                m_ = [q for q in pool if dnum(q) == cur + d]
+                if d == 0:
+                    if len(ps) >= 2 and ps[-2] == ps[-1]: continue
+                    m_ = [q for q in m_ if q != ps[-1]] if wk.get('chrom') else [ps[-1]]
+                if not m_: continue
+                for q in m_: opts += [q] * int(wt * 10 / len(m_))
+            if not opts: ok = False; break
+            ps.append(rng.choice(opts))
+        if not ok or ps[-1] not in homes: continue
+        mv = [dnum(b) - dnum(a) for a, b in zip(ps, ps[1:])]
+        if sum(1 for m in mv if abs(m) == 1) < 3 or sum(1 for m in mv if abs(m) >= 2) < 2: continue
+        if wk['cl'] == G and not (any(staff_in(q, p) == B for q in ps) and any(staff_in(q, p) == T for q in ps)): continue
+        nw_ = [q for q in wk['new'] if q in pool]
+        if nw_ and not any(q in ps for q in nw_): continue
+        if M.known_match(ps): continue
+        if any(ps == q['notes'] for q in prev_lines): continue
+        it = iter(ps); bars = []; bad = False; k = 0
+        for bi, s in enumerate(shapes):
+            bar = []
+            for v in s:
+                if v == 'r': bar.append(['r', 1])
+                elif v == 'r2': bar.append(['r', 2])
+                elif v in ('qq', 'dq'):
+                    a_, b_ = next(it), next(it)
+                    if abs(dnum(a_) - dnum(b_)) > 2: bad = True   # a quaver pair or a dotted pair moves a 3rd at most
+                    if wk['cl'] == G and staff_in(a_, p) != staff_in(b_, p): bad = True
+                    bar += [[a_, .5], [b_, .5]] if v == 'qq' else [[a_, 1.5], [b_, .5]]
+                else: bar.append([next(it), v])
+            bars.append(bar)
+        if bad: continue
+        if tie_at is not None: bars[tie_at][-1].append(1)
+        sg = signs(bars, key)
+        if wk['ring'] == 'sign' and sum(1 for x in sg if x) < 2: continue
+        if wk.get('chrom') and 'n' not in sg: continue
+        if wk['ring'] == 'key' and sum(1 for q in ps if q[0] in key) < 2: continue
+        return bars, p
+    raise SystemExit(f'no line for week {wk["w"]} line {i + 1}')
+def ring_count(wk, bars):
+    ns = [el[0] for bar in bars for el in bar if el[0] != 'r']
+    if wk['ring'] == 'sign': return sum(1 for x in signs(bars, wk.get('key', {})) if x)
+    return sum(1 for q in ns if q[0] in wk.get('key', {}))
+
+def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=None):
+    """A reading line as in nw2.rline, plus the signs a printed page shows, a key signature, ties and the dotted crotchet with its quaver."""
+    rx = 1.18 * S / 2; key = wk.get('key', {})
+    allp = [el[0] for bar in bars for el in bar if el[0] != 'r']
+    shown = iter(signs(bars, key))
+    if mode == G:
+        ds_ = [dnum(p) for p in allp]; ga = max(7.4, (max(ds_) - 38) * S / 2 + S / 2 + 1.5); gb = max(3.0, (18 - min(ds_)) * S / 2 + S / 2 + 3.5)
+        top = ga + 2; o, btop = grand_frame(top)
+        by = btop + 4 * S + gb + 1.5
+    else:
+        a, b = room(mode, allp); top = max(a, 4.0) + 2; btop = None
+        o = staff_lines(0, W, top) + clef(mode, 1.5, top)
+        by = top + 4 * S + b + 1
+    tx = gen.CLW + (9.5 if mode == G else 5.5 if mode == B else 3.0) + (2.0 if key else 0)
+    if tsig:
+        t1, t2 = ts.split('/')
+        for tt in ([top] + ([btop] if btop else [])):
+            for dg, mid_ in ((t1, tt + S), (t2, tt + 3 * S)):   # each digit fills two spaces (Playfair digits are 0.72 em)
+                o += f'<text x="{tx + 2.6}" y="{mid_ + 0.98 * S}" text-anchor="middle" font-family="PF" font-weight="700" font-size="{2.75 * S}" style="font-variant-numeric:lining-nums" fill="{N}">{dg}</text>'
+    x0 = tx + (8.5 if tsig else 0)
+    _sg = signs(bars, key); _it = iter(_sg); nsg = [sum(1 for el in b_ if el[0] != 'r' and next(_it)) for b_ in bars]
+    bws = [1 + 1.4 * len(b_) + 1.2 * k_ for b_, k_ in zip(bars, nsg)]; BW = [(W - x0) * v / sum(bws) for v in bws]   # a bar with signs gets their room
+    ylo = top; yhi = (btop if btop else top) + 4 * S
+    cur_st = T; geo = []; boxes = []; ylow = [0]; tops = [0]; rings = []
+    allh = []
+    for bi, bar in enumerate(bars):
+        bx = x0 + sum(BW[:bi]); bw = BW[bi]
+        bsym = [None if el[0] == 'r' else next(shown) for el in bar]   # the signs this bar shows; a note with a sign gets room for it
+        wts = [0.75 + 0.5 * min(el[1], 2) + (1.3 if bsym[j] else 0) for j, el in enumerate(bar)]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []
+        for j, el in enumerate(bar):
+            p, d = el[0], el[1]
+            ex = 1.3 if bsym[j] else 0
+            x = bx + 2.5 + (bw - 5.5) * (acc + ex + (wts[j] - ex) * 0.42) / tw; acc += wts[j]
+            if p == 'r':
+                st = cur_st if mode == G else mode; tt = top if (mode != G or st == T) else btop
+                o += rest_svg(x, tt, d); geo.append(None); pos += d; continue
+            st = staff_in(p, hpos) if mode == G else mode
+            if mode == G: cur_st = st
+            stop = top if (mode != G or st == T) else btop
+            y = ypos(p, st, stop); up = dnum(p) < BOTTOM[st] + 4
+            sym = bsym[j]
+            o += ledger_svg(p, st, x, stop, half=rx + 1.4, acc=False)
+            if sym: o += f'<text x="{x - rx - 4.2}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{N}">{gen.GLY[sym]}</text>'; tops.append(top - (y - 4.5))
+            o += head(x, y, 'half' if 2 <= d < 4 else ('whole' if d >= 4 else 'filled'))
+            if d in (3, 1.5):
+                dy = y if (dnum(p) - BOTTOM[st]) % 2 else y - S / 2
+                o += f'<circle cx="{x + rx + 1.6}" cy="{dy}" r="0.6" fill="{N}"/>'
+            h_ = dict(x=x, y=y, d=d, up=up, pos=pos, p=p, st=st, stop=stop, tie=len(el) > 2, sym=sym)
+            hd.append(h_); allh.append(h_)
+            slot = (bw - 5.5) * wts[j] / tw
+            boxes.append((x, min(bh, slot - 1.6), name(p) if done and not any(geo) else ''))
+            geo.append((x, y, st, stop, p)); pos += d
+        k = 0
+        while k < len(hd):
+            h1 = hd[k]
+            if h1['d'] == .5 and k + 1 < len(hd) and hd[k + 1]['d'] == .5 and int(h1['pos']) == int(hd[k + 1]['pos']) and hd[k + 1]['st'] == h1['st']:
+                h2 = hd[k + 1]; up = (dnum(h1['p']) + dnum(h2['p'])) / 2 < BOTTOM[h1['st']] + 4; ym = h1['stop'] + 2 * S
+                if up: e = min(min(h1['y'], h2['y']) - 3.5 * S, ym); s1, s2 = h1['x'] + rx - .25, h2['x'] + rx - .25
+                else: e = max(max(h1['y'], h2['y']) + 3.5 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
+                ylow.append(e + S * 0.5)
+                o += f'<line x1="{s1}" x2="{s1}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/><line x1="{s2}" x2="{s2}" y1="{h2["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
+                o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                k += 2; continue
+            if h1['d'] < 4:
+                sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S
+                e = min(h1['y'] - 3.5 * S, ym) if h1['up'] else max(h1['y'] + 3.5 * S, ym)
+                ylow.append(e)
+                o += f'<line x1="{sx}" x2="{sx}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
+                if h1['d'] == .5:   # a single quaver: its flag
+                    o += (f'<path d="M{sx},{e} c0.2,2.6 3.2,3.4 2.6,7.2" fill="none" stroke="{N}" stroke-width="0.55"/>' if h1['up'] else
+                          f'<path d="M{sx},{e} c0.2,-2.6 3.2,-3.4 2.6,-7.2" fill="none" stroke="{N}" stroke-width="0.55"/>')
+            k += 1
+        last = bi == len(bars) - 1 and final
+        xb = bx + bw - (2.0 if last else 0)
+        o += f'<line x1="{xb}" x2="{xb}" y1="{ylo}" y2="{yhi}" stroke="{N}" stroke-width="0.32"/>'
+        if last: o += f'<line x1="{W - 0.6}" x2="{W - 0.6}" y1="{ylo}" y2="{yhi}" stroke="{N}" stroke-width="1.2"/>'
+    for a_, b_ in zip(allh, allh[1:]):   # ties: a curve from note to note, away from the stems
+        if a_['tie']:
+            yy = a_['y'] + (1.6 if a_['up'] else -1.6); bend = 2.4 if a_['up'] else -2.4
+            x1_, x2_ = a_['x'] + 1.6, b_['x'] - 1.6
+            o += f'<path d="M{x1_},{yy} Q{(x1_ + x2_) / 2},{yy + bend} {x2_},{yy}" fill="none" stroke="{N}" stroke-width="0.6"/>'
+    by = max(by, max(ylow) + 2.0); h = by + bh + 1.5
+    for x, bw_, t in boxes: o += box(x, by, h=bh, w=bw_, txt=t, hand=True)
+    if done:   # the first sign, or the first note the key signature changes, is circled
+        for h_ in allh:
+            if (wk['ring'] == 'sign' and h_['sym']) or (wk['ring'] == 'key' and h_['p'][0] in key):
+                cx = h_['x'] - (2.0 if h_['sym'] else 0)
+                o += f'<ellipse cx="{cx}" cy="{h_["y"]}" rx="{5.2 if h_["sym"] else 3.6}" ry="4.0" fill="none" stroke="{C}" stroke-width="0.6"/>'
+                break
+    return svg(W, h, o), h
+
+def read_play(wk, rng, ans, key, kick, nlines_default=3, title=''):
+    w = wk['w']; mode = wk['cl']; nl = rows_for(key, 2 if mode == G else nlines_default, 1)
+    prev = [q for v in M.LINES.values() for q in v]
+    out = []; body = ''
+    ks = wk.get('key', {})
+    what = ('sign (\u266F, \u266D or \u266E)' if wk['ring'] == 'sign' else
+            ' and '.join(f'{name(k + "4")} (the key signature makes it {name(k + v + "4")})' for k, v in ks.items()))
+    for i in range(nl):
+        ts = wk['ts'][i % len(wk['ts'])]
+        bars, p = make_line(wk, rng, 4, ts, prev + out, i)
+        ns = [el[0] for bar in bars for el in bar if el[0] != 'r']
+        nr_ = ring_count(wk, bars)
+        out.append(dict(ts=ts, bars=bars, notes=ns, skips=nr_, pos=[p[0]] + [list(x) for x in p[1:]]))
+        fig = rline(bars, ts, mode, wk, done=(i == 0), bh=(8.5 if mode == G else 10.0), hpos=p)[0]
+        beats = int(ts.split('/')[0]); half = any(el[1] in (.5, 1.5) for bar in bars for el in bar)
+        cnt = (' + '.join(str(k) for k in range(1, beats + 1)) + ' +') if half else ' '.join(str(k) for k in range(1, beats + 1))
+        hp = f' <b>Hands:</b> {pos_text(p)}.'
+        how = (f'<b>1.</b> Clap the rhythm and count {cnt} in every bar. <b>2.</b> Circle every {what}: there {"is" if nr_ == 1 else "are"} {nr_}. '
+               f'<b>3.</b> Write the names in the boxes. <b>4.</b> Play it slowly, eyes on the page. The first name and circle are done.' if i == 0 else
+               f'Clap and count {cnt}, circle every {what.split(" (")[0] if wk["ring"] == "key" else "sign"} (there {"is" if nr_ == 1 else "are"} {nr_}), write the names, play.') + hp
+        body += '<div class="grow"></div>' if i else ''
+        body += act(i + 1, f'Line {i + 1} · {ts} time', how, fig, 2 if i == 0 else 3)
+    M.LINES[w] = M.LINES.get(w, []) + out; ans['lines'] = [dict(ts=o_['ts'], notes=o_['notes'], skips=o_['skips']) for o_ in out]
+    return body
+
+# ---------- How far? ----------
+def pair_pool(wk, st):   # notes without a sign of their own (the key signature's are fine): an interval drawn needs no sign
+    return [p for p in wk['pool'] if not gen.shown_acc(p) and (wk['cl'] != G or (st == T and dnum(p) >= 28) or (st == B and dnum(p) <= 28))]
+def boxes_page(wk, pairs, label, title, how, answers):
+    cols = 3; cw = (W - 4 * (cols - 1)) / cols
+    geo = [room(st, [p, q]) for st, p, q in pairs]
+    A_ = max(max(a for a, b in geo), 9.0) + (2.5 if any(gen.shown_acc(x) for _, p, q in pairs for x in (p, q)) else 0); B_ = max(max(b for a, b in geo), 6.0); bh = A_ + 4 * S + B_ + 13; o = ''
+    kx = book.KX()
+    for i, (st, p, q) in enumerate(pairs):
+        x0 = (i % cols) * (cw + 4); y0 = (i // cols) * (bh + 4); top = y0 + A_
+        o += f'<rect x="{x0}" y="{y0}" width="{cw}" height="{bh}" rx="2" fill="#fff" stroke="{PALE}" stroke-width="0.4"/>'
+        o += f'<text x="{x0 + 2.5}" y="{y0 + 4.5}" font-family="AH" font-weight="700" font-size="3.6" fill="{C}">{i + 1}</text>'
+        o += mini_staff(x0, cw, top, st)
+        for x, nn in ((x0 + 27 + kx + (5 if gen.shown_acc(p) else 0), p), (x0 + cw - 8, q)): o += ledger_svg(nn, st, x, top) + head(x, ypos(nn, st, top))
+        o += box(x0 + cw / 2, y0 + bh - 11.5, w=24, h=9.5, txt=(answers[0] if i == 0 else ''), hand=True)
+    rows = (len(pairs) + cols - 1) // cols
+    return act(label, title, how, svg(W, rows * (bh + 4) - 3, o), 2)
+def pairs_page_act(wk, rng, ans, n, label=1):
+    if wk.get('tsem'): return tsem_act(wk, rng, ans, label)
+    mx = wk['ivmax'] - 1; pairs = []; gs = []
+    gaps = ([g for g in range(1, mx + 1)] * 4)[:6]; rng.shuffle(gaps); dirs = ([1, -1] * 6)[:6]; rng.shuffle(dirs)
+    for i, (g, s) in enumerate(zip(gaps, dirs)):
+        st = wk['cl'] if wk['cl'] != G else (T if i % 2 == 0 else B)
+        pp = pair_pool(wk, st); c = [p for p in pp if any(dnum(q) - dnum(p) == g * s for q in pp)]
+        p = rng.choice(c); q = next(q for q in pp if dnum(q) - dnum(p) == g * s); pairs.append((st, p, q)); gs.append(NUM[g])
+    ans.setdefault('ivs', []).append(gs)
+    return boxes_page(wk, pairs, label, 'Which interval?', 'Count the first note as 1, then every line and space up or down to the second note. Write 2nd, 3rd, 4th or 5th. The first is done.', gs)
+def tsem_act(wk, rng, ans, label=1):
+    """Two notes a step apart in each box: write T (tone) or S (semitone). Signs and the key signature count."""
+    pairs = []; res = []; want = ['T', 'S', 'T', 'S', 'S', 'T']; rng.shuffle(want)
+    sts = [wk['cl']] * 6 if wk['cl'] != G else [T, B] * 3
+    for st, kind in zip(sts, want):
+        pp = [p for p in wk['pool'] if gen.sign(p) != 'n' and (wk['cl'] != G or (st == T and dnum(p) >= 28) or (st == B and dnum(p) <= 28))]
+        c = [(p, q) for p in pp for q in pp if abs(dnum(q) - dnum(p)) == 1 and abs(midi(q) - midi(p)) == (2 if kind == 'T' else 1)
+             and not any(x[1:] == (p, q) for x in pairs)]
+        p, q = rng.choice(c); pairs.append((st, p, q)); res.append(kind)
+    ans.setdefault('tsem', []).append(res)
+    how = ('Two notes next to each other. Find them on the keyboard: one key in between is a tone, write T; the very next key is a semitone, write S.' +
+           (' Remember the key signature.' if gen.KEYSIG else '') + ' The first is done.')
+    return boxes_page(wk, pairs, label, 'Tone or semitone?', how, res)
+def draw_second(wk, rng, ans, rows=2, label=2):
+    mx = wk['ivmax'] - 1
+    if wk.get('ivcard'): rows = 1   # the card takes the second row's room
+    st_rows = ([wk['cl']] * rows) if wk['cl'] != G else [T, B][:rows]
+    figs = ''; res_all = []
+    for r, st in enumerate(st_rows):
+        pool = pair_pool(wk, st); items = []
+        kinds = [(g, s) for g in range(1, mx + 1) for s in (1, -1)] * 2; rng.shuffle(kinds)
+        for g, s in kinds:
+            cands = [p for p in pool if any(dnum(q) - dnum(p) == g * s for q in pool) and not (items and items[-1][0] == p)]
+            if not cands: continue
+            p = rng.choice(cands); items.append((p, g, s))
+            if len(items) == 6: break
+        res = [next(q for q in pool if dnum(q) - dnum(p) == g * s) for p, g, s in items]; res_all.append(res)
+        aa, bb = room(st, pool + res); top = aa; step = (W - gen.CLW) / 6; h = aa + 4 * S + bb + 8.5
+        o = staff_lines(0, W, top) + clef(st, 1.5, top)
+        for i, (p, g, s) in enumerate(items):
+            xl = gen.CLW + step * i; xa = xl + step * .3; xb = xl + step * .72
+            o += f'<line x1="{xl + step - .2}" x2="{xl + step - .2}" y1="{top}" y2="{top + 4 * S}" stroke="{N}" stroke-width="0.3"/>'
+            o += ledger_svg(p, st, xa, top) + head(xa, ypos(p, st, top))
+            if r == i == 0: o += ledger_svg(res[0], st, xb, top, col=C) + head(xb, ypos(res[0], st, top), col=C)
+            o += f'<text x="{xl + step / 2}" y="{top + 4 * S + bb + 6}" text-anchor="middle" font-family="AH" font-weight="700" font-size="4.4" fill="{N}">{NUM[g]} {"up" if s > 0 else "down"}</text>'
+        figs += svg(W, h, o)
+    ans['second'] = res_all
+    how = 'Read the interval under the bar. Count the first note as 1 and draw the second note.' + (' The key signature does the rest.' if gen.KEYSIG else '') + ' The first is done.'
+    if wk['cl'] == G: how += ' Top row: treble staff. Bottom row: bass staff.'
+    return sact(label, 'Draw the second note', how, figs, 2)
+
+def KH(): return (' The key signature counts: ' + ', '.join(f'every {name(k + "4")} is {name(k + v + "4")}' for k, v in gen.KEYSIG.items()) + '.') if gen.KEYSIG else ''
+_filler = book.filler
+def filler(wk, rng, ans, label, say=False):   # one row of names on the fuller staff; in a key it starts with a note the key signature changes
+    if say:
+        h = _filler(wk, rng, ans, label, say); ans['fill'].pop()
+        if not ans['fill']: del ans['fill']
+        return h
+    pool = wk['pool']; tr = [p for p in pool if dnum(p) >= 28]; bs = [p for p in pool if dnum(p) <= 28]
+    st = T if len(tr) >= len(bs) else B; pp = tr if st == T else bs
+    r = M.seq(pp, 10, rng, first=next((q for q in pp if q[0] in gen.KEYSIG), None)); ans.setdefault('fill', []).append(r)
+    return sact(label, 'Name them on one staff', 'Write the name of each note.' + KH() + ' The first is done.', M.note_row(st, r, 'name', True, pad_pitches=pp)[0], 1)
+book.filler = filler; M.filler = filler
+M.read_play = read_play; M.pairs_page_act = pairs_page_act; M.draw_second = draw_second
+
+def patch(fn, reps):
+    src = inspect.getsource(fn)
+    for a, b in reps:
+        assert src.count(a) >= 1, (fn.__name__, a[:50]); src = src.replace(a, b)
+    exec(src, M.__dict__)
+P4T = "('Tones and semitones' if wk.get('tsem') else '2nds to 5ths')"
+M.KH = KH
+patch(M.week_pages, [
+    ("'Write the name of each note in the box under it. The first is done.'", "'Write the name of each note in the box under it.' + KH() + ' The first is done.'"),
+    ("'Write the name of each note. The first is done.'", "'Write the name of each note.' + KH() + ' The first is done.'"),
+    ("rr = [seq(pp, 10, rng) for _ in range(2)]", "rr = [seq(pp, 10, rng, first=next((q for q in pp if q[0] in gen.KEYSIG), None)) for _ in range(2)]"),
+    ("for i, p in enumerate(new))", "for i, p in enumerate(new * (2 if len(new) == 1 else 1)))"),
+    ("    if wk.get('ivnew'):\n        body = f'<div class=\"card\" style=\"margin:1mm 0 1mm;font-size:10.5pt\"><b style=\"color:{C}\">New words this week.</b> A step is a 2nd. A skip is a 3rd. Count the first note as 1: {name(\"F3\")} {name(\"G3\")} is 1 2, a 2nd; {name(\"F3\")} {name(\"G3\")} {name(\"A3\")} is 1 2 3, so {name(\"F3\")} up to {name(\"A3\")} is a 3rd.</div>' + body\n",
+     "    if wk.get('ivcard'):\n        body = f'<div class=\"card\" style=\"margin:1mm 0 1mm;font-size:10.5pt\"><b style=\"color:{C}\">Good to know.</b> {fill(wk[\"ivcard\"])}</div>' + body\n"),
+    ("    ttl = 'Steps and skips' if wk['iv'] == 'ss' else '2nds and 3rds'", "    ttl = " + P4T),
+    ("        page(key, rhR, kick('How far?'), '2nds and 3rds', None, body)", "        page(key, rhR, kick('How far?'), " + P4T + ", None, body)"),
+    ("    rem = {1: 'A crotchet lasts one beat; a minim lasts two.', 2: 'A semibreve lasts four beats: a whole bar of 4/4.', 3: 'A crotchet rest is one beat of silence: count it, do not play it.',\n           8: 'In 3/4 time each bar has three beats: count 1 2 3.'}.get(w, 'You have not heard this line before, so let the notes tell you.')",
+     "    rem = fill(wk.get('read') or 'You have not heard this line before, so let the notes tell you.')"),
+    ("mt = 'Meet the notes again' if not grand or w > 7 else 'Meet the grand staff'", "mt = 'Meet the notes again'"),
+    ("    write_how = ('Draw a note above each name. A small clef in the box tells you which staff.' if grand else 'Draw a note on the staff above each name.')",
+     "    write_how = ('Draw a note above each name. A small clef in the box tells you which staff.' if grand else 'Draw a note on the staff above each name.') + (' The key signature makes the sharp or flat for you: draw just the note.' if gen.KEYSIG else ' If the name has a sign, draw the sign just before the note.')"),
+])
+patch(M.cover, [("Book 1 · {fill(META[\"sub\"])}", "Book 3 · {fill(META[\"sub\"])}")])
+patch(M.howto, [
+    ("('Page 4', 'How far? Steps and skips, later called 2nds and 3rds: circle them, then draw the second note.')", "('Page 4', 'How far? Intervals, then tones and semitones; draw the second note.')"),
+    ("Clap it, find the skips, name it, play it.", "Clap it, circle the signs, name it, play it in the hand position shown."),
+])
+patch(M.certificate, [
+    ("Book 1 done", "Book 3 done"),
+    ("can read and write every note from {name(\"F3\")} below middle {name(\"C4\")} to {name(\"G4\")} above it, on both staves, '\n            f'tell a 2nd from a 3rd, and read a new line in crotchets, minims and semibreves.",
+     "can read and write sharps, flats and naturals, tell a tone from a semitone, '\n            f'and read in C, G and F major on both staves."),
+    ("'The end of Book 1'", "'The end of Book 3'"),
+])
+patch(M.answers, [
+    ("        if 'stepskip' in a:\n", "        if 'ivs' in a:\n            for ss in a['ivs']: t += f'<p style=\"margin:.6mm 0;font-size:9pt\"><b>Which interval?</b> &nbsp; ' + ' · '.join(f\"{i + 1} {k}\" for i, k in enumerate(ss)) + '</p>'\n"
+     "        if 'tsem' in a:\n            for ss in a['tsem']: t += f'<p style=\"margin:.6mm 0;font-size:9pt\"><b>Tone or semitone?</b> &nbsp; ' + ' · '.join(f\"{i + 1} {k}\" for i, k in enumerate(ss)) + '</p>'\n        if 'stepskip' in a:\n"),
+    ("({\"skips\" if wk[\"iv\"] == \"ss\" else \"3rds\"}: {l_[\"skips\"]})", "({\"signs\" if wk[\"ring\"] == \"sign\" else \"circled\"}: {l_[\"skips\"]})"),
+])
+patch(M.build, [("Note Writer Book 1 |", "Note Writer Book 3 |")])
+if __name__ == '__main__':
+    print('pages', M.build())
