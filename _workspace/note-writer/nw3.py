@@ -42,7 +42,7 @@ WEEKS = [
          pos=[('LR', ['D3', 'E3', 'F#3', 'G3', 'A3'], DPOS), ('LR', ['F3', 'G3', 'A3', 'Bb3', 'C4'], FPOS)],
          remember='A semitone is the very next key, black or white. A tone is two semitones: one key in between.',
          ivcard='{E} to {F} and {B} to {C} are semitones: there is no black key between them.',
-         read='Circle every sign before you play.'),
+         read='Colour in the notes the signs change before you play.'),
     dict(w=6, cl=T, key=GM, tsem=True, pool=inkey(TRE, GM), new=[], review=True, title='G major: one sharp', rh=RH2 + ['tie'], ts=['4/4', '3/4'], ring='key',
          pos=[('R', DPOS), ('R', ['C5', 'D5', 'E5', 'F#5', 'G5']), ('R', ['E4', 'F#4', 'G4', 'A4', 'B4'])],
          remember='G major has one sharp, {F}\u266F. It sits on the {F} line at the start of every staff, so every {F} is {F}\u266F.',
@@ -64,7 +64,7 @@ WEEKS = [
     dict(w=10, cl=G, sep=True, chrom=True, tsem=True, pool=ALL + ['F#3', 'Bb3', 'F#4', 'Bb4', 'Fn3', 'Bn3', 'Fn4', 'Bn4'], new=[], review=True, title='Signs on both staves', rh=RH2 + ['tie', 'dq'], ts=['3/4', '4/4'], ring='sign',
          pos=[('LR', ['D3', 'E3', 'F3', 'F#3', 'G3', 'A3'], ['D4', 'E4', 'F4', 'F#4', 'G4', 'A4']), ('LR', ['F3', 'G3', 'A3', 'Bb3', 'B3', 'C4'], ['F4', 'G4', 'A4', 'Bb4', 'B4', 'C5'])],
          remember='A sign lasts to the bar line, and only on its own line or space.',
-         read='Circle every sign before you play.'),
+         read='Colour in the notes the signs change before you play.'),
     dict(w=11, cl=T, key=GM, tsem=True, pool=inkey(TRE, GM), new=[], review=True, holiday=True, title='Review week 1', rh=RH2 + ['tie', 'dq'], ts=['4/4', '3/4'], ring='key',
          pos=[('R', DPOS), ('R', ['E4', 'F#4', 'G4', 'A4', 'B4'])],
          remember='G major: every {F} is {F}\u266F.', read=''),
@@ -198,11 +198,15 @@ def make_line(wk, rng, nbars, ts, prev_lines, i):
         if wk['ring'] == 'key' and sum(1 for q in ps if q[0] in key) < 2: continue
         return bars, p
     raise SystemExit(f'no line for week {wk["w"]} line {i + 1}')
-def ring_count(wk, bars):
+def changed(bars, key):   # per note: does a sign change it? (a sharp or flat, from the key signature or the bar; or a natural shown)
     ns = [el[0] for bar in bars for el in bar if el[0] != 'r']
-    if wk['ring'] == 'sign': return sum(1 for x in signs(bars, wk.get('key', {})) if x)
-    return sum(1 for q in ns if q[0] in wk.get('key', {}))
+    return [('#' in q[1:] or 'b' in q[1:]) or sg == 'n' for q, sg in zip(ns, signs(bars, key))]
+def ring_count(wk, bars):   # her 21 Dec 22:59: find and colour every note the signs change, before reading
+    return sum(changed(bars, wk.get('key', {})))
 
+def flagged(bar, j):   # a single quaver (its own flag, not beamed to a neighbour)
+    q = lambda k: 0 <= k < len(bar) and bar[k][1] == .5 and bar[k][0] != 'r'
+    return q(j) and not q(j + 1) and not q(j - 1)
 def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=None):
     """A reading line as in nw2.rline, plus the signs a printed page shows, a key signature, ties and the dotted crotchet with its quaver."""
     rx = 1.18 * S / 2; key = wk.get('key', {})
@@ -224,18 +228,19 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 o += f'<text x="{tx + 2.6}" y="{mid_ + 0.98 * S}" text-anchor="middle" font-family="PF" font-weight="700" font-size="{2.75 * S}" style="font-variant-numeric:lining-nums" fill="{N}">{dg}</text>'
     x0 = tx + (8.5 if tsig else 0)
     _sg = signs(bars, key); _it = iter(_sg); nsg = [sum(1 for el in b_ if el[0] != 'r' and next(_it)) for b_ in bars]
-    bws = [1 + 1.4 * len(b_) + 1.2 * k_ for b_, k_ in zip(bars, nsg)]; BW = [(W - x0) * v / sum(bws) for v in bws]   # a bar with signs gets their room
+    _w1 = lambda b_, j: 1.1 + 0.45 * min(b_[j][1], 2) + (0.5 if b_[j][1] in (1.5, 3) else 0) + (1.3 if flagged(b_, j) else 0)
+    bws = [1 + 0.75 * max(sum(_w1(b_, j) for j in range(len(b_))), 3.2) + 1.2 * k_ for b_, k_ in zip(bars, nsg)]; BW = [(W - x0) * v / sum(bws) for v in bws]   # a bar with signs gets their room   # a bar's width follows what is in it
     ylo = top; yhi = (btop if btop else top) + 4 * S
     cur_st = T; geo = []; boxes = []; ylow = [0]; tops = [0]; rings = []
     allh = []
     for bi, bar in enumerate(bars):
         bx = x0 + sum(BW[:bi]); bw = BW[bi]
         bsym = [None if el[0] == 'r' else next(shown) for el in bar]   # the signs this bar shows; a note with a sign gets room for it
-        wts = [0.75 + 0.5 * min(el[1], 2) + (1.3 if bsym[j] else 0) for j, el in enumerate(bar)]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []
+        wts = [1.1 + 0.45 * min(el[1], 2) + (0.5 if el[1] in (1.5, 3) else 0) + (1.3 if flagged(bar, j) else 0) + (1.3 if bsym[j] else 0) for j, el in enumerate(bar)]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []   # even spacing; room for dots and flags
         for j, el in enumerate(bar):
             p, d = el[0], el[1]
             ex = 1.3 if bsym[j] else 0
-            x = bx + 2.5 + (bw - 5.5) * (acc + ex + (wts[j] - ex) * 0.42) / tw; acc += wts[j]
+            x = bx + 2.5 + (bw - 5.5) * (acc + ex + (wts[j] - ex) * (0.22 if flagged(bar, j) else 0.42)) / tw; acc += wts[j]
             if p == 'r':
                 st = cur_st if mode == G else mode; tt = top if (mode != G or st == T) else btop
                 o += rest_svg(x, tt, d); geo.append(None); pos += d; continue
@@ -244,8 +249,8 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
             stop = top if (mode != G or st == T) else btop
             y = ypos(p, st, stop); up = dnum(p) < BOTTOM[st] + 4
             sym = bsym[j]
-            o += ledger_svg(p, st, x, stop, half=rx + 1.4, acc=False)
-            if sym: o += f'<text x="{x - rx - 4.2}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{N}">{gen.GLY[sym]}</text>'; tops.append(top - (y - 4.5))
+            o += ledger_svg(p, st, x, stop, half=rx + 0.9, acc=False)
+            if sym: o += f'<text x="{x - rx - 5.5}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{N}">{gen.GLY[sym]}</text>'; tops.append(top - (y - 4.5))
             o += head(x, y, 'half' if 2 <= d < 4 else ('whole' if d >= 4 else 'filled'))
             if d in (3, 1.5):
                 dy = y if (dnum(p) - BOTTOM[st]) % 2 else y - S / 2
@@ -260,20 +265,20 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
             h1 = hd[k]
             if h1['d'] == .5 and k + 1 < len(hd) and hd[k + 1]['d'] == .5 and int(h1['pos']) == int(hd[k + 1]['pos']) and hd[k + 1]['st'] == h1['st']:
                 h2 = hd[k + 1]; up = (dnum(h1['p']) + dnum(h2['p'])) / 2 < BOTTOM[h1['st']] + 4; ym = h1['stop'] + 2 * S
-                if up: e = min(min(h1['y'], h2['y']) - 3.5 * S, ym); s1, s2 = h1['x'] + rx - .25, h2['x'] + rx - .25
-                else: e = max(max(h1['y'], h2['y']) + 3.5 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
+                if up: e = min(min(h1['y'], h2['y']) - 3.0 * S, ym); s1, s2 = h1['x'] + rx - .25, h2['x'] + rx - .25
+                else: e = max(max(h1['y'], h2['y']) + 3.0 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
                 ylow.append(e + S * 0.5)
                 o += f'<line x1="{s1}" x2="{s1}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/><line x1="{s2}" x2="{s2}" y1="{h2["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
                 o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 k += 2; continue
             if h1['d'] < 4:
                 sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S
-                e = min(h1['y'] - 3.5 * S, ym) if h1['up'] else max(h1['y'] + 3.5 * S, ym)
+                e = min(h1['y'] - 3.0 * S, ym) if h1['up'] else max(h1['y'] + 3.0 * S, ym)
                 ylow.append(e)
                 o += f'<line x1="{sx}" x2="{sx}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
                 if h1['d'] == .5:   # a single quaver: its flag
-                    o += (f'<path d="M{sx},{e} c0.2,2.6 3.2,3.4 2.6,7.2" fill="none" stroke="{N}" stroke-width="0.55"/>' if h1['up'] else
-                          f'<path d="M{sx},{e} c0.2,-2.6 3.2,-3.4 2.6,-7.2" fill="none" stroke="{N}" stroke-width="0.55"/>')
+                    o += (f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.3,0 C0.5,1.9 1.7,3.0 2.9,4.3 C4.3,5.8 4.9,7.6 4.2,10.4 C4.1,10.6 3.9,10.6 3.9,10.4 C4.3,8.4 3.7,6.9 2.4,5.9 C1.6,5.3 0.8,5.0 0,4.9 Z" fill="{N}"/>' if h1['up'] else
+                          f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.3,0 C0.5,1.9 1.7,3.0 2.9,4.3 C4.3,5.8 4.9,7.6 4.2,10.4 C4.1,10.6 3.9,10.6 3.9,10.4 C4.3,8.4 3.7,6.9 2.4,5.9 C1.6,5.3 0.8,5.0 0,4.9 Z" fill="{N}"/>')   # a classic engraved flag
             k += 1
         last = bi == len(bars) - 1 and final
         xb = bx + bw - (2.0 if last else 0)
@@ -281,16 +286,18 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
         if last: o += f'<line x1="{W - 0.6}" x2="{W - 0.6}" y1="{ylo}" y2="{yhi}" stroke="{N}" stroke-width="1.2"/>'
     for a_, b_ in zip(allh, allh[1:]):   # ties: a curve from note to note, away from the stems
         if a_['tie']:
-            yy = a_['y'] + (1.6 if a_['up'] else -1.6); bend = 2.4 if a_['up'] else -2.4
-            x1_, x2_ = a_['x'] + 1.6, b_['x'] - 1.6
-            o += f'<path d="M{x1_},{yy} Q{(x1_ + x2_) / 2},{yy + bend} {x2_},{yy}" fill="none" stroke="{N}" stroke-width="0.6"/>'
+            sg_ = 1 if a_['up'] else -1; yy = a_['y'] + 3.3 * sg_; bend = 2.6 * sg_   # clear of the heads, away from the stems
+            x1_, x2_ = a_['x'] + 0.8, b_['x'] - 0.8; mx_ = (x1_ + x2_) / 2
+            o += f'<path d="M{x1_},{yy} Q{mx_},{yy + bend} {x2_},{yy} Q{mx_},{yy + bend * 0.62} {x1_},{yy} Z" fill="{N}"/>'   # an engraved tie: thin ends, thick middle
     by = max(by, max(ylow) + 2.0); h = by + bh + 1.5
-    for x, bw_, t in boxes: o += box(x, by, h=bh, w=bw_, txt=t, hand=True)
-    if done:   # the first sign, or the first note the key signature changes, is circled
-        for h_ in allh:
-            if (wk['ring'] == 'sign' and h_['sym']) or (wk['ring'] == 'key' and h_['p'][0] in key):
-                cx = h_['x'] - (2.0 if h_['sym'] else 0)
-                o += f'<ellipse cx="{cx}" cy="{h_["y"]}" rx="{5.2 if h_["sym"] else 3.6}" ry="4.0" fill="none" stroke="{C}" stroke-width="0.6"/>'
+    xs_ = [b_[0] for b_ in boxes]   # a box never runs into its neighbour: at most the gap to the nearest head, less 1.4 mm
+    for k_, (x, bw_, t) in enumerate(boxes):
+        gap = min([abs(x - xs_[m]) for m in (k_ - 1, k_ + 1) if 0 <= m < len(xs_)] + [99])
+        o += box(x, by, h=bh, w=min(bw_, gap - 1.4), txt=t, hand=True)
+    if done:   # the first note a sign changes is coloured in, as the example
+        for h_, c_ in zip(allh, changed(bars, key)):
+            if c_:
+                o = f'<ellipse cx="{h_["x"]}" cy="{h_["y"]}" rx="5.6" ry="4.4" fill="{C}" fill-opacity="0.4"/>' + o   # under the note, like a highlighter
                 break
     return svg(W, h, o), h
 
@@ -311,9 +318,14 @@ def read_play(wk, rng, ans, key, kick, nlines_default=3, title=''):
         beats = int(ts.split('/')[0]); half = any(el[1] in (.5, 1.5) for bar in bars for el in bar)
         cnt = (' + '.join(str(k) for k in range(1, beats + 1)) + ' +') if half else ' '.join(str(k) for k in range(1, beats + 1))
         hp = f' <b>Hands:</b> {pos_text(p)}.'
-        how = (f'<b>1.</b> Clap the rhythm and count {cnt} in every bar. <b>2.</b> Circle every {what}: there {"is" if nr_ == 1 else "are"} {nr_}. '
-               f'<b>3.</b> Write the names in the boxes. <b>4.</b> Play it slowly, eyes on the page. The first name and circle are done.' if i == 0 else
-               f'Clap and count {cnt}, circle every {what.split(" (")[0] if wk["ring"] == "key" else "sign"} (there {"is" if nr_ == 1 else "are"} {nr_}), write the names, play.') + hp
+        insig = any(signs(bars, ks))
+        find = ((' '.join(f'Colour in every {name(k + "4")}, high or low: the key signature makes each one {name(k + v + "4")}.' for k, v in ks.items()) if ks else
+                 'Colour in every note a sign changes.') +
+                (' A sign in the bar counts to the bar line: colour the same note again until the bar line.' if insig else '') +
+                f' There {"is" if nr_ == 1 else "are"} {nr_}.')
+        how = (f'<b>1. Find them first.</b> {find} <b>2.</b> Clap the rhythm and count {cnt} in every bar. '
+               f'<b>3.</b> Write the names in the boxes. <b>4.</b> Play it slowly, eyes on the page. The first name and colour are done.' if i == 0 else
+               f'Colour in {("every " + " and ".join(name(k + "4") for k in ks)) if ks and not insig else "the notes the signs change"} (there {"is" if nr_ == 1 else "are"} {nr_}), clap and count {cnt}, write the names, play.') + hp
         body += '<div class="grow"></div>' if i else ''
         body += act(i + 1, f'Line {i + 1} · {ts} time', how, fig, 2 if i == 0 else 3)
     M.LINES[w] = M.LINES.get(w, []) + out; ans['lines'] = [dict(ts=o_['ts'], notes=o_['notes'], skips=o_['skips']) for o_ in out]
@@ -332,7 +344,7 @@ def boxes_page(wk, pairs, label, title, how, answers):
         o += f'<rect x="{x0}" y="{y0}" width="{cw}" height="{bh}" rx="2" fill="#fff" stroke="{PALE}" stroke-width="0.4"/>'
         o += f'<text x="{x0 + 2.5}" y="{y0 + 4.5}" font-family="AH" font-weight="700" font-size="3.6" fill="{C}">{i + 1}</text>'
         o += mini_staff(x0, cw, top, st)
-        for x, nn in ((x0 + 27 + kx + (5 if gen.shown_acc(p) else 0), p), (x0 + cw - 8, q)): o += ledger_svg(nn, st, x, top) + head(x, ypos(nn, st, top))
+        for x, nn in ((x0 + 27 + kx + (6.2 if gen.shown_acc(p) else 0), p), (x0 + cw - 8, q)): o += ledger_svg(nn, st, x, top) + head(x, ypos(nn, st, top))
         o += box(x0 + cw / 2, y0 + bh - 11.5, w=24, h=9.5, txt=(answers[0] if i == 0 else ''), hand=True)
     rows = (len(pairs) + cols - 1) // cols
     return act(label, title, how, svg(W, rows * (bh + 4) - 3, o), 2)
@@ -426,7 +438,7 @@ patch(M.week_pages, [
 patch(M.cover, [("Book 1 · {fill(META[\"sub\"])}", "Book 3 · {fill(META[\"sub\"])}")])
 patch(M.howto, [
     ("('Page 4', 'How far? Steps and skips, later called 2nds and 3rds: circle them, then draw the second note.')", "('Page 4', 'How far? Intervals, then tones and semitones; draw the second note.')"),
-    ("Clap it, find the skips, name it, play it.", "Clap it, circle the signs, name it, play it in the hand position shown."),
+    ("Clap it, find the skips, name it, play it.", "Colour in the notes the signs change, clap it, name it, play it in the hand position shown."),
 ])
 patch(M.certificate, [
     ("Book 1 done", "Book 3 done"),
@@ -437,7 +449,7 @@ patch(M.certificate, [
 patch(M.answers, [
     ("        if 'stepskip' in a:\n", "        if 'ivs' in a:\n            for ss in a['ivs']: t += f'<p style=\"margin:.6mm 0;font-size:9pt\"><b>Which interval?</b> &nbsp; ' + ' · '.join(f\"{i + 1} {k}\" for i, k in enumerate(ss)) + '</p>'\n"
      "        if 'tsem' in a:\n            for ss in a['tsem']: t += f'<p style=\"margin:.6mm 0;font-size:9pt\"><b>Tone or semitone?</b> &nbsp; ' + ' · '.join(f\"{i + 1} {k}\" for i, k in enumerate(ss)) + '</p>'\n        if 'stepskip' in a:\n"),
-    ("({\"skips\" if wk[\"iv\"] == \"ss\" else \"3rds\"}: {l_[\"skips\"]})", "({\"signs\" if wk[\"ring\"] == \"sign\" else \"circled\"}: {l_[\"skips\"]})"),
+    ("({\"skips\" if wk[\"iv\"] == \"ss\" else \"3rds\"}: {l_[\"skips\"]})", "(coloured: {l_[\"skips\"]})"),
 ])
 patch(M.build, [("Note Writer Book 1 |", "Note Writer Book 3 |")])
 if __name__ == '__main__':

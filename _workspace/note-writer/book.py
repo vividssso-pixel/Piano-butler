@@ -82,13 +82,13 @@ def tune(bars, ts, clef_mode, tsig=True, final=True, bh=10.0):
     if clef_mode == 'grand':
         ds_ = [dnum(p) for p in allp]; ga = max(7.4, (max(ds_) - 38) * S / 2 + S / 2 + 1.5); gb = max(3.0, (18 - min(ds_)) * S / 2 + S / 2 + 1.5)
         top = ga; o, btop = grand_frame(top)
-        lowstem = max([ypos(p, B, btop) + 3.5 * S for p in allp if dnum(p) < 28 and dnum(p) >= BOTTOM[B] + 4] + [0])
+        lowstem = max([ypos(p, B, btop) + 3.0 * S for p in allp if dnum(p) < 28 and dnum(p) >= BOTTOM[B] + 4] + [0])
         by = max(btop + 4 * S + gb, lowstem + 4)
     else:
         a, b = room(clef_mode, allp); hi = max(allp, key=dnum)
-        a = max(a, (dnum(hi) - BOTTOM[clef_mode]) * S / 2 + 3.5 * S - 4 * S + 1.5 if dnum(hi) < BOTTOM[clef_mode] + 4 else a)
+        a = max(a, (dnum(hi) - BOTTOM[clef_mode]) * S / 2 + 3.0 * S - 4 * S + 1.5 if dnum(hi) < BOTTOM[clef_mode] + 4 else a)
         lo = min(allp, key=dnum)
-        if dnum(lo) >= BOTTOM[clef_mode] + 4: b = max(b, (BOTTOM[clef_mode] - dnum(lo)) * S / 2 + 3.5 * S + 1.5)
+        if dnum(lo) >= BOTTOM[clef_mode] + 4: b = max(b, (BOTTOM[clef_mode] - dnum(lo)) * S / 2 + 3.0 * S + 1.5)
         top = a; btop = None
         o = staff_lines(0, W, top) + clef(clef_mode, 1.5, top) + f'<line x1="{W - 0.2}" x2="{W - 0.2}" y1="{top}" y2="{top + 4 * S}" stroke="{N}" stroke-width="0.5"/>'
         o = o.replace(f'<line x1="{W - 0.2}"', f'<line x1="{W - 0.2}"', 1)
@@ -97,7 +97,7 @@ def tune(bars, ts, clef_mode, tsig=True, final=True, bh=10.0):
     # room for stems and for the signs of the key signature, above and below the staff
     if clef_mode != G:
         mid_ = BOTTOM[clef_mode] + 4; ys = [ypos(p, clef_mode, top) for p in allp]
-        tops = [y - 3.5 * S for p, y in zip(allp, ys) if dnum(p) < mid_]; bots = [y + 3.5 * S for p, y in zip(allp, ys) if dnum(p) >= mid_]
+        tops = [y - 3.0 * S for p, y in zip(allp, ys) if dnum(p) < mid_]; bots = [y + 3.0 * S for p, y in zip(allp, ys) if dnum(p) >= mid_]
         need_a = max([top - t + 1.5 for t in tops] + [0, 10.5 if gen.KEYSIG else 0]); need_b = max([b_ - (top + 4 * S) + 1.5 for b_ in bots] + [0])
         if need_a > top: d_ = need_a - top; top += d_; by += d_; o = f'<g transform="translate(0,{d_})">' + o + '</g>'
         if need_b > (by - 2 - (top + 4 * S)): by = top + 4 * S + need_b + 2
@@ -140,22 +140,22 @@ def tune(bars, ts, clef_mode, tsig=True, final=True, bh=10.0):
             if d < 4:
                 sx = hd['x'] + rx - 0.25 if hd['up'] else hd['x'] - rx + 0.25
                 ymid = hd['stop'] + 2 * S   # a note far off the staff: its stem reaches the middle line
-                stems[j] = [sx, hd['y'], min(hd['y'] - 3.5 * S, ymid) if hd['up'] else max(hd['y'] + 3.5 * S, ymid), hd['up']]
+                stems[j] = [sx, hd['y'], min(hd['y'] - 3.0 * S, ymid) if hd['up'] else max(hd['y'] + 3.0 * S, ymid), hd['up']]
         js = sorted(beamed)
         for k in range(0, len(js), 2):
             j1, j2 = js[k], js[k + 1]
             h1, h2 = heads[j1], heads[j2]; mid = BOTTOM[h1['st']] + 4
             up = (dnum(h1['p']) + dnum(h2['p'])) / 2 < mid
             ymid = h1['stop'] + 2 * S
-            if up: e = min(min(h1['y'], h2['y']) - 3.5 * S, ymid); s1, s2 = h1['x'] + rx - 0.25, h2['x'] + rx - 0.25
-            else: e = max(max(h1['y'], h2['y']) + 3.5 * S, ymid); s1, s2 = h1['x'] - rx + 0.25, h2['x'] - rx + 0.25
+            if up: e = min(min(h1['y'], h2['y']) - 3.0 * S, ymid); s1, s2 = h1['x'] + rx - 0.25, h2['x'] + rx - 0.25
+            else: e = max(max(h1['y'], h2['y']) + 3.0 * S, ymid); s1, s2 = h1['x'] - rx + 0.25, h2['x'] - rx + 0.25
             stems[j1] = [s1, h1['y'], e, up]; stems[j2] = [s2, h2['y'], e, up]
             o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
         for j, (sx, y, e, up) in stems.items():
             o += f'<line x1="{sx}" x2="{sx}" y1="{y}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
             if heads[j]['d'] == 0.5 and j not in beamed:
-                if up: o += f'<path d="M{sx},{e} c0.4,2.4 3.6,3.6 2.6,7.6 c0.7,-3.4 -1.6,-4.6 -2.6,-5.2 Z" fill="{N}"/>'
-                else: o += f'<path d="M{sx},{e} c0.4,-2.4 3.6,-3.6 2.6,-7.6 c0.7,3.4 -1.6,4.6 -2.6,5.2 Z" fill="{N}"/>'
+                if up: o += f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.3,0 C0.5,1.9 1.7,3.0 2.9,4.3 C4.3,5.8 4.9,7.6 4.2,10.4 C4.1,10.6 3.9,10.6 3.9,10.4 C4.3,8.4 3.7,6.9 2.4,5.9 C1.6,5.3 0.8,5.0 0,4.9 Z" fill="{N}"/>'
+                else: o += f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.3,0 C0.5,1.9 1.7,3.0 2.9,4.3 C4.3,5.8 4.9,7.6 4.2,10.4 C4.1,10.6 3.9,10.6 3.9,10.4 C4.3,8.4 3.7,6.9 2.4,5.9 C1.6,5.3 0.8,5.0 0,4.9 Z" fill="{N}"/>'
         for j, hd in enumerate(heads):
             slot = (bw - 5.5) * wts[j] / tw; bw_ = bh if gen.NAMES == 'letters' else 12
             if ZZ[0]: o += box(hd['x'], by + (bh + 1.5) * ((sum(len(b_) for b_ in bars[:bi]) + j) % 2), h=bh, w=bw_)
