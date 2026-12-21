@@ -194,8 +194,8 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, staffs=None, done=Fals
         o = staff_lines(0, W, top) + clef(mode, 1.5, top)
         # stems: a note on or above the middle line points down, below it up; leave room for them
         mid = BOTTOM[mode] + 4; ys = [ypos(p, mode, top) for p in allp]
-        need_b = max([y + 3.5 * S - (top + 4 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) >= mid] + [b])
-        need_a = max([top - (y - 3.5 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) < mid] + [0])
+        need_b = max([y + 3.0 * S - (top + 4 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) >= mid] + [b])
+        need_a = max([top - (y - 3.0 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) < mid] + [0])
         if need_a > top: d_ = need_a - top; o = f'<g transform="translate(0,{d_})">' + o + '</g>'; top += d_
         by = top + 4 * S + need_b + 1
     h = by + bh + 1.5
@@ -227,7 +227,7 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, staffs=None, done=Fals
             o += head(x, y, 'half' if 2 <= d < 4 else ('whole' if d >= 4 else 'filled'))
             if d < 4:
                 sx = x + rx - 0.25 if up else x - rx + 0.25
-                e = min(y - 3.5 * S, stop + 2 * S) if up else max(y + 3.5 * S, stop + 2 * S)
+                e = min(y - 3.0 * S, stop + 2 * S) if up else max(y + 3.0 * S, stop + 2 * S)
                 o += f'<line x1="{sx}" x2="{sx}" y1="{y}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
             slot = (bw - 5.5) * wts[j] / tw; bw_ = bh if gen.NAMES == 'letters' else 12
             o += box(x, by, h=bh, w=min(bw_, slot - 0.8), txt=(name(p) if done and not any(geo) else ''), hand=True)

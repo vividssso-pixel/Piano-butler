@@ -172,13 +172,13 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, done=False, ring=3, hp
         ds_ = [dnum(p) for p in allp]; ga = max(7.4, (max(ds_) - 38) * S / 2 + S / 2 + 1.5); gb = max(3.0, (18 - min(ds_)) * S / 2 + S / 2 + 3.5)
         lowbass = [ypos(p, B, 0) for p in allp if dnum(p) < 28 and dnum(p) >= BOTTOM[B] + 4]
         top = ga + 2; o, btop = grand_frame(top)
-        by = max(btop + 4 * S + gb, (btop + max(lowbass) + 3.5 * S + 2) if lowbass else 0) + 1.5
+        by = max(btop + 4 * S + gb, (btop + max(lowbass) + 3.0 * S + 2) if lowbass else 0) + 1.5
     else:
         a, b = room(mode, allp); top = a + 2; btop = None
         o = staff_lines(0, W, top) + clef(mode, 1.5, top)
         mid = BOTTOM[mode] + 4; ys = [ypos(p, mode, top) for p in allp]
-        need_b = max([y + 3.5 * S - (top + 4 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) >= mid] + [b])
-        need_a = max([top - (y - 3.5 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) < mid] + [0])
+        need_b = max([y + 3.0 * S - (top + 4 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) >= mid] + [b])
+        need_a = max([top - (y - 3.0 * S) + 1.5 for p, y in zip(allp, ys) if dnum(p) < mid] + [0])
         if need_a > top: d_ = need_a - top; o = f'<g transform="translate(0,{d_})">' + o + '</g>'; top += d_
         by = top + 4 * S + need_b + 1
     h = by + bh + 1.5
@@ -193,7 +193,7 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, done=False, ring=3, hp
     cur_st = T; geo = []; boxes = []; ylow = [0]
     for bi, bar in enumerate(bars):
         bx = x0 + sum(BW[:bi]); bw = BW[bi]
-        wts = [0.75 + 0.5 * min(d, 2) for _, d in bar]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []
+        wts = [1.1 + 0.45 * min(d, 2) + (0.5 if d in (1.5, 3) else 0) for _, d in bar]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []   # even spacing; room for dots
         for j, (p, d) in enumerate(bar):
             x = bx + 2.5 + (bw - 5.5) * (acc + wts[j] * 0.42) / tw; acc += wts[j]
             if p == 'r':
@@ -221,15 +221,15 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, done=False, ring=3, hp
             h1 = hd[k]
             if h1['d'] == .5 and k + 1 < len(hd) and hd[k + 1]['d'] == .5 and int(h1['pos']) == int(hd[k + 1]['pos']) and hd[k + 1]['st'] == h1['st']:
                 h2 = hd[k + 1]; up = (dnum(h1['p']) + dnum(h2['p'])) / 2 < BOTTOM[h1['st']] + 4; ym = h1['stop'] + 2 * S
-                if up: e = min(min(h1['y'], h2['y']) - 3.5 * S, ym); s1, s2 = h1['x'] + rx - .25, h2['x'] + rx - .25
-                else: e = max(max(h1['y'], h2['y']) + 3.5 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
+                if up: e = min(min(h1['y'], h2['y']) - 3.0 * S, ym); s1, s2 = h1['x'] + rx - .25, h2['x'] + rx - .25
+                else: e = max(max(h1['y'], h2['y']) + 3.0 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
                 ylow.append(e + S * 0.5)
                 o += f'<line x1="{s1}" x2="{s1}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/><line x1="{s2}" x2="{s2}" y1="{h2["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
                 o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 k += 2; continue
             if h1['d'] < 4:
                 sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S
-                e = min(h1['y'] - 3.5 * S, ym) if h1['up'] else max(h1['y'] + 3.5 * S, ym)
+                e = min(h1['y'] - 3.0 * S, ym) if h1['up'] else max(h1['y'] + 3.0 * S, ym)
                 ylow.append(e)
                 o += f'<line x1="{sx}" x2="{sx}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
             k += 1

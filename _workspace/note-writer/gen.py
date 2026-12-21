@@ -34,7 +34,7 @@ def shown_acc(p):    # the sign written before the note, given the key signature
     return s_ if s_ else 'n'
 def acc_svg(p, x, y, col, hw):
     a = shown_acc(p)
-    return f'<text x="{x - hw - 5.9}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{col}">{GLY[a]}</text>' if a else ''
+    return f'<text x="{x - hw - 7.1}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{col}">{GLY[a]}</text>' if a else ''
 KS_POS = {('treble', '#'): ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], ('treble', 'b'): ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'],
           ('bass', '#'): ['F3', 'C3', 'G3', 'D3', 'A2', 'E3', 'B2'], ('bass', 'b'): ['B2', 'E3', 'A2', 'D3', 'G2', 'C3', 'F2']}
 BOTTOM = {'treble': dnum('E4'), 'bass': dnum('G2')}          # bottom line of each staff
