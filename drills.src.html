@@ -42252,6 +42252,92 @@ function L4Ladder({ test }) {
 }
 // her 21 Dec 18:35: Ear training at its own address (ear-training/, ear-training/grade-4/): the same code, only the ear rooms.
 // The page sets window.PB_EAR = { grade } before this code runs; tools/precompile.js writes those pages from drills.html.
+// ─── Ear training, part 2: small new steps (her 21 Dec 20:47 "넣어서 도움이 된다고 하면 넣어도 좋아"; plan section 2) ───
+// Six steps on the same engine, kept as levels of listen-4 (n 51-56, records listen-4|n|lesson): two, three or four;
+// faster or slower; first and last note; major or minor; finished or not; perfect or imperfect. Each: press ▶, then choose;
+// wrong: "Not right", the answer, and the music again.
+const L4_PLUS = [
+  { n: 51, t: 'plus', kind: 'm234', en: 'Two, three or four beats in a bar?', ko: '한 마디에 두 박, 세 박, 네 박?' },
+  { n: 52, t: 'plus', kind: 'tempo', en: 'Getting faster, getting slower, or the same?', ko: '빨라질까, 느려질까, 그대로일까?' },
+  { n: 53, t: 'plus', kind: 'flast', en: 'The last note: higher or lower than the first?', ko: '마지막 음: 첫 음보다 높을까, 낮을까?' },
+  { n: 54, t: 'plus', kind: 'mmaj', en: 'Major or minor?', ko: '장조일까, 단조일까?' },
+  { n: 55, t: 'plus', kind: 'fin', en: 'Finished, or not finished?', ko: '끝났을까, 안 끝났을까?' },
+  { n: 56, t: 'plus', kind: 'pimp', en: 'Perfect or imperfect cadence?', ko: '완전 종지일까, 불완전 종지일까?' },
+];
+L4_PLUS.forEach(s => { s.label = s.en; s.time = 60; LEVEL_KO[s.en] = s.ko; L4_STEPS.push(s); });
+const EAR_PLUS_LAB = {
+  m234: (c) => (c === 2 ? t('Two', '두 박') : c === 3 ? t('Three', '세 박') : t('Four', '네 박')),
+  tempo: (c) => (c === 'acc' ? t('Faster', '빨라져요') : c === 'rit' ? t('Slower', '느려져요') : t('The same', '그대로예요')),
+  flast: (c) => (c === 'hi' ? t('↑ Higher', '↑ 높아요') : t('↓ Lower', '↓ 낮아요')),
+  mmaj: (c) => (c === 'maj' ? t('Major', '장조') : t('Minor', '단조')),
+  fin: (c) => (c === 'fin' ? t('Finished', '끝났어요') : t('Not finished', '안 끝났어요')),
+  pimp: (c) => (c === 'perf' ? t('Perfect (V–I)', '완전 종지 (V–I)') : t('Imperfect (ends on V)', '불완전 종지 (V로 끝나요)')),
+};
+// a major chord on a root, with its root an octave below
+const epChord = (r, at, len, vol) => ({ at, keys: [r - 12].concat(l4Tri(r, 'maj', 0)), len, vol });
+function genEarPlus(lv, prev) {
+  const uid = Math.random(), base = { step: lv.n, kind: lv.kind, plus: true, uid, bpm: 96 };
+  let x, g = 0;
+  do {
+    const k = pick([0, 2, 5, 7, -3]);
+    if (lv.kind === 'm234') { const m = pick([2, 3, 4]), roots = [k, k, k + 7 > 9 ? k - 5 : k + 7, k], ev = [];
+      for (let bar = 0; bar < 4; bar++) for (let b = 0; b < m; b++) { const at = bar * m + b, ch = l4Tri(roots[bar], 'maj', 0);
+        ev.push(b === 0 ? { at, keys: [roots[bar] - 12].concat(ch), len: 0.8, vol: 0.17 } : { at, keys: ch, len: 0.5, vol: m === 4 && b === 2 ? 0.08 : 0.055 }); }
+      x = { ...base, bpm: 112, ev, answer: m, choices: [2, 3, 4], key: 'm' + m + roots.join() }; }
+    else if (lv.kind === 'tempo') { const a = pick(['acc', 'rit', 'same']), sc = [0, 2, 4, 5, 7, 5, 4, 2, 0, 2, 4, 5, 7, 5, 4, 2], ev = []; let at = 0;
+      sc.forEach((s, j) => { ev.push({ at, keys: [k + s], len: 0.4 }); const f = j / (sc.length - 1); at += a === 'acc' ? 1.0 - 0.65 * f : a === 'rit' ? 0.35 + 0.65 * f : 0.6; });
+      x = { ...base, bpm: 90, ev, answer: a, choices: ['acc', 'rit', 'same'], key: a + k }; }
+    else if (lv.kind === 'flast') { const n = [k + pick([0, 2, 4, 5, 7])]; for (let j = 1; j < 5; j++) { let y; do { y = n[j - 1] + pick([-4, -3, -2, -1, 1, 2, 3, 4]); } while (y < -5 || y > 16); n.push(y); }
+      if (n[4] === n[0]) n[4] += pick([-2, 2]);
+      x = { ...base, ev: n.map((p, j) => ({ at: j, keys: [p], len: 0.9 })), answer: n[4] > n[0] ? 'hi' : 'lo', choices: ['hi', 'lo'], key: n.join() }; }
+    else if (lv.kind === 'mmaj') { const mi = Math.random() < 0.5, sc = mi ? [0, 2, 3, 5, 7] : [0, 2, 4, 5, 7], tune = [0, 1, 2, 3, 4, 2, 0];
+      const ev = tune.map((d, j) => ({ at: j, keys: [k + sc[d]], len: 0.9 })).concat([{ at: 7.5, keys: [k - 12].concat(l4Tri(k, mi ? 'min' : 'maj', 0)), len: 2, vol: 0.13 }]);
+      x = { ...base, ev, answer: mi ? 'min' : 'maj', choices: ['maj', 'min'], key: (mi ? 'min' : 'maj') + k }; }
+    else { const I = k, IV = k + 5, V = k + 7 > 9 ? k - 5 : k + 7, fin = Math.random() < 0.5;
+      const seq = fin ? pick([[I, IV, V, I], [IV, I, V, I], [I, V, IV, V, I].slice(1)]) : pick([[I, IV, I, V], [IV, I, IV, V], [I, I, IV, V]]);
+      x = { ...base, bpm: 84, ev: seq.map((r, j) => epChord(r, j * 2, 1.8, 0.13)), answer: lv.kind === 'fin' ? (fin ? 'fin' : 'not') : (fin ? 'perf' : 'imp'), choices: lv.kind === 'fin' ? ['fin', 'not'] : ['perf', 'imp'], key: seq.join() + lv.kind }; }
+  } while (prev && prev.key === x.key && g++ < 12);
+  return x;
+}
+function EarPlusQ({ q, given, locked, onAnswer, pixel }) {
+  const T = useSpTimers(), done = !!given;
+  const [heard, setHeard] = useState(false);
+  useEffect(() => { setHeard(false); return () => { T.clear(); stopClicks(); }; }, [q.uid]);
+  const play = () => { setHeard(true); stopClicks(); spPlay(q.ev, q.bpm); };
+  useEffect(() => { if (!given || given.ok) return; stopClicks(); T.at(400, () => spPlay(q.ev, q.bpm)); }, [given]);   // wrong: hear it again, knowing the answer
+  const pickIt = (c) => { if (locked || done) return; stopClicks(); onAnswer(c); };
+  const lab = EAR_PLUS_LAB[q.kind], btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
+  const title = {
+    m234: t('Listen for the strong beat. How many beats in each bar: two, three or four?', '센박을 들어요. 마디마다 몇 박: 두 박, 세 박, 네 박?'),
+    tempo: t('Listen to the speed. Does it get faster, get slower, or stay the same?', '빠르기를 들어요. 빨라질까, 느려질까, 그대로일까?'),
+    flast: t('Five notes. Is the last note higher or lower than the first? Sing the first one, keep it, and compare.', '다섯 음. 마지막 음이 첫 음보다 높을까, 낮을까? 첫 음을 불러 기억하고 비교해요.'),
+    mmaj: t('A short tune and its chord. Major (bright) or minor (darker)? Listen to the third note.', '짧은 선율과 화음. 장조(밝게)일까, 단조(어둡게)일까? 셋째 음을 들어요.'),
+    fin: t('Four chords. Does the music end at home, finished, or does it stop in the air?', '화음 네 개. 집에서 끝났을까, 아니면 공중에서 멈췄을까?'),
+    pimp: t('Four chords. Perfect cadence: V then I, finished. Imperfect: it ends on V, not finished.', '화음 네 개. 완전 종지: V 다음 I, 끝났어요. 불완전 종지: V에서 끝나요, 안 끝났어요.'),
+  }[q.kind];
+  const why = !done || given.ok ? null : {
+    m234: t('It was ' + lab(q.answer).toLowerCase() + '. Count from each strong beat: ' + (q.answer === 2 ? 'ONE two' : q.answer === 3 ? 'ONE two three' : 'ONE two three four') + '.', lab(q.answer) + '이었어요. 센박에서 세어요: ' + (q.answer === 2 ? '하나 둘' : q.answer === 3 ? '하나 둘 셋' : '하나 둘 셋 넷') + '.'),
+    tempo: t('It was ' + lab(q.answer).toLowerCase() + '. Tap along as it plays again: your taps follow the speed.', lab(q.answer) + '. 다시 나올 때 따라 두드려 봐요: 손이 빠르기를 따라가요.'),
+    flast: t('It was ' + (q.answer === 'hi' ? 'higher' : 'lower') + '. Sing the first note and hold it while the tune plays again.', (q.answer === 'hi' ? '높았어요' : '낮았어요') + '. 첫 음을 부르고, 선율이 다시 나오는 동안 그 음을 붙들고 있어요.'),
+    mmaj: t('It was ' + lab(q.answer).toLowerCase() + '. The third note decides: a major 3rd above the keynote sounds bright, a minor 3rd darker.', lab(q.answer) + '였어요. 셋째 음이 정해요: 으뜸음 위 장3도는 밝게, 단3도는 어둡게 들려요.'),
+    fin: t('It was ' + lab(q.answer).toLowerCase() + '. Hum the last chord\'s bottom note: is it the home note?', lab(q.answer) + '. 마지막 화음의 맨 아래 음을 흥얼거려요: 으뜸음인가요?'),
+    pimp: t('It was ' + (q.answer === 'perf' ? 'perfect: V then I' : 'imperfect: it ends on V') + '. Listen to the last two chords.', (q.answer === 'perf' ? '완전 종지: V 다음 I' : '불완전 종지: V에서 끝나요') + '. 마지막 두 화음을 들어요.'),
+  }[q.kind];
+  return (<div data-l4q={q.kind}>
+    <p style={pixel ? {fontSize:11.5,textAlign:'center'} : {fontSize:15,fontWeight:700,textAlign:'center',margin:'0 0 8px',color:'var(--muted)',textWrap:'balance'}}>{title}</p>
+    <div style={{textAlign:'center',marginBottom:10}}><button className={pixel ? 'pixel-btn' : 'ghost-btn'} style={{minHeight:44}} onClick={play}>{t('▶ Play', '▶ 듣기')}</button></div>
+    {heard || done ? <div style={{display:'grid',gridTemplateColumns:'repeat(' + q.choices.length + ',minmax(0,1fr))',gap:6}}>{q.choices.map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'11px 2px',fontSize:14,fontWeight:900,lineHeight:1.15}} onClick={() => pickIt(c)}>{lab(c)}</button>)}</div>
+      : <div style={{textAlign:'center',fontSize:14,color:'var(--muted)'}}>{t('Press ▶ first: the answers come after you hear it.', '먼저 ▶를 눌러요. 들은 다음에 답이 나와요.')}</div>}
+    {why && !pixel && <div style={{marginTop:10,fontSize:13.5,color:'#4a4d86',background:'#fff',borderRadius:8,padding:'7px 10px',lineHeight:1.45}}>{why}</div>}
+  </div>);
+}
+{ const gen1 = LISTEN_4_DRILL.generate, Q1 = LISTEN_4_DRILL.Question, lab1 = LISTEN_4_DRILL.answerLabel, chk1 = LISTEN_4_DRILL.check;
+  Object.assign(LISTEN_4_DRILL, {
+    generate: (lv, prev) => (lv && lv.t === 'plus' ? genEarPlus(lv, prev) : gen1(lv, prev)),
+    answerLabel: (q) => (q && q.plus ? EAR_PLUS_LAB[q.kind](q.answer) : lab1(q)),
+    Question: (p) => (p.q && p.q.plus ? <EarPlusQ {...p}/> : <Q1 {...p}/>),
+    check: (q, a) => (q && q.plus ? a === q.answer : chk1 ? chk1(q, a) : a === q.answer),
+  }); }
 // ─── Ear training by skill (her 21 Dec 19:33 "너 추천대로 정교하게", 20:43 "1. 추천대로"; claude/plan-ear-training-skills-2026-12-21.md) ───
 // Part 1: the skills home on what is built. Each skill is a ladder of steps; a step is a drill level (its round of 10 is the
 // drill record, so practice in the grade rooms counts here too, and it follows the student's link). 8 of 10 suggests the next
@@ -42260,13 +42346,13 @@ function L4Ladder({ test }) {
 // a step's third item: the grade whose exam test it is (the ear check's grade suggestion reads it)
 const EAR_SKILLS = [
   { id: 'beat', en: 'Beat and metre', ko: '박과 박자', line: ['Feel the beat, find beat 1, hear two or three.', '박을 느끼고, 첫 박을 찾고, 두 박인지 세 박인지 들어요.'],
-    steps: [['time-signatures', 3, 'Prelim'], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13]] },
+    steps: [['time-signatures', 3, 'Prelim'], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13], ['listen-4', 51], ['listen-4', 52]] },
   { id: 'rhythm', en: 'Rhythm', ko: '리듬', line: ['Hear a rhythm, then clap it back.', '리듬을 듣고, 따라 쳐요.'],
     steps: [['ear-prep', 2], ['listen-sing', 2, 'Prelim'], ['listen-write', 2], ['listen-write', 4, 'Grade 1'], ['listen-23', 2, 'Grade 2'], ['listen-4', 14], ['listen-3', 4, 'Grade 3'], ['listen-4', 15, 'Grade 4'], ['listen-5', 4, 'Grade 5']] },
   { id: 'updown', en: 'Higher or lower', ko: '높을까, 낮을까', line: ['Low or high, up or down, and find the note.', '낮은지 높은지, 위인지 아래인지, 그리고 그 음 찾기.'],
-    steps: [['ear-prep', 1], ['listen-sing', 1, 'Prelim'], ['ear-prep', 4], ['ear-prep', 5]] },
-  { id: 'home', en: 'Home note', ko: '으뜸음', line: ['Hear where the tune wants to end.', '선율이 끝나고 싶은 음을 들어요.'],
-    steps: [['listen-write', 1, 'Grade 1']] },
+    steps: [['ear-prep', 1], ['listen-sing', 1, 'Prelim'], ['ear-prep', 4], ['listen-4', 53], ['ear-prep', 5]] },
+  { id: 'home', en: 'Home note and key', ko: '으뜸음과 조', line: ['Hear where the tune wants to end, and whether it is major or minor.', '선율이 끝나고 싶은 음, 그리고 장조인지 단조인지 들어요.'],
+    steps: [['listen-write', 1, 'Grade 1'], ['listen-4', 54]] },
   { id: 'sing', en: 'Sing it back', ko: '듣고 따라 부르기', line: ['Hear a tune, keep it in your head, sing it.', '선율을 듣고, 기억하고, 불러요.'],
     steps: [['ear-prep', 3], ['listen-sing', 3, 'Prelim'], ['listen-write', 3, 'Grade 1'], ['listen-23', 3, 'Grade 2'], ['listen-3', 5, 'Grade 3'], ['listen-7', 3, 'Grade 7'], ['listen-8', 3, 'Grade 8']] },
   { id: 'interval', en: 'Intervals', ko: '음정', line: ['From the keynote: sing up to the note, then name the gap.', '으뜸음에서: 그 음까지 불러 올라가고, 음정 이름을 말해요.'],
@@ -42276,7 +42362,7 @@ const EAR_SKILLS = [
   { id: 'chords', en: 'Chords', ko: '화음', line: ['Hear the notes inside a chord, then its kind and position.', '화음 속 음을 듣고, 그다음 종류와 자리를 들어요.'],
     steps: [['listen-4', 41], ['listen-4', 42], ['listen-4', 43], ['listen-4', 44], ['listen-4', 45], ['listen-4', 46, 'Grade 4'], ['listen-5', 3, 'Grade 5'], ['listen-6', 2, 'Grade 6'], ['listen-7', 1, 'Grade 7'], ['listen-8', 1, 'Grade 8']] },
   { id: 'cadence', en: 'Cadences', ko: '종지', line: ['Hear how a phrase ends.', '프레이즈가 어떻게 끝나는지 들어요.'],
-    steps: [['listen-6', 4, 'Grade 6'], ['listen-7', 2, 'Grade 7'], ['listen-8', 2, 'Grade 8']] },
+    steps: [['listen-4', 55], ['listen-4', 56], ['listen-6', 4, 'Grade 6'], ['listen-7', 2, 'Grade 7'], ['listen-8', 2, 'Grade 8']] },
 ];
 // a step's drill and level, as ConceptView takes them (the Grade 4 ladder's steps are levels of listen-4 outside its level list)
 function earStep(d, n, g) {
