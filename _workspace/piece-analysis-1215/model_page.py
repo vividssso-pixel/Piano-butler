@@ -304,7 +304,7 @@ def build():
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="{E(desc)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<style>{TM.nocom(CSS + BARL)}</style>
+<style>{TM.nocom(CSS + BARL + LSN)}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{gtag('event',n,p||{{}})}}catch(e){{}}}}</script>
 </head><body data-piece="{SLUG}">
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
@@ -312,10 +312,11 @@ def build():
 <div class="modes" role="navigation" aria-label="Mode"><span class="on" aria-current="page">Analysis</span><a href="{SLUG}-practice.html">Practice</a></div>
 <div class="kick">Piece analysis · <button type="button" class="tm" data-t="classical">Classical</button></div>
 <h1>Rondo from the Sonata in C, K. 545</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791)</p>
-<div class="ctl"><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div>
+<div class="ctl lsn mus"><span class="tg">Music only</span><button type="button" class="play" id="wplay" aria-pressed="false" data-l="▶ Play the whole Rondo ({wt})">▶ Play the whole Rondo ({wt})</button></div>
 
-<h2 class="band co" id="listen">Listen first</h2>
+<h2 class="band" id="listen">Listen first</h2>
 <section class="box listen" aria-label="Listen first">
+<span class="tg">Talk, with music</span>
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
 <p class="sm">The Butler and Clara play the tune and talk you through it, in three short parts.</p>
 <ol class="parts" id="parts">{parts}</ol>
@@ -362,6 +363,18 @@ def build():
 <script type="application/json" id="clips">{J(clips)}</script>
 <script>{TM.nocom(js)}</script>
 </body></html>'''
+
+# the two kinds of listening, told apart (her 21 Dec 19:04): the music alone is a filled navy button, the talk an outlined one; no red at the top
+LSN = """
+.tg{display:block;font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6d6f9c}
+.mus{flex-direction:column;align-items:flex-start;gap:7px;margin:14px 0 4px}
+.mus .play{background:var(--navy)}
+.mus .play[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}
+.listen .tg{margin:0 0 9px}
+.listen .big{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}
+.listen .big[aria-pressed=true]{background:var(--navy);color:#fff}
+.listen .parts button[aria-current=true]{color:var(--navy)}
+"""
 
 if __name__ == '__main__':
     h = build()
