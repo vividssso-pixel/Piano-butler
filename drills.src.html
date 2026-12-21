@@ -42144,20 +42144,20 @@ function L4FindPad({ play, targets, show, lo = -5, hi = 16, allow = 2, ask, onRe
 // tap the beat (or only beat 1) while the passage plays, with no clicks: the first note of each bar sounds a little stronger
 function L4BeatPad({ i, strong, onResult }) {
   const T = usePlTimers();
-  const P = L4_CLAP[i], items = P.items, top = P.m, n = srhBeats(items);
+  const P = L4_CLAP[i], items = l4Bars(P.items, 2), top = P.m, n = srhBeats(items);   // her 21:29 "너무 길어서": two bars
   const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1);
   const run = useRef(null), taps = useRef([]);
   const want = Array.from({ length: n }, (_, k) => k).filter(k => !strong || k % top === 0);
   const show = () => { T.clear(); stopClicks(); const r = rqRunS(items, { bpm: L4_CLAP_BPM, accent: true }); if (r) clapBeats(T, r, n, setBeat); };
-  const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true }); if (!r) return; run.current = r; setPhase('play');
+  const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true }); if (!r) return; run.current = r; setPhase('play'); clapBeats(T, r, n, setBeat);   // her 21:29 "타이밍 찾기가 쉽지 않아": a bar of clicks to count in, the beats lit
     const g = r.at[r.lead];
     T.at(r, g + n * r.spb + 0.3, () => { const tol = Math.min(PL_TOL, r.spb * 0.25), mt = plMatch(want.map(k => g + k * r.spb), taps.current.filter(x => x > g - tol), tol);
-      const ok = mt.hits >= want.length - 1 && mt.extra <= 1; setRes({ hits: mt.hits, total: want.length, extra: mt.extra, ok }); setPhase('done'); if (onResult) onResult({ ok }); if (!ok) T.at(r, g + n * r.spb + 1.2, show); }); };
+      const ok = mt.hits >= want.length - (want.length > 4 ? 1 : 0) && mt.extra <= 1; setRes({ hits: mt.hits, total: want.length, extra: mt.extra, ok }); setPhase('done'); if (onResult) onResult({ ok }); if (!ok) T.at(r, g + n * r.spb + 1.2, show); }); };
   const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'play') { taps.current.push(r.now()); lwHoldOn(); } }, [phase]);
   return <div className="try-box" style={actBox} data-l4step="beat">
     <div style={actTitle}>{strong ? t('Tap only beat 1', '첫 박만 쳐요') : t('Tap the beat', '박을 쳐요')}</div>
-    <div style={actNote}>{strong ? t('Press ▶ and listen. When the music starts, tap only the first, strongest beat of every bar: 1 (2) or 1 (2 3).', '▶를 누르고 들어요. 음악이 시작되면 마디마다 가장 센 첫 박만 쳐요: 1 (2) 또는 1 (2 3).')
-      : t('Press ▶ and listen. When the music starts, tap the steady beat under the rhythm, like walking: not the rhythm, the beat.', '▶를 누르고 들어요. 음악이 시작되면 리듬 아래 흐르는 일정한 박을 걷듯이 쳐요. 리듬이 아니라 박이에요.')}</div>
+    <div style={actNote}>{strong ? t('Press ▶. One bar of clicks counts you in, then two bars of music. Tap only beat 1 of each bar, when circle 1 lights.', '▶를 눌러요. 클릭 한 마디로 세고, 그다음 음악 두 마디. 마디마다 첫 박에만, 1번 동그라미가 켜질 때 쳐요.')
+      : t('Press ▶. One bar of clicks counts you in, then two bars of music. Keep tapping the beat, like walking, as the circles light: the beat, not the rhythm.', '▶를 눌러요. 클릭 한 마디로 세고, 그다음 음악 두 마디. 동그라미가 켜지는 대로 걷듯이 박을 계속 쳐요. 리듬이 아니라 박이에요.')}</div>
     {(res || beat >= 0) && <ClapBeats n={n} top={top} lit={beat}/>}
     {lwMsg(phase === 'play' ? t('Tap the ' + (strong ? 'strong beats' : 'beat') + '!', strong ? '센박을 쳐요!' : '박을 쳐요!') : res ? (res.ok ? t('On the beat: ' + res.hits + ' of ' + res.total + ' ✓', '박에 맞게: ' + res.total + '개 중 ' + res.hits + '개 ✓')
       : t('Not right yet: ' + res.hits + ' of ' + res.total + ' on the beat' + (res.extra ? ', ' + res.extra + ' extra' : '') + '. Hear it again with the beat clicking: ' + (top === 2 ? 'ONE two, ONE two.' : 'ONE two three, ONE two three.'), '아직이에요: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ', 더 친 것 ' + res.extra + '개' : '') + '. 박 소리와 함께 들어요: ' + (top === 2 ? '하나 둘, 하나 둘.' : '하나 둘 셋, 하나 둘 셋.'))) : t('Press ▶, then tap.', '▶를 누르고, 쳐요.'),
@@ -81169,7 +81169,7 @@ function rqRunS(items, o = {}) {
   const sw = (b) => o.swing && Math.abs(b % 1 - 0.5) < 1e-6 ? b + 1 / 6 : b;   // swing: the + comes two-thirds of the way through the beat
   const r = plRun(lead + n, { bpm: (o.bpm || SRH_BPM) / u, vol, silentFrom: 0, extra: (ctx, tm, i, spb) => {
     const pos = i < top ? i : i < lead ? i - top : (i - lead + from) % top;
-    if (!o.quiet && !(voice && sayCount(ctx, tm, String(pos + 1), 1))) metroClick(ctx, tm, acc(pos), acc(pos) ? 0.42 : vol);   // quiet (her 21 Dec ladder): no clicks, as an examiner plays
+    if ((!o.quiet || (o.leadClicks && i < lead)) && !(voice && sayCount(ctx, tm, String(pos + 1), 1))) metroClick(ctx, tm, acc(pos), acc(pos) ? 0.42 : vol);   // quiet (her 21 Dec ladder): no clicks, as an examiner plays
     if (i < lead) return; const b = (i - lead) * u;
     snd.filter(s => s.b > b - 1e-9 && s.b < b + u - 1e-9).forEach(s => { if (!o.silent && !s.rest) blip(ctx, tm + (sw(s.b) - b) / u * spb, SRH_HZ, Math.max(0.08, s.d / u * spb * 0.9), o.stress && Math.abs(s.b / top - Math.round(s.b / top)) < 1e-6 ? 0.3 : 0.2, 'triangle'); });
   } });
