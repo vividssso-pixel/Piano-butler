@@ -72,6 +72,20 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
 
 /* 11 Dec (her ask): the Single pages in groups, a row of jump buttons; on a phone one sliding row */
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.jump a{display:inline-block;padding:7px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;color:var(--navy);white-space:nowrap;background:#fff}.jump a:hover{border-color:var(--navy)}.grp{scroll-margin-top:12px}.grh{font-family:Inter,-apple-system,sans-serif;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--coral);margin:30px 0 0}.grp .shelf{margin-top:12px}@media(max-width:560px){.jump{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:0 20px 4px}.jump::-webkit-scrollbar{display:none}.jump a{font-size:13.5px;padding:6px 12px}}
+
+/* 21 Dec (her 23:09-23:14, "a"): each group shows one row of cards; "All N" opens the rest in place (<details>, no JS needed).
+   One row = 5 cards over 900 px, 3 to 900 px, 2 on a phone (the grid's own columns). Browsers without :has() show every card. */
+.more{margin:2px 6px 0}.more summary{display:none;list-style:none;cursor:pointer;font-size:14px;font-weight:700;color:var(--coral);padding:4px 0}
+.more summary::-webkit-details-marker{display:none}.more .less{display:none}.more[open] .all{display:none}.more[open] .less{display:inline}
+@supports selector(:has(a)){
+ .grp:has(>.more:not([open]))>.sheets>.sh:nth-of-type(n+6){display:none}
+ .grp:has(>.sheets>.sh:nth-of-type(6):not([hidden]))>.more summary{display:inline-block}
+ @media(max-width:900px){.grp:has(>.more:not([open]))>.sheets>.sh:nth-of-type(n+4){display:none}.grp:has(>.sheets>.sh:nth-of-type(4):not([hidden]))>.more summary{display:inline-block}}
+ @media(max-width:560px){.grp:has(>.more:not([open]))>.sheets>.sh:nth-of-type(n+3){display:none}.grp:has(>.sheets>.sh:nth-of-type(3):not([hidden]))>.more summary{display:inline-block}}
+}
+/* "Most used": filled from printables/most-used.json (the Director, from GA4); hidden while the list is empty */
+@media(min-width:901px){#g-most .sheets{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){#g-most .sheets{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-left:-14px;margin-right:-14px;padding:0 20px 14px}#g-most .sh{flex:0 0 42%;scroll-snap-align:start}}
 </style>
 </head>
 <body>
@@ -94,12 +108,16 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
 <p class="sub">Everything on one or two pages, to keep on the piano.</p>
 <nav class="jump" aria-label="Single pages by group"><a href="#g-practice" data-grp-btn="practice">Practice</a><a href="#g-manuscript" data-grp-btn="manuscript">Manuscript</a><a href="#g-reading" data-grp-btn="reading">Reading</a><a href="#g-words" data-grp-btn="words">Words</a><a href="#g-scales" data-grp-btn="scales">Keys &amp; scales</a><a href="#g-harmony" data-grp-btn="harmony">Harmony</a><a href="#g-form" data-grp-btn="form">Form &amp; history</a><a href="#g-instruments" data-grp-btn="instruments">Instruments</a><a href="#g-technical" data-grp-btn="technical">AMEB technical</a><a href="#g-exams" data-grp-btn="exams" hidden>Exams</a></nav>
 <!-- Groups (her 11 Dec 20:38-20:44): a group and its button show only when it has an open card; with ?preview=1, all. -->
+<!-- Most used (her 21 Dec 23:14): cards copied from their groups by the script below, from printables/most-used.json. Empty list = hidden. -->
+<section class="grp" id="g-most" data-most hidden><h3 class="grh">Most used</h3>
+<div class="shelf sheets"></div></section>
 <section class="grp" id="g-practice" data-grp="practice"><h3 class="grh">Practice</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/weekly-practice-sheet.html?from=print"><span class="pg"><img src="/printables/img/sheets/weekly-practice.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>This week’s practice</b><span>One page · PDF</span><em>One week of practice: what to play, a box for each day, how you felt, and room for notes.</em></span></a>
   <a class="sh" href="/printables/one-key-a-day.html?from=print"><span class="pg"><img src="/printables/img/sheets/one-key-a-day.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>One key a day</b><span>One page · PDF</span><em>Twelve weeks on one page: seven white keys a week, one to colour each day you practise.</em></span></a>
   <a class="sh" href="/printables/technical-work-checklist-blank.html?from=print"><span class="pg"><img src="/printables/img/sheets/technical-work-blank.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Technical work checklist</b><span>One page · PDF</span><em>Write in your own technical work: exercises, scales, arpeggios and more, three tick circles a line.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 3 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-manuscript" data-grp="manuscript"><h3 class="grh">Manuscript paper</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/staff-and-keyboard-paper.html?from=print"><span class="pg"><img src="/printables/img/sheets/staff-and-keyboard-paper.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Staff and keyboard paper</b><span>One page · PDF</span><em>Two grand staves, each with a keyboard under it, to write notes and find them.</em></span></a>
@@ -108,7 +126,8 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
   <a class="sh" href="/printables/manuscript-paper-small.html?from=print"><span class="pg"><img src="/printables/img/sheets/manuscript-paper-small.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Manuscript paper · Small</b><span>One page · PDF</span><em>Eight staves, 3.5 mm between the lines, no clef.</em></span></a>
   <a class="sh" href="/printables/grand-staff-paper.html?from=print"><span class="pg"><img src="/printables/img/sheets/grand-staff-paper.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Grand staff paper · Medium</b><span>One page · PDF</span><em>Four grand staves, treble and bass braced, 4 mm between the lines.</em></span></a>
   <a class="sh" href="/printables/big-grand-staff.html?from=print"><span class="pg"><img src="/printables/img/sheets/big-grand-staff.jpg" alt="" loading="lazy" width="858" height="606"></span><span class="cap"><b>Big grand staff</b><span>One page · PDF</span><em>One large grand staff across the page, 10 mm between the lines, clefs to colour in.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 6 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-reading" data-grp="reading"><h3 class="grh">Reading music</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/staff-and-clefs.html?from=print"><span class="pg"><img src="/printables/img/sheets/staff-and-notes.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>The staff and the clefs</b><span>One page · PDF</span><em>Clefs, every white key on the grand staff, and the line-and-space rhymes.</em></span></a>
@@ -117,12 +136,14 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
   <a class="sh" href="/printables/music-signs-and-symbols.html?from=print"><span class="pg"><img src="/printables/img/sheets/signs.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Signs: bars, repeats, sharps and flats</b><span>One page · PDF</span><em>Bars, repeats, road signs, sharps and flats: every sign drawn, with three roads through a score.</em></span></a>
   <a class="sh" href="/printables/music-signs-dynamics-touch-pedals.html?from=print"><span class="pg"><img src="/printables/img/sheets/signs-loud-soft-touch.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Signs: loud, soft, touch, pedals</b><span>One page · PDF</span><em>Dynamics, touch, pauses and the pedals: every sign drawn.</em></span></a>
   <a class="sh" href="/printables/ornaments-chart.html?from=print"><span class="pg"><img src="/printables/img/sheets/ornaments.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Ornaments</b><span>One page · PDF</span><em>Each ornament’s sign, and the notes it stands for written out.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 6 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-words" data-grp="words"><h3 class="grh">Words</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/italian-music-terms.html?from=print"><span class="pg"><img src="/printables/img/sheets/how-to-play.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Words for speed and loudness</b><span>One page · PDF</span><em>Tempo and dynamics words, each with a guide to saying it.</em></span></a>
   <a class="sh" href="/printables/italian-words-for-touch-and-mood.html?from=print"><span class="pg"><img src="/printables/img/sheets/words-touch-mood.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Words for touch and mood</b><span>One page · PDF</span><em>Touch, mood and character words, each with a guide to saying it.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 2 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-scales" data-grp="scales"><h3 class="grh">Keys and scales</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/key-signatures-chart.html?from=print"><span class="pg"><img src="/printables/img/sheets/keys.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Keys and key signatures</b><span>One page · PDF</span><em>Every major key, its signature on the staff, and its relative minor beside it.</em></span></a>
@@ -131,7 +152,8 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
   <a class="sh" href="/printables/intervals-chart.html?from=print"><span class="pg"><img src="/printables/img/sheets/intervals.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Intervals</b><span>One page · PDF</span><em>Every interval and quality, drawn from C, with its semitones.</em></span></a>
   <a class="sh" href="/printables/scale-fingering-chart.html?from=print"><span class="pg"><img src="/printables/img/sheets/scale-fingering-chart.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>All 24 scales: the fingers</b><span>One page · PDF</span><em>Both hands' fingers for all 12 major and 12 minor scales, with circles to tick.</em></span></a>
   <a class="sh" href="/printables/circle-of-fifths-to-colour.html?from=print"><span class="pg"><img src="/printables/img/sheets/circle-of-fifths-to-colour.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>My circle of fifths</b><span>One page · PDF</span><em>Majors outside, minors inside: colour a key when you can play it.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 6 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-harmony" data-grp="harmony"><h3 class="grh">Harmony</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/chords-chart.html?from=print"><span class="pg"><img src="/printables/img/sheets/chords.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Chords in a key</b><span>One page · PDF</span><em>The triad on every note of a major and a minor key, with its numeral.</em></span></a>
@@ -140,7 +162,8 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
   <a class="sh" href="/printables/chromatic-chords.html?from=print"><span class="pg"><img src="/printables/img/sheets/chromatic-chords.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Chromatic chords</b><span>One page · PDF</span><em>Twelve chords from outside the key, each with the chord it leads to.</em></span></a>
   <a class="sh" href="/printables/cadences-and-non-chord-notes.html?from=print"><span class="pg"><img src="/printables/img/sheets/cadences-and-non-chord-notes.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Cadences and non-chord notes</b><span>One page · PDF</span><em>Seven cadences and nine kinds of non-chord note, each one drawn.</em></span></a>
   <a class="sh" href="/printables/related-keys-and-modes.html?from=print"><span class="pg"><img src="/printables/img/sheets/related-keys-and-modes.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Related keys and transposition</b><span>One page · PDF</span><em>The closest keys, moving a tune to another key, and the seven modes.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 6 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-form" data-grp="form"><h3 class="grh">Form and history</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/musical-form.html?from=print"><span class="pg"><img src="/printables/img/sheets/form.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Form</b><span>One page · PDF</span><em>Eighteen forms with their plans drawn, and the words for a tune.</em></span></a>
@@ -148,11 +171,13 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
   <a class="sh" href="/printables/kinds-of-pieces.html?from=print"><span class="pg"><img src="/printables/img/sheets/kinds-of-pieces.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Kinds of pieces</b><span>One page · PDF</span><em>Twenty-three kinds of piece and sixteen dances.</em></span></a>
   <a class="sh" href="/printables/periods-of-music.html?from=print"><span class="pg"><img src="/printables/img/sheets/periods.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Periods and composers</b><span>One page · PDF</span><em>Dates, sound, how to play it, and the composers of each period.</em></span></a>
   <a class="sh" href="/printables/movements-and-styles.html?from=print"><span class="pg"><img src="/printables/img/sheets/styles-in-between.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Movements and styles</b><span>One page · PDF</span><em>From plainchant to minimalism: the styles between the periods, with their composers.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 5 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-instruments" data-grp="instruments"><h3 class="grh">Instruments</h3>
 <div class="shelf sheets">
   <a class="sh" href="/printables/instruments-of-the-orchestra.html?from=print"><span class="pg"><img src="/printables/img/sheets/instruments.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Instruments and their ranges</b><span>One page · PDF</span><em>Every instrument and voice: its clef, its range, and how it sounds.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 1 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <!-- AMEB technical work (her 21 Dec 22:04 rebuild without the AMEB book's exercise titles; her 22:33 "열자"): its own group. -->
 <section class="grp" id="g-technical" data-grp="technical"><h3 class="grh">AMEB technical work</h3>
 <div class="shelf sheets">
@@ -165,15 +190,28 @@ html{height:100%}body{min-height:100%;display:flex;flex-direction:column}.wrap{f
   <a class="sh" href="/printables/technical-work-checklist-grade-6.html?from=print"><span class="pg"><img src="/printables/img/sheets/technical-work-grade-6.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>AMEB Grade 6 technical work</b><span>One page · PDF</span><em>Every numbered scale and arpeggio for AMEB Piano Grade 6, with lines to write in your technical exercises.</em></span></a>
   <a class="sh" href="/printables/technical-work-checklist-grade-7.html?from=print"><span class="pg"><img src="/printables/img/sheets/technical-work-grade-7.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>AMEB Grade 7 technical work</b><span>One page · PDF</span><em>Every numbered scale and arpeggio for AMEB Piano Grade 7, with lines to write in your technical exercises.</em></span></a>
   <a class="sh" href="/printables/technical-work-checklist-grade-8.html?from=print"><span class="pg"><img src="/printables/img/sheets/technical-work-grade-8.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>AMEB Grade 8 technical work</b><span>One page · PDF</span><em>Every numbered scale and arpeggio for AMEB Piano Grade 8, with lines to write in your technical exercises.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 9 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 <section class="grp" id="g-exams" data-grp="exams" hidden><h3 class="grh">Exam planning</h3>
 <div class="shelf sheets">
   <a class="sh" hidden data-held href="/printables/diploma-programme-planner-ameb.html?from=print"><span class="pg"><img src="/printables/img/sheets/diploma-programme-planner-ameb.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>AMEB diploma programme planner</b><span>One page · PDF</span><em>CertP, AMusA or LMusA: the works with their lists, each timed with its gap.</em></span></a>
   <a class="sh" hidden data-held href="/printables/diploma-programme-planner-abrsm.html?from=print"><span class="pg"><img src="/printables/img/sheets/diploma-programme-planner-abrsm.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>ABRSM diploma programme planner</b><span>One page · PDF</span><em>LRSM or FRSM: the pieces in playing order, each timed, the published-list half in view.</em></span></a>
   <a class="sh" hidden data-held href="/printables/diploma-programme-planner-trinity.html?from=print"><span class="pg"><img src="/printables/img/sheets/diploma-programme-planner-trinity.jpg" alt="" loading="lazy" width="606" height="858"></span><span class="cap"><b>Trinity diploma programme planner</b><span>One page · PDF</span><em>ATCL, LTCL or FTCL: the works in playing order, each timed, with the board’s rules.</em></span></a>
-</div></section>
+</div>
+<details class="more"><summary><span class="all">All 0 →</span><span class="less">Show fewer ↑</span></summary></details></section>
 </div>
 <div class="note">© 2026 Piano Butler. All rights reserved. Piano Butler is independent and is not affiliated with AMEB, ABRSM or Trinity College London.</div>
 </div>
 <script>try{if(/[?&]preview=1/.test(location.search))document.querySelectorAll("[hidden]").forEach(function(e){if(!e.closest("[data-closed]"))e.removeAttribute("hidden")})}catch(e){}try{document.querySelectorAll("[data-grp]").forEach(function(g){var o=!!g.querySelector(".sh:not([hidden])");g.hidden=!o;var b=document.querySelector('[data-grp-btn="'+g.getAttribute("data-grp")+'"]');if(b)b.hidden=!o})}catch(e){}</script>
+<script>/* 21 Dec: "All N" counts the open cards; a jump button opens its group; the Most used row from printables/most-used.json */
+try{document.querySelectorAll("[data-grp]").forEach(function(g){var n=g.querySelectorAll(".sheets>.sh:not([hidden])").length,a=g.querySelector(".more .all");if(a)a.textContent="All "+n+" \u2192"})}catch(e){}
+try{var pbOpen=function(id){var g=document.getElementById(id);var d=g&&g.querySelector(":scope>.more");if(d)d.open=true};
+document.querySelectorAll(".jump a").forEach(function(a){a.addEventListener("click",function(){pbOpen(a.getAttribute("href").slice(1))})});
+if(location.hash)pbOpen(location.hash.slice(1))}catch(e){}
+try{fetch("/printables/most-used.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[]}).then(function(list){
+ var box=document.getElementById("g-most");if(!box||!Array.isArray(list))return;var row=box.querySelector(".sheets"),n=0;
+ list.slice(0,6).forEach(function(p){p=String(p).replace(/^https?:\/\/[^/]+/,"").replace(/^\/?/,"/").split("?")[0];
+  var c=document.querySelector('section[data-grp] .sh:not([hidden])[href^="'+p+'?"]');if(!c)return;
+  var k=c.cloneNode(true);k.setAttribute("href",p+"?from=print-most");row.appendChild(k);n++});
+ if(n)box.hidden=false}).catch(function(){})}catch(e){}</script>
 <script src="/lib/pb-measure.js?v=1209" defer></script></body></html>
