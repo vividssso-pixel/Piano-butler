@@ -14,7 +14,7 @@ BOW = '<svg viewBox="0 0 40 24" width="30" height="18" aria-hidden="true"><path 
 NOTE = re.search(r'<div class="note">.*?</div>', tpl).group(0)  # the closing note as the template has it
 # D22 (her 11 Dec 14:44, replaces D21): sheets people print and hand out carry '© 2026 Piano Butler' alone
 BOOK = {'Level 1': 'Piano Technical work Level 1', 'Level 2': 'Piano Technical work Level 2'}
-BLANK_MINI = '<a class="mini" href="technical-work-checklist-blank.html?from=%s"><img src="img/sheets/technical-work-blank.jpg" alt="Blank technical work checklist to write in: the free printable page" loading="lazy" width="606" height="858"><span>Technical work: write your own</span></a>'
+BLANK_MINI = '<a class="mini" href="technical-work-checklist-blank.html?from=%s"><img src="img/sheets/technical-work-blank.jpg" alt="Blank technical work checklist to write in: the free printable page" loading="lazy" width="606" height="858"><span>Technical work checklist</span></a>'
 for i, m in enumerate(M):
     lab, slug, item = m['label'], m['slug'], 'sheet-' + m['name']
     pre = 'P' if slug == 'preliminary' else slug.split('-')[1]
@@ -23,9 +23,9 @@ for i, m in enumerate(M):
     title = 'AMEB %s Piano Technical Work Checklist (Free PDF)' % lab
     desc = 'The %s for AMEB Piano %s (2026 syllabus) on one page, numbered %s.1-%s.%d, with lines to write in your technical exercises and tick circles.' % (m['what'], lab, pre, pre, m['rows'])
     img = 'img/sheets/%s-page-1.jpg' % m['name']; alt = 'AMEB %s piano technical work checklist: the free printable page' % lab
-    ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": "%s technical work checklist" % lab, "description": desc, "learningResourceType": "Checklist", "isAccessibleForFree": True, "inLanguage": "en", "url": url, "image": "https://thepianobutler.com/printables/" + img, "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}]
+    ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": "AMEB %s technical work checklist" % lab, "description": desc, "learningResourceType": "Checklist", "isAccessibleForFree": True, "inLanguage": "en", "url": url, "image": "https://thepianobutler.com/printables/" + img, "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}]
     others = [M[j] for j in (i - 1, i + 1) if 0 <= j < len(M)]
-    minis = ''.join('<a class="mini" href="%s?from=%s"><img src="img/sheets/%s.jpg" alt="%s technical work checklist: the free printable page" loading="lazy" width="606" height="858"><span>%s technical work</span></a>' % (os.path.basename(o['page']), item, o['name'], e(o['label']), e(o['label'])) for o in others)
+    minis = ''.join('<a class="mini" href="%s?from=%s"><img src="img/sheets/%s.jpg" alt="%s technical work checklist: the free printable page" loading="lazy" width="606" height="858"><span>AMEB %s technical work</span></a>' % (os.path.basename(o['page']), item, o['name'], e(o['label']), e(o['label'])) for o in others)
     minis += BLANK_MINI % item
     if len(others) < 2: minis += '<a class="mini" href="scale-fingering-chart.html?from=%s"><img src="img/sheets/scale-fingering-chart.jpg" alt="Piano scale fingering chart: the free printable page" loading="lazy" width="606" height="858"><span>All 24 scales: the fingers</span></a>' % item
     minis += '<a class="mini all" href="/printables.html?from=%s">All books and sheets →</a>' % item
@@ -48,11 +48,11 @@ for i, m in enumerate(M):
 <style>%(css)s</style>
 </head>
 <body><div class="wrap">
-<div class="crumb">%(bow)s<a href="/">Piano Butler</a> › <a href="/printables.html">Books &amp; Sheets</a> › %(lab)s technical work</div>
+<div class="crumb">%(bow)s<a href="/">Piano Butler</a> › <a href="/printables.html">Books &amp; Sheets</a> › AMEB %(lab)s technical work</div>
 <div class="top">
   <div>
     <div class="topic">Free printable · One page</div>
-    <h1>%(lab)s technical work checklist</h1>
+    <h1>AMEB %(lab)s technical work checklist</h1>
     <p class="lead">The numbered requirements (%(what)s) for AMEB Piano %(lab)s on one page, in the syllabus's own order and numbers, with lines to write in your technical exercises. Keep it on the piano.</p>
     <p class="lead">It lists the Comprehensive syllabus. Piano for Leisure candidates prepare a smaller selection: <a href="technical-work-checklist-blank.html?from=%(item)s">write your own list →</a></p>
     <ul class="facts"><li>One page</li><li>A4 PDF</li><li>AMEB 2026 syllabus</li></ul>
@@ -73,14 +73,14 @@ for i, m in enumerate(M):
 
 # ---- the blank sheet's page (her 21 Dec 22:04-22:06): same template, no exam content on the sheet ----
 m = BL; item = 'sheet-' + m['name']; fname = os.path.basename(m['page']); url = 'https://thepianobutler.com/printables/' + fname
-title = 'Technical Work Checklist: Write Your Own (Free PDF)'
+title = 'Technical Work Checklist (Free PDF)'
 desc = ('A blank technical work checklist on one page: write in your technical exercises, scales, arpeggios and more, with three tick circles a line. '
         'For Piano for Leisure, any exam board or a teacher\u2019s own list.')
 img = 'img/sheets/%s-page-1.jpg' % m['name']; alt = 'Blank technical work checklist to write in: the free printable page'
-ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": "Technical work checklist: write your own", "description": desc, "learningResourceType": "Checklist",
+ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": "Technical work checklist", "description": desc, "learningResourceType": "Checklist",
        "isAccessibleForFree": True, "inLanguage": "en", "url": url, "image": "https://thepianobutler.com/printables/" + img,
        "publisher": {"@type": "Organization", "name": "Piano Butler", "url": "https://thepianobutler.com/"}}]
-minis = ''.join('<a class="mini" href="%s?from=%s"><img src="img/sheets/%s.jpg" alt="%s technical work checklist: the free printable page" loading="lazy" width="606" height="858"><span>%s technical work</span></a>'
+minis = ''.join('<a class="mini" href="%s?from=%s"><img src="img/sheets/%s.jpg" alt="%s technical work checklist: the free printable page" loading="lazy" width="606" height="858"><span>AMEB %s technical work</span></a>'
                 % (os.path.basename(o['page']), item, o['name'], e(o['label']), e(o['label'])) for o in (M[0], M[-1]))
 minis += ('<a class="mini" href="scale-fingering-chart.html?from=%s"><img src="img/sheets/scale-fingering-chart.jpg" alt="Piano scale fingering chart: the free printable page" '
           'loading="lazy" width="606" height="858"><span>All 24 scales: the fingers</span></a>' % item)
@@ -97,9 +97,9 @@ head = re.sub(r'<meta property="og:type".*?<meta property="og:site_name" content
 head = re.sub(r'(?s)<script type="application/ld\+json">.*?</script>', lambda _: '<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False), head)
 assert head.count(url) >= 2 and e(title) in head and 'preliminary' not in head.split('<style>')[0], 'head not swapped'
 body = ('<body><div class="wrap">\n'
- '<div class="crumb">' + BOW + '<a href="/">Piano Butler</a> \u203a <a href="/printables.html">Books &amp; Sheets</a> \u203a Technical work: write your own</div>\n'
+ '<div class="crumb">' + BOW + '<a href="/">Piano Butler</a> \u203a <a href="/printables.html">Books &amp; Sheets</a> \u203a Technical work checklist</div>\n'
  '<div class="top">\n  <div>\n    <div class="topic">Free printable \u00b7 One page</div>\n'
- '    <h1>Technical work checklist: write your own</h1>\n'
+ '    <h1>Technical work checklist</h1>\n'
  '    <p class="lead">A blank checklist to write in: a line for the grade or exam, then technical exercises, scales, arpeggios and anything else, with three tick circles a line. '
  'It suits AMEB Piano for Leisure, any exam board, or a teacher\u2019s own list.</p>\n'
  '    <ul class="facts"><li>One page</li><li>A4 PDF</li><li>Write in your own</li></ul>\n'

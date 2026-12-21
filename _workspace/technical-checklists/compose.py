@@ -27,7 +27,7 @@ def bold(t):
 if mode == 'specs':
     specs = {}
     for m in M:
-        title = m.get('title') or '%s technical work' % m['label']
+        title = m.get('title') or 'AMEB %s technical work' % m['label']   # her 21 Dec 22:28: AMEB on the sheets made for AMEB
         foot = ['The fingers for every scale: Scales, a free book, and the Scale finder.', 'Free at thepianobutler.com/' + m['page']]
         specs[m['name']] = dict(title=title, label=title, land=False, href=m['url'],
                                 foot='<br>'.join('<span class="ft-m">%s</span>' % bold(l) for l in foot), qr=qr_svg(m['url']), foot_text=foot)
