@@ -6,7 +6,7 @@ from content import *
 from score import *
 from engrave import P as PP, JOINS, B
 for x, y in zip(PIECES, PP): x.update(id=y[0], show=B(y[1], y[2]), sec=y[3], span=f'bars {y[1]}-{y[2]}')
-build(sys.argv[1], dict(slug='mozart-minuet-f-major-k2', ev='k2', bpm=108, bar=3, order=ORDER, bl=BL, label={b: str(b) for b in ORDER}, next={8: 9},
+build(sys.argv[1], dict(count_at='mid', slug='mozart-minuet-f-major-k2', ev='k2', bpm=108, bar=3, order=ORDER, bl=BL, label={b: str(b) for b in ORDER}, next={8: 9},
  rep_start=(), rep_end=REP_END, volta={}, heard=HEARD, pieces=PIECES, joins=JOINS, pics=PICS, stretch={20: [1, 1, 2.4], 24: [1, 1.05, 1.6]}, rates=[.35, .5, .7, .85, 1],
  names={'A': 'A', 'B': 'B', 'A2': 'A′'}, cls={'A': 'A', 'B': 'B', 'A2': 'A2'}, parts=[(0, 8, 'A', 'A'), (8, 16, 'A', 'A again'), (16, 24, 'B', 'B'), (24, 32, 'A2', 'A′')],
  keys=[(0, 16, 'M', 'F major'), (16, 20, 'm', 'G minor'), (20, 32, 'M', 'F major')], left0=lambda bars: 7.4 if bars[0] == 1 else 4.7,

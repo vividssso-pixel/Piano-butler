@@ -68,7 +68,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .bbx{position:absolute;top:0;bottom:0;border:2.5px solid #e4572e;background:rgba(228,87,46,.1);border-radius:7px;pointer-events:none;z-index:3;box-sizing:border-box}
 .bbx.one{border-width:4px;background:rgba(228,87,46,.24)}.bbx.wait{border-style:dashed;background:none}
 .bbx b{display:none;position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);min-width:24px;padding:0 5px;text-align:center;border-radius:6px;background:#e4572e;color:#fff;font:700 16px/22px Inter,system-ui,sans-serif}
-.ex .bbx b{bottom:1px}.ex{--o:0}.words-on .bbx b{display:block}.nobeat .bbx{border-color:transparent;background:none}
+.ex .bbx b{bottom:1px}.cmid .bbx b{bottom:auto}.ex{--o:0}.words-on .bbx b{display:block}.nobeat .bbx{border-color:transparent;background:none}
 .exs:not(.nobeat) .ex .lt,.exs:not(.nobeat) .ex .ph{display:none!important}
 .modes{display:inline-flex;border:1.5px solid #26296b;border-radius:999px;overflow:hidden;margin:2px 0 14px;background:#fff}
 .modes a,.modes span{font:700 14.5px Inter,system-ui,sans-serif;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;color:#26296b;text-decoration:none}.modes .on{background:#26296b;color:#fff}
@@ -197,7 +197,12 @@ c0 -39 -17 -77 -52 -77c-24 0 -44 19 -44 43c0 30 38 25 38 55c0 10 -10 11 -22 11h-
 window.PBBeat={log:[]};
 function Box(h){this.h=h;var e=this.e=document.createElement('div');e.className='bbx';e.setAttribute('aria-hidden','true');e.innerHTML='<b></b>';this.w=e.firstChild;this.key=''}
 Box.prototype.at=function(f,l,w,word,first,i,late,tag,at,wait){var k=tag+'/'+i;if(k===this.key&&this.e.parentNode===f)return;if(this.e.parentNode!==f)f.appendChild(this.e);
- var s=this.e.style;s.left=l+'%';s.width=w+'%';this.w.textContent=word;this.e.classList.toggle('one',!!first);this.e.classList.toggle('wait',!!wait);if(k!==this.key){this.key=k;if(late!=null)PBBeat.log.push([tag,i,late,at])}};
+ var s=this.e.style;s.left=l+'%';s.width=w+'%';this.w.textContent=word;this.e.classList.toggle('one',!!first);this.e.classList.toggle('wait',!!wait);if(document.body.classList.contains('cmid'))midAt(f,this.w);if(k!==this.key){this.key=k;if(late!=null)PBBeat.log.push([tag,i,late,at])}};
+
+function midAt(f,w){var r=f.getBoundingClientRect(),k=Math.round(r.width)+'x'+Math.round(r.height);if(f.pbMidK!==k){var Y=[];
+ [].forEach.call(f.querySelectorAll('svg .st line'),function(x){var b=x.getBoundingClientRect();if(b.width>b.height*20)Y.push(Math.round((b.top+b.bottom)/2-r.top))});
+ Y=Y.filter(function(y,i,a){return a.indexOf(y)===i}).sort(function(a,b){return a-b});f.pbMid=Y.length>=10?(Y[4]+Y[5])/2:null;f.pbMidK=k}
+ if(f.pbMid==null){w.style.top='';return}w.style.top=(f.pbMid-11-w.parentNode.clientTop)+'px'}
 Box.prototype.off=function(){if(this.e.parentNode)this.e.parentNode.removeChild(this.e);this.key=''};
 var all=[];window.PBBox=function(h){if(!h.pbBox){h.pbBox=new Box(h);all.push(h.pbBox)}return h.pbBox};window.PBBoxOff=function(){all.forEach(function(b){b.off()})};
 
@@ -375,7 +380,7 @@ window.PBLineLit=function(P){var e=$('.lp[data-p="'+P+'"]');$$('.ls').forEach(fu
 var WN=$('#win');function bye(){if(WN.dataset.end!=null){delete WN.dataset.end;WN.hidden=true;WN.classList.remove('atop')}}
 
 var wq=0,wbusy=0;function fitWin(){wq=0;if(WN.hidden)return;wbusy=1;WN.classList.remove('wfit');WN.style.removeProperty('--wmax');var H=innerHeight,top=8,mr=M.getBoundingClientRect(),S=$$('.sl',WN).filter(function(e){return e.offsetParent}),e=S[0],sc=$('.score',WN);
- if((innerWidth>=1100||M.classList.contains('stuck'))&&mr.bottom>0&&mr.top<H)top=mr.bottom+8;var mh=sc&&sc.style.minHeight;if(sc)sc.style.minHeight='';var need=WN.classList.contains('atop')?0:WN.offsetHeight-(H-8-top);if(e&&sc)need=Math.max(need,e.getBoundingClientRect().bottom-sc.getBoundingClientRect().bottom);
+ if((innerWidth>=1100||M.classList.contains('stuck'))&&mr.bottom>0&&mr.top<H)top=mr.bottom+8;var mh=sc&&sc.style.minHeight;if(sc)sc.style.minHeight='';var need=WN.classList.contains('atop')?0:WN.offsetHeight-(H-8-top);if(e&&sc)need=Math.max(need,e.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(e).marginBottom)||0)-sc.getBoundingClientRect().bottom);
  if(sc){if(need>0){delete sc.dataset.mh}else sc.style.minHeight=mh}
  if(need>0&&e){var h=e.offsetHeight,w=e.offsetWidth;WN.style.setProperty('--wmax',Math.floor(Math.max(w*.4,w*(h-need-2)/h))+'px');WN.classList.add('wfit');if(!WN.classList.contains('atop'))shrink(WN,'--wmax',e,H-8-top)}setTimeout(function(){wbusy=0},0)}
 function wsoon(){if(!wbusy&&!wq)wq=requestAnimationFrame(fitWin)}new MutationObserver(wsoon).observe(WN,{attributes:true,attributeFilter:['hidden','style'],childList:true,subtree:true});addEventListener('resize',wsoon);
@@ -393,7 +398,7 @@ function free(bt,line){var H=innerHeight,ob=[bt.getBoundingClientRect()].concat(
  ob.forEach(function(o){if(o[0]-8>y)z.push([y,o[0]-8]);y=Math.max(y,o[1]+8)});if(H-8>y)z.push([y,H-8]);return z}
 
 function shrink(Wd,v,e,room){var w0=e.offsetWidth;for(var i=0;i<14&&Wd.offsetHeight>room;i++){var h=e.offsetHeight,w=e.offsetWidth,nw=Math.floor(Math.min(w-6,w*(h-(Wd.offsetHeight-room))/h));if(nw<w0*.4)nw=Math.floor(w0*.4);if(nw>=w)break;Wd.style.setProperty(v,nw+'px')}}
-function fit(){if(!zone)return;var S=$$('.sl',F).filter(function(e){return e.offsetParent}),e=S[0];W.classList.remove('fit');W.style.removeProperty('--twmax');var Z=zone[1]-zone[0],need0=W.offsetHeight-Z,mh=F.style.minHeight;F.style.minHeight='';var need=W.offsetHeight-Z;F.style.minHeight=mh;if(need0>0)W.classList.add('fit');
+function fit(){if(!zone)return;var S=$$('.sl',F).filter(function(e){return e.offsetParent}),e=S[0];W.classList.remove('fit');W.style.removeProperty('--twmax');var Z=zone[1]-zone[0],need0=W.offsetHeight-Z,mh=F.style.minHeight;F.style.minHeight='';var need=W.offsetHeight-Z;F.style.minHeight=mh;var sc=$('.score',W);if(e&&sc)need=Math.max(need,e.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(e).marginBottom)||0)-sc.getBoundingClientRect().bottom);if(need0>0)W.classList.add('fit');
  if(need>0&&e){var h=e.offsetHeight,w=e.offsetWidth;W.style.setProperty('--twmax',Math.floor(Math.max(w*.4,w*(h-need)/h))+'px');W.classList.add('fit');F.style.minHeight='';delete F.dataset.mh;shrink(W,'--twmax',e,Z)}}
 function place(bt){W.classList.remove('fit','up');W.style.removeProperty('--twmax');W.style.top='';F.style.minHeight='';delete F.dataset.mh;var z=free(bt,1),H=innerHeight,N=W.offsetHeight,
  MIN=$('.fwh',W).offsetHeight+$('.twl',W).offsetHeight+70;if(!z.some(function(x){return x[1]-x[0]>=MIN}))z=free(bt,0);   

@@ -12,7 +12,7 @@ assert len(PIECES) == 18 and sum((x['show'] for x in PIECES), []) == SORDER
 HEARD = SHEARD
 hi = {b: max(k for k, x in enumerate(HEARD) if x == b) for b in SORDER}; NH = len(HEARD); f9 = HEARD.index(9); u9 = HEARD.index(308); r1 = HEARD.index(0, 1); r2 = hi[9]      # u9: the upbeat to bar 9
 assert HEARD[r1] == 0 and HEARD[f9] == 9
-build(sys.argv[1], dict(slug='beethoven-fur-elise', ev='elise', bpm=126, bar=3, order=SORDER, bl=SBL, label=SLABEL, tail=TAIL, next={8: -1, 7: 8, 22: -1, 21: 22}, cstart={0: 2} | {TAIL[b]: x for b, x in CUT.items()},
+build(sys.argv[1], dict(count_at='mid', slug='beethoven-fur-elise', ev='elise', bpm=126, bar=3, order=SORDER, bl=SBL, label=SLABEL, tail=TAIL, next={8: -1, 7: 8, 22: -1, 21: 22}, cstart={0: 2} | {TAIL[b]: x for b, x in CUT.items()},
  rep_start=REP_START, rep_end=REP_END, volta=VOLTA, heard=HEARD, pieces=PIECES, joins=JOINS,
  stretch={37: [1.03, 1.08], 237: [1.16], 75: [1, 1.06, 1.12], 76: [1.12, 1.15, 1.2], 81: [1, 1.05, 1.12], 102: [1.05, 1.12, 1.25], 103: [1.8, 1]}, rates=[.35, .5, .7, .85, 1],
  names={'A': 'A', 'B': 'B', 'C': 'C'}, cls={'A': 'A', 'B': 'B', 'C': 'C'},

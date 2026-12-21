@@ -6,7 +6,13 @@
 window.PBBeat={log:[]};
 function Box(h){this.h=h;var e=this.e=document.createElement('div');e.className='bbx';e.setAttribute('aria-hidden','true');e.innerHTML='<b></b>';this.w=e.firstChild;this.key=''}
 Box.prototype.at=function(f,l,w,word,first,i,late,tag,at,wait){var k=tag+'/'+i;if(k===this.key&&this.e.parentNode===f)return;if(this.e.parentNode!==f)f.appendChild(this.e);
- var s=this.e.style;s.left=l+'%';s.width=w+'%';this.w.textContent=word;this.e.classList.toggle('one',!!first);this.e.classList.toggle('wait',!!wait);if(k!==this.key){this.key=k;if(late!=null)PBBeat.log.push([tag,i,late,at])}};
+ var s=this.e.style;s.left=l+'%';s.width=w+'%';this.w.textContent=word;this.e.classList.toggle('one',!!first);this.e.classList.toggle('wait',!!wait);if(document.body.classList.contains('cmid'))midAt(f,this.w);if(k!==this.key){this.key=k;if(late!=null)PBBeat.log.push([tag,i,late,at])}};
+/* the count word between the staves (her 21 Dec 12:38: the default; a piece with no room there keeps it below, for the whole piece):
+ half way between the lowest line of the top staff and the highest line of the bottom staff, measured from the drawn staff lines */
+function midAt(f,w){var r=f.getBoundingClientRect(),k=Math.round(r.width)+'x'+Math.round(r.height);if(f.pbMidK!==k){var Y=[];
+ [].forEach.call(f.querySelectorAll('svg .st line'),function(x){var b=x.getBoundingClientRect();if(b.width>b.height*20)Y.push(Math.round((b.top+b.bottom)/2-r.top))});
+ Y=Y.filter(function(y,i,a){return a.indexOf(y)===i}).sort(function(a,b){return a-b});f.pbMid=Y.length>=10?(Y[4]+Y[5])/2:null;f.pbMidK=k}
+ if(f.pbMid==null){w.style.top='';return}w.style.top=(f.pbMid-11-w.parentNode.clientTop)+'px'}
 Box.prototype.off=function(){if(this.e.parentNode)this.e.parentNode.removeChild(this.e);this.key=''};
 var all=[];window.PBBox=function(h){if(!h.pbBox){h.pbBox=new Box(h);all.push(h.pbBox)}return h.pbBox};window.PBBoxOff=function(){all.forEach(function(b){b.off()})};
 /* the small score window under the map shows one line of the score at a time: the line that holds the element el */

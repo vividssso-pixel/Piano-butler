@@ -29,7 +29,8 @@ def line(c, spans, NH, total, SC):
     g = ''
     for r, (s, ps) in enumerate(runs):
         a, z = first[ps[0]][0], max(last[i] for i in ps); n = c['names'][s]
-        g += f'<span class="lg" role="group" aria-label="Part {E(n)}"><button class="ls {SC[s]}{' wd' if len(n) > 2 else ''}" data-r="{r}" data-s="{a}" data-e="{z}" aria-label="Play part {E(n)}, pieces {ps[0]+1} to {ps[-1]+1}">{E(n)}</button>'
+        wd = ' wd' if len(n) > 2 else ''
+        g += f'<span class="lg" role="group" aria-label="Part {E(n)}"><button class="ls {SC[s]}{wd}" data-r="{r}" data-s="{a}" data-e="{z}" aria-label="Play part {E(n)}, pieces {ps[0]+1} to {ps[-1]+1}">{E(n)}</button>'
         g += ''.join(f'<button class="pb lp" data-p="{i}" data-r="{r}" data-s="{first[i][0]}" data-e="{first[i][1]}" aria-label="Play piece {i+1}: {E(P[i]["t"])}">{i+1}</button>' for i in ps) + '</span>'
     g += f'<a class="lpr" href="{c["slug"]}-practice.html">Practice →</a>'      # on a phone, at the end of the line once the big button has scrolled away
     assert first[0][0] == 0 and max(last.values()) == NH

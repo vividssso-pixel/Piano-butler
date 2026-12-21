@@ -10,7 +10,7 @@ for x, y in zip(PIECES, PP):
 assert len(PIECES) == 18 and sum((x['show'] for x in PIECES), []) == SORDER
 H = SHEARD; NH = len(H); n1, n2 = len(H1), len(H2); a2 = 2 * n1; b3 = a2 + n2; i1, i2 = H1.index, lambda b: a2 + H2.index(b)
 def twice(f): return f(0) + f(1)
-build(sys.argv[1], dict(slug='mozart-sonata-c-major-k545-first-movement', ev='k545i', bpm=126, bar=4, order=SORDER, bl=SBL, label=SLABEL, tail=TAIL, cstart={TAIL[b]: x for b, x in CUT.items()}, next={28: 29},
+build(sys.argv[1], dict(count_at='mid', slug='mozart-sonata-c-major-k545-first-movement', ev='k545i', bpm=126, bar=4, order=SORDER, bl=SBL, label=SLABEL, tail=TAIL, cstart={TAIL[b]: x for b, x in CUT.items()}, next={28: 29},
  rep_start=REP_START, rep_end=REP_END, volta={}, heard=H, pieces=PIECES, joins=JOINS, pics=PICS, rates=[.35, .5, .7, .85, 1], stretch={12: [1, 1, 1, 1.05], 41: [1, 1, 1.03, 1.1], 73: [1, 1, 1.1, 1.3]},
  names={'A': 'A', 'B': 'B', 'C': 'Middle', 'A2': 'A′', 'B2': 'B′'}, cls={'A': 'A', 'B': 'B', 'C': 'C', 'A2': 'A', 'B2': 'B'},
  parts=twice(lambda k: [(k * n1, k * n1 + i1(13), 'A', 'A again' if k else 'A'), (k * n1 + i1(13), (k + 1) * n1, 'B', 'B again' if k else 'B')]) +

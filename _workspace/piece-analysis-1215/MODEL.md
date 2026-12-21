@@ -222,7 +222,7 @@ from that module (today they read model_mozart; make the module a parameter when
 - **The section picker in one line:** `A 1 1+2 2 | B 3 3+4 4`. It wraps only at a section; on a phone one section a line.
 - **Files:** `onepage/practice.css` and `onepage/practice.js`, loaded by `onepage/lib.py`, `model_practice.py` and `debussy_practice.py`. A new control goes into this row, or it does not go in.
 - **Checks:** `t-onepage.js` and `t-long.js` count the rows, look for anything past the edge, open the ... menu and make sure the block has no buttons in it.
-- **Where the count word stands** (below or between the staves) is measured in `count-place-1219/` and waits for her pick.
+- **Where the count word stands:** settled 21 Dec, section 15.
 
 ## 13. No rhythm section; name the thing (her 21 Dec 2026; claude/decision-royal-talk-placement-2026-12-21.md)
 - **No rhythm section on an analysis page.** No "Rhythm: how to count it" band, no grids, no "↑ Rhythm" links. What helps someone count stands in **one to three short lines** in the box
@@ -249,8 +249,17 @@ from that module (today they read model_mozart; make the module a parameter when
 - **A piece without talks** keeps the sticky line and loses nothing else (no talks block, no links at the bars).
 - **A talk whose bars run into the next piece** turns the window to that piece's score (L'arabesque, talk 2, bars 18-21).
 - **Short screens** (a phone held sideways, a laptop 650 px high): both windows draw their score line smaller, step by step, until they fit the room left (never below 40 %), so the beat box,
-  the button just tapped and the stuck line stay free. A section name longer than two letters ("Middle", "Coda") gets a wider chip.
+  the button just tapped and the stuck line stay free. The bar numbers under the line count as part of it (they stand in its 18 px bottom margin), so they are never cut off. A section name longer than two letters ("Middle", "Coda") gets a wider chip.
 - **Files:** `page.py` says `topline=True`; the code is `onepage/topline.py`, `topline.css`, `topline.js` (`lib.py` loads them). Short pages on it (21 Dec): Für Elise, Minuet K. 2, L'arabesque,
   Gymnopédie No. 1, Mozart K. 545 first movement. Beginner pages are NOT changed (her 21 Dec 01:00). The Rondo and Clair de lune (own builders, `model_page.py`, `debussy_page.py`, `model.js`)
   get it at their next polish.
 - **Check:** `node onepage/t-line.js <base> <slug> order.json` (widths 320, 390, 768, 1100, 1280, 844 x 390, 1280 x 650; a page without talks gets the no-talks checks).
+
+## 15. Where the count word stands (her 21 Dec 2026, 12:38: "기본은 b로 하고 자리가 없는 곡들만 ... 아래로"): every practice page
+- **Between the staves by default:** with Count on, the count word stands half way between the lowest line of the top staff and the highest line of the bottom staff, in the middle of the beat.
+  `beat.js` measures the drawn staff lines of the line that sounds (again when its size changes); `lib.py` gives the page `<body class="cmid">` when `page.py` says `count_at='mid'`.
+- **Below the staff, for the whole piece,** where the gap has no room: one place per piece, never switching bar by bar. Without `count_at` a page keeps the word below (as before).
+- **The line is drawn from measuring** (`_workspace/count-place-1219/`, `count-place-1221/`: share of beats where a 24 x 22 label touches nothing, computer / phone). On 21 Dec:
+  between: Minuet K. 2 (100 / 97 %), Für Elise (92 / 84), K. 545 first movement (83 / 63), L'arabesque (76 / 67); below: Gymnopédie No. 1 (64 / 60; the beat-2 chord stem crosses the
+  gap in 57 of 79 bars), Clair de lune (41 / 34), the Rondo (33 / 26). A new piece is measured the same way before it is given a place.
+- **Check:** every counted beat with the label placed: the label stands inside the gap at 390 and 1280 (21 Dec: 1054 of 1054 beats on the four pieces, at each width).
