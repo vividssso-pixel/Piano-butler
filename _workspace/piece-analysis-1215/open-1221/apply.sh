@@ -2,6 +2,8 @@
 # THE ONE KIT that opens three piece pages, each with its practice page: Für Elise, Minuet in F (K. 2), Gymnopédie No. 1 (the Director's note 21 Dec 11:52). Run once, then push.
 # Robots index, follow on the six pages; six lines in sitemap.xml; one line with the three links on Learn & Practise; open.json so a rebuild keeps them open.
 # Everything is made and checked in a temporary folder first. If one file is not exactly as expected, nothing is changed. One commit; it does not push.
+# NOT TO BE RUN until she has chosen how the piece pages open (her 21 Dec 13:11). Set OPEN_PIECES_OK=1 to run it after her yes.
+[ "$OPEN_PIECES_OK" = 1 ] || { echo "Not run: she has not yet chosen how the piece pages open (21 Dec 13:11). Nothing done."; exit 1; }
 cd "$(dirname "$0")/../../.." || exit 1
 K=_workspace/piece-analysis-1215/open-1221; T=$(mktemp -d) || exit 1; trap 'rm -rf "$T"' EXIT
 stop() { echo "STOP: $1 Nothing done."; exit 1; }
