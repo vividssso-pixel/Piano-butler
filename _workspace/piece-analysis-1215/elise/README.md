@@ -54,3 +54,10 @@ Her 00:55-01:03 and claude/decision-royal-talk-placement-2026-12-21.md. `page.py
 - Gone: the bands "The whole piece" and "Listen", the small bar at the top, "↑ Map" (the line does their work).
 - Check: `node ../onepage/t-line.js http://localhost:8765 beethoven-fur-elise order.json` (widths 320, 390, 768, 1100, 1280). t-onepage.js, t-place.js and t-royal.js still hold for the other pages; on THIS analysis page they look for the old top.
 - After her OK: fold `topline.adapt()` into engine.js, give it to the other pieces, write the rule into MODEL.md. If she says no: take `topline=True` out and rebuild; the old page comes back.
+
+## 21 Dec 2026, morning: the talk window on short screens (the reviewer's points on the trial)
+- A phone held sideways (844 x 390) and a short laptop screen (1280 x 650): the talk window sat at the foot and covered the talk just tapped or the line. Now (`topline.js` place/fit) it takes the free stretch of the screen: the foot when it fits there (a phone held upright: as before), else above the button; the line counts only where it stays on screen (a computer, or a phone once the line is stuck); if no stretch is tall enough the line may be covered, never the button. If the window is still too tall, its score draws smaller (`--twmax`). Nothing on the page moves.
+- "The King's one note": its notes are bars 59-63 (bar 63 sounds 22.7-24.2 s), so "about bars 59-63" is right. The window turned to the line 63-66 for bar 63 and stayed there for the last 10 s of talk; now, once a talk's music is over, the window goes back to the line that holds most of its notes (59-62).
+- A phone held sideways: the words row in the window is two lines high (was one: the Butler's pedal-point line was cut). The line is below the first screen there at the top of the page (as before; the test no longer asks it).
+- Not done: the window is placed when a talk starts and on resize, not again while the reader scrolls.
+- t-line.js gains 844 x 390 and 1280 x 650 and checks that the window covers neither the button nor the line (where the line stays).
