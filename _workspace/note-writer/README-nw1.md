@@ -13,7 +13,7 @@ Build order: Book 1 complete, her look, then Books 2-8.
 - A holiday week, 3 pages: Name and write, How far?, Read and play.
 - Rhythms met: week 1 crotchet, minim; week 2 + semibreve; week 3 + crotchet rest. Time: 4/4; 3/4 from week 8.
 - Each week's first page names its Handbook and Workbook pages and the diary line ("Note Writer, week N").
-- Both editions: letters and Do Re Mi (fixed Do). Same notes and lines in both (same seeds).
+- Letters edition ONLY (her 21 Dec 21:56: "도레미판은 필요없다"). No Do Re Mi edition for Book 1 or Books 2-8. nw1.py can still build one (`--names doremi`); do not make or shelve it.
 
 ## Files
 - `nw1.py`: the book (imports the old `book.py` / `gen.py` drawing code, which are unchanged). `python3 nw1.py --names letters|doremi`
