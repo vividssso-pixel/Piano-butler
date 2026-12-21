@@ -19,13 +19,16 @@ SRC = {
  'AMA': ('the 1878 edition', 'W. A. Mozart, Sonata in C, K. 545, in <i>Mozarts Werke</i>, Serie 20, Leipzig: Breitkopf &amp; Härtel, 1878, pp. 174-181 (Rondo pp. 180-181), plate W.A.M. 545. Public-domain scan: IMSLP #56442. The score and the sound on this page come from it.'),
  'MB': ('Bibliothèque nationale de France', 'Bibliothèque nationale de France, authority record “Mozart, Wolfgang Amadeus (1756-1791)”, ark:/12148/cb14027233b.'),
  'M9': ('our reading of the 1878 edition', None),
+ 'KV': ('Köchel Catalogue online', 'Köchel Catalogue online, Internationale Stiftung Mozarteum, Salzburg: KV 545, Sonata in C for clavier (kv.mozarteum.at/en/work/sonata-in-c-for-clavier-6255): Vienna, 26 June 1788; movements Allegro, Andante, Allegretto; first print 1805.'),
+ 'KVS': ('Köchel Catalogue online', 'Köchel Catalogue online, Internationale Stiftung Mozarteum: Symphony in G minor, KV 550 (kv.mozarteum.at/en/work/symphony-in-g-minor-6309): the symphony as the most important orchestral genre of the Classical period; the three symphonies of summer 1788, among them the Jupiter Symphony, KV 551.'),
+ 'KVQ': ('Köchel Catalogue online', 'Köchel Catalogue online, Internationale Stiftung Mozarteum: string quartets (kv.mozarteum.at/en/work/5855): Mozart dedicated six string quartets, his Opus 10, to Haydn; Quartet in E flat, KV 428 (kv.mozarteum.at/en/work/quartet-in-e-flat-for-2-violins-viola-and-violoncello-5183): for 2 violins, viola and violoncello.'),
  # the site's own reference sheets (definitions of words)
  'WH': (OWN + ' “Words for how to play”', None), 'SG': (OWN + ' “Signs”', None), 'OR': (OWN + ' “Ornaments”', None),
- 'KP': (OWN + ' “Kinds of pieces”', None), 'FT': (OWN + ' “Form and texture”', None), 'RW': (OWN + ' “Rhythm words”', None),
+ 'KP': (OWN + ' “Kinds of pieces”', None), 'FT': (OWN + ' “Form and texture”', None), 'FO': (OWN + ' “Form”', None), 'RW': (OWN + ' “Rhythm words”', None),
  'PE': (OWN + ' “The periods of music”', None),
 }
-for k in ('M6', 'M7', 'M7b', 'M8'): SRC[k] = SRC['AMA']
-CODE = r'(?:D[0-9]|AMA|MB|M[0-9]+b?|WH|SG|OR|KP|FT|RW|PE)'
+for k in ('M6', 'M7', 'M7b', 'M8', 'M10'): SRC[k] = SRC['AMA']
+CODE = r'(?:D[0-9]|AMA|MB|M[0-9]+b?|KV[SQ]?|WH|SG|OR|KP|FT|FO|RW|PE)'
 def cite(s, used):
     """'(#D1, #D4)' -> '(first edition, 1905; Lesure, Henle preface)'; bare codes in card sources likewise."""
     def one(code):
