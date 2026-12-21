@@ -347,7 +347,7 @@ def build():
 {TM.FW("p1")}</section>
 <p>This is the whole piece, in the order you hear it. The theme comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 
-<details class="more pnl" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
+<section class="words" id="terms"><h2 class="band">Every word on this page</h2><p>Tap a word to see what it means.</p><div class="chips">{allchips}</div></section>
 
 <h2 class="band" id="ask">Do you know this piece?</h2>
 <p>Questions for you. Try to answer out loud first, then open one to check.</p>
@@ -358,8 +358,7 @@ def build():
 <p><a href="media/{SLUG}/score-{SLUG}.pdf">Download the score (PDF)</a> · <a href="media/{SLUG}/score-{SLUG}-notes.pdf">With our bar numbers (PDF)</a></p>
 <p>The sound: we typed every note of that edition ourselves, bar by bar, and checked it against the scan. The page plays those notes with our piano samples. Tempo: {M.TEMPO} beats a minute (the score asks only for Allegretto). The Butler and Clara are computer voices.</p>
 </div></details>
-{C.sources_html(SRCUSED, card_srcs=[c.get('src','') for c in cards.values()])}
-<p class="note">Every fact on this page comes from the sources above; what could not be confirmed is left out.</p>
+<details class="srcd" id="sources"><summary>Sources</summary><ol class="srcs">{''.join(f'<li>{x}</li>' for x in dict.fromkeys(C.SRC[c][1] for c in SRCUSED if C.SRC[c][1]))}</ol><p>Every fact on this page comes from these; what could not be confirmed is left out.</p></details>
 </main>
 {TM.NOWBAR(mini)}
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
@@ -419,6 +418,9 @@ QA_CSS = """
 .tm{text-decoration:none;background:#ebebf4;color:var(--navy);font-weight:600;border-radius:6px;padding:0 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tm:hover{background:#dcdcec}
 details.more.pnl{margin:18px 0;background:#ebebf4;border-radius:10px;padding:2px 16px}
+.words .chips{gap:8px;margin:10px 0 4px}.words .tm{font-size:16px;line-height:1.2;padding:8px 14px;background:#fff;border:1.5px solid var(--navy);border-radius:999px;cursor:pointer}
+.srcd{margin:36px 0 10px;font-size:12px;color:var(--soft)}.srcd>summary{font-size:12px;color:var(--soft);cursor:pointer;min-height:28px;padding:4px 0}
+.srcd .srcs,.srcd .srcs li,.srcd p{font-size:12px;line-height:1.45;color:var(--soft)}.srcd .srcs{padding-left:18px;margin:4px 0}
 details.more.pnl>summary{font-size:16px;color:var(--navy);min-height:44px;padding:10px 0}
 details.more.pnl>div{color:var(--navy)}
 .qa{font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6d6f9c;margin:22px 0 4px}
