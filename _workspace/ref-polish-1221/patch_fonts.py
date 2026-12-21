@@ -79,4 +79,6 @@ if __name__ == '__main__':
     mode, a, b = sys.argv[1:4]
     d = fitz.open(a); assert len(d) == 1
     r = title(d[0]) if mode == 'title' else time(d[0])
+    if mode == 'time':   # 21 Dec (pdf-titles-1221): the app's print names every PDF "Practice Drills | Piano Butler"; give this sheet its own
+        m = dict(d.metadata or {}); m['title'] = 'Time signatures | Piano Butler'; m['author'] = 'Piano Butler'; d.set_metadata(m)
     d.save(b, garbage=3, deflate=True); print(os.path.basename(a), r)
