@@ -155,7 +155,7 @@ def tune(bars, ts, clef_mode, tsig=True, final=True, bh=10.0):
             o += f'<line x1="{sx}" x2="{sx}" y1="{y}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
             if heads[j]['d'] == 0.5 and j not in beamed:
                 if up: o += f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.4,2.2 2.8,3.4 4.0,5.4 C5.4,7.7 5.0,10.8 3.0,13.8 C2.9,14.0 2.6,13.9 2.7,13.7 C4.2,11.0 4.1,8.8 2.9,7.4 C2.0,6.4 0.8,5.8 0,4.6 Z" fill="{N}"/>'
-                else: o += f'<path transform="translate({sx - .15},{e}) scale(1.05,-0.85)" d="M0,0 L0.35,0 C0.4,2.2 2.8,3.4 4.0,5.4 C5.4,7.7 5.0,10.8 3.0,13.8 C2.9,14.0 2.6,13.9 2.7,13.7 C4.2,11.0 4.1,8.8 2.9,7.4 C2.0,6.4 0.8,5.8 0,4.6 Z" fill="{N}"/>'
+                else: o += f'<path transform="translate({sx - .15},{e}) scale(1.05,-0.8)" d="M0,0 L0.35,0 C0.6,2.6 2.4,3.8 3.4,5.4 C4.4,7.0 4.5,9.2 4.0,11.4 C3.95,11.6 3.7,11.6 3.72,11.4 C4.0,9.4 3.7,8.0 2.8,7.0 C1.9,6.0 0.7,5.4 0,4.2 Z" fill="{N}"/>'
         for j, hd in enumerate(heads):
             slot = (bw - 5.5) * wts[j] / tw; bw_ = bh if gen.NAMES == 'letters' else 12
             if ZZ[0]: o += box(hd['x'], by + (bh + 1.5) * ((sum(len(b_) for b_ in bars[:bi]) + j) % 2), h=bh, w=bw_)
