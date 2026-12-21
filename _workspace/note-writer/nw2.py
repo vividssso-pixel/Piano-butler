@@ -188,14 +188,14 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, done=False, ring=3, hp
         for tt in ([top] + ([btop] if btop else [])):
             for dg, mid_ in ((t1, tt + S), (t2, tt + 3 * S)):   # each digit fills two spaces: baseline on the middle / bottom line (Playfair digits are 0.72 em)
                 o += f'<text x="{tx + 2.6}" y="{mid_ + 0.98 * S}" text-anchor="middle" font-family="PF" font-weight="700" font-size="{2.75 * S}" style="font-variant-numeric:lining-nums" fill="{N}">{dg}</text>'
-    x0 = tx + (8.5 if tsig else 0); bws = [1 + 1.4 * len(b_) for b_ in bars]; BW = [(W - x0) * v / sum(bws) for v in bws]
+    x0 = tx + (8.5 if tsig else 0); bws = [1 + 0.75 * max(sum(1.0 + 0.62 * min(d_, 4) ** 0.75 + (1.3 if d_ in (1.5, 3) else 0) for _, d_ in b_), 3.2) for b_ in bars]; BW = [(W - x0) * v / sum(bws) for v in bws]   # a bar's width follows what is in it
     ylo = top; yhi = (btop if btop else top) + 4 * S
     cur_st = T; geo = []; boxes = []; ylow = [0]
     for bi, bar in enumerate(bars):
         bx = x0 + sum(BW[:bi]); bw = BW[bi]
-        wts = [1.1 + 0.45 * min(d, 2) + (0.5 if d in (1.5, 3) else 0) for _, d in bar]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []   # even spacing; room for dots
+        wts = [1.0 + 0.62 * min(d, 4) ** 0.75 + (1.3 if d in (1.5, 3) else 0) for _, d in bar]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []   # even spacing; room for dots
         for j, (p, d) in enumerate(bar):
-            x = bx + 2.5 + (bw - 5.5) * (acc + wts[j] * 0.42) / tw; acc += wts[j]
+            x = bx + 2.5 + (bw - 5.5) * (acc + wts[j] * (0.3 if d in (1.5, 3) else 0.42)) / tw; acc += wts[j]
             if p == 'r':
                 st = cur_st if mode == G else mode; tt = top if (mode != G or st == T) else btop
                 o += rest_svg(x, tt, d); geo.append(None); pos += d; continue

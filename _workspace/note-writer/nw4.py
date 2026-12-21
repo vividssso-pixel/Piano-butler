@@ -233,7 +233,7 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 o += f'<text x="{tx + 2.6}" y="{mid_ + 0.98 * S}" text-anchor="middle" font-family="PF" font-weight="700" font-size="{2.75 * S}" style="font-variant-numeric:lining-nums" fill="{N}">{dg}</text>'
     x0 = tx + (8.5 if tsig else 0)
     _sg = signs(bars, key); _it = iter(_sg); nsg = [sum(1 for el in b_ if el[0] != 'r' and next(_it)) for b_ in bars]
-    _w1 = lambda b_, j: 1.1 + 0.45 * min(b_[j][1], 2) + (0.5 if b_[j][1] in (1.5, 3) else 0) + (1.3 if flagged(b_, j) else 0) + (0.6 if b_[j][0] != 'r' and mode != G and gen.ledgers(b_[j][0], mode) else 0)
+    _w1 = lambda b_, j: 1.0 + 0.62 * min(b_[j][1], 4) ** 0.75 + (1.3 if b_[j][1] in (1.5, 3) else 0) + (1.3 if flagged(b_, j) else 0) + (0.6 if b_[j][0] != 'r' and mode != G and gen.ledgers(b_[j][0], mode) else 0)
     bws = [1 + 0.75 * max(sum(_w1(b_, j) for j in range(len(b_))), 3.2) + 1.2 * k_ for b_, k_ in zip(bars, nsg)]; BW = [(W - x0) * v / sum(bws) for v in bws]   # a bar with signs gets their room   # a bar's width follows what is in it
     ylo = top; yhi = (btop if btop else top) + 4 * S
     cur_st = T; geo = []; boxes = []; ylow = [0]; tops = [0]; rings = []
@@ -241,11 +241,11 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
     for bi, bar in enumerate(bars):
         bx = x0 + sum(BW[:bi]); bw = BW[bi]
         bsym = [None if el[0] == 'r' else next(shown) for el in bar]   # the signs this bar shows; a note with a sign gets room for it
-        wts = [1.1 + 0.45 * min(el[1], 2) + (0.5 if el[1] in (1.5, 3) else 0) + (1.3 if flagged(bar, j) else 0) + (1.3 if bsym[j] else 0) + (0.6 if el[0] != 'r' and mode != G and gen.ledgers(el[0], mode) else 0) for j, el in enumerate(bar)]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []   # even spacing; room for dots and flags
+        wts = [1.0 + 0.62 * min(el[1], 4) ** 0.75 + (1.3 if el[1] in (1.5, 3) else 0) + (1.3 if flagged(bar, j) else 0) + (1.3 if bsym[j] else 0) + (0.6 if el[0] != 'r' and mode != G and gen.ledgers(el[0], mode) else 0) for j, el in enumerate(bar)]; tw = sum(wts); acc = 0.0; pos = 0.0; hd = []   # even spacing; room for dots and flags
         for j, el in enumerate(bar):
             p, d = el[0], el[1]
             ex = 1.3 if bsym[j] else 0
-            x = bx + 2.5 + (bw - 5.5) * (acc + ex + (wts[j] - ex) * (0.22 if flagged(bar, j) else 0.42)) / tw; acc += wts[j]
+            x = bx + 2.5 + (bw - 5.5) * (acc + ex + (wts[j] - ex) * (0.22 if flagged(bar, j) else 0.3 if d in (1.5, 3) else 0.42)) / tw; acc += wts[j]
             if p == 'r':
                 st = cur_st if mode == G else mode; tt = top if (mode != G or st == T) else btop
                 if len(bar) == 1:   # a whole bar of silence: the semibreve rest hangs from the fourth line, in the middle of the bar
@@ -286,8 +286,8 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 ylow.append(e)
                 o += f'<line x1="{sx}" x2="{sx}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
                 if h1['d'] == .5:   # a single quaver: its flag
-                    o += (f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.7,2.8 2.2,4.2 3.2,5.8 C4.2,7.4 4.4,10.0 3.6,13.6 C3.5,13.8 3.3,13.8 3.3,13.6 C3.9,10.8 3.5,8.9 2.5,7.6 C1.6,6.4 0.6,5.6 0,4.2 Z" fill="{N}"/>' if h1['up'] else
-                          f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.35,0 C0.7,2.8 2.2,4.2 3.2,5.8 C4.2,7.4 4.4,10.0 3.6,13.6 C3.5,13.8 3.3,13.8 3.3,13.6 C3.9,10.8 3.5,8.9 2.5,7.6 C1.6,6.4 0.6,5.6 0,4.2 Z" fill="{N}"/>')   # a classic engraved flag
+                    o += (f'<path transform="translate({sx - .15},{e})" d="M0,0 L0.35,0 C0.5,2.4 2.6,3.6 3.8,5.6 C5.0,7.6 4.6,10.6 2.9,13.4 C2.8,13.6 2.6,13.5 2.7,13.3 C3.9,10.9 3.8,8.7 2.7,7.3 C1.8,6.2 0.7,5.6 0,4.4 Z" fill="{N}"/>' if h1['up'] else
+                          f'<path transform="translate({sx - .15},{e}) scale(1,-1)" d="M0,0 L0.35,0 C0.5,2.4 2.6,3.6 3.8,5.6 C5.0,7.6 4.6,10.6 2.9,13.4 C2.8,13.6 2.6,13.5 2.7,13.3 C3.9,10.9 3.8,8.7 2.7,7.3 C1.8,6.2 0.7,5.6 0,4.4 Z" fill="{N}"/>')   # a classic engraved flag
             k += 1
         last = bi == len(bars) - 1 and final
         xb = bx + bw - (2.0 if last else 0)
