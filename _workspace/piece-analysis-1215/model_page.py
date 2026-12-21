@@ -414,6 +414,8 @@ QA = [
 ]
 
 QA_CSS = """
+.tm{text-decoration:none;background:#ebebf4;color:var(--navy);font-weight:600;border-radius:6px;padding:0 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tm:hover{background:#dcdcec}
 details.more.pnl{margin:18px 0;background:#ebebf4;border-radius:10px;padding:2px 16px}
 details.more.pnl>summary{font-size:16px;color:var(--navy);min-height:44px;padding:10px 0}
 details.more.pnl>div{color:var(--navy)}
