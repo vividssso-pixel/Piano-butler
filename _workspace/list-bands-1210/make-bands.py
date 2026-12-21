@@ -41,10 +41,13 @@ LIST_FILES = {'piano-repertoire_prelim': 'Prelim', 'piano-repertoire_certp': 'Ce
 for g in range(1, 9): LIST_FILES['piano-repertoire_g%d' % g] = 'G%d' % g
 
 def page_file(page): return os.path.join(ROOT, 'printables', page + '.html')
+SITEMAP = open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read()
 def is_open(page):
+    # 21 Dec 2026: the reference shelf was opened (26f3460) by taking the robots line out, so "no robots line" is open too.
+    # Open = no noindex on the page AND the page in sitemap.xml (both, so a held page never shows on a public list).
     t = open(page_file(page), encoding='utf-8').read()
     m = re.search(r'<meta name="robots" content="([^"]+)"', t)
-    return bool(m) and m.group(1).startswith('index')
+    return (not m or 'noindex' not in m.group(1)) and ('/printables/' + page + '.html<') in SITEMAP
 def meta_desc(page):
     t = open(page_file(page), encoding='utf-8').read()
     return html.unescape(re.search(r'<meta name="description" content="([^"]+)"', t).group(1))
