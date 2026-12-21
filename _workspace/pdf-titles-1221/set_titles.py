@@ -14,6 +14,25 @@ TITLES = {   # file in printables/pdf/sheets/ -> the sheet's own name (shelf car
     'composers.pdf':         'Composers',            # no page links it; printed heading COMPOSERS
     'form-and-texture.pdf':  'Form and texture',     # no page links it (split into form.pdf and texture.pdf); heading FORM · TEXTURE
 }
+# 21 Dec 2026 later (Library room window): the single sheets had NO Title (the tab showed the file name); they get the
+# sheet's own name, as on its page. Every PDF here also gets Author "Piano Butler"; a Title already the sheet's own is kept.
+TITLES.update({
+    'big-grand-staff.pdf':                   'Big grand staff',
+    'circle-of-fifths-to-colour.pdf':        'Circle of fifths to colour',
+    'diploma-programme-planner-abrsm.pdf':   'LRSM / FRSM recital programme planner',
+    'diploma-programme-planner-ameb.pdf':    'CertP / AMusA / LMusA recital programme planner',
+    'diploma-programme-planner-trinity.pdf': 'ATCL / LTCL / FTCL recital programme planner',
+    'grand-staff-paper.pdf':                 'Grand staff paper',
+    'manuscript-paper-large.pdf':            'Large manuscript paper (5 mm)',
+    'manuscript-paper-medium.pdf':           'Medium manuscript paper (4 mm)',
+    'manuscript-paper-small.pdf':            'Small manuscript paper (3.5 mm)',
+    'one-key-a-day.pdf':                     'One key a day',
+    'scale-fingering-chart.pdf':             'Scale fingering chart',
+    'staff-and-keyboard-paper.pdf':          'Staff and keyboard paper',
+    'technical-work-preliminary.pdf':        'AMEB Preliminary technical work checklist',
+    'weekly-practice.pdf':                   'Weekly practice sheet',
+})
+for g in range(1, 9): TITLES[f'technical-work-grade-{g}.pdf'] = f'AMEB Grade {g} technical work checklist'
 root, write = sys.argv[1], '--write' in sys.argv
 def streams(r):                                      # every page's content stream(s), raw (still compressed) bytes
     out = []
@@ -22,20 +41,25 @@ def streams(r):                                      # every page's content stre
         parts = list(c) if isinstance(c, ArrayObject) else [c]
         out.append([x.get_object()._data for x in parts])
     return out
-for name, t in TITLES.items():
-    f = os.path.join(root, 'printables/pdf/sheets', name)
-    r = PdfReader(f); old = (r.metadata or {}).get('/Title')
-    title = f'{t} | Piano Butler'
-    if old == title: print('already', name); continue
-    assert old == 'Practice Drills | Piano Butler', (name, old)
-    w = PdfWriter(clone_from=r)
-    md = {k: v for k, v in (r.metadata or {}).items()}; md['/Title'] = title; md['/Author'] = 'Piano Butler'
+folder = os.path.join(root, 'printables/pdf/sheets')
+for name in sorted(os.listdir(folder)):
+    if not name.endswith('.pdf'): continue
+    f = os.path.join(folder, name)
+    r = PdfReader(f); md0 = dict(r.metadata or {}); old = md0.get('/Title')
+    if name in TITLES: title = f'{TITLES[name]} | Piano Butler'
+    else:
+        assert old and old != 'Practice Drills | Piano Butler', ('no title known for', name, old)
+        title = old                                  # already its own name: keep
+    if old == title and md0.get('/Author') == 'Piano Butler': print('already', name); continue
+    assert old in (None, title, 'Practice Drills | Piano Butler'), (name, old)
+    w = PdfWriter(f, incremental=True)              # appends only the new info block: the original bytes stay as they are
+    md = dict(md0); md['/Title'] = title; md['/Author'] = 'Piano Butler'
     w.add_metadata(md)
     tmp = os.path.join(tempfile.gettempdir(), 'pbtitle-' + name)          # outside the folder (no deleting there)
     with open(tmp, 'wb') as fh: w.write(fh)
     r2 = PdfReader(tmp)
     assert len(r2.pages) == len(r.pages)
     assert streams(r2) == streams(r), 'content stream changed: ' + name
-    assert r2.metadata['/Title'] == title
+    assert r2.metadata['/Title'] == title and r2.metadata['/Author'] == 'Piano Butler'
     print(('WRITE ' if write else 'dry   ') + name, repr(old), '->', repr(title), len(r.pages), 'pages')
     if write: shutil.copyfile(tmp, f)

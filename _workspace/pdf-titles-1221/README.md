@@ -33,3 +33,16 @@ Files grew about 8 KB each (pypdf writes without object streams).
   (manuscript papers, planners, technical work, fingering chart, one key a day, …), weekly-practice, the 24 Scales key PDFs,
   scales*.pdf, chords.pdf, the practice diaries. Not "Practice Drills", so not changed; a title on them is a small next step.
 - The other 20 open reference PDFs already carry their own titles.
+
+## Finished later on 21 Dec (Library room window)
+- The 21 single sheets with NO title (manuscript papers, grand staff papers, staff and keyboard paper, circle of fifths,
+  one key a day, scale fingering chart, weekly practice, the nine technical work checklists, the three planners) now carry
+  the sheet's own name ("Large manuscript paper (5 mm) | Piano Butler", "AMEB Grade 3 technical work checklist | Piano Butler"),
+  short, as on the shelf; every PDF in the folder has Author "Piano Butler" (titles already their own kept).
+- The script now writes an INCREMENTAL update: the original file bytes stay as they are (checked: each old file is a byte-equal
+  prefix of the new one) and only a new info block is appended (about 0.4-0.5 KB). The six PDFs of 8f27d0b were redone this way
+  from their files before 8f27d0b, so they are back to their old size (+0.5 KB) instead of +8 KB.
+- Checked on all 55: text (pdftotext) identical, pages rendered at 60 dpi identical, pdfinfo shows the new Title and Author.
+- Rebuilds: run `python3 _workspace/pdf-titles-1221/set_titles.py . --write` after any rebuild of a PDF in
+  printables/pdf/sheets/ (the app's print, sheet-frame-1215/compose.py, the blank-paper makers, patch_fonts.py). It stops on a
+  file it has no name for.
