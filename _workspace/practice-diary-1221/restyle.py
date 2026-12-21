@@ -5,7 +5,7 @@ src,out=sys.argv[1:3]; s=open(src).read()
 dots="data:image/svg+xml,"+urllib.parse.quote('<svg xmlns="http://www.w3.org/2000/svg" width="7" height="4"><rect width="3.6" height="4" fill="#26296b"/></svg>')
 chq="data:image/svg+xml,"+urllib.parse.quote('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="8" height="8" fill="#26296b"/><rect x="8" y="8" width="8" height="8" fill="#26296b"/></svg>')
 css=f"""
-@media print{{body{{background:#fff}} section.pg:not(.fcover){{background:transparent}}}}
+html,body{{background:#fff!important}}
 .top{{font-size:8.6px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:#6d6f9c;align-items:baseline}}
 .top b{{color:#26296b;font-weight:800}}
 .rule{{height:auto;border:0;margin:5px 0 14px}}
