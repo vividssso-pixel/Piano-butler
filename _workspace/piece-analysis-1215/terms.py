@@ -85,7 +85,7 @@ t('common', 'C (common time)', 'The same as 4/4: four crotchets in a bar.', 'SG;
 t('twofour', '2/4', 'Two crotchet beats in a bar: the top number counts the beats, the bottom (4) says a crotchet gets one count.', 'SG; M6', sound=SND['twofour'])
 t('cut', '¢ (cut time)', 'Cut common time: the same as 2/2, two minims in a bar.', 'SG; C5', other='alla breve; 2/2', sound=SND['cut'])
 t('upbeat', 'Upbeat (anacrusis)', 'Notes before the first full bar.', 'RW; M6', other='anacrusis, pick-up',
-  facts=[('Here', 'Two chords before bar 1. The tune returns from an upbeat in bars 20 and 52 too.')], sound={'ex': 'mozart-ex1'})
+  facts=[('Here', 'Two chords before bar 1. The theme returns from an upbeat in bars 20 and 52 too.')], sound={'ex': 'mozart-ex1'})
 t('triplet', 'Triplet (3)', 'Three equal notes in the time of two, marked 3.', 'SG; RW; B9', sound=SND['triplet'])
 t('triplet3', 'Triplet (3 with a bracket)', 'Three equal notes in the time of two, marked 3: here three crotchets in the time of two.', 'SG; C6', sound=SND['triplet'])
 t('threefour', 'Three against four', 'Two rhythms at once: in each half-bar the right hand plays three notes and the left hand four.', 'RW (polyrhythm); C6', other='a polyrhythm; 3 against 4',
@@ -94,7 +94,7 @@ t('semiquaver', 'Semiquavers', 'Notes a quarter of a crotchet long: four to a cr
 
 # ---- loud and soft
 t('dyn', 'Loud and soft: p · mf · f · pp', 'p piano: soft · mf mezzo-forte: half loud · f forte: loud · pp pianissimo: very soft.', 'WH; SG', other='dynamics', sound=SND['dyn'])
-t('pocof', 'poco f', 'poco: a little; f: loud. A little loud.', 'WH (“poco · a little”); M7', facts=[('Here', 'Bar 52, as the tune comes back.')], sound=SND['pocof'])
+t('pocof', 'poco f', 'poco: a little; f: loud. A little loud.', 'WH (“poco · a little”); M7', facts=[('Here', 'Bar 52, as the theme returns.')], sound=SND['pocof'])
 t('cresc', 'cresc. (crescendo)', 'Getting louder, little by little.', 'WH; M7', sound=SND['cresc'])
 t('dim', 'cresc. · dim.', 'crescendo: getting louder, little by little · diminuendo: getting softer, little by little.', 'WH; C8', other='dim. = diminuendo = decrescendo', sound=SND['dim'])
 t('sfp', 'sfp (sforzando-piano)', 'A strong accent, then soft at once.', 'WH; M7', facts=[('Here', 'Bar 44.')], sound=SND['sfp'])

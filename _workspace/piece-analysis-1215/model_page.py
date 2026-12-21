@@ -26,24 +26,24 @@ KID = {  # plain words for the cards from terms.py (her 23:31: a 7-year-old must
  'upbeat': 'Notes that come before the first full bar, like a run-up.',
  'staccato': 'A dot over or under a note: play it short and light.',
  'slur': 'A curved line over notes: play them smoothly, joined together.',
- 'phrase': 'A musical sentence: a few bars that belong together.',
+ 'phrase': 'A group of bars that belong together, like a sentence in words.',
  'semiquaver': 'A fast note: four of them fit in one beat.',
  'dyn': 'Letters for loud and soft. p is soft, mf is half loud, f is loud.',
  'repeat': 'Two dots by a thick line: go back and play it again.',
  'legato': 'Smooth: each note joined to the next.',
  'sharp': '♯ makes a note a little higher: play the very next piano key up, often a black one. ♮ takes it back.',
  'clefchange': 'A new clef in the middle of a line: the hand has moved higher or lower.',
- 'rondo': 'A piece where one tune keeps coming back, with other music in between.',
+ 'rondo': 'A form where one theme keeps coming back, with other sections in between.',
  'sf': 'One note played suddenly strong.',
  'sfp': 'One strong note, then soft straight away.',
  'hairpin': 'A long wedge: opening means get louder, closing means get softer.',
  'cresc': 'Get louder, little by little.',
  'fermata': 'A pause sign: hold on, wait a little, then go on.',
  'pocof': 'A little loud.',
- 'coda': 'The ending part of a piece.',
+ 'coda': 'The last section of a piece.',
  'sonata': 'A piece in several parts, for one or two players.',
  'movement': 'One of the parts of a sonata. Each part is a piece of its own.',
- 'classical': 'The time of Haydn and Mozart: clear tunes, tidy phrases.',
+ 'classical': 'The period of Haydn and Mozart: clear melodies, balanced phrases.',
  'mozartlist': 'The notebook where Mozart wrote down each new piece and its date.',
  'allegretto': 'Fairly fast: a little slower than allegro.',
  'allegro': 'Fast and lively.',
@@ -55,7 +55,7 @@ PIECEX = {'upbeat': (0, 1), 'staccato': (1, 5), 'slur': (M.bb(2, 2), M.bb(4, 2))
           'fermata': (M.bb(51), M.bb(53)), 'pocof': (M.bb(52, 2), M.bb(54, 2)), 'coda': (M.bb(60, 2), M.bb(64)),
           'semiquaver': (M.bb(2, 2), M.bb(4)), 'dyn': (0, M.bb(5)), 'hairpin': (M.bb(46), M.bb(47)), 'clefchange': (M.bb(12, 2), M.bb(14, 2))}
 WHERE = {'upbeat': 'Before bar 1', 'staccato': 'The chords in bars 1-2', 'slur': 'Bars 2-4', 'phrase': 'Bars 1-4, then 5-8',
-         'repeat': 'Bar 8', 'legato': 'Bar 8 (left hand) and bar 60', 'sharp': 'F♯ in bar 8', 'rondo': 'The tune comes back in bar 20',
+         'repeat': 'Bar 8', 'legato': 'Bar 8 (left hand) and bar 60', 'sharp': 'F♯ in bar 8', 'rondo': 'The theme returns in bar 20',
          'sf': 'Bar 35', 'sfp': 'Bar 44', 'cresc': 'Bar 51', 'fermata': 'Bar 52', 'pocof': 'Bar 52', 'coda': 'From bar 60',
          'semiquaver': 'The runs in bars 2-4', 'dyn': 'mf before bar 1, p in bar 2, f in bar 4', 'hairpin': 'Bar 46', 'clefchange': 'Bars 12-14, left hand'}
 def card(k):
@@ -64,7 +64,9 @@ def card(k):
         if n['piece']: c['bars'] = list(n['piece'])
         return c
     t = dict(T[k])
-    if k == 'dyn': t.update(name='Loud and soft: p · mf · f', what=t['what'].replace(' · pp pianissimo: very soft.', '.'))   # no pp in this piece
+    if k == 'staccato': t.update(name='Staccato')
+    if k == 'slur': t.update(name='Slur')
+    if k == 'dyn': t.update(name='Dynamics: p · mf · f', what=t['what'].replace(' · pp pianissimo: very soft.', '.'))   # no pp in this piece
     c = {'name': t['name'], 'kid': KID.get(k, t['what']), 'what': t['what'], 'src': C.cite(t['src'], SRCUSED), 'other': t.get('other', ''),
                    'facts': t.get('facts', [])}
     if k in WHERE: c['where'] = WHERE[k]
@@ -266,7 +268,7 @@ def build():
     sec_items = []
     for lab, s, e, k, nm in M.SECTIONS:
         c = {'B': 'B', 'C': 'C', 'Coda': 'C'}.get(lab, '')
-        if s == 0: sec_items += [(0, RL, lab, c, nm), (RL, 2 * RL, lab, c, 'The tune again')]
+        if s == 0: sec_items += [(0, RL, lab, c, nm), (RL, 2 * RL, lab, c, 'The theme again')]
         else: sec_items.append((P(s), P(e) if e < M.END else W, lab, c, nm))
     pc_items = []
     for i, p in enumerate(M.PIECES):
@@ -281,7 +283,7 @@ def build():
     blocks, mini = TM.blocks(sec_items, pc_items, [(s, e) + M.KEYS[k] for s, e, k in kspans], moms)
     clips = json.load(open(f'{MD}/clips.json'))
     csec = sum(c['s'] for c in clips)
-    parts = ''.join(f'<li><button type="button" data-i="{i}">{i + 1}. {E(c["t"])} · {c["s"] // 60}:{c["s"] % 60:02d}</button></li>' for i, c in enumerate(clips))
+    parts = ''.join(f'<li><button type="button" data-i="{i}">{i + 1}. {E({"The plan": "The form"}.get(c["t"], c["t"]))} · {c["s"] // 60}:{c["s"] % 60:02d}</button></li>' for i, c in enumerate(clips))
     inline = set(USED); miss = {k for p in M.PIECES for k in p['terms']} - inline; assert not miss, f'a word without a place in the text: {miss}'
     for k in ['sonata', 'movement', 'rondo', 'coda', 'classical', 'allegretto', 'key', 'major', 'minor', 'alberti', 'cadence', 'scale', 'chromatic', 'arpeggio']:
         if k not in USED: USED.append(k)
@@ -320,7 +322,7 @@ def build():
 <section class="box listen" aria-label="Listen first">
 <span class="tg">Talk, with music</span>
 <button type="button" class="big" id="go" aria-pressed="false">▶ Listen first ({csec // 60}:{csec % 60:02d})</button>
-<p class="sm">The Butler and Clara play the tune and talk you through it, in three short parts.</p>
+<p class="sm">The Butler and Clara play the theme and talk you through it, in three short parts.</p>
 <ol class="parts" id="parts">{parts}</ol>
 <div class="cap" id="cap" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="prog"><i></i></div></div>
 </section>
@@ -329,21 +331,21 @@ def build():
 {know}
 
 <h2 class="band" id="pieces">Piece by piece</h2>
-<p>Fourteen small pieces, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: count with it. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
+<p>Fourteen sections, in order. Press ▶ to hear one: its bars light up on the score, and the picture below moves with the sound. The orange box on the score stands on the beat you hear: count with it. Tap a bar on the score to play from there. Tap a word with dots under it to see what it means.</p>
 <p class="lg">In the picture:<i style="background:#e4572e"></i>right hand<i style="background:#26296b"></i>left hand. Higher notes sit higher. Longer notes are longer bars.</p>
 <div class="count"><b>How to count</b>{count}</div>
 {TM.TEMPO}
 {pieces}
 
 <h2 class="band" id="whole">What the whole shows</h2>
-<div class="bar">The tune keeps coming home to C major. Each time, it has just been away: to G major, then to A minor. Those visits are what make coming home feel like home.</div>
+<div class="bar">The theme keeps returning in C major, the home key. Each time, the music has just been in another key: G major, then A minor. Those episodes make each return sound settled.</div>
 <div class="ctl"><button type="button" class="play" id="wplay2" aria-pressed="false" data-l="▶ Play the whole piece ({wt})">▶ Play the whole piece ({wt})</button></div>{TM.FW()}
 <p class="topr"><a href="{SLUG}-practice.html">Now practise it, phrase by phrase →</a></p>
 
 <h2 class="band" id="top">The whole piece</h2>
 <section class="box" id="map" aria-label="Map of the whole piece, in the order you hear it"><div class="mwrap">{blocks}</div>
 {TM.FW("p1")}</section>
-<p>This is the whole piece, in the order you hear it. The tune comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
+<p>This is the whole piece, in the order you hear it. The theme comes first, twice. The colours in the thin row are keys; the small yellow parts are D minor. The little numbers are bars. Tap a letter or a number: that part plays here, with its score in a small window. While the whole piece plays, a tap jumps there.</p>
 
 <details class="more pnl" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
@@ -390,9 +392,9 @@ QA = [
   ('½', 'What key are you playing in?', 'C major. The key signature has no sharps or flats, and the piece ends on C.', 'M6; M9'),
   ('2', 'Where does the music go to a new key?', 'At bar 8 it goes to G major: look for F♯. At bar 28 it goes to A minor: look for G♯ soon after.', 'M6; M9'),
  ]),
- ('The plan', [
-  ('5', 'Can you say the plan with letters?', 'A B A C A, then a coda. A is the tune.', 'M6; FT'),
-  ('5', 'What are B and C called?', 'Episodes: the music between the returns of the tune. B is in G major, C in A minor.', 'FT; M6'),
+ ('The form', [
+  ('5', 'Can you say the form with letters?', 'A B A C A, then a coda. A is the theme.', 'M6; FT'),
+  ('5', 'What are B and C called?', 'Episodes: the sections between the returns of the theme. B is in G major, C in A minor.', 'FT; M6'),
   ('5', 'Where does the coda start?', 'In bar 60. The coda ends the whole piece.', 'M10; FO'),
  ]),
  ('When it was written', [
@@ -400,7 +402,7 @@ QA = [
   ('5', 'When and where did Mozart write it?', 'In Vienna, in June 1788.', 'KV'),
  ]),
  ('How it sounds Classical', [
-  ('5', 'What makes it sound Classical?', 'A clear tune on top with a light accompaniment, in tidy four-bar phrases.', 'PE; M8'),
+  ('5', 'What makes it sound Classical?', 'A clear melody with a light accompaniment, in balanced four-bar phrases.', 'PE; M8'),
   ('5', 'Can you find an Alberti bass?', 'In the left hand from bar 8: C G E G. A broken chord: low, high, middle, high.', 'M9; FT'),
  ]),
  ('The composer', [
