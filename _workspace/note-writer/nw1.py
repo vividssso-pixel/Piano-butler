@@ -290,6 +290,7 @@ def draw_second(wk, rng, ans, rows=2, label=2):
 
 # ---------- page pieces ----------
 def links_line(wk, diary=True):
+    return ''   # her 21 Dec 22:30: no Handbook / Workbook / diary pages named (the Handbook is not public yet); the week's links stay in WEEKS for later
     t = f'<b style="color:{N}">This week goes with</b> &nbsp; {wk["links"]}' if not wk.get('holiday') else f'<b style="color:{N}">Review week</b> &nbsp; {wk["links"]}'
     if diary: t += f' &nbsp;·&nbsp; In your diary, under This week, write: Note Writer, week {wk["w"]}'
     return f'<div style="font-size:9.5pt;color:{MUTE};margin:2mm 0 2mm;line-height:1.35">{t}</div>'
@@ -421,10 +422,9 @@ def cover():
             f'<div style="font-size:9pt;font-weight:700;letter-spacing:.3em;color:{C}">THE PIANO BUTLER</div>'
             f'<div style="font-family:PF,serif;font-size:46pt;font-weight:700;line-height:1;margin:5mm 0 2mm">Note Writer</div>'
             f'<div style="font-family:PF,serif;font-size:22pt;color:{C};margin-bottom:8mm">Book 1 · {fill(META["sub"])}</div>'
-            f'<div style="font-size:12pt;max-width:140mm;line-height:1.45">Twelve weeks: ten lesson weeks of five pages and two review weeks. '
-            f'Nine notes, from {name("F3")} below middle {name("C4")} to {name("G4")} above it, on both staves; steps and skips, 2nds and 3rds; a new line to read every week.</div>'
+            f'<div style="font-size:13pt">12 weeks · 5 pages a week</div>'   # her 21 Dec 22:30: simple, practical
             f'<div style="margin-top:14mm">{svg(150, kh + 2, kb)}</div>'
-            f'<div style="margin-top:16mm;font-size:10pt;color:{MUTE}">Goes with the Piano Butler Handbook and Workbook, and the Practice Diary</div></section>'))
+            '</section>'))   # no Handbook / Workbook / diary line: the Handbook is not public yet (her 21 Dec 22:30)
 def howto():
     rows = [('Page 1', 'Meet the notes: trace and draw the new ones, find their keys. In a review week, find the keys and name a row.'),
             ('Page 2', 'Name them: write the name under every note. Then say them aloud, fast, with a timer.'),

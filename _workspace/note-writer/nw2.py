@@ -354,8 +354,6 @@ patch(M.week_pages, [
 ])
 patch(M.cover, [
     ("Book 1 · {fill(META[\"sub\"])}", "Book 2 · {fill(META[\"sub\"])}"),
-    ("f'Nine notes, from {name(\"F3\")} below middle {name(\"C4\")} to {name(\"G4\")} above it, on both staves; steps and skips, 2nds and 3rds; a new line to read every week.</div>'",
-     "f'Every line and space of both staves, from low {name(\"F2\")} to high {name(\"G5\")}; 2nds to 5ths; dotted minims, quavers and minim rests; new lines to read every week.</div>'"),
 ])
 patch(M.howto, [
     ("('Page 4', 'How far? Steps and skips, later called 2nds and 3rds: circle them, then draw the second note.')", "('Page 4', 'How far? Write the interval, 2nd to 5th, then draw the second note.')"),
