@@ -1,6 +1,6 @@
 # The Piano Butler Note Writer, rebuilt (her 21 Dec 2026, claude/plan-note-writer-2026-12-19.md "Her answers 21 Dec"):
 # Book 1 "Around middle C". Twelve weeks = ten lesson weeks (five pages each: Meet the notes, Name them, Write them,
-# How far?, Read and play) + two holiday weeks (light review, no new notes). No songs: every reading line is new,
+# How far?, Read and play) + two review weeks (light review, no new notes). No songs: every reading line is new,
 # made here and checked by script (only notes, rhythms and moves met so far; no known tune).
 # python3 nw1.py [--names letters|doremi]  ->  nw1-<names>.html, nw1-<names>-answers.json, nw1-<names>-lines.json
 import json, os, random, sys
@@ -66,10 +66,10 @@ WEEKS = [
          remember='Find the staff, then the line or space. Count from a note you know: bass {F}, middle {C} or treble {G}.',
          hand='both thumbs on middle {C}', fingers=None,
          links='Handbook pp. 24-29 (Pitch 2-5) · pp. 40-41, Notes and rests &nbsp;·&nbsp; Workbook p. 25'),
-    dict(w=11, cl=G, pool=ALL, new=[], title='Holiday week 1', review=True, holiday=True, rh=[1, 2, 4, 'r'], ts=['4/4', '3/4'], iv='num',
+    dict(w=11, cl=G, pool=ALL, new=[], title='Review week 1', review=True, holiday=True, rh=[1, 2, 4, 'r'], ts=['4/4', '3/4'], iv='num',
          remember='No new notes this week: a little reading, a little writing, a new line to play.', hand='both thumbs on middle {C}', fingers=None,
          links='Handbook pp. 24-29 and 35-36 &nbsp;·&nbsp; Workbook p. 25. If you missed a week, do it now instead.'),
-    dict(w=12, cl=G, pool=ALL, new=[], title='Holiday week 2', review=True, holiday=True, rh=[1, 2, 4, 'r'], ts=['4/4', '3/4'], iv='num',
+    dict(w=12, cl=G, pool=ALL, new=[], title='Review week 2', review=True, holiday=True, rh=[1, 2, 4, 'r'], ts=['4/4', '3/4'], iv='num',
          remember='No new notes this week: a little reading, a little writing, a new line to play.', hand='both thumbs on middle {C}', fingers=None,
          links='Handbook pp. 24-29 and 35-36 &nbsp;·&nbsp; Workbook p. 25. If you missed a week, do it now instead.'),
 ]
@@ -290,7 +290,7 @@ def draw_second(wk, rng, ans, rows=2, label=2):
 
 # ---------- page pieces ----------
 def links_line(wk, diary=True):
-    t = f'<b style="color:{N}">This week goes with</b> &nbsp; {wk["links"]}' if not wk.get('holiday') else f'<b style="color:{N}">Holiday week</b> &nbsp; {wk["links"]}'
+    t = f'<b style="color:{N}">This week goes with</b> &nbsp; {wk["links"]}' if not wk.get('holiday') else f'<b style="color:{N}">Review week</b> &nbsp; {wk["links"]}'
     if diary: t += f' &nbsp;·&nbsp; In your diary, under This week, write: Note Writer, week {wk["w"]}'
     return f'<div style="font-size:9.5pt;color:{MUTE};margin:2mm 0 2mm;line-height:1.35">{t}</div>'
 def ticks(rows_):
@@ -327,7 +327,7 @@ def read_play(wk, rng, ans, key, kick, nlines_default=3, title='A new line to re
 def week_pages(wk, ANS):
     w = wk['w']; cl = wk['cl']; pool = wk['pool']; new = wk['new']; grand = cl == G
     rng = random.Random(7100 + w); book.GP = pool; book.WK = wk; book.set_key(wk)
-    rhR = f'Week {w}' if not wk.get('holiday') else f'Week {w} · holiday'; title = fill(wk['title']); padp = list(pool)
+    rhR = f'Week {w}' if not wk.get('holiday') else f'Week {w} · review'; title = fill(wk['title']); padp = list(pool)
     ans = ANS.setdefault(w, {})
     def name_rows(n_rows, per, first):
         rows = [seq(pool, per, rng, weight=(new if 0 < len(new) < len(pool) else None), first=(first if i == 0 else None)) for i in range(n_rows)]
@@ -344,7 +344,7 @@ def week_pages(wk, ANS):
         return rows, st
     write_how = ('Draw a note above each name. A small clef in the box tells you which staff.' if grand else 'Draw a note on the staff above each name.')
     if wk.get('holiday'):
-        p_ = 1; kick = lambda t: f'Week {w} · Holiday · Page {p_} · {t}'
+        p_ = 1; kick = lambda t: f'Week {w} · Review · Page {p_} · {t}'
         key = f'w{w}p1'
         rows, st = name_rows(rows_for(key, 2), 10, pool[(w * 3) % len(pool)]); ans['name'] = rows; ans['name_st'] = st
         f1 = ''.join(row_svg(r, s_, 'name', i == 0) for i, (r, s_) in enumerate(zip(rows, st)))
@@ -387,14 +387,14 @@ def week_pages(wk, ANS):
     rows, st = name_rows(nr, per, first); ans['name'] = rows; ans['name_st'] = st
     figs = ''.join(row_svg(r, s_, 'name', i == 0) for i, (r, s_) in enumerate(zip(rows, st)))
     timer = '<div class="timer"><b>Say them aloud, fast.</b> Time yourself on three days:<span><em>Day 1</em> ___ s</span><span><em>Day 2</em> ___ s</span><span><em>Day 3</em> ___ s</span></div>'
-    page(key, rhR, f'Week {w} · Page 2 · Name them', f'{nr * per} notes to name', None, sact(1, 'Name the notes', 'Write the name of each note in the box under it. The first is done.', figs, 1) + timer)
+    page(key, rhR, f'Week {w} · Page 2 · Name them', title, None, sact(1, 'Name the notes', 'Write the name of each note in the box under it. The first is done.', figs, 1) + timer)
 
     # 3 Write them
     key = f'w{w}p3'; nr = rows_for(key, 3 if grand else 5)
     rows, st = write_rows(nr); ans['write'] = rows; ans['write_st'] = st
     figs = ''.join(row_svg(r, s_, 'draw', i == 0, bh=9) for i, (r, s_) in enumerate(zip(rows, st)))
     body = sact(1, 'Draw the notes', write_how + ' The first is done.', figs, 2) + f'<div class="card" style="margin-top:2mm;font-size:10.5pt"><b style="color:{C}">Check it yourself.</b> Play every note you drew, in order, and say its name. Does the name match the box?</div>'
-    page(key, rhR, f'Week {w} · Page 3 · Write them', f'{nr * 8} notes to draw', None, body)
+    page(key, rhR, f'Week {w} · Page 3 · Write them', title, None, body)
 
     # 4 How far?
     key = f'w{w}p4'
@@ -419,7 +419,7 @@ def cover():
             f'<div style="font-size:9pt;font-weight:700;letter-spacing:.3em;color:{C}">THE PIANO BUTLER</div>'
             f'<div style="font-family:PF,serif;font-size:46pt;font-weight:700;line-height:1;margin:5mm 0 2mm">Note Writer</div>'
             f'<div style="font-family:PF,serif;font-size:22pt;color:{C};margin-bottom:8mm">Book 1 · {fill(META["sub"])}</div>'
-            f'<div style="font-size:12pt;max-width:140mm;line-height:1.45">Twelve weeks: ten lesson weeks of five pages and two holiday weeks. '
+            f'<div style="font-size:12pt;max-width:140mm;line-height:1.45">Twelve weeks: ten lesson weeks of five pages and two review weeks. '
             f'Nine notes, from {name("F3")} below middle {name("C4")} to {name("G4")} above it, on both staves; steps and skips, 2nds and 3rds; a new line to read every week.</div>'
             f'<div style="margin-top:14mm">{svg(150, kh + 2, kb)}</div>'
             f'<div style="margin-top:16mm;font-size:10pt;color:{MUTE}">Goes with the Piano Butler Handbook and Workbook, and the Practice Diary</div></section>'))
@@ -428,18 +428,18 @@ def howto():
             ('Page 2', 'Name them: write the name under every note. Then say them aloud, fast, with a timer.'),
             ('Page 3', 'Write them: draw the notes from their names. Check by playing them.'),
             ('Page 4', 'How far? Steps and skips, later called 2nds and 3rds: circle them, then draw the second note.'),
-            ('Page 5', 'Read and play: a new line nobody has heard before, with only the notes and rhythms you know. Clap it, find the skips, name it, play it.')]
+            ('Page 5', 'Read and play: new lines you have never seen, with only the notes and rhythms you know. Clap it, find the skips, name it, play it.')]
     t = ''.join(f'<div style="display:grid;grid-template-columns:20mm 1fr;gap:4mm;padding:2mm 0;border-bottom:.3mm solid {PALE};font-size:11pt"><b style="color:{C}">{a}</b><span>{b}</span></div>' for a, b in rows)
     body = (f'<p style="font-size:11.5pt;line-height:1.45;margin:1mm 0 2mm">One week is the time between two lessons: five pages, about one a day. Bring the book to every lesson. '
-            f'Weeks 11 and 12 are <b>holiday weeks</b>: three light pages each and no new notes. If you missed a week, do that week then instead.</p>{t}'
+            f'Weeks 11 and 12 are <b>review weeks</b>: three light pages each and no new notes. If you missed a week, do that week then instead.</p>{t}'
             f'<p style="font-size:11pt;line-height:1.45;margin-top:3mm"><b>The first one is done</b> in red, so you can see what to do. <b>Stars</b> show how hard a task is. '
             f'Every page ends with <b>How did it feel?</b> Circle one; your teacher signs <b>Checked</b>. The answers are at the back.</p>')
     def row(wk_):
         n_ = 3 if wk_.get('holiday') else 5
         return (f'<div style="display:grid;grid-template-columns:14mm 1fr repeat(5,9mm);align-items:center;border-bottom:.3mm solid {PALE};padding:2mm 0;font-size:11pt"><b style="color:{C}">{wk_["w"]}</b><span>{fill(wk_["title"])}</span>'
-                + ''.join(f'<span style="text-align:center;font-size:15pt;color:{PALE}">★</span>' for _ in range(n_)) + '<span></span>' * (5 - n_) + '</div>')
+                + ''.join(f'<span style="display:flex;justify-content:center"><span style="width:5mm;height:5mm;border:.35mm solid {N};border-radius:.8mm"></span></span>' for _ in range(n_)) + '<span></span>' * (5 - n_) + '</div>')
     plan = ''.join(row(wk_) for wk_ in WEEKS)
-    head_ = f'<div style="display:grid;grid-template-columns:14mm 1fr repeat(5,9mm);font-size:7.5pt;font-weight:700;letter-spacing:.12em;color:{MUTE};margin-top:3mm"><span>WEEK</span><span>MY PROGRESS: COLOUR A STAR FOR EACH PAGE DONE</span>' + ''.join(f'<span style="text-align:center">{d}</span>' for d in range(1, 6)) + '</div>'
+    head_ = f'<div style="display:grid;grid-template-columns:14mm 1fr repeat(5,9mm);font-size:7.5pt;font-weight:700;letter-spacing:.12em;color:{MUTE};margin-top:3mm"><span>WEEK</span><span>MY PROGRESS: TICK A BOX FOR EACH PAGE DONE</span>' + ''.join(f'<span style="text-align:center">{d}</span>' for d in range(1, 6)) + '</div>'
     book.PAGES.insert(1, ('howto', gen.page(RH, 'How to use this book', 'Start here', 'How to use this book', None, body + head_ + plan, '{PN}', False).replace('<section class="page">', '<section class="page" data-key="howto">')))
 def certificate():
     body = (f'<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1.2mm double {N};margin:6mm 4mm 10mm;padding:10mm">'

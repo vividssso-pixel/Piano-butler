@@ -1,5 +1,5 @@
 # Cut the rebuilt Note Writer Book 1 into its shelf parts (letters) and make thumbnails.
-# python3 parts.py <letters.pdf> <outdir> [book number, default 1]   (page layout from nw1.py: cover + how-to, ten weeks of 5, two holiday weeks of 3, certificate + answers)
+# python3 parts.py <letters.pdf> <outdir> [book number, default 1]   (page layout from nw1.py: cover + how-to, ten weeks of 5, two review weeks of 3, certificate + answers)
 import sys, json, pymupdf
 from PIL import Image
 src, out = sys.argv[1:3]; bk = int(sys.argv[3]) if len(sys.argv) > 3 else 1
@@ -12,7 +12,7 @@ if bk == 2:
     titles = ['Treble clef: A, B, C', 'Treble clef: D and E', 'Treble clef: F and G', 'Bass clef: E, D, C', 'Bass clef: B, A, G', 'Bass clef: F, every line and space',
               'Both staves: notes you always know', 'Both staves: write them', 'Both staves: 2nds to 5ths', 'Both staves: every line and space']
 for w in range(1, 11): parts.append((f'{w:02d}', f'Week {w}', titles[w - 1], p, p + 4)); p += 5
-for h in (1, 2): parts.append((f'{10 + h:02d}', f'Holiday week {h}', 'Light review, no new notes', p, p + 2)); p += 3
+for h in (1, 2): parts.append((f'{10 + h:02d}', f'Review week {h}', 'Light review, no new notes', p, p + 2)); p += 3
 parts.append(('13', 'The end', 'Certificate and answers', p, n))
 assert parts[-1][3] <= n
 meta = []

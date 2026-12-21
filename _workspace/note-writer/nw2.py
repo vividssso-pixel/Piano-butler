@@ -71,11 +71,11 @@ WEEKS = [
          remember='Every line and every space of both staves, from low {F} to high {G}: name it, write it, play it.',
          read='Count the rests as carefully as the notes.',
          links='Handbook pp. 24-29 (Pitch 2-5) · pp. 40-42, Notes, rests, dotted notes &nbsp;·&nbsp; Workbook p. 25'),
-    dict(w=11, cl=G, pool=ALL2, new=[], review=True, holiday=True, title='Holiday week 1', rh=RH1 + [3, 'qq', 'r2'], ts=['4/4', '3/4'], iv='num', ivmax=5, ring=5,
+    dict(w=11, cl=G, pool=ALL2, new=[], review=True, holiday=True, title='Review week 1', rh=RH1 + [3, 'qq', 'r2'], ts=['4/4', '3/4'], iv='num', ivmax=5, ring=5,
          pos=[('LR', 'C3', 'C4'), ('LR', 'F3', 'G4')],
          remember='No new notes this week: a little reading, a little writing, a new line to play.', read='',
          links='Handbook pp. 24-29 and 35-36 &nbsp;·&nbsp; Workbook p. 25. If you missed a week, do it now instead.'),
-    dict(w=12, cl=G, pool=ALL2, new=[], review=True, holiday=True, title='Holiday week 2', rh=RH1 + [3, 'qq', 'r2'], ts=['3/4', '4/4'], iv='num', ivmax=5, ring=5,
+    dict(w=12, cl=G, pool=ALL2, new=[], review=True, holiday=True, title='Review week 2', rh=RH1 + [3, 'qq', 'r2'], ts=['3/4', '4/4'], iv='num', ivmax=5, ring=5,
          pos=[('LR', 'F3', 'C4'), ('LR', 'C3', 'C4')],
          remember='No new notes this week: a little reading, a little writing, a new line to play.', read='',
          links='Handbook pp. 24-29 and 35-36 &nbsp;·&nbsp; Workbook p. 25. If you missed a week, do it now instead.'),
@@ -359,7 +359,6 @@ patch(M.cover, [
 patch(M.howto, [
     ("('Page 4', 'How far? Steps and skips, later called 2nds and 3rds: circle them, then draw the second note.')", "('Page 4', 'How far? Write the interval, 2nd to 5th, then draw the second note.')"),
     ("Clap it, find the skips, name it, play it.", "Clap it, find the intervals, name it, play it in the hand position shown."),
-    ("a new line nobody has heard before", "new lines you have never seen"),
 ])
 patch(M.certificate, [
     ("Book 1 done", "Book 2 done"),
