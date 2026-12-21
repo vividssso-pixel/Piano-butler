@@ -300,8 +300,8 @@ def build():
     for area, items in QA:
         qh += f'<h3 class="qa">{E(area)}</h3>'
         for lv, q, a, src in items:
-            qh += (f'<details><summary><span class="qq">{E(q)}</span><span class="lv">from Level {lv}</span></summary>'
-                   f'<p class="an">{E(a)} <span class="qs-src">({E(C.cite(src, SRCUSED))})</span></p></details>')
+            C.cite(src, SRCUSED)   # listed once under Sources at the foot of the page, not after each answer (her 20:32)
+            qh += f'<details><summary><span class="qq">{E(q)}</span></summary><p class="an">{E(a)}</p></details>'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD: not linked, not in the sitemap. --><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} | Piano Butler</title>
 <meta name="description" content="{E(desc)}"><link rel="canonical" href="https://thepianobutler.com/analysis/{SLUG}.html">
@@ -348,7 +348,7 @@ def build():
 <details class="more" id="terms"><summary>Every word on this page</summary><div class="chips">{allchips}</div></details>
 
 <h2 class="band" id="ask">Do you know this piece?</h2>
-<p>Questions for you. Try to answer out loud first, then open one to check. Each says from which level you meet it.</p>
+<p>Questions for you. Try to answer out loud first, then open one to check.</p>
 <div class="qs">{qh}</div>
 
 <details class="more"><summary>The whole score, and how the sound was made</summary><div>
@@ -404,7 +404,6 @@ QA = [
  ('How it sounds Classical', [
   ('5', 'What makes it sound Classical?', 'A clear tune on top with a light accompaniment, in tidy four-bar phrases.', 'PE; M8'),
   ('5', 'Can you find an Alberti bass?', 'In the left hand from bar 8: C G E G. A broken chord: low, high, middle, high.', 'M9; FT'),
-  ('5', 'How do the dots, curves and loud and soft help?', 'Short, light dots against smooth slurs, and clear changes like mf, p, f and sfp.', 'M7'),
  ]),
  ('The composer', [
   ('7', 'Who was Mozart?', 'Wolfgang Amadeus Mozart, born in Salzburg in 1756, died in Vienna in 1791. A composer, and a pianist, violinist, organist and conductor too.', 'MB'),
@@ -413,11 +412,9 @@ QA = [
  ]),
  ('This movement in the sonata', [
   ('7', 'Where does this Rondo come in the sonata?', 'Last of three. First a fast Allegro in C major, then an Andante, at a walking pace, in G major and 3/4.', 'KV; M10; WH'),
-  ('7', 'How does it fit with the other two?', 'Fast, then calmer, then lively again. It brings the sonata home to C major.', 'KV; M10'),
  ]),
  ('Other music of the time', [
   ('7', 'What other kinds of music were written then?', 'Symphonies, for orchestra, and string quartets, for two violins, a viola and a cello.', 'KVS; KVQ'),
-  ('7', 'How is a sonata different from a symphony?', 'A sonata is for one or two players. A symphony is for a whole orchestra.', 'KP; KVS'),
  ]),
 ]
 
@@ -425,9 +422,7 @@ QA_CSS = """
 .qa{font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6d6f9c;margin:22px 0 4px}
 .qs summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .qs .qq{flex:1;text-align:left}
-.qs .lv{flex:none;font:600 12px Inter,system-ui,sans-serif;color:#6d6f9c;background:#ebebf4;border-radius:999px;padding:2px 9px}
 .qs .an{margin:0 0 12px;font-size:16px}
-.qs .qs-src{font-size:13px;color:var(--soft)}
 """
 
 if __name__ == '__main__':
