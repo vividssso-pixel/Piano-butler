@@ -8,6 +8,9 @@ parts = [('00', 'Start here', 'Cover, how to use this book and my progress', 1, 
 p = 3
 titles = ['Treble clef: C, D, E', 'Treble clef: F and G', 'Treble clef: C to G', 'Bass clef: C, B, A', 'Bass clef: G and F', 'Bass clef: F to C',
           'Both staves round middle C', 'Both staves: write them', 'Both staves: 2nds and 3rds', 'Both staves: all nine notes']
+if bk == 3:
+    titles = ['Sharps: F♯ and C♯', 'Flats: B♭ and E♭', 'Naturals', 'Bass clef: F♯ and B♭', 'Tones and semitones', 'G major: one sharp',
+              'F major: one flat', 'Bass clef in G major', 'Bass clef in F major', 'Signs on both staves']
 if bk == 2:
     titles = ['Treble clef: A, B, C', 'Treble clef: D and E', 'Treble clef: F and G', 'Bass clef: E, D, C', 'Bass clef: B, A, G', 'Bass clef: F, every line and space',
               'Both staves: notes you always know', 'Both staves: write them', 'Both staves: 2nds to 5ths', 'Both staves: every line and space']
