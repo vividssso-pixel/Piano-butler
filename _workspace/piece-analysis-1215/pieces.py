@@ -51,7 +51,7 @@ PIECES = [
 {
  'slug': 'mozart-rondo-sonata-c-major-k545', 'period': 'Classical', 'composer': 'W. A. Mozart', 'dates': '1756-1791',
  'title': 'Mozart: Rondo from Sonata in C K. 545 — analysis, background and how to play it',
- 'h1': 'Rondo from the Sonata in C, K. 545', 'by': 'Wolfgang Amadeus Mozart',
+ 'h1': '3rd movement: Rondo, from the Sonata in C, K. 545', 'by': 'Wolfgang Amadeus Mozart',
  'desc': 'Mozart’s Rondo from the Sonata in C K. 545 explained on the whole score: the “sonata for beginners” story, the rondo plan with bar numbers, every sign, and how to play it, with sound.',
  'lead': 'A tune that keeps coming home, from a [sonata|sonata] Mozart himself called “for beginners”.',
  'story': [  # M1 M2 M3 M4

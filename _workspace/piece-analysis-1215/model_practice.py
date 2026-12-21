@@ -94,7 +94,7 @@ def build():
 <header><a class="logo" href="/"><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav><a href="/">Find pieces</a><a href="/learn/index.html">Learn</a><a href="/practise.html">Practise</a><a href="/printables.html">Print</a></nav></header>
 <main>
 <div class="modes" role="navigation" aria-label="Mode"><a href="{SLUG}.html" id="toA">Analysis</a><span class="on" aria-current="page">Practice</span></div>
-<h1>Practise the Rondo, phrase by phrase</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791), Sonata in C, K. 545</p>
+<h1>Practise the Rondo, phrase by phrase</h1><p class="by">Wolfgang Amadeus Mozart (1756-1791), Sonata in C, K. 545, 3rd movement</p>
 <p class="lead">Eighteen phrases, and the joins between them. Learn one, then the join, then the next. Tap a bar on the score to play from there.</p>
 <p class="lg">Tap a number: it plays here.</p>
 <div class="pmap"><div class="route" id="route">{route}</div>{MP.TM.FW()}</div>
