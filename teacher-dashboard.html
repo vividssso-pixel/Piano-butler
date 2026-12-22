@@ -1119,6 +1119,32 @@ const rowToStudent = (r) => {
 // m53 (her 2 Nov): a grade the student has for sure (exam taken, or clearly at it), in progress or finished
 const gradeLabel = (s) => s && s.grade ? s.grade + (s.gradeDone ? " · finished" : " · in progress") : "";   // her 22 Dec 23:57: no grade shows nothing
 const metaJoin = (parts, sep = " · ") => parts.filter(Boolean).join(sep);
+
+// Studio job 3 (her 22 Dec 23:58, 23 Dec 00:03): age from the birth month and year (no day), and the NSW school year.
+// NSW rule (education.nsw.gov.au, Primary school enrolment, read 23 Dec 2026): a child can start Kindergarten at the
+// beginning of the school year if they turn 5 on or before 31 July that year. So the SUGGESTED Kindergarten year is
+// birth year + 5 (born January to July) or + 6 (August to December); she can correct it. A corrected year is kept with
+// the calendar year it means (schoolYear, schoolYearFor) and moves up each 1 January. 0 = Kindergarten.
+// Nothing here reaches a student's or parent's link: the pb_* functions never return students.extra (only its 'avail').
+const SY_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const syYear = (d) => (d || new Date()).getFullYear();
+const syBirth = (s) => { const m = +(s && s.birthMonth), y = +(s && s.birthYear); return m >= 1 && m <= 12 && y > 1900 ? { m, y } : null; };
+// In the birth month the birthday counts as passed (no day is kept).
+const ageOf = (s, d) => { const b = syBirth(s); if (!b) return null; d = d || new Date(); return d.getFullYear() - b.y - ((d.getMonth() + 1) < b.m ? 1 : 0); };
+const nswKinderYear = (b) => b.y + (b.m <= 7 ? 5 : 6);
+const schoolYearSuggested = (s, d) => { const b = syBirth(s); return b ? syYear(d) - nswKinderYear(b) : null; };
+const schoolYearSet = (s) => s && s.schoolYear !== "" && s.schoolYear != null && !isNaN(+s.schoolYear) && +s.schoolYearFor > 1900;
+const schoolYearOf = (s, d) => schoolYearSet(s) ? +s.schoolYear + (syYear(d) - +s.schoolYearFor) : schoolYearSuggested(s, d);
+// Before Kindergarten: no school year (the age alone shows); after Year 12: "Adult" (ageSchoolLabel)
+const schoolYearName = (n) => n == null || n < 0 || n > 12 ? "" : n === 0 ? "Kindergarten" : "Year " + n;
+const ageSchoolLabel = (s, d) => {
+  if (!s) return "";
+  if (s.adult) return "Adult";
+  const a = ageOf(s, d), sy = schoolYearOf(s, d);
+  if (sy != null && sy > 12) return "Adult";   // her 23 Dec 01:00: after Year 12 shows Adult
+  const age = a != null ? String(a) : (s.age ? String(s.age) : "");   // the old fixed age only without a birth month and year
+  return metaJoin([age, schoolYearName(sy)]);
+};
 // Map app student object → Supabase row (for insert/update)
 const studentToRow = (f, userId) => {
   // Pull out the core columns, stash the rest in `extra`
@@ -1322,6 +1348,48 @@ function AbsenceModal({ student, onSave, onClose, preset }) {
 /* ═══════════════════════════════════════════════════════════════════════════
    STUDENT MODAL
 ═══════════════════════════════════════════════════════════════════════════ */
+// Studio job 3: the Age and school year fields of Edit student
+function AgeSchoolFields({ f, set, setF }) {
+  const now = new Date(), thisY = now.getFullYear();
+  const b = syBirth(f), age = ageOf(f), sug = schoolYearSuggested(f);
+  const cur = f.schoolYear === "" || f.schoolYear == null ? "" : String(f.schoolYear);
+  const shown = cur !== "" ? +cur : sug;
+  const nextName = shown != null ? schoolYearName(shown + 1) : "";
+  const years = []; for (let y = thisY; y >= thisY - 90; y--) years.push(y);
+  const pickYear = (v) => setF(p => v === "" ? { ...p, schoolYear: "", schoolYearFor: "" } : { ...p, schoolYear: +v, schoolYearFor: thisY });
+  return (
+    <div data-testid="age-school">
+      <label className="field-label text-slate-500">Age and school year <span className="font-normal text-slate-400 normal-case">(optional)</span></label>
+      <label className="flex items-center gap-2 text-sm text-slate-600" style={{margin:"2px 0 8px"}}>
+        <input type="checkbox" checked={!!f.adult} onChange={e=>set("adult", e.target.checked)} data-testid="adult"/> Adult
+      </label>
+      {!f.adult && <>
+        <div className="flex gap-2 items-center flex-wrap">
+          <select className="input" style={{width:"auto"}} value={f.birthMonth || ""} onChange={e=>set("birthMonth", e.target.value === "" ? "" : +e.target.value)} aria-label="Birth month" data-testid="birth-month">
+            <option value="">Birth month</option>
+            {SY_MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+          <select className="input" style={{width:"auto"}} value={f.birthYear || ""} onChange={e=>set("birthYear", e.target.value === "" ? "" : +e.target.value)} aria-label="Birth year" data-testid="birth-year">
+            <option value="">Birth year</option>
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+          {age != null && <span className="text-sm text-slate-600" data-testid="age-now">Age {age}</span>}
+        </div>
+        <div className="flex gap-2 items-center flex-wrap" style={{marginTop:8}}>
+          <select className="input" style={{width:"auto", maxWidth:"100%"}} value={cur} onChange={e=>pickYear(e.target.value)} aria-label={"School year in " + thisY} data-testid="school-year">
+            <option value="">{sug != null && schoolYearName(sug) ? schoolYearName(sug) + " in " + thisY + " (suggested)" : "School year: not set"}</option>
+            {Array.from({ length: 13 }, (_, n) => <option key={n} value={n}>{schoolYearName(n) + " in " + thisY}</option>)}
+          </select>
+        </div>
+        <p className="text-xs text-slate-400" style={{marginTop:6}} data-testid="age-school-note">
+          {shown != null && schoolYearName(shown) ? schoolYearName(shown) + " in " + thisY + (nextName ? ", " + nextName + " from 1 January " + (thisY + 1) : ", finished school after " + thisY) + "." : ""}
+          {b ? " Suggested from the NSW rule: Kindergarten the year a child turns 5 by 31 July. Change it if the school year is different." : ""}
+          {!b && f.age ? " Age " + f.age + " was typed before; it shows until a birth month and year are set." : ""}
+        </p>
+      </>}
+    </div>
+  );
+}
 function StudentModal({ initial, onSave, onClose }) {
   const PREP_PHASES = [
     { key:"foundation",    label:"Foundation",    sub:"Just starting — reading new pieces" },
@@ -1333,6 +1401,7 @@ function StudentModal({ initial, onSave, onClose }) {
 
   const blank = {
     name:"", age:"", grade:"", level:"",
+    birthMonth:"", birthYear:"", adult:false, schoolYear:"", schoolYearFor:"",
     examType:"", examDate:"",
     planMonths:3, termGoal:"",
     startDate: todayStr(),
@@ -1344,7 +1413,10 @@ function StudentModal({ initial, onSave, onClose }) {
   };
   const [f, setF] = useState(() => {
     if (!initial) return blank;
-    return { ...blank, ...initial };
+    const g = { ...blank, ...initial };
+    // job 3: a corrected school year is shown (and saved again) as this calendar year's
+    if (schoolYearSet(g)) { g.schoolYear = schoolYearOf(g); g.schoolYearFor = syYear(); } else { g.schoolYear = ""; g.schoolYearFor = ""; }
+    return g;
   });
   const [examOn, setExamOn] = useState(() => !!(initial?.examDate || initial?.examType));   // "Preparing for an exam?"
   // Studio F10: a NEW student takes the studio's GST default (Studio details); an existing one keeps its own (none if never set)
@@ -1375,12 +1447,8 @@ function StudentModal({ initial, onSave, onClose }) {
             <input autoFocus className="input" value={f.name} onChange={e=>set("name",e.target.value)} placeholder="e.g. Clara Park"/>
           </div>
 
-          {/* Age */}
-          <div>
-            <label className="field-label text-slate-500">Age <span className="font-normal text-slate-400 normal-case">(optional)</span></label>
-            <input type="number" min="1" max="99" inputMode="numeric" className="input" style={{maxWidth:"110px"}} value={f.age ?? ""}
-              onChange={e=>{ const v = e.target.value; set("age", v === "" ? "" : Math.max(1, Math.min(99, parseInt(v) || 1))); }} placeholder="e.g. 9"/>
-          </div>
+          {/* Studio job 3: age and school year (her 22 Dec 23:58, 23 Dec 00:03): birth month and year, or Adult; all optional */}
+          <AgeSchoolFields f={f} set={set} setF={setF}/>
 
           {/* m53: Grade, if known, in progress or finished (shown on Today and the student page) */}
           <div>
@@ -2159,7 +2227,7 @@ function StudentCard({ student, logs, act, onLog, onSelect }) {
           <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style={{background:gc.bg, color:gc.text}}>{initials}</div>
           <div className="min-w-0">
             <p className="font-bold text-slate-800 text-sm leading-tight">{student.name}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{metaJoin([student.age ? "Age " + student.age : "", gradeLabel(student), student.lessonDuration + "m"])}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{metaJoin([ageSchoolLabel(student), gradeLabel(student), student.lessonDuration + "m"])}</p>
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
               {student.paused && <span style={pillS("#ecebf5","#4a4d86")}>Paused</span>}
               {!student.paused && !student.test && nextLessonDays !== null && <span style={isToday ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>{isToday ? "Today " + fmtTime(student.lessonTime) : "Next: " + (student.lessonDay||"").slice(0,3) + (nextLessonDays === 1 ? " (tomorrow)" : " in " + nextLessonDays + "d")}</span>}
@@ -3287,7 +3355,7 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
             style={{background:"#26296b",color:"#fff",fontFamily:"'Playfair Display',Georgia,serif"}}>{initials}</div>
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-slate-800" style={{lineHeight:1.2}}>{student.name}</h2>
-            <p className="text-sm text-slate-400">{[gradeLabel(student), isExamStudent(student) && student.examDate ? "exam " + fmtShort(student.examDate) : null].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-slate-400" data-testid="detail-meta">{[ageSchoolLabel(student), gradeLabel(student), isExamStudent(student) && student.examDate ? "exam " + fmtShort(student.examDate) : null].filter(Boolean).join(" · ")}</p>
             {/* Studio F11: lesson day(s), time(s) and length(s) at the top, with Edit beside them (her 21:18-21:27) */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1" data-testid="detail-when">
               {student.lessonDay ? <span className="text-sm font-semibold" style={{color:"#26296b"}} data-testid="detail-slot1">{student.lessonDay}s {fmtTime(student.lessonTime)} · {sxDur(student, sxWeekAt(0).weekKey, 1)} min{student.lessonsPerWeek === "fortnightly" ? " · fortnightly" : ""}</span>
@@ -4763,7 +4831,7 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
             const phase = (curM>=0 ? plan[curM] : plan[plan.length-1])?.phase;
             const pm = PHASE_META[phase] || PHASE_META.foundation;
             const examDays = isExamStudent(s) ? daysUntilExam(s.examDate) : null;
-            const meta = [gradeLabel(s)].filter(Boolean);   // Dashboard D1: the plan phase is on the student page
+            const meta = [ageSchoolLabel(s), gradeLabel(s)].filter(Boolean);   // Dashboard D1: the plan phase is on the student page; job 3: age and school year
             const off = sxOff(slot), look = slot.st && SX_LOOK[slot.st];
             return (
               <div key={i} className="pb-row" data-lesson-row="1" data-status={status} data-next={isNext ? "1" : "0"} data-sx={slot.st || ""} data-kind={slot.kind}
