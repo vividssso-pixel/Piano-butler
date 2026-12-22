@@ -7,7 +7,7 @@ const DATA_PRELIM = [
   {"l":"A","s":"S19","c":"MILNE, E.","t":"Canon and on","nat":"British","era":"Contemporary","key":"Variable","focus":["Contemporary idiom", "Stylistic awareness", "Expressive playing"]},
   {"l":"A","s":"S19","c":"SWINSTEAD, F.","t":"Follow my leader No 7 from Work and play","nat":"British","era":"Romantic","key":"Variable","focus":["Romantic expression", "Lyrical melody", "Tonal colour"]},
   {"l":"A","s":"S18","c":"EAGLES, M.","t":"Let's sing a duet","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Creative expression", "Contemporary character", "Musical imagery"]},
-  {"l":"A","s":"S18","c":"HIRSCHBERG, D.","t":"The little fisherman","nat":"German","era":"Romantic","key":"Variable","focus":["Expressive phrasing", "Singing tone", "Musical sensitivity"]},
+  {"l":"A","s":"S18","c":"HIRSCHBERG, D.","t":"The fisherman","nat":"German","era":"Romantic","key":"Variable","focus":["Expressive phrasing", "Singing tone", "Musical sensitivity"]},
   {"l":"A","s":"S18","c":"SPINDLER, F.","t":"Theme No 12 from Op. 308","nat":"German","era":"Romantic","key":"Variable","focus":["Romantic character", "Dynamic range", "Legato playing"]},
   {"l":"A","s":"S18","c":"TELEMANN, G.P. (arr. HODGSON)","t":"Minuet No 11 from TWV 34","nat":"German","era":"Baroque","key":"Variable","focus":["Baroque style", "Finger independence", "Keyboard clarity"]},
   {"l":"A","s":"S17","c":"LE COUPPEY, F.","t":"Study No 2 from Op. 17","nat":"French","era":"Romantic","key":"Variable","focus":["Romantic warmth", "Melodic shaping", "Pianistic colour"]},

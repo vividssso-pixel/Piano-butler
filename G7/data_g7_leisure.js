@@ -95,6 +95,7 @@ const DATA_G7_LEISURE = [
     "c": "JARRE, M.", "t": "Lawrence of Arabia",
     "nat": "French", "era": "Contemporary", "key": "Variable",
     "focus": ["Film music", "Lyrical melody", "Evocative atmosphere"] },
+  { "l": "S3", "s": "Series 3", "c": "JOEL, B.", "t": "Root beer rag", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Ragtime style", "Finger agility", "Rhythmic drive"] },
 
   { "g": 7, "type": "Leisure", "l": "S3", "s": "Series 3",
     "c": "LLOYD WEBBER, A. arr. GRAMA.", "t": "All I ask of you",

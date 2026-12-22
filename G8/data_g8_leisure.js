@@ -8,7 +8,8 @@ const DATA_G8_LEISURE = [
   { "l": "S4", "s": "Series 4", "c": "BACHARACH, B.", "t": "A little prayer (arr. COATES)", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Pop classic", "Melody", "Style"] },
   { "l": "S4", "s": "Series 4", "c": "BEETHOVEN, L. van", "t": "Andante", "nat": "German", "era": "Classical", "key": "Variable", "focus": ["Classical style", "Cantabile", "Phrasing"] },
   { "l": "S4", "s": "Series 4", "c": "HORNSBY, B.", "t": "The way it is (arr. HOWELL)", "nat": "American", "era": "Contemporary", "key": "Variable", "focus": ["Contemporary pop", "Melody", "Style"] },
-  { "l": "S4", "s": "Series 4", "c": "MACDOWELL, E.", "t": "Alexander rag", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Ragtime style", "Rhythm", "Character"] },
+  { "l": "S4", "s": "Series 4", "c": "KATS-CHERNIN, E.", "t": "Alexander rag", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Ragtime style", "Rhythm", "Character"] },
+  { "l": "S4", "s": "Series 4", "c": "MACDOWELL, E.", "t": "Ungarisch [Hungarian]", "nat": "American", "era": "Romantic", "key": "Variable", "focus": ["Hungarian style", "Rhythmic drive", "Romantic expression"] },
   { "l": "S4", "s": "Series 4", "c": "PESKANOV, A.", "t": "Sonnet 140 of Petrarch", "nat": "American", "era": "Contemporary", "key": "Variable", "focus": ["Romantic character", "Lyricism", "Expression"] },
   { "l": "S4", "s": "Series 4", "c": "SATIE, E.", "t": "Sonatine bureaucratique", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Humor", "Parody", "French style"] },
   { "l": "S4", "s": "Series 4", "c": "SCHMIDT, J.", "t": "All of me", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Jazz standard", "Melody", "Style"] },
@@ -33,6 +34,7 @@ const DATA_G8_LEISURE = [
 
   // ── SERIES 1 ───────────────────────────────────────────────────────────────
   { "l": "S1", "s": "Series 1", "c": "ALBÉNIZ, I.", "t": "Sevilla sevillanas", "nat": "Spanish", "era": "Romantic", "key": "Variable", "focus": ["Spanish character", "Flamenco influence", "Rhythm"] },
+  { "l": "S1", "s": "Series 1", "c": "BEETHOVEN, L. van", "t": "Andante", "nat": "German", "era": "Classical", "key": "Variable", "focus": ["Classical style", "Cantabile", "Phrasing"] },
   { "l": "S1", "s": "Series 1", "c": "BERNIE, B.", "t": "Sweet Georgia Brown", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Jazz standard", "Swing feel", "Style"] },
   { "l": "S1", "s": "Series 1", "c": "BRUBECK, D.", "t": "Far more blue", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Jazz style", "Blues influence", "Character"] },
   { "l": "S1", "s": "Series 1", "c": "CHOPIN, F.", "t": "Polonaise", "nat": "Polish", "era": "Romantic", "key": "Variable", "focus": ["Polish character", "Dance rhythm", "Romantic style"] },

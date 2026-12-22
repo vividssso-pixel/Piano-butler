@@ -107,7 +107,7 @@ const DATA_G7 = [
     "focus": ["Velocity", "Fingerwork", "Evenness"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
-    "c": "BURGMÜLLER, J.", "t": "La fileuse [Spinning song] No 9 from 18 characteristic studies Op. 109",
+    "c": "BURGMÜLLER, J.", "t": "La fileuse [Spinning song] No 18 from 18 characteristic studies Op. 109",
     "nat": "German", "era": "Romantic", "key": "D major",
     "focus": ["Spinning wheel figuration", "Legato touch", "Evenness"] },
 
@@ -122,8 +122,8 @@ const DATA_G7 = [
     "focus": ["Classical style", "Light touch", "Ornamentation"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
-    "c": "CZERNY, C.", "t": "Study in B minor No 13 from Die Schule der Geläufigkeit Op. 299",
-    "nat": "Austrian", "era": "Romantic", "key": "B minor",
+    "c": "CZERNY, C.", "t": "Study in B♭ major No 13 from Die Schule der Geläufigkeit Op. 299",
+    "nat": "Austrian", "era": "Romantic", "key": "B♭ major",
     "focus": ["Technical exercise", "Velocity", "Clarity"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
@@ -177,7 +177,7 @@ const DATA_G7 = [
     "focus": ["Baroque brilliance", "Fingerwork", "Light touch"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
-    "c": "SHCHEDRIN, R.", "t": "Arpeggio No 11 from Notebook for young people",
+    "c": "SHCHEDRIN, R.", "t": "Arpeggio No 1 from Notebook for young people",
     "nat": "Russian", "era": "Contemporary", "key": "Variable",
     "focus": ["Arpeggio technique", "Contemporary style", "Tone colour"] },
 

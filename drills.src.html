@@ -42829,16 +42829,22 @@ function EarOnly() {
   const [g, setG] = useState(cfg.grade || null);
   const r = g && rooms.find(x => ROOM_GRADE[x.id] === g);
   const gname = (x) => (LANG === 'ko' ? (x === 'Beginner' ? '비기너' : x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
-  return <div data-ear-only={g || 'hub'} style={{maxWidth:760,margin:'0 auto',padding:'14px 16px 40px'}}>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,margin:'0 0 10px'}}>
-      <a href="/ear-training/" style={{textDecoration:'none',color:'var(--navy)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>Piano Butler</div>
-        <div style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:24,fontWeight:900,lineHeight:1.1}}>{t('Ear training', '청음')}</div></a>
-    </div>
+  const navA = (href, label, on) => <a href={href} style={{color:on ? 'var(--coral)' : 'var(--navy)',textDecoration:'none'}}>{label}</a>;
+  return <div data-ear-only={g || 'hub'}>
+    <header data-ear-sign style={{display:'flex',alignItems:'center',gap:22,padding:'14px 24px',borderBottom:'1px solid #e2e1ec',background:'#fff',flexWrap:'wrap'}}>
+      <a href="/" style={{fontFamily:"'Playfair Display', Georgia, serif",fontWeight:700,fontSize:20,display:'flex',alignItems:'center',gap:8,textDecoration:'none',color:'var(--navy)'}}><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" strokeWidth="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" strokeWidth="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a>
+      <nav style={{display:'flex',gap:18,fontSize:15,fontWeight:600,flexWrap:'wrap'}}>{navA('/', 'Find pieces')}{navA('/practise.html', 'Learn & Practise', true)}{navA('/printables.html', 'Books & Sheets')}</nav>
+    </header>
+    <div style={{maxWidth:760,margin:'0 auto',padding:'30px 16px 40px'}}>
+    <a href="/ear-training/" style={{textDecoration:'none',color:'var(--navy)'}}><h1 style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:'clamp(38px, 6vw, 58px)',fontWeight:900,lineHeight:1.04,margin:0}}>{t('Ear training', '청음')}</h1></a>
+    <div style={{fontSize:17,color:'#4a4d86',margin:'10px 0 0'}}>{t('Hear it, tap it, sing it: one small step at a time.', '듣고, 치고, 불러요: 한 번에 작은 한 걸음.')}</div>
+    <div style={{borderTop:'1.5px solid var(--navy)',margin:'22px 0 22px',position:'relative'}}><div style={{position:'absolute',left:0,right:0,top:3,borderTop:'1px solid var(--navy)'}}/></div>
     {sl && sl.link && sl.link.name ? <div style={{fontSize:13,color:'var(--muted)',margin:'0 0 8px'}}>{t('Practising as ' + sl.link.name, sl.link.name + '(으)로 연습 중')}</div> : null}
     {r ? <>
       {!cfg.grade && <button type="button" className="ghost-btn" style={{margin:'0 0 8px'}} onClick={() => setG(null)}>{t('← Ear training', '← 청음')}</button>}
       <HbAuralRoom key={r.id} r={r}/>
     </> : <EarSkillsHome onGrade={setG}/>}
+    </div>
   </div>;
 }
 // the teacher's copy (no Workbook: every step is by ear)
