@@ -6512,7 +6512,6 @@ function App() {
   const [sortBy,         setSortBy]        = useState("name");
   const [showPaused,     setShowPaused]    = useState(true);
   const [showExportMenu, setShowExportMenu] = useState(false);
-  const [importing,    setImporting]    = useState(false);
   const [absenceTarget, setAbsenceTarget] = useState(null); // student to mark absent
   const [absencePreset, setAbsencePreset] = useState(null); // Studio F3: date, reason and notes from a parent request
   const [pauseTarget,   setPauseTarget]   = useState(null); // student to pause (shows modal)
@@ -6852,43 +6851,6 @@ function App() {
     setLogging(null);
   };
 
-  // ── Bulk import from schedule image ──────────────────────────────────────
-  const SCHEDULE_DATA = [
-  ];
-
-  const bulkImport = async () => {
-    if (!confirm(`Import ${SCHEDULE_DATA.length} students from schedule? Existing students will not be affected.`)) return;
-    setImporting(true);
-    const today = todayStr();
-    let added = 0, failed = 0;
-    for (const s of SCHEDULE_DATA) {
-      const row = {
-        user_id: userId,
-        name: s.name,
-        grade: "Grade 5",
-        level: "Elementary",
-        track: "general",
-        start_date: today,
-        plan_months: 3,
-        lesson_dur: s.lessonDuration,
-        lessons_per_week: 1,
-        lesson_day: s.lessonDay,
-        lesson_time: s.lessonTime,
-        lesson_day2: "",
-        lesson_time2: "",
-        starting_phase: "exploration",
-        term_goal: "",
-        list_a: "", list_b: "", list_c: "",
-      };
-      const { error } = await _supabase.from("students").insert(row).select().single().then(r => {
-        if (!r.error) setStudents(p => [...p, rowToStudent(r.data)]);
-        return r;
-      });
-      if (error) failed++; else added++;
-    }
-    setImporting(false);
-    alert(`Import complete: ${added} students added${failed ? `, ${failed} failed` : ""}.`);
-  };
 
   const deleteLog = async (id) => {
     if (!confirm("Delete this lesson log?")) return;
@@ -7053,9 +7015,6 @@ function App() {
             {userEmail && <div className="pb-who no-print" title="You are signed in as this account">Signed in as {userEmail}</div>}
           </div>
           <div className="pb-actions no-print">
-            <button onClick={bulkImport} disabled={importing} className="pb-act quiet" style={{opacity: importing ? 0.6 : 1}}>
-              {importing ? "Importing…" : <>Import<span className="pb-long"> schedule</span></>}
-            </button>
             <div className="relative">
               <button onClick={()=>setShowExportMenu(p=>!p)} className="pb-act quiet" aria-expanded={showExportMenu}>Export ▾</button>
               {showExportMenu && (
