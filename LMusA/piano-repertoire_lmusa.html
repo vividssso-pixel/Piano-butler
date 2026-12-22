@@ -38,9 +38,11 @@
     gtag('config', 'G-D232EW4QWF');
   </script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/pb-header.css?v=1223b">
 <style id="pb-staff-theme">h1, h2, h3, .hero-title, .pb-serif { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.005em; }</style>
 </head>
 <body>
+<header class="pbh"><div class="pbh-in"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a class="on" href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav></div></header>
 <div id="root"></div>
 <!--seo-intro:start--><section style="max-width:900px;margin:28px auto 40px;padding:0 16px;font-family:Inter,system-ui,sans-serif;color:#26296b;font-size:15px;line-height:1.6"><h2 style="font-size:18px;margin:0 0 6px">About the AMEB LMusA piano repertoire list</h2><p style="margin:0 0 6px">This page lists all 226 works on the AMEB LMusA (Licentiate in Music, Australia) piano repertoire list (2026 syllabus): List A (55), List B (29), List C (51) and List D (91). By period: 72 Romantic, 69 Modern, 45 Contemporary, 22 Baroque, 18 Classical. Composers with the most works: Chopin, F. (23), Bach, J.S. (22), Debussy, C. (13). 73 composers in all, most often German (48), Russian (34), Australian (28).</p><p style="margin:0 0 6px">The LMusA program is 35 to 50 minutes at a concert standard, including gaps between pieces: one work from List A and at least three from Lists B, C or D, covering at least three styles or periods, and at least one complete work from memory. The exam has two sections, the pieces and General Knowledge, with 60 minutes allowed in all. Source: the AMEB Piano Syllabus 2026. Always check the board's current syllabus before you enter.</p><p style="margin:0">Related lists: <a href="../AMusA/piano-repertoire_amusa.html">AMEB AMusA</a> · <a href="../G8/piano-repertoire_g8.html">AMEB Grade 8</a> · <a href="../Trinity/Diploma/piano-repertoire_trinity_ltcl.html">Trinity LTCL</a> · <a href="../ABRSM/Diploma/piano-repertoire_abrsm_lrsm.html">ABRSM LRSM</a></p></section><!--seo-intro:end-->
 
@@ -440,30 +442,18 @@ function App() {
   return (
     <div className="min-h-screen" style={{background:'#faf6ec'}}>
       {/* Header */}
-      <div className="max-w-4xl mx-auto p-4 md:p-10">
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-8 bg-[#8a2f4a] rounded-full"></div>
-              <h1 className="text-2xl font-black text-slate-800 tracking-tight">AMEB LMusA Piano Repertoire</h1>
-            </div>
-            <p className="text-[12px] text-slate-400 font-semibold uppercase tracking-widest mt-1 ml-4">Licentiate in Music, Australia · 2026 Syllabus</p>
-          </div>
-          <div className="flex flex-col items-end gap-2 shrink-0">
-            <a href="../index.html" className="text-sm text-[#26296b] hover:text-[#26296b] font-semibold flex items-center gap-1">← Piano Butler</a>
-            <div className="bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-100 text-right">
-              <span className="text-2xl font-black text-[#26296b]">{DATA_LMUSA.length}</span>
-              <span className="text-[10px] text-slate-400 block font-bold uppercase">eligible works</span>
-            </div>
-          </div>
-        </header>
+      <div className="max-w-4xl mx-auto px-4 pt-6 md:px-10 md:pt-10">
+        <div className="mb-5">
+            <h1 className="font-black text-slate-800 tracking-tight" style={{fontSize:'clamp(30px,5vw,52px)',lineHeight:1.05}}>AMEB LMusA Piano Repertoire</h1>
+            <p className="text-slate-500 font-semibold mt-2" style={{fontSize:16}}>Licentiate in Music, Australia · 2026 Syllabus · {DATA_LMUSA.length} eligible works</p>
+        </div>
 
         {/* Exam requirements */}
         <div className="bg-white border border-slate-100 rounded-xl p-3 mb-6 text-sm text-slate-500 leading-relaxed">
           <span className="font-semibold text-slate-700">Exam 9951:</span> Program 35–50 min · 1 work from List A · at least 3 from Lists B/C/D · min 3 styles/periods · at least 1 complete work from memory · concert standard
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-6">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-4">
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 shrink-0 mr-1">AMEB grades</span>
           {[
             {k:"Prelim",h:"../Prelim/piano-repertoire_prelim.html"},
@@ -485,8 +475,13 @@ function App() {
           ))}
         </div>
 
-        <div className="sticky top-4 z-20 mb-8">
+        <div className="pbf-sticky mb-3">
           <div className="bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl shadow-slate-200/50 border border-white">
+            {/* Search */}
+            <input value={search} onChange={e => setSearch(e.target.value)}
+              placeholder="Search composer / title…"
+              className="w-full mb-2 border border-slate-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#b3b5cf] bg-white" />
+
             {/* List tabs */}
             <div className="flex flex-wrap gap-1.5 mb-2">
               {LISTS.map(l => (
@@ -498,7 +493,7 @@ function App() {
             </div>
 
             {/* Era chips */}
-            <div className="flex flex-wrap gap-1.5 mb-2 items-center">
+            <div className="flex flex-wrap gap-1.5 items-center">
               {ERAS.map(e => (
                 <button key={e} onClick={() => setActiveEra(activeEra===e ? 'all' : e)}
                   className={`era-badge cursor-pointer border transition era-${e} ${activeEra===e ? 'ring-2 ring-offset-1 ring-[#26296b]' : 'opacity-80 hover:opacity-100'}`}>
@@ -511,12 +506,9 @@ function App() {
               </select>
             </div>
 
-            {/* Search */}
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search composer / title…"
-              className="w-full border border-slate-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#b3b5cf] bg-white" />
           </div>
         </div>
+        <div data-pbm-slot="sheets"></div>
       </div>
 
       {/* Results */}
@@ -580,6 +572,7 @@ function App() {
         {filtered.length === 0 && (
           <div className="text-center text-gray-400 py-16 text-sm">No works match your filters.</div>
         )}
+        <div data-pbm-slot="who" className="mt-8"></div>
       </div>
 
       <footer className="text-center text-xs text-gray-400 pb-8">
@@ -856,6 +849,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 })();
 </script>
 <script src="../lib/pb-video.js?v=1221a" defer></script>
-<script src="../lib/pb-measure.js?v=1210b" data-band="1" data-who="1" data-sheets="1" defer></script>
+<script src="../lib/pb-measure.js?v=1223b" data-band="1" data-who="1" data-sheets="1" data-layout="2" data-label="LMusA" defer></script>
 </body>
 </html>

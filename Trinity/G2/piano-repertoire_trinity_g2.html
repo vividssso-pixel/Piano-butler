@@ -39,9 +39,11 @@
     gtag('config', 'G-D232EW4QWF');
   </script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../lib/pb-header.css?v=1223b">
 <style id="pb-staff-theme">h1, h2, h3, .hero-title, .pb-serif { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.005em; }</style>
 </head>
 <body>
+<header class="pbh"><div class="pbh-in"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a class="on" href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav></div></header>
 <div id="root"></div>
 <!--seo-intro:start--><section style="max-width:900px;margin:28px auto 40px;padding:0 16px;font-family:Inter,system-ui,sans-serif;color:#26296b;font-size:15px;line-height:1.6"><h2 style="font-size:18px;margin:0 0 6px">About the Trinity College London piano Grade 2 list</h2><p style="margin:0 0 6px">This page lists all 56 pieces for Trinity College London piano Grade 2 (2023 syllabus): one open list (56). By period: 23 Contemporary, 12 Romantic, 11 Modern, 5 Baroque. Composers with the most pieces: Norton, C. (2), Papp, L. (2). 54 composers in all, most often British (17), German (14), American (5). None of these pieces appears on the Trinity Grade 1 list.</p><p style="margin:0 0 6px">Use the filters above to narrow the list by period, nationality or composer, and check the exam board's own syllabus before you choose.</p><p style="margin:0">Nearby lists: <a href="../../Trinity/G1/piano-repertoire_trinity_g1.html">Trinity Grade 1</a> · <a href="../../Trinity/G3/piano-repertoire_trinity_g3.html">Trinity Grade 3</a> · <a href="../../ABRSM/G2/piano-repertoire_abrsm_g2.html">ABRSM Grade 2</a> · <a href="../../G2/piano-repertoire_g2.html">AMEB Grade 2</a></p></section><!--seo-intro:end-->
 <script type="text/babel">
@@ -144,22 +146,10 @@ function App() {
   return (
     <div style={{maxWidth:900, margin:'0 auto', padding:'0 16px 60px'}}>
       {/* Header */}
-      <header style={{display:'flex', flexWrap:'wrap', alignItems:'flex-start', justifyContent:'space-between', gap:10, marginTop:40, marginBottom:16}}>
-        <div>
-          <div style={{display:'flex', alignItems:'center', gap:8}}>
-            <div style={{width:8, height:32, borderRadius:4, background:'#1e4d2b'}}></div>
-            <h1 style={{color:'#26296b', fontSize:24, fontWeight:900, margin:0, letterSpacing:'-0.01em'}}>Piano Grade 2</h1>
-          </div>
-          <p style={{color:'#8a8cb0', fontSize:12, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.06em', margin:'4px 0 0 16px'}}>2023 Syllabus · Open pool</p>
-        </div>
-        <div style={{display:'flex', flexDirection:'column', alignItems:'flex-end', gap:8}}>
-          <a href="../../index.html" style={{color:'#26296b', fontSize:13, fontWeight:700, textDecoration:'none', whiteSpace:'nowrap'}}>← Piano Butler</a>
-          <div style={{background:'#fff', padding:'7px 13px', borderRadius:12, boxShadow:'0 1px 2px rgba(38,41,107,0.05)', border:'1px solid #e8e1d0', textAlign:'right'}}>
-            <span style={{fontSize:24, fontWeight:900, color:'#26296b'}}>{DATA.length}</span>
-            <span style={{fontSize:10, color:'#8a8cb0', display:'block', fontWeight:700, textTransform:'uppercase'}}>Pieces</span>
-          </div>
-        </div>
-      </header>
+      <div style={{marginTop:28, marginBottom:20}}>
+        <h1 style={{color:'#26296b', fontSize:'clamp(40px,6vw,60px)', fontWeight:900, margin:0, letterSpacing:'-0.01em', lineHeight:1.05}}>Piano Grade 2</h1>
+        <p style={{color:'#6d6f9c', fontSize:16, fontWeight:600, margin:'8px 0 0'}}>2023 Syllabus · Open pool · {DATA.length} pieces</p>
+      </div>
       <a href="../../G2/piano-repertoire_g2.html" style={{display:'inline-block', color:'#26296b', fontSize:11, fontWeight:700, textDecoration:'none', background:'#ebebf4', padding:'4px 10px', borderRadius:20, marginBottom:14}}>
         Also see AMEB Grade 2
       </a>
@@ -186,10 +176,19 @@ function App() {
         ))}
       </div>
 
-      <div style={{position:'sticky', top:16, zIndex:20, marginBottom:32}}>
+      <div className="pbf-sticky" style={{marginBottom:12}}>
         <div style={{background:'rgba(255,255,255,0.85)', backdropFilter:'blur(6px)', padding:12, borderRadius:16, boxShadow:'0 10px 30px rgba(38,41,107,0.08)', border:'1px solid #fff'}}>
+          {/* Search */}
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search composer or title..."
+            style={{width:'100%', padding:'12px 20px', borderRadius:12, border:'none', background:'#fbf8f0',
+                    fontSize:14, outline:'none', boxSizing:'border-box', marginBottom:8}}
+          />
+
           {/* Era filter */}
-          <div style={{display:'flex', flexWrap:'wrap', gap:4, marginBottom:8}}>
+          <div style={{display:'flex', flexWrap:'wrap', gap:4}}>
             {eras.map(e => (
               <button key={e} className={`filter-btn ${eraFilter===e?'active':'inactive'}`}
                 onClick={()=>setEraFilter(e)}>
@@ -198,14 +197,6 @@ function App() {
             ))}
           </div>
 
-          {/* Search */}
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search composer or title..."
-            style={{width:'100%', padding:'12px 20px', borderRadius:12, border:'none', background:'#fbf8f0',
-                    fontSize:14, outline:'none', boxSizing:'border-box'}}
-          />
         </div>
       </div>
 
@@ -217,6 +208,8 @@ function App() {
           {nats.map(n => <option key={n} value={n}>{n==='All'?'All Nationalities':n}</option>)}
         </select>
       </div>
+
+      <div data-pbm-slot="sheets" style={{marginBottom:20}}></div>
 
       {/* Piece list */}
       {filtered.length === 0 ? (
@@ -262,6 +255,7 @@ function App() {
           </div>
         </div>
       ))}
+      <div data-pbm-slot="who" style={{marginTop:32}}></div>
     </div>
   );
 }
@@ -357,6 +351,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 })();
 </script>
 <script src="../../lib/pb-video.js?v=1221a" defer></script>
-<script src="../../lib/pb-measure.js?v=1210b" data-band="1" data-who="1" data-sheets="1" defer></script>
+<script src="../../lib/pb-measure.js?v=1223b" data-band="1" data-who="1" data-sheets="1" data-layout="2" data-label="Grade 2" defer></script>
 </body>
 </html>
