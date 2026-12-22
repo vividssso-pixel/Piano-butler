@@ -33,7 +33,7 @@ const DATA_TRINITY_INITIAL = [
   { "c": "REINAGLE, A.", "t": "Moderato in G (from 24 Short and Easy Pieces, Op. 1)", "nat": "British", "era": "Classical", "focus": ["Classical form", "Singing melody", "Even touch"] },
   { "c": "REINAGLE, A.", "t": "Vivace in C (from 24 Short and Easy Pieces, Op. 1)", "nat": "British", "era": "Classical", "focus": ["Classical style", "Light touch", "Crisp articulation"] },
   { "c": "ROLLINS, S.", "t": "St Thomas (arr. for Piano, Initial)", "nat": "American", "era": "Contemporary", "focus": ["Jazz style", "Caribbean rhythm", "Simple arrangement"] },
-  { "c": "SCHMITZ, M.", "t": "Blues Etude (from Recital Collection for Piano, Initial)", "nat": "American", "era": "Contemporary", "focus": ["Blues style", "Simple ostinato", "Expressive touch"] },
+  { "c": "SCHMITZ, M.", "t": "Blues Etude (from Recital Collection for Piano, Initial)", "nat": "German", "era": "Contemporary", "focus": ["Blues style", "Simple ostinato", "Expressive touch"] },
   { "c": "SEBBA, J.", "t": "Dancing Bears (from Recital Collection for Piano, Initial)", "nat": "British", "era": "Contemporary", "focus": ["Rhythmic character", "Heavy touch", "Simple structure"] },
   { "c": "SHLONSKY, V.", "t": "Little Dance (from Recital Collection for Piano, Initial)", "nat": "Israeli", "era": "Modern", "focus": ["Folk character", "Dance style", "Simple melody"] },
   { "c": "STAHL, A.", "t": "Morning Mist (from Recital Collection for Piano, Initial)", "nat": "German", "era": "Contemporary", "focus": ["Atmospheric playing", "Gentle touch", "Simple texture"] },

@@ -50,7 +50,7 @@ const DATA_G2_LEISURE = [
   { "l":"S2","s":"S2","c":"SABAN, H. and LEVY, S.","t":"Inspector Gadget","nat":"Belgian","era":"Contemporary","key":"Variable","focus":["Rhythmic feel","Contemporary style","Musical personality"] },
   { "l":"S2","s":"S2","c":"SCHUBERT, F.","t":"Theme","nat":"Austrian","era":"Romantic","key":"Variable","focus":["Romantic warmth","Melodic shaping","Pianistic colour"] },
   { "l":"S2","s":"S2","c":"SHOSTAKOVICH, D.","t":"A happy fairy tale","nat":"Russian","era":"Modern","key":"Variable","focus":["Rhythmic energy","Modern character","Tonal contrast"] },
-  { "l":"S2","s":"S2","c":"TINGLEY, G.","t":"Celebration rag","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
+  { "l":"S2","s":"S2","c":"TINGLEY, G.","t":"Celebration rag","nat":"American","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
 
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
   //  SERIES S1  (12 pieces)

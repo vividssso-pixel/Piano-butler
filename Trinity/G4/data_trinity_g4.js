@@ -42,7 +42,7 @@ const DATA_TRINITY_G4 = [
   { "c": "SCARLATTI, D.", "t": "Sonata in A, K. 208", "nat": "Italian", "era": "Baroque", "focus": ["Baroque style", "Ornaments", "Binary form"] },
   { "c": "SCHUBERT, F.", "t": "Impromptu in A flat, Op. 142 No. 2 (simplified)", "nat": "Austrian", "era": "Romantic", "focus": ["Lyrical melody", "Simple accompaniment", "Romantic character"] },
   { "c": "SCHUMANN, R.", "t": "Kinderszenen: Träumerei, Op. 15 No. 7 (simplified)", "nat": "German", "era": "Romantic", "focus": ["Dreamy character", "Inner voice balance", "Romantic phrasing"] },
-  { "c": "SCHMITZ, M.", "t": "Cool Cat Jazz (from Recital Collection for Piano, Grade 4)", "nat": "American", "era": "Contemporary", "focus": ["Jazz style", "Simple syncopation", "Relaxed character"] },
+  { "c": "SCHMITZ, M.", "t": "Cool Cat Jazz (from Recital Collection for Piano, Grade 4)", "nat": "German", "era": "Contemporary", "focus": ["Jazz style", "Simple syncopation", "Relaxed character"] },
   { "c": "SEBBA, J.", "t": "Midnight Express (from Recital Collection for Piano, Grade 4)", "nat": "British", "era": "Contemporary", "focus": ["Exciting character", "Rhythmic drive", "Simple coordination"] },
   { "c": "SHOSTAKOVICH, D.", "t": "Polka from The Age of Gold, Op. 22 (simplified arr.)", "nat": "Russian", "era": "Modern", "focus": ["Dance character", "Simple arrangement", "Rhythmic precision"] },
   { "c": "STRECKE, G.", "t": "Impromptu (from Recital Collection for Piano, Grade 4)", "nat": "German", "era": "Romantic", "focus": ["Expressive freedom", "Lyrical melody", "Romantic character"] },
@@ -56,7 +56,7 @@ const DATA_TRINITY_G4 = [
   { "c": "HARRIS, P.", "t": "Celtic Dawn (from Recital Collection for Piano, Grade 4)", "nat": "British", "era": "Contemporary", "focus": ["Celtic character", "Modal flavour", "Atmospheric playing"] },
   { "c": "CAINE, U.", "t": "Night Train (from Recital Collection for Piano, Grade 4)", "nat": "American", "era": "Contemporary", "focus": ["Blues style", "Simple ostinato", "Expressive playing"] },
   { "c": "LANE, R.", "t": "Bossa Nova Groove (from Recital Collection for Piano, Grade 4)", "nat": "British", "era": "Contemporary", "focus": ["Bossa nova style", "Simple syncopation", "Light touch"] },
-  { "c": "SCHMITZ, M.", "t": "Ragtime Rag (from Recital Collection for Piano, Grade 4)", "nat": "American", "era": "Contemporary", "focus": ["Ragtime style", "Simple syncopation", "Clear structure"] },
+  { "c": "SCHMITZ, M.", "t": "Ragtime Rag (from Recital Collection for Piano, Grade 4)", "nat": "German", "era": "Contemporary", "focus": ["Ragtime style", "Simple syncopation", "Clear structure"] },
   { "c": "BULLARD, A.", "t": "Night Walk (from Recital Collection for Piano, Grade 4)", "nat": "British", "era": "Contemporary", "focus": ["Atmospheric playing", "Gentle touch", "Simple phrasing"] },
   { "c": "BOBER, M.", "t": "Desert Song (from Recital Collection for Piano, Grade 4)", "nat": "American", "era": "Contemporary", "focus": ["Atmospheric character", "Modal flavour", "Simple ostinato"] },
   { "c": "ARENS, E.", "t": "Invention (from Recital Collection for Piano, Grade 4)", "nat": "German", "era": "Contemporary", "focus": ["Two-voice writing", "Simple counterpoint", "Clear phrasing"] }

@@ -29,7 +29,7 @@ const DATA_ABRSM_G7 = [
   {"l":"B","c":"MENDELSSOHN, F.","t":"Song without Words, Op. 19 No. 1","nat":"German","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
   {"l":"B","c":"RICHARDSON, A.","t":"Lento moderato (2nd movt from Sonatina in F, Op. 27)","nat":"British","era":"Modern","focus":["Rhythmic precision","Formal structure","Character contrast"]},
   {"l":"B","c":"RUBINSTEIN, A.","t":"Romance (No. 1 from Soirées à Saint-Petersbourg, Op. 44)","nat":"Russian","era":"Modern","focus":["Rhythmic precision","Singing tone","Character contrast"]},
-  {"l":"B","c":"RUSSELL, O.","t":"Jamaican Dance No. 2 (from Three Jamaican Dances)","nat":"British","era":"Modern","focus":["Rhythmic precision","Dance character","Character contrast"]},
+  {"l":"B","c":"RUSSELL, O.","t":"Jamaican Dance No. 2 (from Three Jamaican Dances)","nat":"Jamaican","era":"Modern","focus":["Rhythmic precision","Dance character","Character contrast"]},
   {"l":"B","c":"SCHUMANN, R.","t":"Kind im Einschlummern (No. 12 from Kinderscenen, Op. 15)","nat":"German","era":"Romantic","focus":["Expressive tone","Lyrical phrasing","Dynamic shaping"]},
   {"l":"B","c":"WOLF, P. E.","t":"Nostalgia (Vágyódás) (No. 4 from Jazz Preludes Wolf-temperiertes Klavier 2)","nat":"Hungarian","era":"Modern","focus":["Rhythmic precision","Jazz/Pop style","Character contrast"]},
   {"l":"C","c":"KAHN, E.","t":"The Watermill","nat":"German","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},

@@ -195,6 +195,6 @@ const DATA_G4 = [
   { "l":"C","s":"Manual","c":"SCHÖNMEHL, M.","t":"Train-journey from Piano studies in pop","nat":"German","era":"Contemporary","key":"Variable","focus":["Travel imagery","Rhythmic drive","Musical character"] },
   { "l":"C","s":"Manual","c":"SHOSTAKOVICH, D.","t":"A clockwork doll No 6 (also listed as Mechanical doll) from Detskaya tetrad' Op.69","nat":"Russian","era":"Modern","key":"Variable","focus":["Mechanical character","Musical wit","Modern style"] },
   { "l":"C","s":"Manual","c":"SISKIND, J.","t":"Pineapple woman from Jazz etude inspirations","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Character piece","Musical humour","Australian music"] },
-  { "l":"C","s":"Manual","c":"TANSMAN, A.","t":"Night mood (Nocturne) No 8 from Pour les enfants Book 1","nat":"Polish-French","era":"Modern","key":"Variable","focus":["Nocturne character","Impressionist colour","Modern style"] },
+  { "l":"C","s":"Manual","c":"TANSMAN, A.","t":"Night mood (Nocturne) No 8 from Pour les enfants Book 1","nat":"Polish","era":"Modern","key":"Variable","focus":["Nocturne character","Impressionist colour","Modern style"] },
   { "l":"C","s":"Manual","c":"YU, J.","t":"March fair from Easy piano pieces","nat":"Chinese-Australian","era":"Contemporary","key":"Variable","focus":["March character","Cultural fusion","Contemporary style"] },
 ];

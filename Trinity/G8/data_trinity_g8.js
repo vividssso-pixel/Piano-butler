@@ -21,7 +21,7 @@ const DATA_TRINITY_G8 = [
   { "grp": "A", "c": "HAYDN, J.", "t": "Sonata in D, Hob. XVI/42 (1st mvt)", "nat": "Austrian", "era": "Classical", "focus": ["Classical sonata", "Ornament", "Clear phrasing"] },
   { "grp": "A", "c": "HENGEVELD, G.", "t": "Sonatina in G (1st mvt)", "nat": "Dutch", "era": "Modern", "focus": ["Sonatina form", "Clear phrasing", "Technical development"] },
   { "grp": "A", "c": "HINDEMITH, P.", "t": "Interlude (from Suite '1922', Op. 26)", "nat": "German", "era": "Modern", "focus": ["Neo-Classical style", "Polytonality", "Rhythmic drive"] },
-  { "grp": "A", "c": "KUHLAU, F.", "t": "Sonatina in C, Op. 55 No. 3 (1st mvt)", "nat": "German", "era": "Classical", "focus": ["Classical sonatina", "Scale technique", "Clear phrasing"] },
+  { "grp": "A", "c": "KUHLAU, F.", "t": "Sonatina in C, Op. 55 No. 3 (1st mvt)", "nat": "Danish", "era": "Classical", "focus": ["Classical sonatina", "Scale technique", "Clear phrasing"] },
   { "grp": "A", "c": "LI, Y.", "t": "Spring Festival Overture (simplified arr.)", "nat": "Chinese", "era": "Contemporary", "focus": ["Chinese folk style", "Festive character", "Pentatonic melody"] },
   { "grp": "A", "c": "DE MONTGEROULT, H.", "t": "Study in C minor, Op. 9 No. 44", "nat": "French", "era": "Classical", "focus": ["Technical development", "Expressive phrasing", "Lyrical character"] },
   { "grp": "A", "c": "MORI, R. / KIYOOKA, H. (arr.)", "t": "Sakura Sakura (arr.)", "nat": "Japanese", "era": "Contemporary", "focus": ["Japanese folk melody", "Pentatonic character", "Atmospheric playing"] },
