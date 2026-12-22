@@ -1117,7 +1117,8 @@ const rowToStudent = (r) => {
 };
 
 // m53 (her 2 Nov): a grade the student has for sure (exam taken, or clearly at it), in progress or finished
-const gradeLabel = (s) => s && s.grade ? s.grade + (s.gradeDone ? " · finished" : " · in progress") : (s && s.level) || "General";
+const gradeLabel = (s) => s && s.grade ? s.grade + (s.gradeDone ? " · finished" : " · in progress") : "";   // her 22 Dec 23:57: no grade shows nothing
+const metaJoin = (parts, sep = " · ") => parts.filter(Boolean).join(sep);
 // Map app student object → Supabase row (for insert/update)
 const studentToRow = (f, userId) => {
   // Pull out the core columns, stash the rest in `extra`
@@ -2038,7 +2039,7 @@ function LogModal({ student, existingLog, currentMonth, lastLog, keysNow, onSave
           <div className="flex items-center justify-between gap-3 mb-3">
             <div>
               <p className="font-bold text-slate-800">{student.name}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{student.grade} · {currentMonth} · {student.lessonDuration} min lesson</p>
+              <p className="text-xs text-slate-400 mt-0.5">{metaJoin([student.grade, currentMonth, student.lessonDuration + " min lesson"])}</p>
             </div>
             <input type="date" className="input" style={{width:"auto",fontSize:"12px",padding:"6px 10px"}}
               value={f.date} onChange={e=>set("date",e.target.value)}/>
@@ -2158,7 +2159,7 @@ function StudentCard({ student, logs, act, onLog, onSelect }) {
           <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style={{background:gc.bg, color:gc.text}}>{initials}</div>
           <div className="min-w-0">
             <p className="font-bold text-slate-800 text-sm leading-tight">{student.name}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{student.age ? "Age " + student.age + " · " : ""}{gradeLabel(student)} · {student.lessonDuration}m</p>
+            <p className="text-xs text-slate-400 mt-0.5">{metaJoin([student.age ? "Age " + student.age : "", gradeLabel(student), student.lessonDuration + "m"])}</p>
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
               {student.paused && <span style={pillS("#ecebf5","#4a4d86")}>Paused</span>}
               {!student.paused && !student.test && nextLessonDays !== null && <span style={isToday ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>{isToday ? "Today " + fmtTime(student.lessonTime) : "Next: " + (student.lessonDay||"").slice(0,3) + (nextLessonDays === 1 ? " (tomorrow)" : " in " + nextLessonDays + "d")}</span>}
@@ -3266,7 +3267,7 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
             <p style={{fontSize:"9pt",color:"#7a7ca6",letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"4px"}}>Piano Butler — Teacher Plan</p>
             <h1 style={{fontSize:"18pt",fontWeight:"800",color:"#26296b",margin:0}}>{student.name}</h1>
             <p style={{fontSize:"10pt",color:"#62649a",marginTop:"4px"}}>
-              {gradeLabel(student)} · {student.lessonDuration}min lessons
+              {metaJoin([gradeLabel(student), student.lessonDuration + "min lessons"])}
               {student.examDate ? ` · Exam: ${fmtDate(student.examDate)}` : ""}
             </p>
           </div>
@@ -4762,7 +4763,7 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
             const phase = (curM>=0 ? plan[curM] : plan[plan.length-1])?.phase;
             const pm = PHASE_META[phase] || PHASE_META.foundation;
             const examDays = isExamStudent(s) ? daysUntilExam(s.examDate) : null;
-            const meta = [gradeLabel(s)];   // Dashboard D1: the plan phase is on the student page
+            const meta = [gradeLabel(s)].filter(Boolean);   // Dashboard D1: the plan phase is on the student page
             const off = sxOff(slot), look = slot.st && SX_LOOK[slot.st];
             return (
               <div key={i} className="pb-row" data-lesson-row="1" data-status={status} data-next={isNext ? "1" : "0"} data-sx={slot.st || ""} data-kind={slot.kind}
@@ -4777,8 +4778,8 @@ function TodayView({ students, logs, roster, onLog, onAbsence, onSelect, onDelet
                   {(slot.st || slot.notConf || slot.visit) ? <div style={{margin:"3px 0 1px"}}><SxTag st={slot.st} notConf={slot.notConf} small/>{slot.visit ? <SxVisit small/> : null}</div> : null}
                   <p className="pb-meta">
                     {meta.join(", ")}
-                    {examDays !== null && examDays >= 0 && <span className={examDays <= 14 ? "pb-hot" : ""}>{", exam in " + examDays + " day" + (examDays !== 1 ? "s" : "")}</span>}
-                    {status === "absent" && todayLog?.makeupDate ? <span>{", makeup " + fmtDate(todayLog.makeupDate)}</span> : null}
+                    {examDays !== null && examDays >= 0 && <span className={examDays <= 14 ? "pb-hot" : ""}>{(meta.length ? ", " : "") + "exam in " + examDays + " day" + (examDays !== 1 ? "s" : "")}</span>}
+                    {status === "absent" && todayLog?.makeupDate ? <span>{(meta.length || (examDays !== null && examDays >= 0) ? ", " : "") + "makeup " + fmtDate(todayLog.makeupDate)}</span> : null}
                   </p>
                   {status !== "paused" && <TodayActivity a={roster && roster[s.id]}/>}
                 </div>
@@ -4860,7 +4861,7 @@ function CreateSlotPopover({ popover, students, onSave, onSaveNew, onCancel }) {
   const [mode,       setMode]       = React.useState("existing"); // "existing" | "new"
   const [selectedId, setSelectedId] = React.useState("");
   const [newName,    setNewName]    = React.useState("");
-  const [newGrade,   setNewGrade]   = React.useState("Grade 3");
+  const [newGrade,   setNewGrade]   = React.useState("");
   const [editTime,   setEditTime]   = React.useState(popover?.time || "09:00");
   const [dur,        setDur]        = React.useState(45);
   const popRef = React.useRef(null);
@@ -4947,7 +4948,7 @@ function CreateSlotPopover({ popover, students, onSave, onSaveNew, onCancel }) {
               style={{width:"100%", border:"1px solid #e9e2d2", borderRadius:10, padding:"9px 12px",
                 fontSize:13, outline:"none", background:"white", color: selectedId ? "#26296b" : "#7a7ca6"}}>
               <option value="">Select student…</option>
-              {available.map(s => <option key={s.id} value={s.id}>{s.name} · {s.grade}</option>)}
+              {available.map(s => <option key={s.id} value={s.id}>{metaJoin([s.name, s.grade])}</option>)}
             </select>
           </div>
         ) : (
@@ -4963,6 +4964,7 @@ function CreateSlotPopover({ popover, students, onSave, onSaveNew, onCancel }) {
             <select value={newGrade} onChange={e=>setNewGrade(e.target.value)}
               style={{width:"100%", border:"1px solid #e9e2d2", borderRadius:10, padding:"9px 12px",
                 fontSize:13, outline:"none", background:"white"}}>
+              <option value="">Grade: not set</option>
               {["Preliminary","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8"].map(g =>
                 <option key={g} value={g}>{g}</option>
               )}
@@ -6653,8 +6655,8 @@ function App() {
     const q = search.toLowerCase();
     let list = students.filter(s => {
       if (!showPaused && s.paused) return false;
-      const matchSearch = s.name.toLowerCase().includes(q) || s.grade.toLowerCase().includes(q);
-      const matchGrade  = filterGrade === "All" || s.grade === filterGrade;
+      const matchSearch = s.name.toLowerCase().includes(q) || (s.grade || "").toLowerCase().includes(q);
+      const matchGrade  = filterGrade === "All" || (filterGrade === "__none" ? !s.grade : s.grade === filterGrade);
       const matchTrack  = filterTrack === "All"
         || (filterTrack === "exam" && isExamStudent(s))
         || (filterTrack === "general" && !isExamStudent(s));
@@ -6662,7 +6664,7 @@ function App() {
     });
     list = [...list].sort((a, b) => {
       if (sortBy === "name")       return a.name.localeCompare(b.name);
-      if (sortBy === "grade")      return GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade);
+      if (sortBy === "grade")      { const gi = (g) => { const i = GRADES.indexOf(g); return i < 0 ? (g ? GRADES.length : GRADES.length + 1) : i; }; return gi(a.grade) - gi(b.grade); }   // no grade last
       if (sortBy === "exam")  {
         if (!a.examDate && !b.examDate) return 0;
         if (!a.examDate) return 1;
@@ -6809,7 +6811,7 @@ function App() {
     if (!name.trim()) { alert("Please enter a student name."); return; }
     const f = {
       name: name.trim(),
-      grade: grade || "Grade 3",
+      grade: grade || "",
       track: "general",
       lessonDay: lessonDay || "Monday",
       lessonTime: lessonTime || "16:00",
@@ -6934,7 +6936,7 @@ function App() {
       const studentLogs = logs.filter(l=>l.studentId===s.id);
       return {
         "Name":             s.name,
-        "Grade/Level":      s.grade || s.level || "General",
+        "Grade/Level":      s.grade || "",
         "Exam":             s.examType ? `${s.examType}${s.examDate ? " · " + fmtDate(s.examDate) : ""}` : (s.examDate ? fmtDate(s.examDate) : "—"),
         "Lesson Day":       s.lessonDay || "—",
         "Lesson Time":      fmtTime(s.lessonTime),
@@ -7129,6 +7131,7 @@ function App() {
                   className="input" style={{width:"auto",flexShrink:0}}>
                   <option value="All">All grades</option>
                   {GRADES.map(g=><option key={g} value={g}>{g}</option>)}
+                  <option value="__none">No grade</option>
                 </select>
 
                 {/* Track filter */}
