@@ -918,7 +918,7 @@ const DATA_G5_LEISURE = [
     "s": "Manual",
     "c": "CHUA, S.",
     "t": "Flapping fairy",
-    "nat": "Singaporean",
+    "nat": "Australian",
     "era": "Contemporary",
     "key": "Variable",
     "focus": [
