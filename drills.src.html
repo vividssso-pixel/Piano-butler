@@ -42418,25 +42418,32 @@ function L4BeatPad({ i, strong, onResult }) {
   const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]);
   const want = Array.from({ length: n }, (_, k) => k).filter(k => !strong || k % top === 0);
-  const show = () => { T.clear(); stopClicks(); setPhase('show'); const r = rqRunS(items, { bpm: L4_CLAP_BPM, accent: true }); if (!r) { setPhase('ready'); return; } clapBeats(T, r, n, setBeat); T.at(r, r.at[r.lead] + n * r.spb + 0.2, () => setPhase(res ? 'done' : 'ready')); };
+  // her 23:53: a separate ▶ Listen; two bars of clicks before the music, to listen and to tap
+  const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = rqRunS(items, { bpm: L4_CLAP_BPM, accent: true, leadBars: 2 }); if (!r) return;
+    setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('listen')); clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.2, () => setPhase('ready')); };
   const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = [];
-    const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true, leadBars: 2 }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
     const g = r.at[r.lead], tol = Math.min(PL_TOL, r.spb * 0.25), ws = want.map(k => [g + k * r.spb, k]); r.want = ws.map(x => x[0]); r.tol = tol; live.arm(T, r, ws, tol);
     T.at(r, g - 0.15, () => setPhase('play')); clapBeats(T, r, n, setBeat);
     T.at(r, g + n * r.spb + 0.3, () => { const mt = live.result(taps.current.filter(x => x > g - tol).length);
       const ok = mt.hits >= want.length - (want.length > 4 ? 1 : 0) && mt.extra <= 1; setRes({ ...mt, ok }); setPhase('done'); if (onResult) onResult({ ok }); }); };
   const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'play') { const tp = r.now(); taps.current.push(tp); lwHoldOn(); live.hit(tp); } }, [phase]);
+  const busy = phase === 'lcount' || phase === 'listen' || phase === 'count' || phase === 'play';
   const b1 = Math.max(beat, 0) % top === 0;
-  const pad = phase === 'count' ? { big: String(left || ''), small: t('Get ready', '준비') }
+  const pad = phase === 'lcount' ? { big: String(left || ''), small: t('Listen in…', '곧 들어요…') }
+    : phase === 'listen' ? { big: '♪', small: t('Listen: beat ' + (Math.max(beat, 0) % top + 1), '들어요: ' + (Math.max(beat, 0) % top + 1) + '박') }
+    : phase === 'count' ? { big: String(left || ''), small: t('Your turn in…', '곧 내 차례…') }
     : phase === 'play' ? (strong && !b1 ? { big: String(beat % top + 1), small: t('Wait for 1', '1을 기다려요'), live: true } : { big: t('TAP!', 'TAP!'), small: strong ? t('on 1', '1에서') : '', live: true, hot: true })
-    : phase === 'show' ? { big: '♪', small: t('Listen with the beat', '박과 함께 들어요') }
-    : res ? { big: res.hits + ' / ' + res.total + (res.ok ? ' ✓' : ''), small: t('👏 Tap again', '👏 다시 치기'), tone: res.ok ? 'ok' : 'no', press: go }
-    : { big: t('👏 Tap with the music', '👏 음악에 맞춰 치기'), small: t('Four clicks, then go', '클릭 넷 다음에 시작'), press: go };
+    : res ? { big: res.hits + ' / ' + res.total + (res.ok ? ' ✓' : ''), small: res.ok ? t('On the beat', '박에 맞았어요') : t('✗ marks the ones missed', '✗가 놓친 곳이에요'), tone: res.ok ? 'ok' : 'no' }
+    : { big: '👏', small: t('Tap here when it says TAP!', 'TAP!이 뜨면 여기를 쳐요') };
   return <div className="try-box" style={actBox} data-l4step="beat">
     <div style={{...actTitle,textAlign:'center'}}>{strong ? t('Tap only on 1', '1에서만 쳐요') : t('Tap the beat', '박을 쳐요')}</div>
     <ClapBeats n={n} top={top} lit={beat} marks={res ? res.marks : live.nm}/>
     <PbBigPad {...pad} onTap={tap} onRelease={lwHoldOff} flash={phase === 'play' ? live.fb : null}/>
-    {res && !res.ok && phase === 'done' && <div style={{textAlign:'center',marginTop:10}}><button type="button" className="ghost-btn" style={lwBtn} onClick={show}>{t('♪ Hear it with the beat', '♪ 박과 함께 듣기')}</button></div>}
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}>
+      <button type="button" data-beat-listen className="ghost-btn" style={{...lwBtn,width:'100%',minHeight:50}} disabled={busy} onClick={listen}>{t('▶ Listen', '▶ 들어 보기')}</button>
+      <button type="button" data-beat-go className="primary-btn" style={{...lwBtn,width:'100%',minHeight:50}} disabled={busy} onClick={go}>{res ? t('👏 Again', '👏 다시 치기') : t('👏 My turn', '👏 내가 치기')}</button>
+    </div>
   </div>;
 }
 function L4StepQ({ q, given, locked, onAnswer, pixel }) {
@@ -81529,11 +81536,11 @@ const rqTied = (items, ties) => { const snd = srhSounds(items), skip = new Set((
   return keep.map(([s, i]) => { const tie = (ties || []).find(([a]) => a === s.j); if (!tie) return { ...s, orig: i }; const t2 = snd.find(x => x.j === tie[1]); return { ...s, d: s.d + (t2 ? t2.d : 0), orig: i }; }); };
 // srhRun with ties: the tied-to notes are not struck
 function rqRunS(items, o = {}) {
-  const u = o.unit || 1, top = o.clicks || srhTop(items), from = Math.round(o.from || 0), lead = top + from, n = Math.ceil(srhBeats(items) / u - 1e-6), snd = rqTied(items, o.ties);
+  const u = o.unit || 1, top = o.clicks || srhTop(items), from = Math.round(o.from || 0), cl = top * (o.leadBars || 1), lead = cl + from, n = Math.ceil(srhBeats(items) / u - 1e-6), snd = rqTied(items, o.ties);
   const vol = 0.24, voice = SOUND.count === 'voice' && u === 1, acc = (pos) => !!o.accent && (o.accentAt ? o.accentAt.includes(pos) : pos === 0);
   const sw = (b) => o.swing && Math.abs(b % 1 - 0.5) < 1e-6 ? b + 1 / 6 : b;   // swing: the + comes two-thirds of the way through the beat
   const r = plRun(lead + n, { bpm: (o.bpm || SRH_BPM) / u, vol, silentFrom: 0, extra: (ctx, tm, i, spb) => {
-    const pos = i < top ? i : i < lead ? i - top : (i - lead + from) % top;
+    const pos = i < cl ? i % top : i < lead ? i - cl : (i - lead + from) % top;
     if ((!o.quiet || (o.leadClicks && i < lead)) && !(voice && sayCount(ctx, tm, String(pos + 1), 1))) metroClick(ctx, tm, acc(pos), acc(pos) ? 0.42 : vol);   // quiet (her 21 Dec ladder): no clicks, as an examiner plays
     if (i < lead) return; const b = (i - lead) * u;
     snd.filter(s => s.b > b - 1e-9 && s.b < b + u - 1e-9).forEach(s => { if (!o.silent && !s.rest) blip(ctx, tm + (sw(s.b) - b) / u * spb, SRH_HZ, Math.max(0.08, s.d / u * spb * 0.9), o.stress && Math.abs(s.b / top - Math.round(s.b / top)) < 1e-6 ? 0.3 : 0.2, 'triangle'); });
