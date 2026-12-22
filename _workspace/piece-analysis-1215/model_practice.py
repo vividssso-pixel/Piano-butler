@@ -127,6 +127,6 @@ def build():
 </body></html>'''
 
 if __name__ == '__main__':
-    h = build()
+    import site_header; h = site_header.finish(build())
     open(f'{SITE}/analysis/{SLUG}-practice.html', 'w').write(h)
     print('wrote', len(h), 'bytes;', len(ITEMS), 'phrases,', len(JOINS), 'joins')
