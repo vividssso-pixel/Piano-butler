@@ -25,7 +25,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "A", "s": "Series 19",
     "c": "YU, J.", "t": "Czernissimo from Cutetudes",
-    "nat": "Australian", "era": "Contemporary", "key": "Variable",
+    "nat": "Chinese-Australian", "era": "Contemporary", "key": "Variable",
     "focus": ["Technique", "Rhythmic precision", "Wit"] },
 
   // From AMEB Piano Grade 7 Series 18

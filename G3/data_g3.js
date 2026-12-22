@@ -50,10 +50,10 @@ const DATA_G3 = [
   { "l":"A","s":"Manual","c":"GURLITT, C.","t":"Stormy Weather (Hurry skurry) No 20 from Album for the young Op.140","nat":"German","era":"Romantic","key":"Variable","focus":["Dramatic character","Rhythmic drive","Dynamic shaping"] },
   { "l":"A","s":"Manual","c":"HANDEL, G.F.","t":"Minuet in A minor HWV 549","nat":"German","era":"Baroque","key":"A minor","focus":["Baroque minuet","Ornamentation","Stylistic grace"] },
   { "l":"A","s":"Manual","c":"HANDEL, G.F.","t":"Sarabande 3rd movement from Suite in D minor HWV 447","nat":"German","era":"Baroque","key":"D minor","focus":["Baroque sarabande","Sustained melody","Ornamentation"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegro vivace) in A minor No 2 from 25 études mélodiques Op.45","nat":"German","era":"Romantic","key":"A minor","focus":["Velocity","Finger technique","Rhythmic energy"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto) in C major No 1 from 25 études Op.47","nat":"German","era":"Romantic","key":"C major","focus":["Rhythmic étude","Musical character","Light touch"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto con moto) in A minor No 3 from 25 études Op.47","nat":"German","era":"Romantic","key":"A minor","focus":["Expressive étude","Melodic shaping","Tone control"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Andante quasi Allegretto) in C minor No 16 from 24 études Op.125","nat":"German","era":"Romantic","key":"C minor","focus":["Cantabile melody","Accompaniment balance","Lyrical phrasing"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegro vivace) in A minor No 2 from 25 études mélodiques Op.45","nat":"Hungarian","era":"Romantic","key":"A minor","focus":["Velocity","Finger technique","Rhythmic energy"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto) in C major No 1 from 25 études Op.47","nat":"Hungarian","era":"Romantic","key":"C major","focus":["Rhythmic étude","Musical character","Light touch"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto con moto) in A minor No 3 from 25 études Op.47","nat":"Hungarian","era":"Romantic","key":"A minor","focus":["Expressive étude","Melodic shaping","Tone control"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Andante quasi Allegretto) in C minor No 16 from 24 études Op.125","nat":"Hungarian","era":"Romantic","key":"C minor","focus":["Cantabile melody","Accompaniment balance","Lyrical phrasing"] },
   { "l":"A","s":"Manual","c":"HOEY, D.","t":"Lydian No 3 from Five moods in five modes","nat":"Australian","era":"Contemporary","key":"Lydian","focus":["Modal writing","Contemporary idiom","Australian music"] },
   { "l":"A","s":"Manual","c":"KABALEVSKY, D.","t":"A little joke No 13 from 30 pieces for children Op.27","nat":"Russian","era":"Modern","key":"Variable","focus":["Playful character","Light staccato","Modern style"] },
   { "l":"A","s":"Manual","c":"KIRCHNER, T.","t":"Study in D minor No 24 from 100 kleine Studien Op.71","nat":"German","era":"Romantic","key":"D minor","focus":["Étude technique","Tone equality","Finger training"] },
@@ -93,7 +93,7 @@ const DATA_G3 = [
   { "l":"B","s":"S17","c":"BENDA, G.","t":"Sonatine No 3 from 34 Sonatines","nat":"Czech","era":"Classical","key":"Variable","focus":["Classical form","Clarity","Technical fluency"] },
   { "l":"B","s":"S17","c":"DIABELLI, A.","t":"Allegro moderato 1st movement of Sonatina No 2 from Op.168","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical sonatina","Balanced texture","Elegant articulation"] },
   { "l":"B","s":"S17","c":"LICHNER, H.","t":"Rondo 3rd movement of Sonatina No 3 from Op.4","nat":"German","era":"Romantic","key":"Variable","focus":["Rondo form","Light character","Rhythmic energy"] },
-  { "l":"B","s":"S17","c":"VANHAL, J.","t":"Alla tedesca 2nd movement of Sonatina No 9 from Op.41","nat":"Austrian","era":"Classical","key":"Variable","focus":["Dance character","Classical style","Graceful phrasing"] },
+  { "l":"B","s":"S17","c":"VANHAL, J.","t":"Alla tedesca 2nd movement of Sonatina No 9 from Op.41","nat":"Czech","era":"Classical","key":"Variable","focus":["Dance character","Classical style","Graceful phrasing"] },
 
   // --- List B · Manual (47 pieces) ---
   { "l":"B","s":"Manual","c":"BEETHOVEN, L. van (attrib.)","t":"Allegro assai 1st movement from Sonatina in F major WoO Anh 5/2","nat":"German","era":"Classical","key":"F major","focus":["Classical sonatina","Finger technique","Articulation"] },

@@ -104,7 +104,7 @@ const DATA_G7_LEISURE = [
 
   { "g": 7, "type": "Leisure", "l": "S3", "s": "Series 3",
     "c": "PIECZONKA, A.", "t": "Tarantella",
-    "nat": "Variable", "era": "Contemporary", "key": "Variable",
+    "nat": "German", "era": "Contemporary", "key": "Variable",
     "focus": ["Dance character", "Rapid fingerwork", "Italian style"] },
 
   { "g": 7, "type": "Leisure", "l": "S3", "s": "Series 3",
@@ -145,7 +145,7 @@ const DATA_G7_LEISURE = [
 
   { "g": 7, "type": "Leisure", "l": "S2", "s": "Series 2",
     "c": "OFFENBACH, J. arr. MAGNUS.", "t": "Barcarolle",
-    "nat": "German", "era": "Romantic", "key": "Variable",
+    "nat": "French", "era": "Romantic", "key": "Variable",
     "focus": ["Barcarolle rhythm", "Lyrical melody", "Flowing texture"] },
 
   { "g": 7, "type": "Leisure", "l": "S2", "s": "Series 2",
@@ -452,7 +452,7 @@ const DATA_G7_LEISURE = [
 
   { "g": 7, "type": "Leisure", "l": "Manual", "s": "Manual",
     "c": "RUSSELL, O.", "t": "Jamaican dance No 2",
-    "nat": "American", "era": "Modern", "key": "Variable",
+    "nat": "Jamaican", "era": "Modern", "key": "Variable",
     "focus": ["Caribbean rhythms", "Dance character", "Syncopation"] },
 
   { "g": 7, "type": "Leisure", "l": "Manual", "s": "Manual",
