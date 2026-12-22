@@ -143,7 +143,7 @@ const DATA_TRINITY_ATCL = [
   { "c": "JANÁČEK, L.", "t": "V mlhách (In the Mists), any two movts Bärenreiter Praha", "nat": "Czech", "era": "Modern", "focus": ["Czech character", "Folk elements", "Modern harmony"] },
   { "c": "JENKINS, K.", "t": "Boogie Woogie Llanoogie", "nat": "Welsh", "era": "Contemporary", "focus": ["Welsh character", "Contemporary style", "Jazz influence"] },
   { "c": "KABALEVSKY, D.", "t": "Preludes, op. 38, nos. 5 and 6", "nat": "Russian", "era": "Modern", "focus": ["Soviet style", "Rhythmic vitality", "Clear texture"] },
-  { "c": "KAPUSTIN, N.", "t": "Big Band Sounds, op. 46", "nat": "Ukrainian", "era": "Contemporary", "focus": ["Jazz influence", "Technical virtuosity", "Contemporary style"] },
+  { "c": "KAPUSTIN, N.", "t": "Big Band Sounds, op. 46", "nat": "Russian", "era": "Contemporary", "focus": ["Jazz influence", "Technical virtuosity", "Contemporary style"] },
   { "c": "LARREGLA, J.", "t": "Viva Navarra! Jota de Concierto", "nat": "Spanish", "era": "Romantic", "focus": ["Spanish character", "Virtuosic display", "Dance character"] },
   { "c": "LECUONA, E.", "t": "Suite Andalucia, any two or more movts Edward B Marks", "nat": "Cuban", "era": "Modern", "focus": ["Cuban character", "Rhythmic vitality", "Colouristic writing"] },
   { "c": "LIEBERMANN, L.", "t": "Nocturne no. 1, op. 20", "nat": "American", "era": "Contemporary", "focus": ["Contemporary style", "Lyrical expression", "Technical mastery"] },

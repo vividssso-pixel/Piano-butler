@@ -77,8 +77,8 @@ const DATA_AMUSA = [
 
   // LIST C — Romantic/Modern Character Pieces
   {"l":"C","c":"BEETHOVEN, L.","t":"Fantasia Op. 77","nat":"German","era":"Classical","focus":["Classical phrasing","Expressive tone","Musical expression"]},
-  {"l":"C","c":"BORTKIEWICZ, S.","t":"Etude in D♭ major No. 8 from Dix etudes Op. 15","nat":"Russian","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
-  {"l":"C","c":"BORTKIEWICZ, S.","t":"Etude in F♯ minor No. 9 from Dix etudes Op. 15","nat":"Russian","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
+  {"l":"C","c":"BORTKIEWICZ, S.","t":"Etude in D♭ major No. 8 from Dix etudes Op. 15","nat":"Ukrainian","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
+  {"l":"C","c":"BORTKIEWICZ, S.","t":"Etude in F♯ minor No. 9 from Dix etudes Op. 15","nat":"Ukrainian","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
   {"l":"C","c":"BRAHMS, J.","t":"Rhapsody in G minor No. 2 from Two Rhapsodies Op. 79","nat":"German","era":"Romantic","focus":["Expressive tone","Dynamic shaping","Musical expression"]},
   {"l":"C","c":"BRAHMS, J.","t":"Capriccio in D minor No. 7 from Fantasien Op. 116","nat":"German","era":"Romantic","focus":["Expressive tone","Dynamic shaping","Musical expression"]},
   {"l":"C","c":"BRAHMS, J.","t":"Intermezzo in B♭ minor No. 2 from Three Intermezzos Op. 117","nat":"German","era":"Romantic","focus":["Expressive tone","Lyrical phrasing","Dynamic shaping"]},

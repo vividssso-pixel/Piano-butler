@@ -100,7 +100,7 @@ const DATA_G6 = [
   { "l": "C", "s": "Manual", "c": "ALBÉNIZ, I.", "t": "Malagueña Op. 165", "nat": "Spanish", "era": "Romantic", "key": "Variable", "focus": ["Spanish character", "Virtuosity", "Stylistic freedom"] },
   { "l": "C", "s": "Manual", "c": "ALKAN, C.-V.", "t": "La chanson de la folle Op. 31 No 8", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Romantic expression", "Virtuosity", "Tonal colour"] },
   { "l": "C", "s": "Manual", "c": "BENJAMIN, A.", "t": "Waltz (Fantasies Book 2)", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Waltz character", "Grace", "Tonal colour"] },
-  { "l": "C", "s": "Manual", "c": "BORTKIEWICZ, S.", "t": "Erster Schmerz Op. 14 No 5", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Romantic expression", "Lyricism", "Rhythmic energy"] },
+  { "l": "C", "s": "Manual", "c": "BORTKIEWICZ, S.", "t": "Erster Schmerz Op. 14 No 5", "nat": "Ukrainian", "era": "Romantic", "key": "Variable", "focus": ["Romantic expression", "Lyricism", "Rhythmic energy"] },
   { "l": "C", "s": "Manual", "c": "CHOPIN, F.", "t": "Prelude in Db Op. 28 No 15", "nat": "Polish", "era": "Romantic", "key": "D Flat Major", "focus": ["Romantic expression", "Virtuosity", "Contemporary flavour"] },
   { "l": "C", "s": "Manual", "c": "COLERIDGE-TAYLOR, S.", "t": "Tempo di minuetto Op. 74 No 3", "nat": "British", "era": "Romantic", "key": "Variable", "focus": ["Minuetto form", "Grace", "Contemporary flavour"] },
   { "l": "C", "s": "Manual", "c": "GADE, N.", "t": "Scherzo Op. 19 No 2", "nat": "Danish", "era": "Romantic", "key": "Variable", "focus": ["Scherzo form", "Character", "Imagination"] },
