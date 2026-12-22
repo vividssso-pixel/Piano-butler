@@ -38682,7 +38682,7 @@ const LS_ECHO = ['w w w - | w w w -', 'w w r w | w w w -', 'r r w w | r r w -', 
 const lsOnsets = (cells) => cells.flatMap((c, i) => (c === 'w' ? [i] : c === 'r' ? [i, i + 0.5] : []));
 const lsHold = (cells, i) => { let k = 1; while (cells[i + k] === '-') k++; return k; };
 const lsBeatWord = (c) => (c === 'w' ? t('walk', '타') : c === 'r' ? t('run-ning', '티-티') : '');
-function LsCells({ cells, lit = -1, show = true, size = 30 }) {
+function LsCells({ cells, lit = -1, show = true, size = 30, marks = null }) {
   const Z = size, half = cells.length / 2;
   const cell = (c, i) => { const on = i === lit, box = { width:Z, height:Z, boxSizing:'border-box', display:'inline-flex', alignItems:'center', justifyContent:'center', gap:3, borderRadius:Z / 2, transition:'background .1s' };
     if (!show) return <span style={{...box,border:'2px solid ' + (on ? BK.coral : BK.line),background:on ? '#fbe3da' : '#fff',fontSize:13,fontWeight:900,color:BK.muted}}>?</span>;
@@ -38692,47 +38692,69 @@ function LsCells({ cells, lit = -1, show = true, size = 30 }) {
     return <span style={{...box,background:on ? BK.coral : '#fff',border:'2px solid ' + (on ? BK.coral : BK.ink)}}>{c === 'r' ? [dot(0), dot(1)] : dot(0)}</span>; };
   return <div style={{display:'flex',justifyContent:'center',alignItems:'flex-start',gap:6,flexWrap:'wrap'}}>
     {[0, 1].map(bar => <div key={bar} style={{display:'flex',gap:5,paddingLeft:bar ? 10 : 0,borderLeft:bar ? '1.6px solid rgba(38,41,107,0.45)' : 'none'}}>
-      {cells.slice(bar * half, bar * half + half).map((c, j) => { const i = bar * half + j; return <div key={i} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,width:Z + 12}}>{cell(c, i)}<span style={{fontSize:11,fontWeight:800,color:i === lit ? BK.coral : BK.muted,whiteSpace:'nowrap',minHeight:14}}>{show ? lsBeatWord(c) : ''}</span></div>; })}
+      {cells.slice(bar * half, bar * half + half).map((c, j) => { const i = bar * half + j; return <div key={i} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,width:Z + 12}}>{cell(c, i)}<span style={{fontSize:11,fontWeight:800,color:i === lit ? BK.coral : BK.muted,whiteSpace:'nowrap',minHeight:14}}>{show ? lsBeatWord(c) : ''}</span>{marks && <span style={{fontSize:15,fontWeight:900,minHeight:18,color:marks[i] === 'ok' ? BK.green : BK.coral}}>{marks[i] === 'ok' ? '✓' : marks[i] === 'miss' ? '✗' : ''}</span>}</div>; })}
     </div>)}
   </div>;
 }
-// count-in (4 clicks), the call (2 bars), the echo (2 bars); a soft click on every beat keeps the pulse going
-function lsEchoRun(cells) {
+// her 21 Dec 23:30 "플레이 하는 사람을 전혀 고려하지 않은 디자인", 23:39 "내가 마음의 준비가 되면 하게 하는게 맞지":
+// part 1, ▶ Listen: 4 clicks (a big 4 3 2 1), then LISTEN (two bars, each circle lights on its beat).
+// part 2, when the player is ready, ▶ My turn: 4 clicks ("Your turn in 4 3 2 1"), then TAP! (two bars, the circles keep the beat).
+// The pad works only while it says TAP!. After it: a ✓ or ✗ under every circle. Listen again as often as wanted.
+function lsCallRun(cells) {
   const n = cells.length;
-  return plRun(4 + n * 2, { lead: 4, top: 4, bpm: LS_BPM, silentFrom: 4, extra: (ctx, tm, i, spb) => { if (i < 4) return; metroClick(ctx, tm, false, 0.09); const b = i - 4; if (b >= n) return;
+  return plRun(4 + n, { lead: 4, top: 4, bpm: LS_BPM, silentFrom: 4, extra: (ctx, tm, i, spb) => { if (i < 4) return; const b = i - 4; metroClick(ctx, tm, false, 0.09);
     const c = cells[b]; if (c === 'w') lsNote(ctx, tm, 32, lsHold(cells, b) * spb * 0.85, 0.22); else if (c === 'r') { lsNote(ctx, tm, 32, spb * 0.42, 0.22); lsNote(ctx, tm + spb / 2, 32, spb * 0.42, 0.22); } } });
 }
+const lsTurnRun = (cells) => plRun(4 + cells.length, { lead: 4, top: 4, bpm: LS_BPM, silentFrom: 4, extra: (ctx, tm, i) => { if (i >= 4) metroClick(ctx, tm, false, 0.09); } });
 function LsEchoPad({ onResult, fixed }) {
   const T = usePlTimers();
-  const [pi, setPi] = useState(0), [phase, setPhase] = useState('ready'), [lit, setLit] = useState(-1), [res, setRes] = useState(null), [show, setShow] = useState(false);
+  const [pi, setPi] = useState(0), [phase, setPhase] = useState('ready'), [lit, setLit] = useState(-1), [res, setRes] = useState(null), [show, setShow] = useState(false), [left, setLeft] = useState(4), [heard, setHeard] = useState(false);
   const run = useRef(null), taps = useRef([]);
   const cells = fixed || LS_ECHO[pi], n = cells.length;
-  function start() {
+  function listen() {
+    T.clear(); setRes(null);
+    const r = lsCallRun(cells); if (!r) return; run.current = r;
+    r.at.forEach((a, i) => T.at(r, a, () => { if (i < 4) { setPhase('count'); setLeft(4 - i); setLit(-1); } else { setPhase('call'); setLit(i - 4); } }));
+    T.at(r, r.at[3 + n] + r.spb * 0.9, () => { setLit(-1); setPhase('wait'); setHeard(true); });
+    setPhase('count'); setLeft(4);
+  }
+  function myTurn() {
     T.clear(); setRes(null); taps.current = [];
-    const r = lsEchoRun(cells); if (!r) return; run.current = r;
-    r.at.forEach((a, i) => T.at(r, a, () => { setLit(i < 4 ? -1 : (i - 4) % n); setPhase(i < 4 ? 'count' : i < 4 + n ? 'call' : 'echo'); }));
-    T.at(r, r.at[4 + 2 * n - 1] + r.spb * 0.9, () => {
+    const r = lsTurnRun(cells); if (!r) return; run.current = r;
+    r.at.forEach((a, i) => T.at(r, a, () => { if (i < 4) { setPhase('gap'); setLeft(4 - i); setLit(-1); } else { setPhase('echo'); setLit(i - 4); } }));
+    T.at(r, r.at[3 + n] + r.spb * 0.9, () => {
       setLit(-1); setPhase('done'); setShow(true);
-      const want = lsOnsets(cells).map(s => r.at[4 + n] + s * r.spb), m = plMatch(want, taps.current.filter(tp => tp > r.at[4 + n] - PL_TOL));
-      const out = { hits: m.hits, total: m.total, extra: m.extra, ok: m.hits === m.total && m.extra <= 1 };
+      const ons = lsOnsets(cells), want = ons.map(s => r.at[4] + s * r.spb), tp = taps.current.filter(x => x > r.at[4] - PL_TOL), m = plMatch(want, tp);
+      const hit = want.map(w => tp.some(x => Math.abs(x - w) <= PL_TOL)), marks = cells.map(() => '');
+      ons.forEach((o, j) => { const c = Math.floor(o); marks[c] = !hit[j] ? 'miss' : marks[c] === 'miss' ? 'miss' : 'ok'; });
+      const out = { hits: m.hits, total: m.total, extra: m.extra, ok: m.hits === m.total && m.extra <= 1, marks };
       setRes(out); if (onResult) onResult(out);
     });
-    setPhase('count');
+    setPhase('gap'); setLeft(4);
   }
   const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'echo') taps.current.push(r.now()); }, [phase]);
+  const busy = phase === 'count' || phase === 'call' || phase === 'gap' || phase === 'echo';
+  const cue = phase === 'count' ? [String(left), t('Listen first', '먼저 들어요'), 'n'] : phase === 'call' ? [t('LISTEN', '들어요'), t('One circle a beat', '동그라미 하나가 한 박'), 'n']
+    : phase === 'wait' ? [t('Ready?', '준비됐나요?'), t('Press ▶ My turn when you are ready', '준비되면 ▶ 내 차례를 눌러요'), 'n']
+    : phase === 'gap' ? [String(left), t('Your turn in…', '곧 내 차례…'), 'n'] : phase === 'echo' ? [t('TAP!', 'TAP!'), t('Tap what you heard: the circles keep the beat', '들은 리듬을 쳐요: 동그라미가 박을 짚어 줘요'), 'c'] : null;
   return (
     <div className="try-box" style={actBox} data-ls="echo">
       <div style={actTitle}>{t('Echo the rhythm', '리듬 메아리')}</div>
-      <div style={actNote}>{LANG === 'ko' ? <>클릭 4번 뒤에 두 마디를 들어요. 바로 이어서, 박을 멈추지 않고 <b>똑같이</b> 패드를 쳐요.</> : <>After 4 clicks, listen to two bars. Straight after, without stopping the beat, tap them back <b>the same</b>.</>}</div>
-      {!fixed && <div style={{display:'flex',gap:6,justifyContent:'center',flexWrap:'wrap',marginBottom:8}}>{LS_ECHO.map((_, i) => <button key={i} className={'chip' + (i === pi ? ' active' : '')} style={{minHeight:40,padding:'6px 12px'}} onClick={() => { T.clear(); stopClicks(); setPi(i); setRes(null); setShow(false); setPhase('ready'); setLit(-1); }}>{t('Rhythm ' + (i + 1), '리듬 ' + (i + 1))}</button>)}</div>}
-      <LsCells cells={cells} lit={phase === 'call' || phase === 'echo' ? lit : -1} show={show}/>
-      {lsMsg(phase === 'count' ? t('Get ready…', '준비…') : phase === 'call' ? t('Listen…', '들어요…') : phase === 'echo' ? t('Your turn: tap it back!', '이제 내 차례: 똑같이 쳐요!') : '', phase === 'echo' ? BK.coral : undefined)}
-      <PlPad on={phase === 'call' || phase === 'echo' || phase === 'count'} onTap={tap}/>
-      <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginTop:8}}>
-        <button className="ghost-btn" style={lsBtn} onClick={start}>{phase === 'done' ? t('▶ Again', '▶ 다시') : t('▶ Start', '▶ 시작')}</button>
-        {!show && <button className="ghost-btn" style={lsBtn} onClick={() => setShow(true)}>{t('Show the rhythm', '리듬 보기')}</button>}
+      <div style={actNote}>{t('▶ Listen to two bars. When you are ready, press ▶ My turn and tap them back when it says TAP!', '▶ 듣기로 두 마디를 들어요. 준비되면 ▶ 내 차례를 누르고, TAP!이 나오면 똑같이 쳐요.')}</div>
+      {!fixed && <div style={{display:'flex',gap:6,justifyContent:'center',flexWrap:'wrap',marginBottom:8}}>{LS_ECHO.map((_, i) => <button key={i} className={'chip' + (i === pi ? ' active' : '')} style={{minHeight:40,padding:'6px 12px'}} onClick={() => { T.clear(); stopClicks(); setPi(i); setRes(null); setShow(false); setHeard(false); setPhase('ready'); setLit(-1); }}>{t('Rhythm ' + (i + 1), '리듬 ' + (i + 1))}</button>)}</div>}
+      <div data-ls-cue={cue ? phase : ''} style={{textAlign:'center',minHeight:66,margin:'0 0 8px'}}>
+        {cue && <div style={{display:'inline-block',minWidth:130,padding:'4px 18px',borderRadius:12,fontSize:34,lineHeight:1.2,fontWeight:900,color:cue[2] === 'c' ? '#fff' : BK.ink,background:cue[2] === 'c' ? BK.coral : 'transparent',border:'2px solid ' + (cue[2] === 'c' ? BK.coral : BK.ink)}}>{cue[0]}</div>}
+        {cue && <div style={{fontSize:12.5,fontWeight:800,color:BK.muted,marginTop:3}}>{cue[1]}</div>}
       </div>
-      {res && lsMsg(t('Echoed on time: ' + res.hits + ' of ' + res.total + (res.extra ? ', ' + res.extra + ' extra tap' + (res.extra > 1 ? 's' : '') : ''), '제때 따라 친 것: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ', 더 친 것 ' + res.extra + '개' : '')) + (res.ok ? ' ✓' : ''), res.ok ? BK.green : BK.coral)}
+      <LsCells cells={cells} lit={phase === 'call' || phase === 'echo' ? lit : -1} show={show} marks={res ? res.marks : null}/>
+      <div style={{height:8}}/>
+      <PlPad on={phase === 'echo'} onTap={tap} label={phase === 'echo' ? t('TAP HERE', '여기를 쳐요') : t('Tap here when it says TAP!', 'TAP!이 나오면 여기를 쳐요')}/>
+      <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginTop:8}}>
+        {!busy && <button className="ghost-btn" style={lsBtn} onClick={listen}>{heard ? t('▶ Listen again', '▶ 다시 듣기') : t('▶ Listen', '▶ 듣기')}</button>}
+        {!busy && heard && <button className="primary-btn" style={lsBtn} onClick={myTurn}>{t('▶ My turn', '▶ 내 차례')}</button>}
+        {!busy && !show && <button className="ghost-btn" style={lsBtn} onClick={() => setShow(true)}>{t('Show the rhythm', '리듬 보기')}</button>}
+      </div>
+      {res && lsMsg(t('On time: ' + res.hits + ' of ' + res.total + (res.extra ? ', ' + res.extra + ' extra tap' + (res.extra > 1 ? 's' : '') : '') + (res.ok ? ' ✓' : '. ✗ marks the sounds that were missed or late.'), '제때 친 것: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ', 더 친 것 ' + res.extra + '개' : '') + (res.ok ? ' ✓' : '. ✗는 놓치거나 늦은 소리예요.')), res.ok ? BK.green : BK.coral)}
       {plHint()}
     </div>
   );
@@ -41244,17 +41266,32 @@ const LW_CLAP_BPM = 84;
 // Grades 4-5 (L4ClapPad) show none.
 function clapBeats(T, r, n, setBeat) { const g = r.at[r.lead]; setBeat(-1); for (let k = 0; k < n; k++) T.at(r, g + k * r.spb, () => setBeat(k)); T.at(r, g + n * r.spb, () => setBeat(-1)); }
 function ClapBeats({ n, top, lit }) { return <div data-clap-beats={n} data-lit={lit} style={{margin:'4px 0 10px'}}><PlCircles n={n} group={top} r={13} gap={34} lit={lit} kind={(i) => (i % top === 0 ? 'play' : 'beat')} label={(i) => String(i % top + 1)}/></div>; }
+// one cue for every tap-back pad (her 21 Dec 23:30-23:39): a big word or number, a small line under it; coral only for TAP!
+function PbCue({ big, small, hot }) {
+  return <div data-pb-cue={hot ? 'tap' : big || ''} style={{textAlign:'center',minHeight:66,margin:'2px 0 8px'}}>
+    {big && <div style={{display:'inline-block',minWidth:130,padding:'4px 18px',borderRadius:12,fontSize:34,lineHeight:1.2,fontWeight:900,color:hot ? '#fff' : BK.ink,background:hot ? BK.coral : 'transparent',border:'2px solid ' + (hot ? BK.coral : BK.ink)}}>{big}</div>}
+    {big && small && <div style={{fontSize:12.5,fontWeight:800,color:BK.muted,marginTop:3}}>{small}</div>}
+  </div>;
+}
+// the count-in numbers of a run: lead, ..., 2, 1 on its lead clicks
+const cueCount = (T, r, setLeft) => { for (let k = 0; k < r.lead; k++) T.at(r, r.at[k], () => setLeft(r.lead - k)); };
+// the clap pads' cue: LISTEN / Ready? / 4 3 2 1 / TAP!
+const clapCue = (phase, left, ready) => phase === 'listen' ? <PbCue big={t('LISTEN', '들어요')} small={t('Listen to the whole passage', '끝까지 들어요')}/>
+  : phase === 'count' ? <PbCue big={String(left || '')} small={t('Your turn in…', '곧 내 차례…')}/>
+  : phase === 'tap' ? <PbCue big={t('TAP!', 'TAP!')} small={t('Tap it back now', '지금 똑같이 쳐요')} hot/>
+  : ready ? <PbCue big={t('Ready?', '준비됐나요?')} small={t('Press ▶ My turn when you are ready', '준비되면 ▶ 내 차례를 눌러요')}/> : null;
 function LwClapPad({ onResult, fixed }) {
   const T = usePlTimers();
   const [i, setI] = useState(fixed != null ? fixed : 0), [phase, setPhase] = useState('ready'), [heard, setHeard] = useState(0), [res, setRes] = useState(null);
+  const [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]), [beat, setBeat] = useState(-1);
   const E = useEcho(LW_CLAP[i], fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = srhTop(items), n = srhBeats(items);
   const reset = () => { T.clear(); stopClicks(); setBeat(-1); setPhase('ready'); setHeard(0); setRes(null); };
   const listen = () => { T.clear(); setRes(null); const r = rqRunS(items, { bpm: LW_CLAP_BPM }); if (!r) return; setPhase('listen'); clapBeats(T, r, n, setBeat);
     if (!E.full) { T.at(r, r.at[r.lead] + n * r.spb + 0.2, () => { setPhase('ready'); setHeard(2); }); setHeard(1); return; }
     T.at(r, r.at[r.lead] + n * r.spb, () => { const r2 = rqRunS(items, { bpm: LW_CLAP_BPM }); if (!r2) return; clapBeats(T, r2, n, setBeat); T.at(r2, r2.at[r2.lead] + n * r2.spb + 0.2, () => { setPhase('ready'); setHeard(2); }); }); setHeard(1); };
-  const go = () => { T.clear(); setRes(null); taps.current = []; const r = rqRunS(items, { bpm: LW_CLAP_BPM, silent: true }); if (!r) return; run.current = r; setPhase('count');
-    const g = r.at[r.lead]; T.at(r, g - 0.05, () => setPhase('tap')); clapBeats(T, r, n, setBeat);
+  const go = () => { T.clear(); setRes(null); taps.current = []; const r = rqRunS(items, { bpm: LW_CLAP_BPM, silent: true }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('tap')); clapBeats(T, r, n, setBeat);
     T.at(r, g + n * r.spb + 0.1, () => { const tol = Math.min(PL_TOL, r.spb * 0.22), mt = plMatch(notes.map(([s]) => g + s.b * r.spb), taps.current.filter(tp => tp > g - tol), tol), marks = {};
       notes.forEach(([s, j], k) => { marks[j] = mt.offs[k] === null ? '?' : '✓'; });
       const out = { hits: mt.hits, total: notes.length, extra: mt.extra, marks, ok: E.full ? mt.hits >= notes.length - 1 && mt.extra <= 1 : mt.hits === notes.length && mt.extra === 0 }; setRes(out); setPhase('done'); if (onResult && E.full) onResult(out); }); };
@@ -41266,12 +41303,13 @@ function LwClapPad({ onResult, fixed }) {
       {fixed == null && spChips(LW_CLAP.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
       {ecRow(E, (f) => { reset(); f(); })}
       {res ? rqStaffEl(items, { marks: res.marks, hearts: false, ...ecWords(E) }) : E.see && !E.full ? rqStaffEl(items, { hearts: false, ...ecWords(E) }) : <div style={{textAlign:'center',fontSize:14,fontWeight:900,color:BK.muted,margin:'6px 0'}}>{t(top === 2 ? 'Two beats in a bar' : 'Three beats in a bar', top === 2 ? '한 마디에 두 박' : '한 마디에 세 박')} · {t(['Not heard yet', 'Heard once', 'Heard twice'][Math.min(heard, 2)], ['아직 안 들었어요', '한 번 들었어요', '두 번 들었어요'][Math.min(heard, 2)])}</div>}
-      {lwMsg(phase === 'listen' ? t('Listen…', '들어요…') : phase === 'count' ? t('Get ready…', '준비…') : phase === 'tap' ? t('Tap it back!', '따라 쳐요!') : res ? t('On time: ' + res.hits + ' of ' + res.total + (res.extra ? ' · extra taps: ' + res.extra : '') + (res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ' · 더 친 것: ' + res.extra : '') + (res.ok ? ' ✓' : '')) : '', res ? (res.ok ? BK.green : BK.coral) : undefined)}
+      {clapCue(phase, left, heard && phase === 'ready' && !res)}
+      {lwMsg(phase === 'listen' || phase === 'count' || phase === 'tap' ? '' : res ? t('On time: ' + res.hits + ' of ' + res.total + (res.extra ? ' · extra taps: ' + res.extra : '') + (res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ' · 더 친 것: ' + res.extra : '') + (res.ok ? ' ✓' : '')) : '', res ? (res.ok ? BK.green : BK.coral) : undefined)}
       <ClapBeats n={n} top={top} lit={beat}/>
-      <PlPad on={phase === 'count' || phase === 'tap'} onTap={tap} onRelease={lwHoldOff}/>
+      <PlPad on={phase === 'tap'} onTap={tap} onRelease={lwHoldOff} label={phase === 'tap' ? t('TAP HERE', '여기를 쳐요') : t('Tap here when it says TAP!', 'TAP!이 나오면 여기를 쳐요')}/>
       {lwRow(<>
         <button className="ghost-btn" style={lwBtn} onClick={listen}>{E.full ? t('▶ Listen (twice)', '▶ 듣기 (두 번)') : t('▶ Listen', '▶ 듣기')}</button>
-        <button className="ghost-btn" style={lwBtn} disabled={!heard} onClick={go}>{res ? t('▶ Again', '▶ 다시') : t('▶ Tap it back', '▶ 따라 치기')}</button>
+        <button className="ghost-btn" style={lwBtn} disabled={!heard} onClick={go}>{res ? t('▶ My turn again', '▶ 다시 내 차례') : t('▶ My turn', '▶ 내 차례')}</button>
         {ecNext(E, res, (f) => { reset(); f(); })}
       </>)}
       {plHint()}
@@ -41619,14 +41657,15 @@ function L2DegPad({ onResult, fixed }) {
 function L2ClapPad({ onResult, fixed, askMetre = true }) {   // Build CC: askMetre false for Grade 2 (clap it back only)
   const T = usePlTimers();
   const [i, setI] = useState(fixed != null ? fixed : 0), [phase, setPhase] = useState('ready'), [heard, setHeard] = useState(0), [res, setRes] = useState(null), [met, setMet] = useState(null);
+  const [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]), [beat, setBeat] = useState(-1);
   const E = useEcho(L2_CLAP[i], fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = srhTop(items), n = srhBeats(items);
   const reset = () => { T.clear(); stopClicks(); setBeat(-1); setPhase('ready'); setHeard(0); setRes(null); setMet(null); };
   const listen = () => { T.clear(); setRes(null); setMet(null); const r = rqRunS(items, { bpm: L2_CLAP_BPM }); if (!r) return; setPhase('listen'); clapBeats(T, r, n, setBeat);
     if (!E.full) { T.at(r, r.at[r.lead] + n * r.spb + 0.2, () => { setPhase('ready'); setHeard(2); }); setHeard(1); return; }
     T.at(r, r.at[r.lead] + n * r.spb, () => { const r2 = rqRunS(items, { bpm: L2_CLAP_BPM }); if (!r2) return; clapBeats(T, r2, n, setBeat); T.at(r2, r2.at[r2.lead] + n * r2.spb + 0.2, () => { setPhase('ready'); setHeard(2); }); }); setHeard(1); };
-  const go = () => { T.clear(); setRes(null); setMet(null); taps.current = []; const r = rqRunS(items, { bpm: L2_CLAP_BPM, silent: true }); if (!r) return; run.current = r; setPhase('count');
-    const g = r.at[r.lead]; T.at(r, g - 0.05, () => setPhase('tap')); clapBeats(T, r, n, setBeat);
+  const go = () => { T.clear(); setRes(null); setMet(null); taps.current = []; const r = rqRunS(items, { bpm: L2_CLAP_BPM, silent: true }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('tap')); clapBeats(T, r, n, setBeat);
     T.at(r, g + n * r.spb + 0.1, () => { const tol = Math.min(PL_TOL, r.spb * 0.22), mt = plMatch(notes.map(([s]) => g + s.b * r.spb), taps.current.filter(tp => tp > g - tol), tol), marks = {};
       notes.forEach(([s, j], k) => { marks[j] = mt.offs[k] === null ? '?' : '✓'; });
       const ok = E.full ? mt.hits >= notes.length - 1 && mt.extra <= 1 : mt.hits === notes.length && mt.extra === 0;
@@ -41641,14 +41680,15 @@ function L2ClapPad({ onResult, fixed, askMetre = true }) {   // Build CC: askMet
       {fixed == null && spChips(L2_CLAP.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
       {ecRow(E, (f) => { reset(); f(); })}
       {met || (res && (!E.full || !askMetre)) ? rqStaffEl(items, { marks: res.marks, hearts: false, ...ecWords(E) }) : E.see && !E.full ? rqStaffEl(items, { hearts: false, ...ecWords(E) }) : <div style={{textAlign:'center',fontSize:14,fontWeight:900,color:BK.muted,margin:'6px 0'}}>{t(['Not heard yet', 'Heard once', 'Heard twice'][heard], ['아직 안 들었어요', '한 번 들었어요', '두 번 들었어요'][heard])}</div>}
-      {l2Msg(phase === 'listen' ? t('Listen…', '들어요…') : phase === 'count' ? t('Get ready…', '준비…') : phase === 'tap' ? t('Tap it back!', '따라 쳐요!') : res && !met ? t('On time: ' + res.hits + ' of ' + res.total + (E.full && askMetre ? '. Two or three?' : res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (E.full && askMetre ? '. 두 박? 세 박?' : res.ok ? ' ✓' : ''))
+      {clapCue(phase, left, heard && phase === 'ready' && !res)}
+      {l2Msg(phase === 'listen' || phase === 'count' || phase === 'tap' ? '' : res && !met ? t('On time: ' + res.hits + ' of ' + res.total + (E.full && askMetre ? '. Two or three?' : res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (E.full && askMetre ? '. 두 박? 세 박?' : res.ok ? ' ✓' : ''))
         : met ? t((res.ok ? 'Clapped back ✓ ' : 'Clap: nearly. ') + (met === top ? (top === 2 ? 'Two ✓' : 'Three ✓') : 'It was ' + (top === 2 ? 'two.' : 'three.')), (res.ok ? '따라 치기 ✓ ' : '따라 치기: 거의. ') + (met === top ? (top === 2 ? '두 박 ✓' : '세 박 ✓') : (top === 2 ? '두 박이었어요.' : '세 박이었어요.'))) : '', met ? (res.ok && met === top ? BK.green : BK.coral) : undefined)}
       {res && !met && E.full && askMetre && <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,marginTop:8}}>{[[2, t('Two', '두 박')], [3, t('Three', '세 박')]].map(([m, lab]) => <button key={m} className="choice-btn" onClick={() => say(m)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}}>{lab}</button>)}</div>}
       <ClapBeats n={n} top={top} lit={beat}/>
-      <PlPad on={phase === 'count' || phase === 'tap'} onTap={tap} onRelease={lwHoldOff}/>
+      <PlPad on={phase === 'tap'} onTap={tap} onRelease={lwHoldOff} label={phase === 'tap' ? t('TAP HERE', '여기를 쳐요') : t('Tap here when it says TAP!', 'TAP!이 나오면 여기를 쳐요')}/>
       {l2Row(<>
         <button className="ghost-btn" style={l2Btn} onClick={listen}>{E.full ? t('▶ Listen (twice)', '▶ 듣기 (두 번)') : t('▶ Listen', '▶ 듣기')}</button>
-        <button className="ghost-btn" style={l2Btn} disabled={!heard} onClick={go}>{res ? t('▶ Again', '▶ 다시') : t('▶ Tap it back', '▶ 따라 치기')}</button>
+        <button className="ghost-btn" style={l2Btn} disabled={!heard} onClick={go}>{res ? t('▶ My turn again', '▶ 다시 내 차례') : t('▶ My turn', '▶ 내 차례')}</button>
         {(E.full && askMetre ? met : res) && ecNext(E, res, (f) => { reset(); f(); })}
       </>)}
       {plHint()}
@@ -42038,14 +42078,15 @@ function L4MidPad({ onResult, fixed }) {
 function L4ClapPad({ onResult, fixed, set = L4_CLAP, bpm = L4_CLAP_BPM, note = null }) {
   const T = usePlTimers();
   const [i, setI] = useState(fixed != null ? fixed : 0), [phase, setPhase] = useState('ready'), [heard, setHeard] = useState(0), [res, setRes] = useState(null), [met, setMet] = useState(null);
+  const [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]);
   const P = set[i], E = useEcho(P.items, fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = P.m, n = srhBeats(items);
   const reset = () => { T.clear(); stopClicks(); setPhase('ready'); setHeard(0); setRes(null); setMet(null); };
   const listen = () => { T.clear(); setRes(null); setMet(null); const r = rqRunS(items, { bpm, quiet: true, stress: true }); if (!r) return; setPhase('listen');
     if (!E.full) { T.at(r, r.at[r.lead] + n * r.spb + 0.2, () => { setPhase('ready'); setHeard(2); }); setHeard(1); return; }
     T.at(r, r.at[r.lead] + n * r.spb, () => { const r2 = rqRunS(items, { bpm, quiet: true, stress: true }); if (!r2) return; T.at(r2, r2.at[r2.lead] + n * r2.spb + 0.2, () => { setPhase('ready'); setHeard(2); }); }); setHeard(1); };
-  const go = () => { T.clear(); setRes(null); setMet(null); taps.current = []; const r = rqRunS(items, { bpm, silent: true }); if (!r) return; run.current = r; setPhase('count');
-    const g = r.at[r.lead]; T.at(r, g - 0.05, () => setPhase('tap'));
+  const go = () => { T.clear(); setRes(null); setMet(null); taps.current = []; const r = rqRunS(items, { bpm, silent: true }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('tap'));
     T.at(r, g + n * r.spb + 0.1, () => { const tol = Math.min(PL_TOL, r.spb * 0.18), mt = plMatch(notes.map(([s]) => g + s.b * r.spb), taps.current.filter(tp => tp > g - tol), tol), marks = {};
       notes.forEach(([s, j], k) => { marks[j] = mt.offs[k] === null ? '?' : '✓'; });
       setRes({ hits: mt.hits, total: notes.length, extra: mt.extra, marks, ok: E.full ? mt.hits >= notes.length - 1 && mt.extra <= 1 : mt.hits === notes.length && mt.extra === 0 }); setPhase('done'); }); };
@@ -42059,13 +42100,14 @@ function L4ClapPad({ onResult, fixed, set = L4_CLAP, bpm = L4_CLAP_BPM, note = n
       {fixed == null && spChips(set.map((_, j) => [j, t('Passage ' + (j + 1), (j + 1) + '번')]), i, (j) => { reset(); setI(j); E.set(E.rung === E.nb ? E.nb : 1, 0, E.rung !== E.nb); })}
       {ecRow(E, (f) => { reset(); f(); })}
       {met || (res && !E.full) ? rqStaffEl(items, { marks: res.marks, hearts: false, ...ecWords(E) }) : E.see && !E.full ? rqStaffEl(items, { hearts: false, ...ecWords(E) }) : <div style={{textAlign:'center',fontSize:14,fontWeight:900,color:BK.muted,margin:'6px 0'}}>{t(['Not heard yet', 'Heard once', 'Heard twice'][heard], ['아직 안 들었어요', '한 번 들었어요', '두 번 들었어요'][heard])}</div>}
-      {lwMsg(phase === 'listen' ? t('Listen…', '들어요…') : phase === 'count' ? t('Get ready…', '준비…') : phase === 'tap' ? t('Tap it back!', '따라 쳐요!') : res && !met ? t('On time: ' + res.hits + ' of ' + res.total + (E.full ? '. Two or three?' : res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (E.full ? '. 두 박? 세 박?' : res.ok ? ' ✓' : ''))
+      {clapCue(phase, left, heard && phase === 'ready' && !res)}
+      {lwMsg(phase === 'listen' || phase === 'count' || phase === 'tap' ? '' : res && !met ? t('On time: ' + res.hits + ' of ' + res.total + (E.full ? '. Two or three?' : res.ok ? ' ✓' : ''), '제때: ' + res.total + '개 중 ' + res.hits + '개' + (E.full ? '. 두 박? 세 박?' : res.ok ? ' ✓' : ''))
         : met ? t((res.ok ? 'Clapped back ✓ ' : 'Clap: nearly. ') + (met === top ? (top === 2 ? 'Two ✓' : 'Three ✓') : 'It was ' + (top === 2 ? 'two.' : 'three.')), (res.ok ? '따라 치기 ✓ ' : '따라 치기: 거의. ') + (met === top ? (top === 2 ? '두 박 ✓' : '세 박 ✓') : (top === 2 ? '두 박이었어요.' : '세 박이었어요.'))) : '', met ? (res.ok && met === top ? BK.green : BK.coral) : undefined)}
       {res && !met && E.full && <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,marginTop:8}}>{[[2, t('Two', '두 박')], [3, t('Three', '세 박')]].map(([m, lab]) => <button key={m} className="choice-btn" onClick={() => say(m)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}}>{lab}</button>)}</div>}
-      <PlPad on={phase === 'count' || phase === 'tap'} onTap={tap} onRelease={lwHoldOff}/>
+      <PlPad on={phase === 'tap'} onTap={tap} onRelease={lwHoldOff} label={phase === 'tap' ? t('TAP HERE', '여기를 쳐요') : t('Tap here when it says TAP!', 'TAP!이 나오면 여기를 쳐요')}/>
       {lwRow(<>
         <button className="ghost-btn" style={lwBtn} onClick={listen}>{E.full ? t('▶ Listen (twice)', '▶ 듣기 (두 번)') : t('▶ Listen', '▶ 듣기')}</button>
-        <button className="ghost-btn" style={lwBtn} disabled={!heard} onClick={go}>{res ? t('▶ Again', '▶ 다시') : t('▶ Tap it back', '▶ 따라 치기')}</button>
+        <button className="ghost-btn" style={lwBtn} disabled={!heard} onClick={go}>{res ? t('▶ My turn again', '▶ 다시 내 차례') : t('▶ My turn', '▶ 내 차례')}</button>
         {(E.full ? met : res) && ecNext(E, res, (f) => { reset(); f(); })}
       </>)}
       {plHint()}
@@ -42307,25 +42349,26 @@ function L4FindPad({ play, targets, show, lo = -5, hi = 16, allow = 2, ask, onRe
 function L4BeatPad({ i, strong, onResult }) {
   const T = usePlTimers();
   const P = L4_CLAP[i], items = l4Bars(P.items, 2), top = P.m, n = srhBeats(items);   // her 21:29 "너무 길어서": two bars
-  const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1);
+  const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]);
   const want = Array.from({ length: n }, (_, k) => k).filter(k => !strong || k % top === 0);
   const show = () => { T.clear(); stopClicks(); const r = rqRunS(items, { bpm: L4_CLAP_BPM, accent: true }); if (r) clapBeats(T, r, n, setBeat); };
-  const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true }); if (!r) return; run.current = r; setPhase('play'); clapBeats(T, r, n, setBeat);   // her 21:29 "타이밍 찾기가 쉽지 않아": a bar of clicks to count in, the beats lit
+  const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft); T.at(r, r.at[r.lead] - 0.15, () => setPhase('play')); clapBeats(T, r, n, setBeat);   // her 21:29 "타이밍 찾기가 쉽지 않아": a bar of clicks to count in, the beats lit
     const g = r.at[r.lead];
     T.at(r, g + n * r.spb + 0.3, () => { const tol = Math.min(PL_TOL, r.spb * 0.25), mt = plMatch(want.map(k => g + k * r.spb), taps.current.filter(x => x > g - tol), tol);
       const ok = mt.hits >= want.length - (want.length > 4 ? 1 : 0) && mt.extra <= 1; setRes({ hits: mt.hits, total: want.length, extra: mt.extra, ok }); setPhase('done'); if (onResult) onResult({ ok }); if (!ok) T.at(r, g + n * r.spb + 1.2, show); }); };
-  const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'play') { taps.current.push(r.now()); lwHoldOn(); } }, [phase]);
+  const tap = React.useCallback(() => { const r = run.current; if (r && (phase === 'play' || phase === 'count')) { taps.current.push(r.now()); lwHoldOn(); } }, [phase]);
   return <div className="try-box" style={actBox} data-l4step="beat">
     <div style={actTitle}>{strong ? t('Tap only beat 1', '첫 박만 쳐요') : t('Tap the beat', '박을 쳐요')}</div>
     <div style={actNote}>{strong ? t('Press ▶. One bar of clicks counts you in, then two bars of music. Tap only beat 1 of each bar, when circle 1 lights.', '▶를 눌러요. 클릭 한 마디로 세고, 그다음 음악 두 마디. 마디마다 첫 박에만, 1번 동그라미가 켜질 때 쳐요.')
       : t('Press ▶. One bar of clicks counts you in, then two bars of music. Keep tapping the beat, like walking, as the circles light: the beat, not the rhythm.', '▶를 눌러요. 클릭 한 마디로 세고, 그다음 음악 두 마디. 동그라미가 켜지는 대로 걷듯이 박을 계속 쳐요. 리듬이 아니라 박이에요.')}</div>
     {(res || beat >= 0) && <ClapBeats n={n} top={top} lit={beat}/>}
-    {lwMsg(phase === 'play' ? t('Tap the ' + (strong ? 'strong beats' : 'beat') + '!', strong ? '센박을 쳐요!' : '박을 쳐요!') : res ? (res.ok ? t('On the beat: ' + res.hits + ' of ' + res.total + ' ✓', '박에 맞게: ' + res.total + '개 중 ' + res.hits + '개 ✓')
+    {phase === 'count' ? <PbCue big={String(left || '')} small={t('Start in…', '곧 시작…')}/> : phase === 'play' ? (strong && Math.max(beat, 0) % top ? <PbCue big={String(beat % top + 1)} small={t('Wait for 1', '1을 기다려요')}/> : <PbCue big={t('TAP!', 'TAP!')} small={strong ? t('Beat 1', '첫 박') : t('Beat ' + (Math.max(beat, 0) % top + 1), (Math.max(beat, 0) % top + 1) + '박')} hot/>) : null}
+    {lwMsg(phase === 'play' || phase === 'count' ? '' : res ? (res.ok ? t('On the beat: ' + res.hits + ' of ' + res.total + ' ✓', '박에 맞게: ' + res.total + '개 중 ' + res.hits + '개 ✓')
       : t('Not right yet: ' + res.hits + ' of ' + res.total + ' on the beat' + (res.extra ? ', ' + res.extra + ' extra' : '') + '. Hear it again with the beat clicking: ' + (top === 2 ? 'ONE two, ONE two.' : 'ONE two three, ONE two three.'), '아직이에요: ' + res.total + '개 중 ' + res.hits + '개' + (res.extra ? ', 더 친 것 ' + res.extra + '개' : '') + '. 박 소리와 함께 들어요: ' + (top === 2 ? '하나 둘, 하나 둘.' : '하나 둘 셋, 하나 둘 셋.'))) : t('Press ▶, then tap.', '▶를 누르고, 쳐요.'),
       res ? (res.ok ? BK.green : BK.coral) : undefined)}
-    <PlPad on={phase === 'play'} onTap={tap} onRelease={lwHoldOff}/>
-    {lwRow(<><button className="ghost-btn" style={lwBtn} disabled={phase === 'play'} onClick={go}>{t('▶ Play', '▶ 듣기')}</button>
+    <PlPad on={phase === 'play'} onTap={tap} onRelease={lwHoldOff} label={phase === 'play' ? t('TAP HERE', '여기를 쳐요') : t('Tap here when it says TAP!', 'TAP!이 나오면 여기를 쳐요')}/>
+    {lwRow(<><button className="ghost-btn" style={lwBtn} disabled={phase === 'play' || phase === 'count'} onClick={go}>{t('▶ Start', '▶ 시작')}</button>
       {res && <button className="ghost-btn" style={lwBtn} onClick={show}>{t('♪ With the beat', '♪ 박과 함께')}</button>}</>)}
     {plHint()}
   </div>;
@@ -42587,7 +42630,7 @@ function EarSkillsHome({ onGrade }) {
     <div className="card" data-ear-check-card={ear ? 'done' : 'new'} style={{padding:'12px 14px',margin:'0 0 14px',border:'1.5px solid var(--coral)',borderRadius:14,background:'#fff'}}>
       <div style={{fontSize:12,fontWeight:800,letterSpacing:'0.08em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Where should you start?', '어디서 시작할까요?')}</div>
       {ear ? <div style={{fontSize:14.5,color:'var(--navy)',fontWeight:700,lineHeight:1.45,margin:'4px 0 8px'}}>{ready ? t('From your ear check: the ' + earGradeName(ready) + ' tests are within reach.', '청음 진단으로 보면 ' + earGradeName(ready) + ' 문항은 할 만해요.') : t('From your ear check: start with the skills, from their first steps.', '청음 진단으로 보면: 기술들을 첫 단계부터 시작해요.')}</div>
-        : <div style={{fontSize:14.5,color:'var(--muted)',lineHeight:1.45,margin:'4px 0 8px'}}>{t('The ear check, about 5 minutes: a few questions from every skill. It shows where to start on each ladder and which skills to dig into.', '청음 진단, 5분쯤: 기술마다 몇 문제씩. 사다리마다 어디서 시작할지, 어느 기술을 파고들지 알려 줘요.')}</div>}
+        : <div style={{fontSize:14.5,color:'var(--muted)',lineHeight:1.45,margin:'4px 0 8px'}}>{t('The ear check, 9 questions, about 3 minutes: one from every skill. It shows where to start on each ladder and which skills to dig into.', '청음 진단, 9문제, 3분쯤: 기술마다 한 문제씩. 사다리마다 어디서 시작할지, 어느 기술을 파고들지 알려 줘요.')}</div>}
       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
         {ear && <button type="button" className="primary-btn" style={{width:'auto',padding:'8px 14px'}} onClick={() => setMode('result')}>{t('See my result ›', '내 결과 보기 ›')}</button>}
         <button type="button" className={ear ? 'ghost-btn' : 'primary-btn'} style={ear ? undefined : {width:'auto',padding:'8px 14px'}} data-ear-check-start onClick={() => setMode('check')}>{ear ? t('Do it again', '다시 하기') : t('Start the ear check ›', '청음 진단 시작 ›')}</button>
@@ -42621,7 +42664,7 @@ function EarSkillsHome({ onGrade }) {
 // way back once; at most 3 questions a skill (27 in all). The result: where to start on each ladder, the two skills to dig into, and which grade's
 // mock exam is within reach. Kept in the placement store (pb_place_v1, key 'ear'), which follows the student's link.
 const EAR_GRADES = ['Prelim', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'];
-const EAR_CHECK_PROBE = 1, EAR_CHECK_MAXP = 3;
+const EAR_CHECK_PROBE = 1, EAR_CHECK_MAXP = 1;
 const loadEarCheck = () => { const p = loadPlace(); return p && p.ear && typeof p.ear === 'object' && p.ear.start ? p.ear : null; };
 const saveEarCheck = (ear) => { try { const p = loadPlace() || {}; localStorage.setItem(PLACE_KEY, JSON.stringify({ ...p, ear })); } catch (e) {} };
 // the grade whose every exam test sits below the check's start on its ladder (the steps carry the grade whose test they are)
@@ -42636,7 +42679,7 @@ function earReady(start) {
 const earGradeName = (x) => (LANG === 'ko' ? (x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
 function EarCheck({ onDone, onCancel }) {
   const skills = useMemo(() => EAR_SKILLS.map(sk => ({ sk, st: earSteps(sk) })).filter(x => x.st.length), []);
-  const first = (n) => ({ cur: 0, stride: Math.max(1, Math.ceil((n - 1) / 2)), n, probes: 0, k: 0, passed: -1, back: false });
+  const first = (n) => ({ cur: Math.floor((n - 1) / 2), stride: 1, n, probes: 0, k: 0, passed: -1, back: true });   // one question, the middle of the ladder: right starts there, wrong at the beginning
   const [si, setSi] = useState(0), [pr, setPr] = useState(() => first(skills[0].st.length));
   const [start, setStart] = useState({}), [asked, setAsked] = useState(0);
   const cur = skills[si], step = cur.st[pr.cur];
