@@ -588,6 +588,8 @@ chapter, old and new; when a rule and a page disagree, fix the page.
 
 ## Verified Piece Counts (2026 Syllabus)
 
+> **Re-audited 2026-12-23 against both 2026 syllabus PDFs (`_workspace/list-gaps-1223/`); where a number below differs, this line wins.** Comprehensive: Prelim 93, G1 143, G2 184 (A 57, B 51, C 76), G3 196, G4 156, G5 168 (8 Collab), G6 176 (B 36, C 33, D 57, Collab 9), G7 181 (Collab 33), G8 184 (Collab 39). Leisure: 71, 70, 64, 68, 78, 78, 88, 93, 96 (Prelim to G8).
+>
 > **Last audited: 2026-04-23** — All counts verified by running the bash count script against live files and cross-checked against the 2026 AMEB Piano Syllabus PDF.
 
 ### Comprehensive Piano

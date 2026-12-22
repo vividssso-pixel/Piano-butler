@@ -511,9 +511,9 @@ const SYLLABUS_PAGES = [
         ['Grade 3','G3/piano-repertoire_g3.html','196'],
         ['Grade 4','G4/piano-repertoire_g4.html','156'],
         ['Grade 5','G5/piano-repertoire_g5.html','168'],
-        ['Grade 6','G6/piano-repertoire_g6.html','160'],
-        ['Grade 7','G7/piano-repertoire_g7.html','148'],
-        ['Grade 8','G8/piano-repertoire_g8.html','145'],
+        ['Grade 6','G6/piano-repertoire_g6.html','176'],
+        ['Grade 7','G7/piano-repertoire_g7.html','181'],
+        ['Grade 8','G8/piano-repertoire_g8.html','184'],
         ['CertP','CertP/piano-repertoire_certp.html','128'],
         ['AMusA','AMusA/piano-repertoire_amusa.html','161'],
         ['LMusA','LMusA/piano-repertoire_lmusa.html','226'],
@@ -664,6 +664,7 @@ function PieceCard({ p, openVideo }) {
                 );
                 // List badge (A/B/C/D or Group A/B)
                 const listBadge = (() => {
+                    if (/^(S\d|Manual)$/.test(p.l || '')) return null; // Leisure: the series chip already says it
                     if (p.l) {
                         const map = {
                             A: { bg:'#dbe8f5', color:'#1a4a7a' },
@@ -672,7 +673,7 @@ function PieceCard({ p, openVideo }) {
                             D: { bg:'#f5d8f0', color:'#7a1a6a' },
                         };
                         const lc = map[p.l] || { bg:'#eeeef6', color:'#6d6f9c' };
-                        return bdg(lc.bg, lc.color, 'List ' + p.l);
+                        return bdg(lc.bg, lc.color, p.l === 'Collab' ? 'Collab' : 'List ' + p.l);
                     }
                     if (p.grp) {
                         return bdg('#e0f0e8', '#1a6a40', 'Group ' + p.grp);
@@ -1066,7 +1067,7 @@ function RandomPickModal({ onClose, openVideo }) {
                                         <div style={{display:'flex',flexWrap:'wrap',gap:'4px 14px',fontSize:12,color:'#6d6f9c',marginBottom: (p.focus&&p.focus.length) ? 8 : 0}}>
                                             {p.nat && <span><b style={{color:'#8a8cb0'}}>Nationality</b> {p.nat}</span>}
                                             {p.key && p.key !== 'Variable' && <span><b style={{color:'#8a8cb0'}}>Key</b> {p.key}</span>}
-                                            {p.l && <span><b style={{color:'#8a8cb0'}}>List</b> {p.l}</span>}
+                                            {p.l && !/^(S\d|Manual)$/.test(p.l) && (p.l === 'Collab' ? <span><b style={{color:'#8a8cb0'}}>Collab</b>{p.sub ? ' in place of List ' + p.sub : ''}</span> : <span><b style={{color:'#8a8cb0'}}>List</b> {p.l}</span>)}
                                             {p.s && (/^Series /.test(pbSeriesLabel(p.s)) ? <span><b style={{color:'#8a8cb0'}}>Series</b> {pbSeriesLabel(p.s).slice(7)}</span> : <span><b style={{color:'#8a8cb0'}}>{pbSeriesLabel(p.s)}</b></span>)}
                                         </div>
                                         {p.focus && p.focus.length > 0 && (

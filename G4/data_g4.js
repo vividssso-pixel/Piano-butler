@@ -134,7 +134,7 @@ const DATA_G4 = [
 
   // --- List C · S19 ---
   { "l":"C","s":"S19","c":"BOULANGER, N.","t":"Petite pièce No 2 from Petite pièces pour piano","nat":"French","era":"Modern","key":"Variable","focus":["Modern harmonies","Expressive playing","Phrasing"] },
-  { "l":"C","s":"S19","c":"HIRAYOSHI, A.","t":"Midnight fire festival","nat":"Japanese","era":"Contemporary","key":"Variable","focus":["Contemporary imagery","Rhythmic drive","Cultural expression"] },
+  { "l":"C","s":"S19","c":"HIRAYOSHI, T.","t":"Midnight fire festival","nat":"Japanese","era":"Contemporary","key":"Variable","focus":["Contemporary imagery","Rhythmic drive","Cultural expression"] },
   { "l":"C","s":"S19","c":"SHOSTAKOVICH, D.","t":"Dance No 7 from Dances of the dolls Op.91b","nat":"Russian","era":"Modern","key":"Variable","focus":["Dance character","Rhythmic precision","Modern style"] },
   { "l":"C","s":"S19","c":"VINE, C.","t":"Semplice from Red blues: 4 intermediate pieces for piano solo","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Blues idiom","Contemporary Australian","Musical colour"] },
 
@@ -179,8 +179,8 @@ const DATA_G4 = [
   { "l":"C","s":"Manual","c":"KABALEVSKY, D.","t":"Ballade No 16 (also listed as Lyric piece) from 30 pieces for children Op.27","nat":"Russian","era":"Modern","key":"Variable","focus":["Narrative character","Musical story-telling","Expression"] },
   { "l":"C","s":"Manual","c":"KABALEVSKY, D.","t":"A short story No 20 (also listed as Fairy tale) from 30 pieces for children Op.27","nat":"Russian","era":"Modern","key":"Variable","focus":["Narrative style","Musical character","Expressive playing"] },
   { "l":"C","s":"Manual","c":"KHACHATURIAN, A.","t":"The little horse No 7 from Pictures of childhood: Children's album Book 1","nat":"Armenian","era":"Modern","key":"Variable","focus":["Character piece","Rhythmic drive","Modern style"] },
-  { "l":"C","s":"Manual","c":"LEAHY, M.","t":"Lear from Skins","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Dramatic character","Contemporary Australian","Musical expression"] },
-  { "l":"C","s":"Manual","c":"LIEBERMANN, L.","t":"Boogleman No 4 from Album from the young Op.43","nat":"American","era":"Contemporary","key":"Variable","focus":["Character piece","Rhythmic drive","Contemporary idiom"] },
+  { "l":"C","s":"Manual","c":"LEAHY, C.","t":"Lace from Skins","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Dramatic character","Contemporary Australian","Musical expression"] },
+  { "l":"C","s":"Manual","c":"LIEBERMANN, L.","t":"Boogieman No 4 from Album for the young Op. 43","nat":"American","era":"Contemporary","key":"Variable","focus":["Character piece","Rhythmic drive","Contemporary idiom"] },
   { "l":"C","s":"Manual","c":"MILNE, E.","t":"Daylight robbery from Pepperbox jazz Book 1","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Playful character","Rhythmic precision","Contemporary style"] },
   { "l":"C","s":"Manual","c":"MILNE, E.","t":"Drill from Pepperbox jazz Book 1","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Technical character","Mechanical energy","Contemporary idiom"] },
   { "l":"C","s":"Manual","c":"MILNE, E.","t":"Vendetta from Pepperbox jazz Book 2","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Dramatic character","Musical intensity","Contemporary style"] },
