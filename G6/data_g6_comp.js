@@ -163,14 +163,14 @@ const DATA_G6 = [
   { "l": "D", "s": "Manual", "c": "TCHEREPNIN, A.", "t": "Bagatelle Op. 5 No 4", "nat": "Russian", "era": "Modern", "key": "Variable", "focus": ["Bagatelle form", "Expression", "Rhythmic precision"] },
 
   // --- COLLABORATIVE (듀엣) ---
-  { "l": "Collab", "s": "Manual", "c": "BIZET, G.", "t": "La poupée No 3 [Secondo]", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Accompaniment", "Stylistic clarity"] },
-  { "l": "Collab", "s": "Manual", "c": "FAURÉ, G.", "t": "Berceuse No 1 [Secondo] from Dolly Op. 56", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Lullaby", "Secondo", "Musical imagery"] },
-  { "l": "Collab", "s": "Manual", "c": "RACHMANINOFF, S.", "t": "Thème russe No 3 [Primo or Secondo]", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Duet", "Romantic", "Tonal colour"] },
-  { "l": "Collab", "s": "Manual", "c": "SCHUMANN, R.", "t": "Trauer No 6 [Secondo] from Op. 85", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Secondo", "Expressive range"] },
-  { "l": "Collab", "s": "Manual", "c": "CORNICK, M.", "t": "Blues in F [Secondo]", "nat": "British", "era": "Contemporary", "key": "F Major", "focus": ["Blues character", "Secondo", "Contemporary flavour"] },
-  { "l": "Collab", "s": "Manual", "c": "GRAINGER, P.", "t": "Country gardens No 22 [Primo]", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Folk arrangement", "Primo", "Contemporary idiom"] },
-  { "l": "Collab", "s": "Manual", "c": "NORTON, C.", "t": "Mambo [Primo or Secondo] from Latin duets", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Duet", "Musical imagination"] },
-  { "l": "Collab", "s": "Manual", "c": "PETER-HORAS, T.", "t": "Tabasco [Primo or Secondo]", "nat": "Romanian", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Virtuosity", "Tonal exploration"] },
-  { "l": "Collab", "s": "Manual", "c": "POULENC, F.", "t": "Sonata for four hands - Prelude (1st movt) [Primo]", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Duet form", "Primo", "Rhythmic imagination"] }
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "BIZET, G.", "t": "La poupée No 3 [Secondo]", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Accompaniment", "Stylistic clarity"] },
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "FAURÉ, G.", "t": "Berceuse No 1 [Secondo] from Dolly Op. 56", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Lullaby", "Secondo", "Musical imagery"] },
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "RACHMANINOFF, S.", "t": "Thème russe No 3 [Primo or Secondo]", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Duet", "Romantic", "Tonal colour"] },
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "SCHUMANN, R.", "t": "Trauer No 6 [Secondo] from Op. 85", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Secondo", "Expressive range"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "CORNICK, M.", "t": "Blues in F [Secondo]", "nat": "British", "era": "Contemporary", "key": "F Major", "focus": ["Blues character", "Secondo", "Contemporary flavour"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "GRAINGER, P.", "t": "Country gardens No 22 [Primo]", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Folk arrangement", "Primo", "Contemporary idiom"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "NORTON, C.", "t": "Mambo [Primo or Secondo] from Latin duets", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Duet", "Musical imagination"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "PETER-HORAS, T.", "t": "Tabasco [Primo or Secondo]", "nat": "Romanian", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Virtuosity", "Tonal exploration"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "POULENC, F.", "t": "Sonata for four hands - Prelude (1st movt) [Primo]", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Duet form", "Primo", "Rhythmic imagination"] }
 
 ];
