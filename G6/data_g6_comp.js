@@ -1,6 +1,6 @@
 // DATA_G6 — AMEB Piano Grade 6 Comprehensive (9946)
 // Extracted from piano-repertoire_g6.html
-// Total: 160 pieces — A:41, B:35, C:37, D:47
+// Total: 160 pieces — A:41, B:35, C:33, D:42, Collab:9 (duets, Manual Lists, Piano Syllabus 2026 p. 70)
 const DATA_G6 = [
 
   // --- LIST A ---
@@ -163,14 +163,14 @@ const DATA_G6 = [
   { "l": "D", "s": "Manual", "c": "TCHEREPNIN, A.", "t": "Bagatelle Op. 5 No 4", "nat": "Russian", "era": "Modern", "key": "Variable", "focus": ["Bagatelle form", "Expression", "Rhythmic precision"] },
 
   // --- COLLABORATIVE (듀엣) ---
-  { "l": "C", "s": "Collab", "c": "BIZET, G.", "t": "La poupée No 3 [Secondo]", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Accompaniment", "Stylistic clarity"] },
-  { "l": "C", "s": "Collab", "c": "FAURÉ, G.", "t": "Berceuse No 1 [Secondo] from Dolly Op. 56", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Lullaby", "Secondo", "Musical imagery"] },
-  { "l": "C", "s": "Collab", "c": "RACHMANINOFF, S.", "t": "Thème russe No 3 [Primo or Secondo]", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Duet", "Romantic", "Tonal colour"] },
-  { "l": "C", "s": "Collab", "c": "SCHUMANN, R.", "t": "Trauer No 6 [Secondo] from Op. 85", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Secondo", "Expressive range"] },
-  { "l": "D", "s": "Collab", "c": "CORNICK, M.", "t": "Blues in F [Secondo]", "nat": "British", "era": "Contemporary", "key": "F Major", "focus": ["Blues character", "Secondo", "Contemporary flavour"] },
-  { "l": "D", "s": "Collab", "c": "GRAINGER, P.", "t": "Country gardens No 22 [Primo]", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Folk arrangement", "Primo", "Contemporary idiom"] },
-  { "l": "D", "s": "Collab", "c": "NORTON, C.", "t": "Mambo [Primo or Secondo] from Latin duets", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Duet", "Musical imagination"] },
-  { "l": "D", "s": "Collab", "c": "PETER-HORAS, T.", "t": "Tabasco [Primo or Secondo]", "nat": "Romanian", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Virtuosity", "Tonal exploration"] },
-  { "l": "D", "s": "Collab", "c": "POULENC, F.", "t": "Sonata for four hands - Prelude (1st movt) [Primo]", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Duet form", "Primo", "Rhythmic imagination"] }
+  { "l": "Collab", "s": "Manual", "c": "BIZET, G.", "t": "La poupée No 3 [Secondo]", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Accompaniment", "Stylistic clarity"] },
+  { "l": "Collab", "s": "Manual", "c": "FAURÉ, G.", "t": "Berceuse No 1 [Secondo] from Dolly Op. 56", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Lullaby", "Secondo", "Musical imagery"] },
+  { "l": "Collab", "s": "Manual", "c": "RACHMANINOFF, S.", "t": "Thème russe No 3 [Primo or Secondo]", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Duet", "Romantic", "Tonal colour"] },
+  { "l": "Collab", "s": "Manual", "c": "SCHUMANN, R.", "t": "Trauer No 6 [Secondo] from Op. 85", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Secondo", "Expressive range"] },
+  { "l": "Collab", "s": "Manual", "c": "CORNICK, M.", "t": "Blues in F [Secondo]", "nat": "British", "era": "Contemporary", "key": "F Major", "focus": ["Blues character", "Secondo", "Contemporary flavour"] },
+  { "l": "Collab", "s": "Manual", "c": "GRAINGER, P.", "t": "Country gardens No 22 [Primo]", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Folk arrangement", "Primo", "Contemporary idiom"] },
+  { "l": "Collab", "s": "Manual", "c": "NORTON, C.", "t": "Mambo [Primo or Secondo] from Latin duets", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Duet", "Musical imagination"] },
+  { "l": "Collab", "s": "Manual", "c": "PETER-HORAS, T.", "t": "Tabasco [Primo or Secondo]", "nat": "Romanian", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Virtuosity", "Tonal exploration"] },
+  { "l": "Collab", "s": "Manual", "c": "POULENC, F.", "t": "Sonata for four hands - Prelude (1st movt) [Primo]", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Duet form", "Primo", "Rhythmic imagination"] }
 
 ];
