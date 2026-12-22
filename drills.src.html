@@ -42429,13 +42429,12 @@ function L4BeatPad({ i, strong, onResult }) {
       const ok = mt.hits >= want.length - (want.length > 4 ? 1 : 0) && mt.extra <= 1; setRes({ ...mt, ok }); setPhase('done'); if (onResult) onResult({ ok }); }); };
   const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'play') { const tp = r.now(); taps.current.push(tp); lwHoldOn(); live.hit(tp); } }, [phase]);
   const busy = phase === 'lcount' || phase === 'listen' || phase === 'count' || phase === 'play';
-  const b1 = Math.max(beat, 0) % top === 0;
   const pad = phase === 'lcount' ? { big: String(left || ''), small: t('Listen in…', '곧 들어요…') }
     : phase === 'listen' ? { big: '♪', small: t('Listen: beat ' + (Math.max(beat, 0) % top + 1), '들어요: ' + (Math.max(beat, 0) % top + 1) + '박') }
     : phase === 'count' ? { big: String(left || ''), small: t('Your turn in…', '곧 내 차례…') }
-    : phase === 'play' ? (strong && !b1 ? { big: String(beat % top + 1), small: t('Wait for 1', '1을 기다려요'), live: true } : { big: t('TAP!', 'TAP!'), small: strong ? t('on 1', '1에서') : '', live: true, hot: true })
+    : phase === 'play' ? (strong ? { big: '♪', small: t('Tap on every 1', '1마다 쳐요'), live: true } : { big: t('TAP!', 'TAP!'), small: '', live: true, hot: true })
     : res ? { big: res.hits + ' / ' + res.total + (res.ok ? ' ✓' : ''), small: res.ok ? t('On the beat', '박에 맞았어요') : t('✗ marks the ones missed', '✗가 놓친 곳이에요'), tone: res.ok ? 'ok' : 'no' }
-    : { big: '👏', small: t('Tap here when it says TAP!', 'TAP!이 뜨면 여기를 쳐요') };
+    : { big: '👏', small: strong ? t('Tap here on every 1', '1마다 여기를 쳐요') : t('Tap here when it says TAP!', 'TAP!이 뜨면 여기를 쳐요') };
   return <div className="try-box" style={actBox} data-l4step="beat">
     <div style={{...actTitle,textAlign:'center'}}>{strong ? t('Tap only on 1', '1에서만 쳐요') : t('Tap the beat', '박을 쳐요')}</div>
     <ClapBeats n={n} top={top} lit={beat} marks={res ? res.marks : live.nm}/>
