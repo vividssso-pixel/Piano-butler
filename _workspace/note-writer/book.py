@@ -150,7 +150,7 @@ def tune(bars, ts, clef_mode, tsig=True, final=True, bh=10.0):
             if up: e = min(min(h1['y'], h2['y']) - 3.0 * S, ymid); s1, s2 = h1['x'] + rx - 0.25, h2['x'] + rx - 0.25
             else: e = max(max(h1['y'], h2['y']) + 3.0 * S, ymid); s1, s2 = h1['x'] - rx + 0.25, h2['x'] - rx + 0.25
             stems[j1] = [s1, h1['y'], e, up]; stems[j2] = [s2, h2['y'], e, up]
-            o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+            o += f'<line x1="{min(s1, s2) - 0.16}" x2="{max(s1, s2) + 0.16}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
         for j, (sx, y, e, up) in stems.items():
             o += f'<line x1="{sx}" x2="{sx}" y1="{y}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
             if heads[j]['d'] == 0.5 and j not in beamed:

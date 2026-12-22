@@ -314,11 +314,11 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 xs = [h['x'] + rx - .25 if up else h['x'] - rx + .25 for h in g]
                 ylow.append(e + S * 0.5)
                 for h, sx_ in zip(g, xs): o += f'<line x1="{sx_}" x2="{sx_}" y1="{h["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
-                o += f'<line x1="{xs[0]}" x2="{xs[-1]}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                o += f'<line x1="{xs[0] - 0.16}" x2="{xs[-1] + 0.16}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 e2 = e + (0.85 * S if up else -0.85 * S)
                 for m in range(len(g) - 1):   # the second beam joins neighbouring semiquavers
                     if g[m]['d'] == .25 and g[m + 1]['d'] == .25:
-                        o += f'<line x1="{xs[m]}" x2="{xs[m + 1]}" y1="{e2}" y2="{e2}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                        o += f'<line x1="{xs[m] - 0.16}" x2="{xs[m + 1] + 0.16}" y1="{e2}" y2="{e2}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 k += len(g); continue
             if h1['d'] < 4:
                 sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S

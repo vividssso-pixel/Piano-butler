@@ -269,7 +269,7 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 else: e = max(max(h1['y'], h2['y']) + 3.0 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
                 ylow.append(e + S * 0.5)
                 o += f'<line x1="{s1}" x2="{s1}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/><line x1="{s2}" x2="{s2}" y1="{h2["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
-                o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                o += f'<line x1="{min(s1, s2) - 0.16}" x2="{max(s1, s2) + 0.16}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'   # the beam ends at the stems' outer edges
                 k += 2; continue
             if h1['d'] < 4:
                 sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S
@@ -422,6 +422,7 @@ def patch(fn, reps):
 P4T = "('Tones and semitones' if wk.get('tsem') else '2nds to 5ths')"
 M.KH = KH
 patch(M.week_pages, [
+    ("per = 10", "per = 8 if gen.SEP else 10"),   # a note with a sign and its sign stay inside their cell
     ("'Write the name of each note in the box under it. The first is done.'", "'Write the name of each note in the box under it.' + KH() + ' The first is done.'"),
     ("'Write the name of each note. The first is done.'", "'Write the name of each note.' + KH() + ' The first is done.'"),
     ("rr = [seq(pp, 10, rng) for _ in range(2)]", "rr = [seq(pp, 10, rng, first=next((q for q in pp if q[0] in gen.KEYSIG), None)) for _ in range(2)]"),
