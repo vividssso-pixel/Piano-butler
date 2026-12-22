@@ -86,8 +86,13 @@ def mark(s):
     s = re.sub(r'\*\*(\[[^\]]+\])\*\*', r'<b class="nm">\1</b>', s)                            # **[key|words]**: a thing is named
     s = re.sub(r'\[([a-z0-9]+)\|([^\]]+)\]', tm, s)
     s = C.cite(s, SRCUSED)
-    return s
+    return plain_src(s)
 
+def plain_src(s):
+    """The 1878 edition is named once, under Sources and with the score, not after every sentence (23 Dec 2026; as the answers, her 20:32)."""
+    s = s.replace('our reading of the 1878 edition', 'our reading')
+    s = re.sub(r' \((?:the 1878 edition)\)', '', s)
+    return re.sub(r'(?:, |; )the 1878 edition\)', ')', s)
 # ---------- score excerpts: rows of whole bars cut from the 1878 scan ----------
 SC = [Image.open(os.path.join(HERE, 'score-pages', f'{p}.png')).convert('L') for p in MOZART['pages']]
 def bar_segments(b):
@@ -209,7 +214,7 @@ CSS = CSS0 + r'''
 .topr{font-size:14.5px;margin:2px 0 4px}.topr a{color:var(--coral);font-weight:700}
 .know{margin:0 0 6px}.know h3{font-size:17px;margin:18px 0 4px}
 details.more{margin:4px 0 0}details.more>summary{font-size:14px;color:var(--soft);cursor:pointer;min-height:32px;padding:4px 0}
-details.more>div{font-size:15px;color:var(--soft);padding:2px 0 6px}
+details.more>div{font-size:15px;font-weight:400;line-height:1.55;color:var(--soft);padding:2px 0 6px}
 .pc{border-top:1px solid var(--line);padding:22px 0 8px;margin:0}
 .pc .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pc .no{font-weight:800;color:var(--coral);font-size:14px}
 .pc h3{font-family:PF;font-size:21px;margin:0}.pc .br{font-size:14px;color:var(--soft)}
@@ -358,7 +363,7 @@ def build():
 <p><a href="media/{SLUG}/score-{SLUG}.pdf">Download the score (PDF)</a> · <a href="media/{SLUG}/score-{SLUG}-notes.pdf">With our bar numbers (PDF)</a></p>
 <p>The sound: we typed every note of that edition ourselves, bar by bar, and checked it against the scan. The page plays those notes with our piano samples. Tempo: {M.TEMPO} beats a minute (the score asks only for Allegretto). The Butler and Clara are computer voices.</p>
 </div></details>
-<details class="srcd" id="sources"><summary>Sources</summary><ol class="srcs">{''.join(f'<li>{x}</li>' for x in dict.fromkeys(C.SRC[c][1] for c in SRCUSED if C.SRC[c][1]))}</ol><p>Every fact on this page comes from these; what could not be confirmed is left out.</p></details>
+<details class="srcd" id="sources"><summary>Sources</summary><ol class="srcs">{''.join(f'<li>{x}</li>' for x in dict.fromkeys(C.SRC[c][1] for c in SRCUSED if C.SRC[c][1]))}</ol><p>Bar numbers, notes and signs are read from the 1878 edition. Every fact on this page comes from these; what could not be confirmed is left out.</p></details>
 </main>
 {TM.NOWBAR(mini)}
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pn"><button type="button" class="x" id="shx" aria-label="Close">×</button><div id="shc"></div></div></div>
@@ -430,6 +435,6 @@ details.more.pnl>div{color:var(--navy)}
 """
 
 if __name__ == '__main__':
-    h = build()
+    import site_header; h = site_header.finish(build())
     open(f'{SITE}/analysis/{SLUG}.html', 'w').write(h)
     print('wrote', len(h), 'bytes;', len(USED), 'cards')
