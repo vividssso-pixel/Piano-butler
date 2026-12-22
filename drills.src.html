@@ -1016,7 +1016,7 @@ function DrillEngine({ drill, level, mode }) {
 
 // Phase 540: the right / not quite line (shared; a drill with feedbackAbove shows it between the question and the buttons)
 function DrillFeedback({ given, isGame, drill, q }) {
-  if (!isGame && q && q.answer === 'ok' && /^(clap|clap2|cbeat|cstrong|cshort)$/.test(q.kind || '')) return null;   // p32: the pad shows its own result
+  if (!isGame && q && (q.answer === 'ok' || q.kind === 'tapstrong') && /^(clap|clap2|cbeat|cstrong|cshort|tapstrong)$/.test(q.kind || '')) return null;   // p32: the pad shows its own result
   return given.ok ? (
     <div style={{color:isGame?'#8fd3b9':'var(--good)',fontWeight:800,fontSize:isGame?11:17}}>{isGame ? 'NICE!' : t('Correct!', '정답!')}</div>
   ) : (
@@ -25049,7 +25049,7 @@ function MapHome({ onOpen }) {
   return (
     <div className="fade-up" data-testid="map-home">
       <PageIntro title={UI_TEACHER ? t('Music map', '음악 지도') : t('My music map', '나의 음악 지도')} text={<>{t((['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][houseFloorsN()] || houseFloorsN()) + ' floors of music. ', houseFloorsN() + '층의 음악. ')}<b style={{color:'var(--navy)'}}>{t('Open any door', '아무 문이나 열고')}</b>{t(' and climb.', ' 올라가요.')}</>}   /* m17: her 'too long, nobody reads it' *//>
-      {HB_HOUSE && <div style={{margin:'-4px 0 12px'}}><button type="button" className="chip" data-testid="aural-door" style={{fontSize:13.5,padding:'6px 14px',fontWeight:800}} onClick={() => onOpen(auralRoomId())}>♪ {t('Ear training: the aural tests, Beginner to Grade 8', '청음: 귀 시험, Beginner부터 Grade 8까지')}</button></div>}
+      {HB_HOUSE && <div style={{margin:'-4px 0 12px'}}><button type="button" className="chip" data-testid="aural-door" style={{fontSize:13.5,padding:'6px 14px',fontWeight:800,maxWidth:'100%',whiteSpace:'normal',textAlign:'left',lineHeight:1.3}} onClick={() => onOpen(auralRoomId())}>♪ {t('Ear training: the aural tests, Beginner to Grade 8', '청음: 귀 시험, Beginner부터 Grade 8까지')}</button></div>}
       <MapHead onOpen={onOpen}/>
       <HouseMap onOpen={onOpen} noIntro/>
     </div>
@@ -59020,6 +59020,40 @@ function TsBigSig({ sig, ink }) {
   if (sig === 'cut') return <svg viewBox="0 0 40 56" width="40" height="56" aria-label={t('cut time', '알라 브레베')}><text x="20" y="40" textAnchor="middle" fontFamily="Playfair Display, Georgia, serif" fontSize="40" fontWeight="900" fill={ink}>C</text><line x1="21" x2="21" y1="6" y2="50" stroke={ink} strokeWidth="2.6"/></svg>;
   const [a, b] = sig.split('/'); return <TSig top={a} bottom={b} size={52} ink={ink}/>;
 }
+// her 23 Dec 09:19 (the nightly finding: this step still had the old paragraph, the staff and a "TAP ON EVERY 1" pad): the beat
+// step's design. Plain clicks, 1 louder; two bars of count-in; tap only on 1, four bars; ✓ / ✗ at the tap under the circles.
+function TsStrongBig({ top, onAnswer, done }) {
+  const T = usePlTimers(), live = useLiveTap(), BARS = 4, n = BARS * top;
+  const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
+  const run = useRef(null), taps = useRef([]), sent = useRef(false);
+  const want = Array.from({ length: BARS }, (_, k) => k * top);
+  const clicks = () => plRun(2 * top + n, { lead: 2 * top, top, bpm: TS_BPM, silentFrom: 0, noVoice: true, extra: (ctx, tm, i) => metroClick(ctx, tm, i % top === 0, i % top === 0 ? 0.42 : 0.24) });
+  const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = clicks(); if (!r) return;
+    setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('listen')); clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.2, () => setPhase('ready')); };
+  const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = clicks(); if (!r) return; run.current = r;
+    setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const g = r.at[r.lead], tol = Math.min(PL_TOL, r.spb * 0.25), ws = want.map(k => [g + k * r.spb, k]); r.want = ws.map(x => x[0]); r.tol = tol; live.arm(T, r, ws, tol);
+    T.at(r, g - 0.15, () => setPhase('play')); clapBeats(T, r, n, setBeat);
+    T.at(r, g + n * r.spb + 0.3, () => { const mt = live.result(taps.current.filter(x => x > g - tol).length), ok = mt.hits === BARS && mt.extra === 0;
+      setRes({ ...mt, ok }); setPhase('done'); run.current = null; if (!sent.current && !done && onAnswer) { sent.current = true; onAnswer({ ok, hits: mt.hits, total: BARS, extra: mt.extra }); } }); };
+  const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'play') { const tp = r.now(); taps.current.push(tp); const ctx = getAudio(); if (ctx) blip(ctx, ctx.currentTime, 196, 0.32, 0.24, 'triangle'); live.hit(tp); } }, [phase]);
+  const busy = phase === 'lcount' || phase === 'listen' || phase === 'count' || phase === 'play';
+  const pad = phase === 'lcount' ? { big: String(left || ''), small: t('Listen in…', '곧 들어요…') }
+    : phase === 'listen' ? { big: '♪', small: t('Listen: 1 is louder', '들어요: 1이 더 커요') }
+    : phase === 'count' ? { big: String(left || ''), small: t('Your turn in…', '곧 내 차례…') }
+    : phase === 'play' ? { big: '♪', small: t('Tap on every 1', '1마다 쳐요'), live: true }
+    : res ? { big: res.hits + ' / ' + BARS + (res.ok ? ' ✓' : ''), small: res.extra ? t(res.extra + ' extra', '더 친 것 ' + res.extra) : res.ok ? t('On every 1', '1마다 맞게 쳤어요') : t('✗ marks the ones missed', '✗가 놓친 곳이에요'), tone: res.ok ? 'ok' : 'no' }
+    : { big: '👏', small: t('Tap here on every 1', '1마다 여기를 쳐요') };
+  return <div className="try-box" style={actBox} data-ts-strong="big">
+    <div style={{...actTitle,textAlign:'center'}}>{t('Tap only on 1', '1에서만 쳐요')}</div>
+    <ClapBeats n={n} top={top} lit={beat} marks={res ? res.marks : live.nm}/>
+    <PbBigPad {...pad} onTap={tap} onRelease={() => {}} flash={phase === 'play' ? live.fb : null}/>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}>
+      <button type="button" data-beat-listen className="ghost-btn" style={{...lwBtn,width:'100%',minHeight:50}} disabled={busy} onClick={listen}>{t('▶ Listen', '▶ 들어 보기')}</button>
+      <button type="button" data-beat-go className="primary-btn" style={{...lwBtn,width:'100%',minHeight:50}} disabled={busy} onClick={go}>{res ? t('👏 Again', '👏 다시 치기') : t('👏 My turn', '👏 내가 치기')}</button>
+    </div>
+  </div>;
+}
 function TsQuestion({ q, given, locked, onAnswer, pixel }) {
   const board = useBoard(q, given);
   const T = usePlTimers();
@@ -59034,6 +59068,7 @@ function TsQuestion({ q, given, locked, onAnswer, pixel }) {
   const grid = (cols, render, pad = '14px 4px') => <div style={{display:'grid',gridTemplateColumns:'repeat(' + cols + ',1fr)',gap:8}}>{q.choices.map(c => <button key={c} disabled={locked} onClick={() => onAnswer(c)} className={btnCls + st(c)} style={{padding:pad}}>{render(c)}</button>)}</div>;
   const staff = (items, o, extra, mw = 430) => tsBox(pixel, <div style={{maxWidth:mw,margin:'0 auto 10px'}}><TsStaff full items={items} o={o} extra={extra}/></div>);
   useEffect(() => { T.clear(); stopClicks(); setPhase('ready'); setLit(-1); setCnt(0); taps.current = []; }, [q.uid]);
+  if (q.kind === 'tapstrong' && !pixel) return <div><BoardTrack b={board} pixel={pixel}/><TsStrongBig key={q.uid} top={q.top} done={done} onAnswer={(a) => { if (!locked) onAnswer(a); }}/></div>;
   if (q.kind === 'tapstrong') {
     const top = q.top, BARS = 4;
     function start() {
