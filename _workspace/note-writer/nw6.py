@@ -328,14 +328,14 @@ def rline(bars, ts, mode, wk, tsig=True, final=True, bh=10.0, done=False, hpos=N
                 xs = [h['x'] + rx - .25 if up else h['x'] - rx + .25 for h in g]
                 ylow.append(e + S * 0.5)
                 for h, sx_ in zip(g, xs): o += f'<line x1="{sx_}" x2="{sx_}" y1="{h["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
-                o += f'<line x1="{xs[0]}" x2="{xs[-1]}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                o += f'<line x1="{xs[0] - 0.16}" x2="{xs[-1] + 0.16}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 e2 = e + (0.85 * S if up else -0.85 * S)
                 for m in range(len(g) - 1):   # the second beam joins neighbouring semiquavers
                     if g[m]['d'] == .25 and g[m + 1]['d'] == .25:
-                        o += f'<line x1="{xs[m]}" x2="{xs[m + 1]}" y1="{e2}" y2="{e2}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                        o += f'<line x1="{xs[m] - 0.16}" x2="{xs[m + 1] + 0.16}" y1="{e2}" y2="{e2}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 for m in range(1, len(g)):   # a semiquaver after a dotted quaver: a short second beam pointing back
                     if g[m]['d'] == .25 and g[m - 1]['d'] != .25 and (m + 1 >= len(g) or g[m + 1]['d'] != .25):
-                        o += f'<line x1="{xs[m] - 0.4 * (xs[m] - xs[m - 1])}" x2="{xs[m]}" y1="{e2}" y2="{e2}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                        o += f'<line x1="{xs[m] - 0.4 * (xs[m] - xs[m - 1])}" x2="{xs[m] + 0.16}" y1="{e2}" y2="{e2}" stroke="{N}" stroke-width="{S * 0.5}"/>'
                 if len(g) == 3 and all(abs(h['d'] - 1 / 3) < 1e-6 for h in g):   # the triplet's 3, on the beam side
                     ty = e - 1.6 if up else e + 4.6
                     o += f'<text x="{(xs[0] + xs[-1]) / 2}" y="{ty}" text-anchor="middle" font-family="PF" font-style="italic" font-weight="700" font-size="4.2" fill="{N}">3</text>'

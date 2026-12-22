@@ -432,7 +432,7 @@ def howto():
             ('Page 4', 'How far? Steps and skips, later called 2nds and 3rds: circle them, then draw the second note.'),
             ('Page 5', 'Read and play: new lines you have never seen, with only the notes and rhythms you know. Clap it, find the skips, name it, play it.')]
     t = ''.join(f'<div style="display:grid;grid-template-columns:20mm 1fr;gap:4mm;padding:2mm 0;border-bottom:.3mm solid {PALE};font-size:11pt"><b style="color:{C}">{a}</b><span>{b}</span></div>' for a, b in rows)
-    body = (f'<p style="font-size:11.5pt;line-height:1.45;margin:1mm 0 2mm">One week is the time between two lessons: five pages, about one a day. Bring the book to every lesson. '
+    body = (f'<p style="font-size:11.5pt;line-height:1.45;margin:1mm 0 2mm">Each week has five pages, about one a day. '
             f'Weeks 11 and 12 are <b>review weeks</b>: three light pages each and no new notes. If you missed a week, do that week then instead.</p>{t}'
             f'<p style="font-size:11pt;line-height:1.45;margin-top:3mm"><b>The first one is done</b> in red, so you can see what to do. <b>Stars</b> show how hard a task is. '
             f'Every page ends with <b>How did it feel?</b> Circle one; your teacher signs <b>Checked</b>. The answers are at the back.</p>')

@@ -72,7 +72,7 @@ def head(x, y, kind='whole', col=N, dashed=False):
         return f'<ellipse cx="{x}" cy="{y}" rx="{HW - 0.3}" ry="{S / 2 - 0.3}" fill="none" stroke="{MUTE}" stroke-width="0.45" stroke-dasharray="1.1 0.9"/>'
     if kind == 'whole':
         return (f'<path fill-rule="evenodd" fill="{col}" d="M{x - HW},{y} a{HW},{S / 2} 0 1,0 {2 * HW},0 a{HW},{S / 2} 0 1,0 {-2 * HW},0 Z '
-                f'M{x - 1.55},{y - 0.6} a1.15,1.95 -55 1,0 3.1,1.2 a1.15,1.95 -55 1,0 -3.1,-1.2 Z"/>')
+                f'M{x - 1.485},{y - 1.485} a2.1,1.3 45 1,0 2.97,2.97 a2.1,1.3 45 1,0 -2.97,-2.97 Z"/>')   # the hole: one smooth tilted ellipse (arcs from axis end to axis end, no corners)
     rx, ry = 1.18 * S / 2, 0.86 * S / 2
     if kind == 'half':
         return (f'<g transform="rotate(-22 {x} {y})"><path fill-rule="evenodd" fill="{col}" d="M{x - rx},{y} a{rx},{ry} 0 1,0 {2 * rx},0 a{rx},{ry} 0 1,0 {-2 * rx},0 Z '
@@ -119,7 +119,7 @@ def note_row(clef_, notes, mode, first_done=True, bh=10.0, pad_pitches=None, cle
     by = top + 4 * S + b + 2
     if SEP: o += ''.join(f'<line x1="{CLW + step * i}" x2="{CLW + step * i}" y1="{top}" y2="{top + 4 * S}" stroke="{N}" stroke-width="0.25" stroke-opacity=".45"/>' for i in range(1, n))
     for i, p in enumerate(notes):
-        xc = CLW + step * (i + 0.5); x = xc + (max(0.0, min(ACC_SHIFT, W - 0.6 - (xc + HW + 1.6))) if shown_acc(p) else 0); y = ypos(p, clef_, top)
+        xc = CLW + step * (i + 0.5); x = xc + (max(0.0, min(ACC_SHIFT, W - 0.6 - (xc + HW + 1.6), (step / 2 - HW - 0.8) if SEP else 99)) if shown_acc(p) else 0); y = ypos(p, clef_, top)   # a signed note moves right, but its head stays inside its cell
         done = first_done and i == 0
         if mode == 'name':
             o += ledger_svg(p, clef_, x, top) + head(x, y)

@@ -225,7 +225,7 @@ def rline(bars, ts, mode, tsig=True, final=True, bh=10.0, done=False, ring=3, hp
                 else: e = max(max(h1['y'], h2['y']) + 3.0 * S, ym); s1, s2 = h1['x'] - rx + .25, h2['x'] - rx + .25
                 ylow.append(e + S * 0.5)
                 o += f'<line x1="{s1}" x2="{s1}" y1="{h1["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/><line x1="{s2}" x2="{s2}" y1="{h2["y"]}" y2="{e}" stroke="{N}" stroke-width="0.32"/>'
-                o += f'<line x1="{s1}" x2="{s2}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'
+                o += f'<line x1="{min(s1, s2) - 0.16}" x2="{max(s1, s2) + 0.16}" y1="{e}" y2="{e}" stroke="{N}" stroke-width="{S * 0.5}"/>'   # the beam ends at the stems' outer edges
                 k += 2; continue
             if h1['d'] < 4:
                 sx = h1['x'] + rx - .25 if h1['up'] else h1['x'] - rx + .25; ym = h1['stop'] + 2 * S
