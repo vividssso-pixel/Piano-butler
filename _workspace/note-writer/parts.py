@@ -24,6 +24,9 @@ if bk == 6:
 if bk == 7:
     titles = ['A minor: the relative minor of C major', 'A minor in the bass clef', 'E minor: one sharp', 'D minor: one flat', 'B minor: two sharps',
               'G minor: two flats', 'C minor: three flats', 'E minor in the bass clef', 'D minor in the treble clef', 'C minor in the bass clef']
+if bk == 8:
+    titles = ['F♯ minor: three sharps', 'F minor: four flats', 'C♯ minor: four sharps', 'B♭ minor: five flats', 'G♯ minor: five sharps',
+              'E♭ minor: six flats', 'The melodic minor: A minor', 'The melodic minor: G minor', 'The melodic minor: E minor', 'The melodic minor: D minor']
 if bk == 2:
     titles = ['Treble clef: A, B, C', 'Treble clef: D and E', 'Treble clef: F and G', 'Bass clef: E, D, C', 'Bass clef: B, A, G', 'Bass clef: F, every line and space',
               'Both staves: notes you always know', 'Both staves: write them', 'Both staves: 2nds to 5ths', 'Both staves: every line and space']
