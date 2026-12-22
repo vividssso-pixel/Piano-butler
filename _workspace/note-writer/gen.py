@@ -14,6 +14,8 @@ FONTS = (f"@font-face{{font-family:AH;font-weight:400;src:url(data:font/woff2;ba
          f"@font-face{{font-family:AH;font-weight:700;src:url(data:font/woff2;base64,{b64('atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2')})}}"
          f"@font-face{{font-family:AH;font-weight:400;unicode-range:U+0030;src:url(data:font/woff2;base64,{b64('figtree/files/figtree-latin-400-normal.woff2')})}}"
          f"@font-face{{font-family:AH;font-weight:700;unicode-range:U+0030;src:url(data:font/woff2;base64,{b64('figtree/files/figtree-latin-700-normal.woff2')})}}"
+         f"@font-face{{font-family:AH;unicode-range:U+1D12A;size-adjust:150%;ascent-override:70%;descent-override:15%;line-gap-override:0%;src:url(data:font/woff2;base64,{b64('noto-music/files/noto-music-music-400-normal.woff2')})}}"   # Book 8: the double sharp in names
+         f"@font-face{{font-family:CV;unicode-range:U+1D12A;size-adjust:150%;ascent-override:70%;descent-override:15%;line-gap-override:0%;src:url(data:font/woff2;base64,{b64('noto-music/files/noto-music-music-400-normal.woff2')})}}"
          f"@font-face{{font-family:NM;src:url(data:font/woff2;base64,{b64('noto-music/files/noto-music-music-400-normal.woff2')})}}"
          f"@font-face{{font-family:PF;font-weight:700;src:url(data:font/woff2;base64,{b64('playfair-display/files/playfair-display-latin-700-normal.woff2')})}}"
          f"@font-face{{font-family:CV;font-weight:700;src:url(data:font/woff2;base64,{b64('caveat/files/caveat-latin-700-normal.woff2')})}}")
@@ -22,11 +24,12 @@ FONTS = (f"@font-face{{font-family:AH;font-weight:400;src:url(data:font/woff2;ba
 L = 'CDEFGAB'
 DOREMI = {'C': 'Do', 'D': 'Re', 'E': 'Mi', 'F': 'Fa', 'G': 'Sol', 'A': 'La', 'B': 'Ti'}
 def dnum(p): return int(p[-1]) * 7 + L.index(p[0])         # 'C4' -> 28 ('F#4', 'Bb4' sit on F and B)
-def sign(p): return '#' if '#' in p else 'b' if len(p) == 3 and p[1] == 'b' else 'n' if len(p) == 3 and p[1] == 'n' else ''   # 'Fn4': F with a natural sign written
-def name(p): return (p[0] if NAMES == 'letters' else DOREMI[p[0]]) + {'#': '♯', 'b': '♭', 'n': '♮', '': ''}[sign(p)]
+def sign(p): return 'x' if len(p) == 3 and p[1] == 'x' else '#' if '#' in p else 'b' if len(p) == 3 and p[1] == 'b' else 'n' if len(p) == 3 and p[1] == 'n' else ''   # 'Fn4': F with a natural sign written
+def name(p): return (p[0] if NAMES == 'letters' else DOREMI[p[0]]) + {'#': '♯', 'b': '♭', 'n': '♮', 'x': '\U0001D12A', '': ''}[sign(p)]
 KEYSIG = {}          # the week's key signature, letter -> '#' or 'b'
+ACC_SHIFT = 3.0     # a note with a sign moves this far right in its cell (Book 8: 4.0, so the sign clears the thin line)
 SEP = False          # thin bar lines between the notes of a drill row (so an accidental never carries to the next note)
-GLY = {'#': '♯', 'b': '♭', 'n': '♮'}
+GLY = {'#': '♯', 'b': '♭', 'n': '♮', 'x': '\U0001D12A'}
 def shown_acc(p):    # the sign written before the note, given the key signature
     s_, k = sign(p), KEYSIG.get(p[0], '')
     if s_ == 'n': return 'n'
@@ -34,7 +37,7 @@ def shown_acc(p):    # the sign written before the note, given the key signature
     return s_ if s_ else 'n'
 def acc_svg(p, x, y, col, hw):
     a = shown_acc(p)
-    return f'<text x="{x - hw - 7.1}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{col}">{GLY[a]}</text>' if a else ''
+    return f'<text x="{x - hw - (8.4 if a == 'x' else 7.1)}" y="{y + 2.3}" font-family="NM" font-size="{4 * S}" fill="{col}">{GLY[a]}</text>' if a else ''
 KS_POS = {('treble', '#'): ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], ('treble', 'b'): ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'],
           ('bass', '#'): ['F3', 'C3', 'G3', 'D3', 'A2', 'E3', 'B2'], ('bass', 'b'): ['B2', 'E3', 'A2', 'D3', 'G2', 'C3', 'F2']}
 BOTTOM = {'treble': dnum('E4'), 'bass': dnum('G2')}          # bottom line of each staff
@@ -116,7 +119,7 @@ def note_row(clef_, notes, mode, first_done=True, bh=10.0, pad_pitches=None, cle
     by = top + 4 * S + b + 2
     if SEP: o += ''.join(f'<line x1="{CLW + step * i}" x2="{CLW + step * i}" y1="{top}" y2="{top + 4 * S}" stroke="{N}" stroke-width="0.25" stroke-opacity=".45"/>' for i in range(1, n))
     for i, p in enumerate(notes):
-        xc = CLW + step * (i + 0.5); x = xc + (max(0.0, min(3.0, W - 0.6 - (xc + HW + 1.6))) if shown_acc(p) else 0); y = ypos(p, clef_, top)
+        xc = CLW + step * (i + 0.5); x = xc + (max(0.0, min(ACC_SHIFT, W - 0.6 - (xc + HW + 1.6))) if shown_acc(p) else 0); y = ypos(p, clef_, top)
         done = first_done and i == 0
         if mode == 'name':
             o += ledger_svg(p, clef_, x, top) + head(x, y)
