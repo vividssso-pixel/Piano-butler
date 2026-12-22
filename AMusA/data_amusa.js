@@ -134,7 +134,7 @@ const DATA_AMUSA = [
   {"l":"D","c":"BARTÓK, B.","t":"Román kolinda-dallamok [Romanian Christmas Songs] Series 1 BB 67","nat":"Hungarian","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
   {"l":"D","c":"BARTÓK, B.","t":"Román népi táncok [Romanian Folk Dances] Sz 56 / BB 68","nat":"Hungarian","era":"Modern","focus":["Rhythmic precision","Dance character","Character contrast"]},
   {"l":"D","c":"BOULANGER, L.","t":"D'un vieux jardin No. 1 from Trois morceaux","nat":"French","era":"Modern","focus":["Impressionist style","Expressive tone","Musical expression"]},
-  {"l":"D","c":"BRITTEN, B.","t":"Night piece (Notturno)","nat":"English","era":"Contemporary","focus":["Contemporary idiom","Modern harmony","Musical expression"]},
+  {"l":"D","c":"BRITTEN, B.","t":"Night piece (Notturno)","nat":"British","era":"Contemporary","focus":["Contemporary idiom","Modern harmony","Musical expression"]},
   {"l":"D","c":"CARMICHAEL, H.","t":"A Courtly Dance No. 4 from Postcards (AMC)","nat":"Australian","era":"Contemporary","focus":["Contemporary idiom","Australian character","Musical expression"]},
   {"l":"D","c":"DEBUSSY, C.","t":"Et la lune descend sur le temple qui fut No. 2 from Images 2ème série L 111","nat":"French","era":"Modern","focus":["Impressionist style","Modern harmony","Musical expression"]},
   {"l":"D","c":"DEBUSSY, C.","t":"Menuet No. 2 from Suite bergamasque L 75","nat":"French","era":"Modern","focus":["Impressionist style","Dance character","Musical expression"]},
