@@ -67,8 +67,8 @@ const DATA_G2 = [
   { "l":"A","s":"Manual","c":"LABURDA, J.","t":"Prelude No 1 from 10 little polyphonic pieces","nat":"Czech","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
   { "l":"A","s":"Manual","c":"LABURDA, J.","t":"Canzona No 2 from 10 little polyphonic pieces","nat":"Czech","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
   { "l":"A","s":"Manual","c":"MCDONAGH, A.","t":"Rat race","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Contemporary idiom","Rhythmic awareness"] },
-  { "l":"A","s":"Manual","c":"MILNE, E.","t":"Gold rush","nat":"American","era":"Contemporary","key":"Variable","focus":["Stylistic flair","Contemporary expression","Musical colour"] },
-  { "l":"A","s":"Manual","c":"MILNE, E.","t":"Mister bumble","nat":"American","era":"Contemporary","key":"Variable","focus":["Australian character","Contemporary style","Musical identity"] },
+  { "l":"A","s":"Manual","c":"MILNE, E.","t":"Gold rush","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Stylistic flair","Contemporary expression","Musical colour"] },
+  { "l":"A","s":"Manual","c":"MILNE, E.","t":"Mister bumble","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Australian character","Contemporary style","Musical identity"] },
   { "l":"A","s":"Manual","c":"MOZART, L.","t":"Burleske","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical phrasing","Melodic clarity","Period style"] },
   { "l":"A","s":"Manual","c":"PASCAL, C.","t":"Le quadrille des amateurs de gammes","nat":"French","era":"Contemporary","key":"Variable","focus":["Dance character","Contemporary idiom","Rhythmic energy"] },
   { "l":"A","s":"Manual","c":"PEZOLD, C.","t":"Minuet in G major BWV Anh 114","nat":"German","era":"Baroque","key":"Variable","focus":["Menuet style","Elegant phrasing","Dance elegance"] },
@@ -165,7 +165,7 @@ const DATA_G2 = [
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
 
   { "l":"C","s":"S18","c":"KOTCHIE, J.","t":"Meandering mazurka","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Rhythmic feel","Contemporary style","Musical personality"] },
-  { "l":"C","s":"S18","c":"PESKANOV, A.","t":"Circus","nat":"Russian","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
+  { "l":"C","s":"S18","c":"PESKANOV, A.","t":"Circus","nat":"American","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
   { "l":"C","s":"S18","c":"SCHMITZ, M.","t":"Tango for two","nat":"German","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
   { "l":"C","s":"S18","c":"WAXMAN, D.","t":"The troll at the edge of the woods","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
 
@@ -200,7 +200,7 @@ const DATA_G2 = [
   { "l":"C","s":"Manual","c":"BARTÓK, B.","t":"Melody against double notes from Mikrokosmos Vol. III","nat":"Hungarian","era":"Modern","key":"Variable","focus":["Harmonic colour","Precise articulation","Modern phrasing"] },
   { "l":"C","s":"Manual","c":"BARTÓK, B.","t":"Allegro deciso (Rhythmic dance) from Kezdők","nat":"Hungarian","era":"Modern","key":"Variable","focus":["Rhythmic vitality","Modern harmony","Musical directness"] },
   { "l":"C","s":"Manual","c":"BARTÓK, B.","t":"Andante (The vagabond) from Gyermekeknek Vol. 2","nat":"Hungarian","era":"Modern","key":"Variable","focus":["Crisp rhythm","Modern character","Stylistic awareness"] },
-  { "l":"C","s":"Manual","c":"BERKOVICH, I.","t":"Variations on a Russian folk song","nat":"Russian","era":"Modern","key":"Variable","focus":["Energetic playing","Modern idiom","Technical control"] },
+  { "l":"C","s":"Manual","c":"BERKOVICH, I.","t":"Variations on a Russian folk song","nat":"Ukrainian","era":"Modern","key":"Variable","focus":["Energetic playing","Modern idiom","Technical control"] },
   { "l":"C","s":"Manual","c":"BOBER, M.","t":"Twilight tarantella","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
   { "l":"C","s":"Manual","c":"BRANDMAN, M.","t":"Canon: The albino koala","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Contemporary idiom","Rhythmic awareness"] },
   { "l":"C","s":"Manual","c":"CARLSON, R.","t":"The galloping horse","nat":"American","era":"Contemporary","key":"Variable","focus":["Stylistic flair","Contemporary expression","Musical colour"] },

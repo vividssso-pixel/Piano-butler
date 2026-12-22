@@ -19,7 +19,7 @@ const DATA_G8 = [
   // ── LIST A ── Series 17 ────────────────────────────────────────────────────
   { "l": "A", "s": "S17", "c": "BACH, J.S.", "t": "Capriccio 6th movement of Partita No 2 BWV 826", "nat": "German", "era": "Baroque", "key": "C minor", "focus": ["Dance form", "Counterpoint", "Baroque style"] },
   { "l": "A", "s": "S17", "c": "HANDEL, G.F.", "t": "Allegro 3rd movement of Suite HWV 431", "nat": "German", "era": "Baroque", "key": "Variable", "focus": ["Suite character", "Articulation", "Rhythmic precision"] },
-  { "l": "A", "s": "S17", "c": "MOSZKOWSKI, M.", "t": "Etude No 2 from Op. 72", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Étude", "Velocity", "Technical brilliance"] },
+  { "l": "A", "s": "S17", "c": "MOSZKOWSKI, M.", "t": "Etude No 2 from Op. 72", "nat": "Polish", "era": "Romantic", "key": "Variable", "focus": ["Étude", "Velocity", "Technical brilliance"] },
   { "l": "A", "s": "S17", "c": "SCARLATTI, D.", "t": "Sonata K 209", "nat": "Italian", "era": "Baroque", "key": "A major", "focus": ["Binary form", "Ornamentation", "Leaps"] },
 
   // ── LIST A ── Manual ────────────────────────────────────────────────────────
@@ -36,7 +36,7 @@ const DATA_G8 = [
   { "l": "A", "s": "Manual", "c": "HINDEMITH, P.", "t": "Interludium (Pastorale, moderato) and Fuga tertia in F from Ludus Tonalis", "nat": "German", "era": "Modern", "key": "F major", "focus": ["Modern counterpoint", "Fugal writing", "20th-century style"] },
   { "l": "A", "s": "Manual", "c": "MOSCHELES, A.", "t": "Etude (Allegro brillante) in G major No 3 from 24 études Op. 70", "nat": "German", "era": "Romantic", "key": "G major", "focus": ["Étude", "Brilliance", "Virtuosity"] },
   { "l": "A", "s": "Manual", "c": "MOSCHELES, A.", "t": "Etude (Lentamente con tranquilezza) in E major No 4 from 24 études Op. 70", "nat": "German", "era": "Romantic", "key": "E major", "focus": ["Étude", "Cantabile", "Tone control"] },
-  { "l": "A", "s": "Manual", "c": "MOSZKOWSKI, M.", "t": "Etude (Allegro energico) in G minor No 16 from 20 petites études Op. 91 Book 2", "nat": "German", "era": "Romantic", "key": "G minor", "focus": ["Étude", "Energy", "Technical fluency"] },
+  { "l": "A", "s": "Manual", "c": "MOSZKOWSKI, M.", "t": "Etude (Allegro energico) in G minor No 16 from 20 petites études Op. 91 Book 2", "nat": "Polish", "era": "Romantic", "key": "G minor", "focus": ["Étude", "Energy", "Technical fluency"] },
   { "l": "A", "s": "Manual", "c": "SCARLATTI, D.", "t": "Sonata in A major K 342", "nat": "Italian", "era": "Baroque", "key": "A major", "focus": ["Binary form", "Ornamentation", "Keyboard style"] },
   { "l": "A", "s": "Manual", "c": "SCARLATTI, D.", "t": "Sonata in G major K 427", "nat": "Italian", "era": "Baroque", "key": "G major", "focus": ["Binary form", "Texture", "Ornamentation"] },
   { "l": "A", "s": "Manual", "c": "SCARLATTI, D.", "t": "Sonata in C major K 513", "nat": "Italian", "era": "Baroque", "key": "C major", "focus": ["Binary form", "Articulation", "Baroque style"] },
@@ -148,7 +148,7 @@ const DATA_G8 = [
   { "l": "D", "s": "Manual", "c": "PARKER, K.", "t": "Down Longford way from AMEB Piano Australian anthology (Fifth–Eighth grades)", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Australian music", "Character piece", "Landscape"] },
   { "l": "D", "s": "Manual", "c": "BARRATT, C.", "t": "Capriccio No 6 from Fantasy preludes", "nat": "British", "era": "Modern", "key": "Variable", "focus": ["Capriccio", "Humor", "Contemporary style"] },
   { "l": "D", "s": "Manual", "c": "BARTÓK, B.", "t": "Dance in Bulgarian rhythm No 153 from Mikrokosmos BB 105", "nat": "Hungarian", "era": "Modern", "key": "Variable", "focus": ["Bulgarian rhythm", "Asymmetric metre", "Modernity"] },
-  { "l": "D", "s": "Manual", "c": "BENJAMIN, A.", "t": "Jamaican rumba from Piano music by British and American composers", "nat": "British", "era": "Modern", "key": "Variable", "focus": ["Caribbean influence", "Rhythm", "Character piece"] },
+  { "l": "D", "s": "Manual", "c": "BENJAMIN, A.", "t": "Jamaican rumba from Piano music by British and American composers", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Caribbean influence", "Rhythm", "Character piece"] },
   { "l": "D", "s": "Manual", "c": "BUTTERLEY, N.", "t": "Il Gubbo", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Australian music", "Contemporary style", "Character"] },
   { "l": "D", "s": "Manual", "c": "CARR-BOYD, A.", "t": "Prelude", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Australian music", "Women composers", "Contemporary style"] },
   { "l": "D", "s": "Manual", "c": "DEBUSSY, C.", "t": "Danseuses de Delphie [Dancers of Delphi] No 1 from Préludes Book 1 L 117", "nat": "French", "era": "Modern", "key": "B♭ major", "focus": ["Impressionism", "Atmosphere", "Timbre"] },

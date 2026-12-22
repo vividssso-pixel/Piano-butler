@@ -16,13 +16,13 @@ const DATA_G4 = [
 
   // --- List A · S18 ---
   { "l":"A","s":"S18","c":"FISCHER, J.","t":"Chaconne 5th movement from Melpomène suite from Musicalischer Parnassus","nat":"German","era":"Baroque","key":"Variable","focus":["Chaconne form","Baroque variations","Ornamentation"] },
-  { "l":"A","s":"S18","c":"HELLER, S.","t":"Etude No 7 from 30 études progressives Op.46","nat":"German","era":"Romantic","key":"Variable","focus":["Étude","Tone control","Musical phrasing"] },
-  { "l":"A","s":"S18","c":"OLSON, K.","t":"Machines on the loose","nat":"Contemporary","era":"Contemporary","key":"Variable","focus":["Rhythmic drive","Mechanical character","Contemporary style"] },
+  { "l":"A","s":"S18","c":"HELLER, S.","t":"Etude No 7 from 30 études progressives Op.46","nat":"Hungarian","era":"Romantic","key":"Variable","focus":["Étude","Tone control","Musical phrasing"] },
+  { "l":"A","s":"S18","c":"OLSON, K.","t":"Machines on the loose","nat":"American","era":"Contemporary","key":"Variable","focus":["Rhythmic drive","Mechanical character","Contemporary style"] },
   { "l":"A","s":"S18","c":"YU, J.","t":"Mountain village scene No 2 from Easy piano pieces","nat":"Chinese-Australian","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Musical imagery","Cultural expression"] },
 
   // --- List A · S17 ---
   { "l":"A","s":"S17","c":"DARGOMIZHSKY, A.","t":"Tabakerochniÿ val's (Snuffbox waltz)","nat":"Russian","era":"Romantic","key":"Variable","focus":["Waltz style","Delicate touch","Romantic character"] },
-  { "l":"A","s":"S17","c":"HELLER, S.","t":"Study No 1 from Op.46","nat":"German","era":"Romantic","key":"Variable","focus":["Étude","Legato melody","Accompaniment balance"] },
+  { "l":"A","s":"S17","c":"HELLER, S.","t":"Study No 1 from Op.46","nat":"Hungarian","era":"Romantic","key":"Variable","focus":["Étude","Legato melody","Accompaniment balance"] },
   { "l":"A","s":"S17","c":"SCHUMANN, R.","t":"Kleine Studie No 14 from Op.68","nat":"German","era":"Romantic","key":"Variable","focus":["Legato playing","Voice independence","Romantic character"] },
   { "l":"A","s":"S17","c":"TELEMANN, G.P.","t":"Bourrée 2nd movement of Suite No 12 from Exercizii musici TWV 32:4","nat":"German","era":"Baroque","key":"Variable","focus":["Baroque dance","Articulation","Rhythmic precision"] },
 
@@ -45,11 +45,11 @@ const DATA_G4 = [
   { "l":"A","s":"Manual","c":"CZERNY, C.","t":"Etude in B♭ major No 7 from 25 studies for small hands Op.748","nat":"Austrian","era":"Romantic","key":"B♭ major","focus":["Finger technique","Velocity","Equal finger training"] },
   { "l":"A","s":"Manual","c":"HANDEL, G.F.","t":"Aria from Suite in G HWV 441","nat":"German","era":"Baroque","key":"G major","focus":["Baroque aria","Ornamentation","Singing melody"] },
   { "l":"A","s":"Manual","c":"HANDEL, G.F.","t":"Sarabande 3rd movement from Suite in D minor HWV 437","nat":"German","era":"Baroque","key":"D minor","focus":["Baroque dance","Slow movement","Ornamentation"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto) in A minor No 3 from 30 études progressives Op.46","nat":"German","era":"Romantic","key":"A minor","focus":["Cantabile melody","Étude","Accompaniment balance"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Andantino) in B minor No 11 from 30 études progressives Op.46","nat":"German","era":"Romantic","key":"B minor","focus":["Lyrical étude","Tone shaping","Musical expressivity"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Adagio) in E minor No 15 from Op.47","nat":"German","era":"Romantic","key":"E minor","focus":["Slow étude","Cantabile","Emotional depth"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Andante) in A♭ major No 23 from Op.47","nat":"German","era":"Romantic","key":"A♭ major","focus":["Singing melody","Lyrical phrasing","Tone control"] },
-  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Tempo di Marcia) in D minor No 11 from 24 études Op.125","nat":"German","era":"Romantic","key":"D minor","focus":["March character","Rhythmic precision","Articulation"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto) in A minor No 3 from 30 études progressives Op.46","nat":"Hungarian","era":"Romantic","key":"A minor","focus":["Cantabile melody","Étude","Accompaniment balance"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Andantino) in B minor No 11 from 30 études progressives Op.46","nat":"Hungarian","era":"Romantic","key":"B minor","focus":["Lyrical étude","Tone shaping","Musical expressivity"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Adagio) in E minor No 15 from Op.47","nat":"Hungarian","era":"Romantic","key":"E minor","focus":["Slow étude","Cantabile","Emotional depth"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Andante) in A♭ major No 23 from Op.47","nat":"Hungarian","era":"Romantic","key":"A♭ major","focus":["Singing melody","Lyrical phrasing","Tone control"] },
+  { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Tempo di Marcia) in D minor No 11 from 24 études Op.125","nat":"Hungarian","era":"Romantic","key":"D minor","focus":["March character","Rhythmic precision","Articulation"] },
   { "l":"A","s":"Manual","c":"HOEY, D.","t":"Phrygian No 2 from Five moods in five modes","nat":"Australian","era":"Contemporary","key":"Phrygian","focus":["Modal writing","Contemporary idiom","Australian music"] },
   { "l":"A","s":"Manual","c":"HYDE, M.","t":"Melody (for left hand)","nat":"Australian","era":"Modern","key":"Variable","focus":["Left hand technique","Singing melody","Australian music"] },
   { "l":"A","s":"Manual","c":"KABALEVSKY, D.","t":"Etude (Allegro vivace) in A minor No 3 from 30 pieces for children Op.27","nat":"Russian","era":"Modern","key":"A minor","focus":["Staccato technique","Velocity","Musical character"] },
@@ -192,7 +192,7 @@ const DATA_G4 = [
   { "l":"C","s":"Manual","c":"ROCHEROLLE, E.","t":"Court jester from Seven scenes","nat":"American","era":"Contemporary","key":"Variable","focus":["Humorous character","Musical wit","Contemporary style"] },
   { "l":"C","s":"Manual","c":"ROCHEROLLE, E.","t":"Island breeze from Rainbow's end Level 3","nat":"American","era":"Contemporary","key":"Variable","focus":["Tropical character","Musical colour","Contemporary idiom"] },
   { "l":"C","s":"Manual","c":"ROLLIN, C.","t":"Summer's nocturne from Best of Catherine Rollin Book 2","nat":"American","era":"Contemporary","key":"Variable","focus":["Nocturne character","Lyrical playing","Contemporary style"] },
-  { "l":"C","s":"Manual","c":"SCHÖNMEHL, M.","t":"Train-journey from Piano studies in pop","nat":"Contemporary","era":"Contemporary","key":"Variable","focus":["Travel imagery","Rhythmic drive","Musical character"] },
+  { "l":"C","s":"Manual","c":"SCHÖNMEHL, M.","t":"Train-journey from Piano studies in pop","nat":"German","era":"Contemporary","key":"Variable","focus":["Travel imagery","Rhythmic drive","Musical character"] },
   { "l":"C","s":"Manual","c":"SHOSTAKOVICH, D.","t":"A clockwork doll No 6 (also listed as Mechanical doll) from Detskaya tetrad' Op.69","nat":"Russian","era":"Modern","key":"Variable","focus":["Mechanical character","Musical wit","Modern style"] },
   { "l":"C","s":"Manual","c":"SISKIND, J.","t":"Pineapple woman from Jazz etude inspirations","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Character piece","Musical humour","Australian music"] },
   { "l":"C","s":"Manual","c":"TANSMAN, A.","t":"Night mood (Nocturne) No 8 from Pour les enfants Book 1","nat":"Polish-French","era":"Modern","key":"Variable","focus":["Nocturne character","Impressionist colour","Modern style"] },
