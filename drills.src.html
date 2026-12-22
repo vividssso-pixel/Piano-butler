@@ -1016,6 +1016,7 @@ function DrillEngine({ drill, level, mode }) {
 
 // Phase 540: the right / not quite line (shared; a drill with feedbackAbove shows it between the question and the buttons)
 function DrillFeedback({ given, isGame, drill, q }) {
+  if (!isGame && q && q.answer === 'ok' && /^(clap|clap2|cbeat|cstrong|cshort)$/.test(q.kind || '')) return null;   // p32: the pad shows its own result
   return given.ok ? (
     <div style={{color:isGame?'#8fd3b9':'var(--good)',fontWeight:800,fontSize:isGame?11:17}}>{isGame ? 'NICE!' : t('Correct!', '정답!')}</div>
   ) : (
@@ -41593,7 +41594,7 @@ function LwQuestion({ q, given, locked, onAnswer, pixel }) {
     body = <div style={{display:'grid',gap:8}}>{q.pool.map((c, j) => <button key={c} disabled={locked} className={cls(c)} style={{padding:'6px 4px'}} onClick={() => pickIt(c)}><div style={{width:'100%',minWidth:0}}>{rqStaffEl(LW_CLAP[c], { counts: false, hearts: false })}</div></button>)}</div>; }
   else if (q.kind === 'shape') { title = t('Listen: which shape did the tune make?', '들어 봐요: 선율은 어떤 모양이었나요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{q.pool.map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'8px 4px'}} onClick={() => pickIt(c)}>{lwShapePic(LW_SHAPES[c], pixel ? 70 : 96)}</button>)}</div>; }
-  else if (q.kind === 'clap') { title = t('Listen twice, then clap it back.', '두 번 듣고, 따라 쳐요.'); body = <LwClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
+  else if (q.kind === 'clap') { title = null; body = <LwClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   else { title = t('Listen, then write the two bars.', '듣고, 두 마디를 적어요.'); body = <LwWritePad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   const why = !done ? null : q.kind === 'home' ? t('Home was ' + lwLet(LW_TON[q.pos]) + ': the tune was in ' + q.pos + ' position.', '집은 ' + lwLet(LW_TON[q.pos]) + ': ' + q.pos + ' 자리 선율이었어요.') : q.kind === 'metre' ? t(q.m === 2 ? 'Oom-pah: two beats.' : 'Oom-pah-pah: three beats.', q.m === 2 ? '쿵-짝: 두 박.' : '쿵-짝-짝: 세 박.') : null;
   return (<div>
@@ -41927,8 +41928,8 @@ function L2Question({ q, given, locked, onAnswer, pixel }) {
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8}}>{[2, 3, 4, 5].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}} onClick={() => pickIt(c)}>{l2DegName(c)}</button>)}</div>; }
   else if (q.kind === 'metre') { title = t('Listen: two or three beats in a bar?', '들어 봐요: 한 마디에 두 박일까요, 세 박일까요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{[2, 3].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}} onClick={() => pickIt(c)}>{c === 2 ? t('Two', '두 박') : t('Three', '세 박')}</button>)}</div>; }
-  else if (q.kind === 'clap') { title = t('Listen twice, clap it back, then say two or three.', '두 번 듣고, 따라 치고, 두 박인지 세 박인지 말해요.'); body = <L2ClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
-  else if (q.kind === 'clap2') { title = t('Listen twice, then clap it back.', '두 번 듣고, 따라 쳐요.'); body = <L2ClapPad key={q.uid} fixed={q.i} askMetre={false} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
+  else if (q.kind === 'clap') { title = null; body = <L2ClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
+  else if (q.kind === 'clap2') { title = null; body = <L2ClapPad key={q.uid} fixed={q.i} askMetre={false} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   else { title = t('Listen twice, sing it back, then play it.', '두 번 듣고, 따라 부르고, 쳐요.'); body = <L2SingPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   const why = !done ? null : q.kind === 'deg' ? t('It was the ' + l2DegName(q.n) + ' of ' + l2Let(q.k) + ' major: ' + l2Let(q.k) + ' to ' + l2Let(q.k + L2_DEG.find(y => y[0] === q.n)[1]) + '.', l2Let(q.k) + '장조의 ' + l2DegName(q.n) + '였어요: ' + l2Let(q.k) + '에서 ' + l2Let(q.k + L2_DEG.find(y => y[0] === q.n)[1]) + '.')
     : q.kind === 'metre' ? t(q.answer === 2 ? 'Two beats in a bar.' : 'Three beats in a bar.', q.answer === 2 ? '한 마디에 두 박.' : '한 마디에 세 박.') : null;
@@ -42246,7 +42247,7 @@ function L4Question({ q, given, locked, onAnswer, pixel }) {
     body = !heard && !done ? <div style={{textAlign:'center',fontSize:14,color:'var(--muted)'}}>{t('Press ▶ first: the answers come after you hear it.', '먼저 ▶를 눌러요. 들은 다음에 답이 나와요.')}</div> : <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:6}}>{[2, 3, 4, 5, 6, 7, 8].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'10px 2px',fontSize:13.5,fontWeight:900,lineHeight:1.15}} onClick={() => pickIt(c)}>{l4IvName(c)}</button>)}</div>; }
   else if (q.kind === 'two') { title = t('Listen to both parts. Then you are told which to sing: sing it, and find its two notes.', '두 성부를 들어요. 그다음 어느 성부인지 알려 줘요: 부르고, 두 음을 찾아요.'); body = <L4TwoPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   else if (q.kind === 'mid') { title = t('Hum the middle note of the triad, then find it.', '3화음의 가운데 음을 흥얼거리고, 찾아요.'); body = <L4MidPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
-  else { title = t('Listen twice, clap it back, then say two or three.', '두 번 듣고, 따라 치고, 두 박인지 세 박인지 말해요.'); body = <L4ClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
+  else { title = null; body = <L4ClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   const why = !done ? null : q.kind === 'iv' ? t(l4Let(q.k) + ' to ' + l4Let(q.k + L4_IV.find(y => y[0] === q.n)[1]) + ': a ' + l4IvName(q.n) + ' (in a major scale, 4, 5, 8 perfect; 2, 3, 6, 7 major).', l4Let(q.k) + '에서 ' + l4Let(q.k + L4_IV.find(y => y[0] === q.n)[1]) + ': ' + l4IvName(q.n) + '(장음계에서 4, 5, 8은 완전, 2, 3, 6, 7은 장음정).') : null;
   return (<div>
     <p style={pixel ? {fontSize:11.5,textAlign:'center'} : {fontSize:15,fontWeight:700,textAlign:'center',margin:'0 0 8px',color:'var(--muted)',textWrap:'balance'}}>{title}</p>
@@ -42434,7 +42435,7 @@ function L4StepQ({ q, given, locked, onAnswer, pixel }) {
   const btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
   let title, body;
   if (q.kind === 'cbeat' || q.kind === 'cstrong') { title = null; body = <L4BeatPad key={q.uid} i={q.i} strong={q.kind === 'cstrong'} onResult={okNo}/>; }
-  else if (q.kind === 'cshort') { const P = L4_CLAP[q.i]; title = t('Two bars, heard twice: clap them back, then say two or three.', '두 마디를 두 번 듣고, 따라 치고, 두 박인지 세 박인지 말해요.'); body = <L4ClapPad key={q.uid} fixed={0} set={[{ m: P.m, items: l4Bars(P.items, 2) }]} note={t('Two bars, heard twice. Tap them back with the clicks, then say two or three.', '두 마디를 두 번 들어요. 클릭에 맞춰 따라 치고, 두 박인지 세 박인지 말해요.')} onResult={okNo}/>; }
+  else if (q.kind === 'cshort') { const P = L4_CLAP[q.i]; title = null; body = <L4ClapPad key={q.uid} fixed={0} set={[{ m: P.m, items: l4Bars(P.items, 2) }]} note={t('Two bars, heard twice. Tap them back with the clicks, then say two or three.', '두 마디를 두 번 들어요. 클릭에 맞춰 따라 치고, 두 박인지 세 박인지 말해요.')} onResult={okNo}/>; }
   else if (q.kind === 'ikey') { title = t('Hear the keynote. Sing it back, then find it.', '으뜸음을 들어요. 따라 부르고, 찾아요.'); body = <L4FindPad key={q.uid} title={t('The keynote', '으뜸음')} play={() => spPlay([{ at: 0, keys: [q.k], len: 2 }], 84)} targets={[q.k]} onResult={okNo}/>; }
   else if (q.kind === 'd1') { const tg = q.ask === 'hi' ? q.iv[1] : q.iv[0]; title = q.ask === 'hi' ? t('Two notes together: sing the higher one, then find it.', '두 음이 함께: 위의 음을 부르고 찾아요.') : t('Two notes together: sing the lower one, then find it.', '두 음이 함께: 아래 음을 부르고 찾아요.');
     body = <L4FindPad key={q.uid} title={t('One interval', '음정 하나')} ask={q.ask === 'hi' ? t('Sing the higher note ↑', '위의 음 ↑') : t('Sing the lower note ↓', '아래 음 ↓')} play={() => spPlay([{ at: 0, keys: q.iv, len: 2, vol: 0.13 }], 72)} targets={[tg]} show={q.iv} lo={-2} hi={14} onResult={okNo}/>; }
@@ -43046,7 +43047,7 @@ function L5Question({ q, given, locked, onAnswer, pixel }) {
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:6}}>{[2, 3, 4, 5, 6, 7, 8].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'10px 2px',fontSize:13.5,fontWeight:900,lineHeight:1.15}} onClick={() => pickIt(c)}>{l4IvName(c)}</button>)}</div>; }
   else if (q.kind === 'two') { title = q.fx.ask === 'hi' ? t('Sing the higher part, then find its three notes.', '윗성부를 부르고, 세 음을 찾아요.') : t('Sing the lower part, then find its three notes.', '아랫성부를 부르고, 세 음을 찾아요.'); body = <L5TwoPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   else if (q.kind === 'tri') { title = q.fx.dir === 'up' ? t('Sing the three notes up, then find them.', '세 음을 위로 부르고, 찾아요.') : t('Sing the three notes down, then find them.', '세 음을 아래로 부르고, 찾아요.'); body = <L5TriPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
-  else { title = t('Listen twice, clap it back, then say two or three.', '두 번 듣고, 따라 치고, 두 박인지 세 박인지 말해요.'); body = <L5ClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
+  else { title = null; body = <L5ClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   const why = !done ? null : q.kind === 'iv' ? t(l4Let(q.k) + ' to ' + l4Let(q.k + L4_IV.find(y => y[0] === q.n)[1]) + ': a ' + l4IvName(q.n) + ' (in a major scale, 4, 5, 8 perfect; 2, 3, 6, 7 major).', l4Let(q.k) + '에서 ' + l4Let(q.k + L4_IV.find(y => y[0] === q.n)[1]) + ': ' + l4IvName(q.n) + '(장음계에서 4, 5, 8은 완전, 2, 3, 6, 7은 장음정).') : null;
   return (<div>
     <p style={pixel ? {fontSize:11.5,textAlign:'center'} : {fontSize:15,fontWeight:700,textAlign:'center',margin:'0 0 8px',color:'var(--muted)',textWrap:'balance'}}>{title}</p>
