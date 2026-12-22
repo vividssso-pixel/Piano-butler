@@ -281,15 +281,15 @@ const DATA_G6 = [
   { "l": "D", "s": "Manual", "c": "TCHEREPNIN, A.", "t": "Bagatelle Op. 5 No 4", "nat": "Russian", "era": "Modern", "key": "Variable", "focus": ["Bagatelle form", "Expression", "Rhythmic precision"] },
 
   // --- COLLABORATIVE (듀엣) ---
-  { "l": "Collab", "s": "Manual", "c": "BIZET, G.", "t": "La poupée No 3 [Secondo]", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Accompaniment", "Stylistic clarity"] },
-  { "l": "Collab", "s": "Manual", "c": "FAURÉ, G.", "t": "Berceuse No 1 [Secondo] from Dolly Op. 56", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Lullaby", "Secondo", "Musical imagery"] },
-  { "l": "Collab", "s": "Manual", "c": "RACHMANINOFF, S.", "t": "Thème russe No 3 [Primo or Secondo]", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Duet", "Romantic", "Tonal colour"] },
-  { "l": "Collab", "s": "Manual", "c": "SCHUMANN, R.", "t": "Trauer No 6 [Secondo] from Op. 85", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Secondo", "Expressive range"] },
-  { "l": "Collab", "s": "Manual", "c": "CORNICK, M.", "t": "Blues in F [Secondo]", "nat": "British", "era": "Contemporary", "key": "F Major", "focus": ["Blues character", "Secondo", "Contemporary flavour"] },
-  { "l": "Collab", "s": "Manual", "c": "GRAINGER, P.", "t": "Country gardens No 22 [Primo]", "nat": "Australian-British", "era": "Modern", "key": "Variable", "focus": ["Folk arrangement", "Primo", "Contemporary idiom"] },
-  { "l": "Collab", "s": "Manual", "c": "NORTON, C.", "t": "Mambo [Primo or Secondo] from Latin duets", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Duet", "Musical imagination"] },
-  { "l": "Collab", "s": "Manual", "c": "PETER-HORAS, T.", "t": "Tabasco [Primo or Secondo]", "nat": "Romanian", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Virtuosity", "Tonal exploration"] },
-  { "l": "Collab", "s": "Manual", "c": "POULENC, F.", "t": "Sonata for four hands - Prelude (1st movt) [Primo]", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Duet form", "Primo", "Rhythmic imagination"] }
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "BIZET, G.", "t": "La poupée No 3 [Secondo]", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Accompaniment", "Stylistic clarity"] },
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "FAURÉ, G.", "t": "Berceuse No 1 [Secondo] from Dolly Op. 56", "nat": "French", "era": "Romantic", "key": "Variable", "focus": ["Lullaby", "Secondo", "Musical imagery"] },
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "RACHMANINOFF, S.", "t": "Thème russe No 3 [Primo or Secondo]", "nat": "Russian", "era": "Romantic", "key": "Variable", "focus": ["Duet", "Romantic", "Tonal colour"] },
+  { "l": "Collab", "s": "Manual", "sub": "C", "c": "SCHUMANN, R.", "t": "Trauer No 6 [Secondo] from Op. 85", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Duet form", "Secondo", "Expressive range"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "CORNICK, M.", "t": "Blues in F [Secondo]", "nat": "British", "era": "Contemporary", "key": "F Major", "focus": ["Blues character", "Secondo", "Contemporary flavour"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "GRAINGER, P.", "t": "Country gardens No 22 [Primo]", "nat": "Australian-British", "era": "Modern", "key": "Variable", "focus": ["Folk arrangement", "Primo", "Contemporary idiom"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "NORTON, C.", "t": "Mambo [Primo or Secondo] from Latin duets", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Duet", "Musical imagination"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "PETER-HORAS, T.", "t": "Tabasco [Primo or Secondo]", "nat": "Romanian", "era": "Contemporary", "key": "Variable", "focus": ["Latin character", "Virtuosity", "Tonal exploration"] },
+  { "l": "Collab", "s": "Manual", "sub": "D", "c": "POULENC, F.", "t": "Sonata for four hands - Prelude (1st movt) [Primo]", "nat": "French", "era": "Modern", "key": "Variable", "focus": ["Duet form", "Primo", "Rhythmic imagination"] }
 ];
 
 // ─── LEISURE SYLLABUS DATA ───────────────────────────────────────────────────
@@ -699,7 +699,7 @@ function getComposerLink(composer) {
             }, [search, activeList, data, selectedEra, selectedNat]);
 
             const listLabel = (l) => {
-                if (l === "Collab") return "Collaboration";
+                if (l === "Collab") return "Duets";
                 if (l.startsWith("S")) return `Series ${l.slice(1)}`;
                 return `List ${l}`;
             };
@@ -784,6 +784,8 @@ function getComposerLink(composer) {
                                 })}
                             </div>
 
+                            {activeList === "Collab" && <p className="text-xs text-slate-600 mb-2 leading-snug">Piano duets for the collaborative exam. One duet, played with a partner, takes the place of your List C or List D piece. Play the part named in [ ].</p>}
+
                             {/* Era filter chips */}
                             <div className="flex gap-1 mb-2 overflow-x-auto no-scrollbar">
                                 {ERAS.map(era => (
@@ -808,6 +810,7 @@ function getComposerLink(composer) {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-center gap-2 mb-1">
                                             {p.s && <span className={`font-bold px-2.5 py-0.5 rounded-full ${p.l === 'Collab' ? 'tag-collab' : ''}`} style={p.l === 'Collab' ? {fontSize:12,lineHeight:'18px'} : {fontSize:12,lineHeight:'18px',background:'#ebebf4',color:'#26296b'}}>{pbSeriesLabel(p.s)}</span>}
+                                            {p.sub && <span className="font-bold px-2.5 py-0.5 rounded-full" style={{fontSize:12,lineHeight:'18px',background:p.sub==='C'?'#eff6ff':'#f0fdf4',color:p.sub==='C'?'#1e40af':'#065f46'}}>In place of List {p.sub}</span>}
                                             {p.era && <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold ${eraClass(p.era)}`}>{p.era}</span>}
                                             <span className="text-xs text-slate-400">{p.nat}</span>
                                         </div>
@@ -1016,16 +1019,16 @@ function getComposerLink(composer) {
 <li><strong>TCHEREPNIN, A.</strong> — Bagatelle Op. 5 No 4 (Modern, Russian)</li>
 <li><strong>TURINA, J.</strong> — Fiesta Op. Miniaturas No 7 (Modern, Spanish)</li>
 </ul>
-<h2>List Collab — 9 pieces</h2><ul>
-<li><strong>BIZET, G.</strong> — La poupée No 3 [Secondo] (Romantic, French)</li>
-<li><strong>FAURÉ, G.</strong> — Berceuse No 1 [Secondo] from Dolly Op. 56 (Romantic, French)</li>
-<li><strong>RACHMANINOFF, S.</strong> — Thème russe No 3 [Primo or Secondo] (Romantic, Russian)</li>
-<li><strong>SCHUMANN, R.</strong> — Trauer No 6 [Secondo] from Op. 85 (Romantic, German)</li>
-<li><strong>CORNICK, M.</strong> — Blues in F [Secondo] (Contemporary, British)</li>
-<li><strong>GRAINGER, P.</strong> — Country gardens No 22 [Primo] (Modern, Australian-British)</li>
-<li><strong>NORTON, C.</strong> — Mambo [Primo or Secondo] from Latin duets (Contemporary, British)</li>
-<li><strong>PETER-HORAS, T.</strong> — Tabasco [Primo or Secondo] (Contemporary, Romanian)</li>
-<li><strong>POULENC, F.</strong> — Sonata for four hands - Prelude (1st movt) [Primo] (Modern, French)</li>
+<h2>Duets (collaborative piano) — 9 pieces</h2><ul>
+<li><strong>BIZET, G.</strong> — La poupée No 3 [Secondo] (Romantic, French) (in place of List C)</li>
+<li><strong>FAURÉ, G.</strong> — Berceuse No 1 [Secondo] from Dolly Op. 56 (Romantic, French) (in place of List C)</li>
+<li><strong>RACHMANINOFF, S.</strong> — Thème russe No 3 [Primo or Secondo] (Romantic, Russian) (in place of List C)</li>
+<li><strong>SCHUMANN, R.</strong> — Trauer No 6 [Secondo] from Op. 85 (Romantic, German) (in place of List C)</li>
+<li><strong>CORNICK, M.</strong> — Blues in F [Secondo] (Contemporary, British) (in place of List D)</li>
+<li><strong>GRAINGER, P.</strong> — Country gardens No 22 [Primo] (Modern, Australian-British) (in place of List D)</li>
+<li><strong>NORTON, C.</strong> — Mambo [Primo or Secondo] from Latin duets (Contemporary, British) (in place of List D)</li>
+<li><strong>PETER-HORAS, T.</strong> — Tabasco [Primo or Secondo] (Contemporary, Romanian) (in place of List D)</li>
+<li><strong>POULENC, F.</strong> — Sonata for four hands - Prelude (1st movt) [Primo] (Modern, French) (in place of List D)</li>
 </ul>
 </div>
 </noscript>
