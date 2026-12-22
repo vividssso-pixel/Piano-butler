@@ -246,7 +246,7 @@ const DATA_G5_LEISURE = [
     "s": "Series 3",
     "c": "HANDEL, G.F.",
     "t": "Passacaille",
-    "nat": "German-British",
+    "nat": "German",
     "era": "Baroque",
     "key": "G Minor",
     "focus": [

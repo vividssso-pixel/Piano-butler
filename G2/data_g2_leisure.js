@@ -7,7 +7,7 @@ const DATA_G2_LEISURE = [
   //  SERIES S4  (12 pieces)
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
 
-  { "l":"S4","s":"S4","c":"BULLARD, J.","t":"Whatever","nat":"English","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
+  { "l":"S4","s":"S4","c":"BULLARD, J.","t":"Whatever","nat":"British","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
   { "l":"S4","s":"S4","c":"CASEY, W. and JACOBS, J.","t":"Greased lightnin’","nat":"American","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Stylistic awareness","Expressive playing"] },
   { "l":"S4","s":"S4","c":"FLY, L.","t":"Mayfly","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
   { "l":"S4","s":"S4","c":"GILLOCK, W.","t":"On the Champs-Élysées","nat":"American","era":"Contemporary","key":"Variable","focus":["Rhythmic feel","Contemporary style","Musical personality"] },
@@ -15,7 +15,7 @@ const DATA_G2_LEISURE = [
   { "l":"S4","s":"S4","c":"JOHNSTON, P.","t":"Microwaltz","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
   { "l":"S4","s":"S4","c":"JUTRAS, P.","t":"Secret agent","nat":"Canadian","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
   { "l":"S4","s":"S4","c":"LOESCHHORN, C.A.","t":"The castle ball","nat":"German","era":"Romantic","key":"Variable","focus":["Expressive phrasing","Singing tone","Musical sensitivity"] },
-  { "l":"S4","s":"S4","c":"ORZABAL, R.","t":"Mad world","nat":"English","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
+  { "l":"S4","s":"S4","c":"ORZABAL, R.","t":"Mad world","nat":"British","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
   { "l":"S4","s":"S4","c":"REA, G.","t":"Spider’s web","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Contemporary idiom","Rhythmic awareness"] },
   { "l":"S4","s":"S4","c":"SPRINGER, M.","t":"Boogie woogie rock","nat":"American","era":"Contemporary","key":"Variable","focus":["Stylistic flair","Contemporary expression","Musical colour"] },
   { "l":"S4","s":"S4","c":"WILSON, S.","t":"The stowaway","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Australian character","Contemporary style","Musical identity"] },
@@ -26,8 +26,8 @@ const DATA_G2_LEISURE = [
 
   { "l":"S3","s":"S3","c":"ANDERSSON, B. and ULVAEUS, B.","t":"Dancing queen","nat":"Swedish","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
   { "l":"S3","s":"S3","c":"BAILEY, K.","t":"Bass rules","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Stylistic awareness","Expressive playing"] },
-  { "l":"S3","s":"S3","c":"CORNICK, M.","t":"Feline boogie","nat":"English","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
-  { "l":"S3","s":"S3","c":"ELGAR, E.","t":"Pomp and circumstance","nat":"English","era":"Romantic","key":"Variable","focus":["Romantic expression","Lyrical melody","Tonal colour"] },
+  { "l":"S3","s":"S3","c":"CORNICK, M.","t":"Feline boogie","nat":"British","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
+  { "l":"S3","s":"S3","c":"ELGAR, E.","t":"Pomp and circumstance","nat":"British","era":"Romantic","key":"Variable","focus":["Romantic expression","Lyrical melody","Tonal colour"] },
   { "l":"S3","s":"S3","c":"GIBSON, M.","t":"Kinabalu sunrise","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Rhythmic feel","Contemporary style","Musical personality"] },
   { "l":"S3","s":"S3","c":"KERN, F.","t":"Easy does it","nat":"American","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
   { "l":"S3","s":"S3","c":"LADD, I.","t":"Cleaning day rag","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
@@ -66,7 +66,7 @@ const DATA_G2_LEISURE = [
   { "l":"S1","s":"S1","c":"PEZOLD, C.","t":"Menuet","nat":"German","era":"Baroque","key":"Variable","focus":["Baroque style","Finger independence","Keyboard clarity"] },
   { "l":"S1","s":"S1","c":"TANAKA, K.","t":"Dugong","nat":"Japanese","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
   { "l":"S1","s":"S1","c":"TCHAIKOVSKY, P.","t":"Dance of the sugarplum fairy","nat":"Russian","era":"Romantic","key":"Variable","focus":["Expressive phrasing","Singing tone","Musical sensitivity"] },
-  { "l":"S1","s":"S1","c":"TRADITIONAL (arr.)","t":"Country gardens","nat":"English","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
+  { "l":"S1","s":"S1","c":"TRADITIONAL (arr.)","t":"Country gardens","nat":"British","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
   { "l":"S1","s":"S1","c":"WILLIAMS, J.","t":"Star wars (Main theme)","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
 
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
@@ -78,10 +78,10 @@ const DATA_G2_LEISURE = [
   { "l":"Manual","s":"Manual","c":"DIABELLI, A.","t":"Bagatelle","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical elegance","Clear articulation","Formal structure"] },
   { "l":"Manual","s":"Manual","c":"ELFMAN, D.","t":"Batman theme","nat":"American","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
   { "l":"Manual","s":"Manual","c":"LENNON, J. and McCARTNEY, P.","t":"Penny lane","nat":"British","era":"Contemporary","key":"Variable","focus":["Rhythmic feel","Contemporary style","Musical personality"] },
-  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"In the bag from Microjazz","nat":"English","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
-  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"Given half a chance","nat":"English","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
-  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"The dream","nat":"English","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
-  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"At the market","nat":"English","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Contemporary idiom","Rhythmic awareness"] },
+  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"In the bag from Microjazz","nat":"British","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
+  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"Given half a chance","nat":"British","era":"Contemporary","key":"Variable","focus":["Musical narrative","Contemporary character","Expressive tone"] },
+  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"The dream","nat":"British","era":"Contemporary","key":"Variable","focus":["Popular character","Contemporary style","Musical engagement"] },
+  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"At the market","nat":"British","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Contemporary idiom","Rhythmic awareness"] },
   { "l":"Manual","s":"Manual","c":"RODGERS, R.","t":"My favorite things","nat":"American","era":"Contemporary","key":"Variable","focus":["Stylistic flair","Contemporary expression","Musical colour"] },
   { "l":"Manual","s":"Manual","c":"ROLLIN, C.","t":"Jazzy joey","nat":"American","era":"Contemporary","key":"Variable","focus":["Australian character","Contemporary style","Musical identity"] },
   { "l":"Manual","s":"Manual","c":"ROLLIN, C.","t":"Swingin’ through the trees","nat":"American","era":"Contemporary","key":"Variable","focus":["Dance character","Contemporary idiom","Rhythmic energy"] },
@@ -90,6 +90,6 @@ const DATA_G2_LEISURE = [
   { "l":"Manual","s":"Manual","c":"STORER, S.","t":"Waltz","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
   { "l":"Manual","s":"Manual","c":"STRAUSS, J.","t":"The blue Danube","nat":"Austrian","era":"Romantic","key":"Variable","focus":["Expressive phrasing","Singing tone","Musical sensitivity"] },
   { "l":"Manual","s":"Manual","c":"TCHAIKOVSKY, P.","t":"Mélodie antique française","nat":"Russian","era":"Romantic","key":"Variable","focus":["Romantic character","Dynamic range","Legato playing"] },
-  { "l":"Manual","s":"Manual","c":"WEDGWOOD, P.","t":"Tik-tak","nat":"English","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Stylistic awareness","Expressive playing"] },
+  { "l":"Manual","s":"Manual","c":"WEDGWOOD, P.","t":"Tik-tak","nat":"British","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Stylistic awareness","Expressive playing"] },
 
 ];

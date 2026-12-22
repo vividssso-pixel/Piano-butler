@@ -71,7 +71,7 @@ const DATA_CERTP = [
   // ── LIST C — Romantic Works (23 pieces) ──────────────────────────────────
 
   {"l":"C","c":"ARENSKY, A.","t":"Nocturne in D♭ major No 3 from 24 characteristic pieces Op. 36","nat":"Russian","era":"Romantic","focus":["Lyrical phrasing","Singing tone","Expressive tone"]},
-  {"l":"C","c":"BRIDGE, F.","t":"Valse capricieuse No 3 from Three sketches (The Boosey and Hawkes 20th century piano collection: 1900-1945 – Boosey and Hawkes)","nat":"English","era":"Modern","focus":["Dance character","Delicacy","Expressive tone"]},
+  {"l":"C","c":"BRIDGE, F.","t":"Valse capricieuse No 3 from Three sketches (The Boosey and Hawkes 20th century piano collection: 1900-1945 – Boosey and Hawkes)","nat":"British","era":"Modern","focus":["Dance character","Delicacy","Expressive tone"]},
   {"l":"C","c":"CHOPIN, F.","t":"Polonaise in C minor Op. 26 No 1/CT 150","nat":"Polish","era":"Romantic","focus":["Romantic expression","Dance character","Dynamic shaping"]},
   {"l":"C","c":"CHOPIN, F.","t":"Polonaise in E♭ minor Op. 26 No 2/CT 151","nat":"Polish","era":"Romantic","focus":["Romantic expression","Dance character","Dynamic shaping"]},
   {"l":"C","c":"CHOPIN, F.","t":"Impromptu in A♭ major Op. 29/CT 43","nat":"Polish","era":"Romantic","focus":["Romantic expression","Lyrical phrasing","Flowing technique"]},

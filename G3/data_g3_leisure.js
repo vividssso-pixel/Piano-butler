@@ -18,7 +18,7 @@ const DATA_G3_LEISURE = [
   { "l":"S4","s":"S4","c":"ROLLIN, C.","t":"Nashville rag","nat":"American","era":"Contemporary","key":"Variable","focus":["Ragtime character","Rhythmic energy","American style"] },
   { "l":"S4","s":"S4","c":"SCHÖNBERG, C.-M.","t":"I dreamed a dream","nat":"French","era":"Contemporary","key":"Variable","focus":["Musical theatre","Lyrical expression","Dramatic character"] },
   { "l":"S4","s":"S4","c":"TCHAIKOVSKY, P.","t":"Morning prayer","nat":"Russian","era":"Romantic","key":"Variable","focus":["Romantic character","Lyrical melody","Peaceful expression"] },
-  { "l":"S4","s":"S4","c":"WEDGWOOD, O.","t":"Buckaroo","nat":"English","era":"Contemporary","key":"Variable","focus":["Energetic character","Rhythmic drive","Contemporary style"] },
+  { "l":"S4","s":"S4","c":"WEDGWOOD, O.","t":"Buckaroo","nat":"British","era":"Contemporary","key":"Variable","focus":["Energetic character","Rhythmic drive","Contemporary style"] },
 
   // ═══════════════════════════════════════════════════
   //  SERIES 3  (11 pieces)
@@ -43,9 +43,9 @@ const DATA_G3_LEISURE = [
   { "l":"S2","s":"S2","c":"BACH, J.S.","t":"Præambulum","nat":"German","era":"Baroque","key":"Variable","focus":["Baroque style","Finger technique","Keyboard clarity"] },
   { "l":"S2","s":"S2","c":"BRANDMAN, M.","t":"Minnamurra rainforest dreaming","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Australian character","Musical imagery","Contemporary idiom"] },
   { "l":"S2","s":"S2","c":"CARR, E.","t":"Doves of peace","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Peaceful character","Contemporary style","Musical expression"] },
-  { "l":"S2","s":"S2","c":"CORNICK, M.","t":"Minor event","nat":"English","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Minor character","Contemporary idiom"] },
+  { "l":"S2","s":"S2","c":"CORNICK, M.","t":"Minor event","nat":"British","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Minor character","Contemporary idiom"] },
   { "l":"S2","s":"S2","c":"GOUNOD, C. (arr. FABER and FABER)","t":"Funeral march of a marionette","nat":"French","era":"Romantic","key":"D minor","focus":["Humorous character","March style","Dramatic flair"] },
-  { "l":"S2","s":"S2","c":"JOHN, E. (arr. BRANDMAN)","t":"Song for Guy","nat":"English","era":"Contemporary","key":"Variable","focus":["Pop character","Lyrical melody","Contemporary style"] },
+  { "l":"S2","s":"S2","c":"JOHN, E. (arr. BRANDMAN)","t":"Song for Guy","nat":"British","era":"Contemporary","key":"Variable","focus":["Pop character","Lyrical melody","Contemporary style"] },
   { "l":"S2","s":"S2","c":"MOZART, W.A.","t":"Polonaise","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical dance","Elegant character","Rhythmic precision"] },
   { "l":"S2","s":"S2","c":"OLSON, L.","t":"Thank you Mrs Bach","nat":"American","era":"Contemporary","key":"Variable","focus":["Tribute character","Contemporary idiom","Musical humour"] },
   { "l":"S2","s":"S2","c":"SAINT-SAËNS, C. (arr. BRIMHALL)","t":"Le cygne (The swan)","nat":"French","era":"Romantic","key":"Variable","focus":["Lyrical melody","Elegant character","Flowing style"] },
@@ -63,10 +63,10 @@ const DATA_G3_LEISURE = [
   { "l":"S1","s":"S1","c":"HEFTI, N.","t":"Batman theme","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular character","Rhythmic energy","Contemporary idiom"] },
   { "l":"S1","s":"S1","c":"HENLEY, L.","t":"The wind beneath my wings","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular style","Lyrical melody","Expressive playing"] },
   { "l":"S1","s":"S1","c":"KABALEVSKY, D.","t":"Toccatina","nat":"Russian","era":"Modern","key":"Variable","focus":["Rhythmic drive","Light staccato","Modern character"] },
-  { "l":"S1","s":"S1","c":"NORTON, C.","t":"Rhodes scholar","nat":"English","era":"Contemporary","key":"Variable","focus":["Contemporary style","Lyrical character","Musical expression"] },
+  { "l":"S1","s":"S1","c":"NORTON, C.","t":"Rhodes scholar","nat":"British","era":"Contemporary","key":"Variable","focus":["Contemporary style","Lyrical character","Musical expression"] },
   { "l":"S1","s":"S1","c":"TCHAIKOVSKY, P.","t":"Waltz of the flowers","nat":"Russian","era":"Romantic","key":"Variable","focus":["Waltz character","Romantic elegance","Lyrical melody"] },
   { "l":"S1","s":"S1","c":"TRADITIONAL (arr. BARRATT)","t":"Londonderry air","nat":"Irish","era":"Romantic","key":"Variable","focus":["Folk melody","Lyrical playing","Expressive tone"] },
-  { "l":"S1","s":"S1","c":"WEDGWOOD, P.","t":"Brighton boogie","nat":"English","era":"Contemporary","key":"Variable","focus":["Boogie character","Rhythmic energy","Contemporary style"] },
+  { "l":"S1","s":"S1","c":"WEDGWOOD, P.","t":"Brighton boogie","nat":"British","era":"Contemporary","key":"Variable","focus":["Boogie character","Rhythmic energy","Contemporary style"] },
 
   // ═══════════════════════════════════════════════════
   //  MANUAL  (23 pieces)
@@ -83,16 +83,16 @@ const DATA_G3_LEISURE = [
   { "l":"Manual","s":"Manual","c":"HARLINE, L. (arr. BRIMHALL)","t":"When you wish upon a star","nat":"American","era":"Contemporary","key":"Variable","focus":["Lyrical melody","Expressive playing","Popular style"] },
   { "l":"Manual","s":"Manual","c":"JOPLIN, S. (arr. RAY)","t":"The entertainer","nat":"American","era":"Contemporary","key":"Variable","focus":["Ragtime character","Rhythmic precision","American style"] },
   { "l":"Manual","s":"Manual","c":"KHACHATURIAN, A. (arr. LANNING)","t":"Adagio from Spartacus","nat":"Armenian","era":"Modern","key":"Variable","focus":["Expressive melody","Dramatic character","Lyrical playing"] },
-  { "l":"Manual","s":"Manual","c":"LENNON, J. and McCARTNEY, P. (arr. BAKER)","t":"Michelle","nat":"English","era":"Contemporary","key":"Variable","focus":["Popular melody","Lyrical character","Contemporary arrangement"] },
+  { "l":"Manual","s":"Manual","c":"LENNON, J. and McCARTNEY, P. (arr. BAKER)","t":"Michelle","nat":"British","era":"Contemporary","key":"Variable","focus":["Popular melody","Lyrical character","Contemporary arrangement"] },
   { "l":"Manual","s":"Manual","c":"MCBROOM, A. (arr. COATES)","t":"The rose","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular ballad","Expressive melody","Lyrical playing"] },
   { "l":"Manual","s":"Manual","c":"MIER, M.","t":"Wild honeysuckle rag","nat":"American","era":"Contemporary","key":"Variable","focus":["Ragtime style","Rhythmic energy","Contemporary character"] },
   { "l":"Manual","s":"Manual","c":"MILNE, E.","t":"Brolga stroll","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Australian character","Relaxed style","Contemporary idiom"] },
-  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"Steam-train blues","nat":"English","era":"Contemporary","key":"Variable","focus":["Blues character","Rhythmic drive","Contemporary style"] },
+  { "l":"Manual","s":"Manual","c":"NORTON, C.","t":"Steam-train blues","nat":"British","era":"Contemporary","key":"Variable","focus":["Blues character","Rhythmic drive","Contemporary style"] },
   { "l":"Manual","s":"Manual","c":"ROLLIN, C.","t":"Swan waltz","nat":"American","era":"Contemporary","key":"Variable","focus":["Waltz elegance","Lyrical melody","Contemporary style"] },
   { "l":"Manual","s":"Manual","c":"SAINT-SAËNS, C. (arr. HEUMANN, G.)","t":"Finale from Carnival of the animals","nat":"French","era":"Romantic","key":"Variable","focus":["Brilliant character","Energetic playing","Popular arrangement"] },
   { "l":"Manual","s":"Manual","c":"SCHWANDT, F. and ANDRE, W. (arr. BRIMHALL)","t":"Dream a little dream of me","nat":"American","era":"Contemporary","key":"Variable","focus":["Popular standard","Lyrical melody","Contemporary arrangement"] },
   { "l":"Manual","s":"Manual","c":"SCHUMANN, R. (arr. BRADLEY)","t":"A little study","nat":"German","era":"Romantic","key":"Variable","focus":["Romantic character","Simplified arrangement","Musical expression"] },
   { "l":"Manual","s":"Manual","c":"WALDTEUFEL, E. (arr. LANNING)","t":"Skater's waltz","nat":"French","era":"Romantic","key":"Variable","focus":["Waltz elegance","Light character","Romantic style"] },
   { "l":"Manual","s":"Manual","c":"WILLIAMS, S. (arr. DURO)","t":"Basin street blues","nat":"American","era":"Contemporary","key":"Variable","focus":["Blues character","Jazz idiom","Contemporary arrangement"] },
-  { "l":"Manual","s":"Manual","c":"WEDGWOOD, P.","t":"Break-out from Up-grade! Piano Grades 2–3","nat":"English","era":"Contemporary","key":"Variable","focus":["Contemporary style","Energetic character","Modern idiom"] },
+  { "l":"Manual","s":"Manual","c":"WEDGWOOD, P.","t":"Break-out from Up-grade! Piano Grades 2–3","nat":"British","era":"Contemporary","key":"Variable","focus":["Contemporary style","Energetic character","Modern idiom"] },
 ];

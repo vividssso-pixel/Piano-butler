@@ -6,7 +6,7 @@
 
 const DATA_ABRSM_LRSM = [
   // A
-  { "c": "ADÈS, Thomas", "t": "Darknesse Visible", "nat": "English", "era": "Contemporary", "focus": ["Textural complexity", "Extended harmony", "Expressive depth"] },
+  { "c": "ADÈS, Thomas", "t": "Darknesse Visible", "nat": "British", "era": "Contemporary", "focus": ["Textural complexity", "Extended harmony", "Expressive depth"] },
   { "c": "ALBÉNIZ", "t": "Any one of the 12 pieces from 'Iberia', except No. 1 'Evocación'", "nat": "Spanish", "era": "Romantic", "focus": ["Spanish idiom", "Colouristic writing", "Rhythmic vitality"] },
 
   // B
@@ -24,7 +24,7 @@ const DATA_ABRSM_LRSM = [
   { "c": "BEETHOVEN, L.", "t": "Sonata in D minor ('Tempest'), Op. 31 No. 2: complete", "nat": "German", "era": "Classical", "focus": ["Dramatic contrasts", "Recitative style", "Motivic unity"] },
   { "c": "BEETHOVEN, L.", "t": "Sonata in E♭, Op. 31 No. 3: complete", "nat": "German", "era": "Classical", "focus": ["Scherzo character", "Classical wit", "Structural clarity"] },
   { "c": "BEETHOVEN, L.", "t": "Sonata in E♭ ('Les Adieux'), Op. 81a: complete", "nat": "German", "era": "Classical", "focus": ["Programmatic expression", "Farewell character", "Late Classical style"] },
-  { "c": "BENNETT, R.R.", "t": "Any two of the 'Five Studies'", "nat": "English", "era": "Contemporary", "focus": ["Technical study", "Contemporary idiom", "Varied articulation"] },
+  { "c": "BENNETT, R.R.", "t": "Any two of the 'Five Studies'", "nat": "British", "era": "Contemporary", "focus": ["Technical study", "Contemporary idiom", "Varied articulation"] },
   { "c": "BERG, A.", "t": "Sonata, Op. 1: complete", "nat": "Austrian", "era": "Modern", "focus": ["Late Romantic harmony", "Expressionist style", "Organic form"] },
   { "c": "BONDS, M.", "t": "Troubled Water", "nat": "American", "era": "Modern", "focus": ["Jazz influences", "Spiritual character", "Expressive lyricism"] },
   { "c": "BORTKIEWICZ, S.", "t": "Any one of the 'Four Piano Pieces', Op. 65", "nat": "Ukrainian", "era": "Romantic", "focus": ["Late-Romantic style", "Lyrical expression", "Keyboard colour"] },
@@ -69,8 +69,8 @@ const DATA_ABRSM_LRSM = [
   { "c": "FAURÉ, G.", "t": "Nocturne No. 4 in E♭, Op. 36", "nat": "French", "era": "Romantic", "focus": ["Nocturne style", "Singing tone", "Late-Romantic harmony"] },
   { "c": "FAURÉ, G.", "t": "Theme and Variations in C# minor, Op. 73", "nat": "French", "era": "Romantic", "focus": ["Theme and variations", "Motivic development", "Late-Romantic harmony"] },
   { "c": "FERGUSON, H.", "t": "Sonata in F minor, Op. 8: complete", "nat": "Irish", "era": "Modern", "focus": ["Sonata form", "Expressive depth", "20th-century idiom"] },
-  { "c": "FINNISSY, Michael", "t": "Yvaropera 5", "nat": "English", "era": "Contemporary", "focus": ["Extended technique", "Contemporary idiom", "Complexity and density"] },
-  { "c": "FRICKER, P.R.", "t": "Study No. 2 and No. 4 from '12 Studies', Op. 38", "nat": "English", "era": "Modern", "focus": ["Technical study", "20th-century idiom", "Rhythmic precision"] },
+  { "c": "FINNISSY, Michael", "t": "Yvaropera 5", "nat": "British", "era": "Contemporary", "focus": ["Extended technique", "Contemporary idiom", "Complexity and density"] },
+  { "c": "FRICKER, P.R.", "t": "Study No. 2 and No. 4 from '12 Studies', Op. 38", "nat": "British", "era": "Modern", "focus": ["Technical study", "20th-century idiom", "Rhythmic precision"] },
 
   // G
   { "c": "GINASTERA, A.", "t": "Any one or more of the 3 'Danzas Argentinas', Op. 2", "nat": "Argentine", "era": "Modern", "focus": ["Argentine folk idiom", "Rhythmic vitality", "National character"] },
@@ -86,22 +86,22 @@ const DATA_ABRSM_LRSM = [
   { "c": "HINDEMITH, P.", "t": "Selected Interludes and Fugues from 'Ludus Tonalis'", "nat": "German", "era": "Modern", "focus": ["Contrapuntal mastery", "Neo-classical idiom", "Structural rigour"] },
   { "c": "HINDEMITH, P.", "t": "Sonata No. 2 in G: complete", "nat": "German", "era": "Modern", "focus": ["Neo-classical style", "Linear writing", "Structural clarity"] },
   { "c": "HINDEMITH, P.", "t": "Sonata No. 3 in B♭: complete", "nat": "German", "era": "Modern", "focus": ["Neo-classical style", "Rhythmic energy", "Contrapuntal texture"] },
-  { "c": "HOUGH, Stephen", "t": "Fanfare Toccata", "nat": "English", "era": "Contemporary", "focus": ["Toccata style", "Brilliant writing", "Contemporary idiom"] },
+  { "c": "HOUGH, Stephen", "t": "Fanfare Toccata", "nat": "British", "era": "Contemporary", "focus": ["Toccata style", "Brilliant writing", "Contemporary idiom"] },
 
   // I
-  { "c": "IRELAND, J.", "t": "Amberley Wild Brooks", "nat": "English", "era": "Modern", "focus": ["Landscape evocation", "English pastoral", "Impressionist influence"] },
-  { "c": "IRELAND, J.", "t": "April", "nat": "English", "era": "Modern", "focus": ["Lyrical expression", "English pastoral", "Impressionist influence"] },
-  { "c": "IRELAND, J.", "t": "Chelsea Reach: No. 1 from 'London Pieces'", "nat": "English", "era": "Modern", "focus": ["Urban character", "English idiom", "Impressionist colour"] },
-  { "c": "IRELAND, J.", "t": "Ragamuffin: No. 2 from 'London Pieces'", "nat": "English", "era": "Modern", "focus": ["Character sketch", "English idiom", "Rhythmic wit"] },
+  { "c": "IRELAND, J.", "t": "Amberley Wild Brooks", "nat": "British", "era": "Modern", "focus": ["Landscape evocation", "English pastoral", "Impressionist influence"] },
+  { "c": "IRELAND, J.", "t": "April", "nat": "British", "era": "Modern", "focus": ["Lyrical expression", "English pastoral", "Impressionist influence"] },
+  { "c": "IRELAND, J.", "t": "Chelsea Reach: No. 1 from 'London Pieces'", "nat": "British", "era": "Modern", "focus": ["Urban character", "English idiom", "Impressionist colour"] },
+  { "c": "IRELAND, J.", "t": "Ragamuffin: No. 2 from 'London Pieces'", "nat": "British", "era": "Modern", "focus": ["Character sketch", "English idiom", "Rhythmic wit"] },
 
   // K
   { "c": "KABALEVSKY, D.", "t": "Sonata No. 3 in F, Op. 46: complete", "nat": "Russian", "era": "Modern", "focus": ["Sonata form", "Soviet modernism", "Rhythmic vitality"] },
   { "c": "KAZHLAYEV, Murad", "t": "Romantic Sonatina: complete", "nat": "Russian", "era": "Modern", "focus": ["Sonatina form", "Romantic lyricism", "Accessible modernism"] },
-  { "c": "KELLY, Bryan", "t": "Sonata: complete", "nat": "English", "era": "Modern", "focus": ["Sonata form", "20th-century idiom", "Structural clarity"] },
-  { "c": "KNUSSEN, O.", "t": "Sonya's Lullaby, Op. 16", "nat": "English", "era": "Contemporary", "focus": ["Lullaby character", "Contemporary harmony", "Expressive simplicity"] },
+  { "c": "KELLY, Bryan", "t": "Sonata: complete", "nat": "British", "era": "Modern", "focus": ["Sonata form", "20th-century idiom", "Structural clarity"] },
+  { "c": "KNUSSEN, O.", "t": "Sonya's Lullaby, Op. 16", "nat": "British", "era": "Contemporary", "focus": ["Lullaby character", "Contemporary harmony", "Expressive simplicity"] },
 
   // L
-  { "c": "LEIGHTON, K.", "t": "Conflicts (Fantasy on Two Themes), Op. 51", "nat": "English", "era": "Modern", "focus": ["Fantasy form", "Thematic conflict", "20th-century idiom"] },
+  { "c": "LEIGHTON, K.", "t": "Conflicts (Fantasy on Two Themes), Op. 51", "nat": "British", "era": "Modern", "focus": ["Fantasy form", "Thematic conflict", "20th-century idiom"] },
   { "c": "LISZT, F.", "t": "Any one of the 'Five Concert Studies'", "nat": "Hungarian", "era": "Romantic", "focus": ["Virtuosic writing", "Poetic character", "Technical demands"] },
   { "c": "LISZT, F.", "t": "Any one of the 'Six Paganini Studies'", "nat": "Hungarian", "era": "Romantic", "focus": ["Virtuosic transcription", "Technical demands", "Brilliant writing"] },
   { "c": "LISZT, F.", "t": "Any one of the '12 Études d'exécution transcendante', except No. 1", "nat": "Hungarian", "era": "Romantic", "focus": ["Virtuosic writing", "Programmatic character", "Technical demands"] },
@@ -143,7 +143,7 @@ const DATA_ABRSM_LRSM = [
   { "c": "RAVEL, M.", "t": "Selected movts from 'Miroirs' (Nos. 1/3/4)", "nat": "French", "era": "Modern", "focus": ["Impressionist colour", "Evocative imagery", "Technical demands"] },
   { "c": "RAVEL, M.", "t": "Ondine: No. 1 from 'Gaspard de la Nuit'", "nat": "French", "era": "Modern", "focus": ["Water imagery", "Technical virtuosity", "Impressionist colour"] },
   { "c": "RAVEL, M.", "t": "Toccata: No. 6 from 'Le Tombeau de Couperin'", "nat": "French", "era": "Modern", "focus": ["Toccata style", "Neo-classical idiom", "Technical demands"] },
-  { "c": "REDGATE, Roger", "t": "Trace", "nat": "English", "era": "Contemporary", "focus": ["Extended technique", "Contemporary notation", "Sonic exploration"] },
+  { "c": "REDGATE, Roger", "t": "Trace", "nat": "British", "era": "Contemporary", "focus": ["Extended technique", "Contemporary notation", "Sonic exploration"] },
 
   // S
   { "c": "SATIE, E.", "t": "Any five pieces from 'Sports et Divertissements'", "nat": "French", "era": "Modern", "focus": ["Wit and irony", "Miniature form", "French eccentricity"] },
@@ -170,7 +170,7 @@ const DATA_ABRSM_LRSM = [
 
   // T
   { "c": "TAKEMITSU, T.", "t": "Rain Tree Sketch I (1982) or II (1992)", "nat": "Japanese", "era": "Contemporary", "focus": ["Impressionist influence", "Japanese aesthetic", "Evocative imagery"] },
-  { "c": "TIPPETT, M.", "t": "Sonata No. 2", "nat": "English", "era": "Modern", "focus": ["Sonata form", "Rhythmic energy", "20th-century idiom"] },
+  { "c": "TIPPETT, M.", "t": "Sonata No. 2", "nat": "British", "era": "Modern", "focus": ["Sonata form", "Rhythmic energy", "20th-century idiom"] },
 
   // W
   { "c": "WEBERN, A.", "t": "Variations, Op. 27: complete", "nat": "Austrian", "era": "Modern", "focus": ["Twelve-tone technique", "Pointillist texture", "Extreme concentration"] },

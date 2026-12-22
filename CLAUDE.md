@@ -708,8 +708,10 @@ chapter, old and new; when a rule and a page disagree, fix the page.
 |----------|-------------|-------|
 | CHUA, S. (Sonny Chua) | Australian | Born Malaysia, emigrated to Melbourne — NOT Singaporean |
 | KUTNOWSKI, M. | Argentine | Do NOT tag focus as "Australian character" |
-| CHAPPLE, B. | English | Do NOT tag focus as "Australian character" |
-| NORTON, C. | English | Do NOT tag focus as "Australian character" |
+| CHAPPLE, B. | British | Do NOT tag focus as "Australian character" |
+| NORTON, C. | British | Do NOT tag focus as "Australian character" |
+
+Nationality words in the lists: **British** covers English composers (one word for the filter, her 23 Dec 2026); Scottish, Welsh and Irish stay as they are.
 
 ---
 
