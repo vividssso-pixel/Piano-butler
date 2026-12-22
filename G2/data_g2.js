@@ -17,7 +17,7 @@ const DATA_G2 = [
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
 
   { "l":"A","s":"S18","c":"BACH, C.P.E.","t":"March","nat":"German","era":"Classical","key":"Variable","focus":["Classical elegance","Clear articulation","Formal structure"] },
-  { "l":"A","s":"S18","c":"BORTKIEWICZ, S.","t":"Through the steppes","nat":"Russian","era":"Romantic","key":"Variable","focus":["Romantic expression","Lyrical melody","Tonal colour"] },
+  { "l":"A","s":"S18","c":"BORTKIEWICZ, S.","t":"Through the steppes","nat":"Ukrainian","era":"Romantic","key":"Variable","focus":["Romantic expression","Lyrical melody","Tonal colour"] },
   { "l":"A","s":"S18","c":"GILLOCK, W.","t":"Dragon fly","nat":"American","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
   { "l":"A","s":"S18","c":"STANLEY, J. (arr. LOCKETT)","t":"Minuet","nat":"British","era":"Baroque","key":"Variable","focus":["Contrapuntal texture","Voice leading","Rhythmic precision"] },
 
