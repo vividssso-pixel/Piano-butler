@@ -1,9 +1,15 @@
 name: Deploy to GitHub Pages
 
+# Only the files the public site needs are published (.github/build-site.py), not the whole repository.
+# force_orphan: the gh-pages branch keeps the newest version only, so files taken out do not stay in its history.
 on:
   push:
     branches:
       - main
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -14,11 +20,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Choose the public files
+        run: python3 .github/build-site.py _site
+
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .
+          publish_dir: ./_site
           publish_branch: gh-pages
-          force_orphan: false
-          exclude_assets: '.github'
+          force_orphan: true
