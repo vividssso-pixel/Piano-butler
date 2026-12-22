@@ -1014,7 +1014,7 @@ const DATA_G5_LEISURE = [
     "s": "Manual",
     "c": "FRANCK, C.",
     "t": "Danse lent M 22",
-    "nat": "Belgian-French",
+    "nat": "Belgian",
     "era": "Romantic",
     "key": "Variable",
     "focus": [

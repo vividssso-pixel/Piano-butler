@@ -36,7 +36,7 @@ const DATA_ABRSM_G8 = [
   {"l":"C","c":"FRANCES-HOAD, Cheryl","t":"In the Dew, a Homage to Janáček (from Piano Homages)","nat":"British","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
   {"l":"C","c":"JOPLIN, S.","t":"Maple Leaf Rag","nat":"American","era":"Contemporary","focus":["Contemporary idiom","Jazz/Pop style","Musical expression"]},
   {"l":"C","c":"MASCHWITZ, Sherwin &","t":"A Nightingale Sang in Berkeley Square","nat":"International","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
-  {"l":"C","c":"ALBERGA, Eleanor","t":"If the Silver Bird Could Speak","nat":"British","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
+  {"l":"C","c":"ALBERGA, Eleanor","t":"If the Silver Bird Could Speak","nat":"Jamaican","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
   {"l":"C","c":"BARTÓK, B.","t":"Dance in Bulgarian Rhythm No. 6 (No.153 from Mikrokosmos)","nat":"Hungarian","era":"Modern","focus":["Rhythmic precision","Singing tone","Character contrast"]},
   {"l":"C","c":"CHAMINADE, C.","t":"Pierrette (Air de Ballet), Op. 41","nat":"French","era":"Modern","focus":["Rhythmic precision","Singing tone","Character contrast"]},
   {"l":"C","c":"PEIXUN, Chen","t":"Thunder in Drought Season","nat":"Chinese","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},

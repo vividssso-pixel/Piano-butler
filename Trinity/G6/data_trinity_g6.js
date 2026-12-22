@@ -63,7 +63,7 @@ const DATA_TRINITY_G6 = [
   { "grp": "B", "c": "REGER, M.", "t": "Romance (from 10 Little Pieces, Op. 44 No. 9)", "nat": "German", "era": "Romantic", "focus": ["Lyrical melody", "Simple texture", "Expressive phrasing"] },
   { "grp": "B", "c": "RODGERS, R. (arr.)", "t": "My Favourite Things (from The Sound of Music, jazz arr.)", "nat": "American", "era": "Contemporary", "focus": ["Jazz arrangement", "Musical theatre", "Simple syncopation"] },
   { "grp": "B", "c": "SAINIO, L.", "t": "Tango (from Recital Collection for Piano, Grade 6)", "nat": "Finnish", "era": "Contemporary", "focus": ["Tango style", "Rhythmic precision", "Expressive character"] },
-  { "grp": "B", "c": "SCHMITZ, M.", "t": "Swing Street (from Recital Collection for Piano, Grade 6)", "nat": "American", "era": "Contemporary", "focus": ["Swing jazz", "Simple syncopation", "Relaxed character"] },
+  { "grp": "B", "c": "SCHMITZ, M.", "t": "Swing Street (from Recital Collection for Piano, Grade 6)", "nat": "German", "era": "Contemporary", "focus": ["Swing jazz", "Simple syncopation", "Relaxed character"] },
   { "grp": "B", "c": "SHANG, D.", "t": "Jasmine Flower (arr.)", "nat": "Chinese", "era": "Contemporary", "focus": ["Chinese folk melody", "Simple arrangement", "Pentatonic character"] },
   { "grp": "B", "c": "SHORE, H. / WALSH, J. (arr.)", "t": "Concerning Hobbits (from Lord of the Rings, arr.)", "nat": "Canadian", "era": "Contemporary", "focus": ["Film music", "Folk character", "Lyrical melody"] },
   { "grp": "B", "c": "WILKINSON, M.", "t": "Intermezzo (from Recital Collection for Piano, Grade 6)", "nat": "British", "era": "Contemporary", "focus": ["Lyrical playing", "Simple phrasing", "Expressive touch"] },

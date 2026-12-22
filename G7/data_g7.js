@@ -103,7 +103,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
     "c": "BERENS, H.", "t": "Study in A minor No 32 from Neueste Schule der Geläufigkeit Op. 61",
-    "nat": "German", "era": "Romantic", "key": "A minor",
+    "nat": "Swedish", "era": "Romantic", "key": "A minor",
     "focus": ["Velocity", "Fingerwork", "Evenness"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",

@@ -41,7 +41,7 @@ const DATA_TRINITY_G3 = [
   { "c": "SCARLATTI, D.", "t": "Sonata in C, K. 159", "nat": "Italian", "era": "Baroque", "focus": ["Baroque style", "Ornaments", "Binary form"] },
   { "c": "SCHUBERT, F.", "t": "Waltz in B minor, D. 145 No. 6", "nat": "Austrian", "era": "Romantic", "focus": ["Waltz character", "Lyrical melody", "Simple accompaniment"] },
   { "c": "SCHUMANN, R.", "t": "Melody, Op. 68 No. 1", "nat": "German", "era": "Romantic", "focus": ["Singing melody", "Inner voice awareness", "Romantic character"] },
-  { "c": "SCHMITZ, M.", "t": "Slow Blues (from Recital Collection for Piano, Grade 3)", "nat": "American", "era": "Contemporary", "focus": ["Blues style", "Expressive playing", "Simple ornamentation"] },
+  { "c": "SCHMITZ, M.", "t": "Slow Blues (from Recital Collection for Piano, Grade 3)", "nat": "German", "era": "Contemporary", "focus": ["Blues style", "Expressive playing", "Simple ornamentation"] },
   { "c": "SEBBA, J.", "t": "The Chase (from Recital Collection for Piano, Grade 3)", "nat": "British", "era": "Contemporary", "focus": ["Exciting character", "Rhythmic drive", "Coordination"] },
   { "c": "SHOSTAKOVICH, D.", "t": "A Merry Story, Op. 69 No. 3", "nat": "Russian", "era": "Modern", "focus": ["Humorous character", "Simple texture", "Light phrasing"] },
   { "c": "STRECKE, G.", "t": "Nocturne (from Recital Collection for Piano, Grade 3)", "nat": "German", "era": "Romantic", "focus": ["Night character", "Lyrical melody", "Atmospheric playing"] },
@@ -59,6 +59,6 @@ const DATA_TRINITY_G3 = [
   { "c": "MOZART, W.A.", "t": "Rondo in D, K. 485 (simplified)", "nat": "Austrian", "era": "Classical", "focus": ["Classical rondo", "Finger technique", "Clear phrasing"] },
   { "c": "CAINE, U.", "t": "Ragtime (from Recital Collection for Piano, Grade 3)", "nat": "American", "era": "Contemporary", "focus": ["Ragtime style", "Simple syncopation", "Rhythmic character"] },
   { "c": "LANE, R.", "t": "Twilight City (from Recital Collection for Piano, Grade 3)", "nat": "British", "era": "Contemporary", "focus": ["Atmospheric playing", "Simple ostinato", "Lyrical melody"] },
-  { "c": "SCHMITZ, M.", "t": "Boogie Fingers (from Recital Collection for Piano, Grade 3)", "nat": "American", "era": "Contemporary", "focus": ["Boogie style", "Strong left hand", "Rhythmic drive"] },
+  { "c": "SCHMITZ, M.", "t": "Boogie Fingers (from Recital Collection for Piano, Grade 3)", "nat": "German", "era": "Contemporary", "focus": ["Boogie style", "Strong left hand", "Rhythmic drive"] },
   { "c": "HARRIS, P.", "t": "Cool Machine (from Recital Collection for Piano, Grade 3)", "nat": "British", "era": "Contemporary", "focus": ["Mechanical character", "Staccato touch", "Simple rhythm"] }
 ];

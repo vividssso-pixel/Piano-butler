@@ -42,7 +42,7 @@ const DATA_TRINITY_G2 = [
   { "c": "SCARLATTI, D.", "t": "Minuet in C (K. 73b)", "nat": "Italian", "era": "Baroque", "focus": ["Baroque dance", "Clear articulation", "Two-voice texture"] },
   { "c": "SCHUBERT, F.", "t": "Ländler in A, D. 366 No. 3", "nat": "Austrian", "era": "Romantic", "focus": ["Dance character", "Lyrical melody", "Simple accompaniment"] },
   { "c": "SCHUMANN, R.", "t": "Sicilianisch, Op. 68 No. 11", "nat": "German", "era": "Romantic", "focus": ["Siciliano rhythm", "Lyrical phrasing", "Character piece"] },
-  { "c": "SCHMITZ, M.", "t": "Jazz Cat (from Recital Collection for Piano, Grade 2)", "nat": "American", "era": "Contemporary", "focus": ["Jazz style", "Simple syncopation", "Swing character"] },
+  { "c": "SCHMITZ, M.", "t": "Jazz Cat (from Recital Collection for Piano, Grade 2)", "nat": "German", "era": "Contemporary", "focus": ["Jazz style", "Simple syncopation", "Swing character"] },
   { "c": "SATIE, E.", "t": "Gymnopédie No. 1 (simplified)", "nat": "French", "era": "Romantic", "focus": ["Atmospheric playing", "Simple texture", "Lyrical melody"] },
   { "c": "SEBBA, J.", "t": "Street Party (from Recital Collection for Piano, Grade 2)", "nat": "British", "era": "Contemporary", "focus": ["Festive character", "Rhythmic drive", "Simple coordination"] },
   { "c": "SHOSTAKOVICH, D.", "t": "March, Op. 69 No. 1", "nat": "Russian", "era": "Modern", "focus": ["March character", "Staccato touch", "Rhythmic precision"] },

@@ -23,7 +23,7 @@ const DATA_PRELIM_LEISURE = [
   {"l":"S3","s":"S3","c":"MOZART, W.A. (arr. BASTIEN)","t":"Aria","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical phrasing", "Melodic clarity", "Period style"]},
   {"l":"S3","s":"S3","c":"NORTON, C.","t":"Driving range","nat":"British","era":"Contemporary","key":"Variable","focus":["Musical narrative", "Contemporary character", "Expressive tone"]},
   {"l":"S3","s":"S3","c":"SCHÖNMEHL, M.","t":"Sherlock Holmes","nat":"German","era":"Contemporary","key":"Variable","focus":["Popular character", "Contemporary style", "Musical engagement"]},
-  {"l":"S3","s":"S3","c":"STORER, S.","t":"Beginner's blues","nat":"American","era":"Contemporary","key":"Variable","focus":["Jazz-influenced", "Contemporary idiom", "Rhythmic awareness"]},
+  {"l":"S3","s":"S3","c":"STORER, S.","t":"Beginner's blues","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Jazz-influenced", "Contemporary idiom", "Rhythmic awareness"]},
   {"l":"S3","s":"S3","c":"TRYNES, J.","t":"Hen-house hoe-down","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Stylistic flair", "Contemporary expression", "Musical colour"]},
   {"l":"S2","s":"S2","c":"GIBSON, M.","t":"From the top","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Contemporary style", "Musical expression", "Creative character"]},
   {"l":"S2","s":"S2","c":"GRUBER, U.","t":"C minor blues","nat":"Austrian","era":"Contemporary","key":"Variable","focus":["Contemporary idiom", "Stylistic awareness", "Expressive playing"]},

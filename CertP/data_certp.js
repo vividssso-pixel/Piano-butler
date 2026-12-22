@@ -25,7 +25,7 @@ const DATA_CERTP = [
   {"l":"A","c":"MACDOWELL, E.","t":"Scherzino No 11 from 12 Etüden Op. 39","nat":"American","era":"Romantic","focus":["Technical facility","Delicacy","Character"]},
   {"l":"A","c":"MOSCHELES, I.","t":"Etude (Allegro giocoso) in D minor No 6 from 24 études Op. 70 (24 études de perfectionnement – Schott)","nat":"Czech","era":"Romantic","focus":["Technical facility","Finger independence","Rhythmic precision"]},
   {"l":"A","c":"MOSCHELES, I.","t":"Etude (Agitato) in B♭ minor No 12 from 24 études Op. 70 (24 études de perfectionnement – Schott)","nat":"Czech","era":"Romantic","focus":["Technical facility","Expressive intensity","Finger independence"]},
-  {"l":"A","c":"MOSZKOWSKI, M.","t":"Etude (Presto) in F major No 6 from 15 études de virtuosité Op. 72","nat":"German","era":"Romantic","focus":["Technical facility","Velocity","Brilliance"]},
+  {"l":"A","c":"MOSZKOWSKI, M.","t":"Etude (Presto) in F major No 6 from 15 études de virtuosité Op. 72","nat":"Polish","era":"Romantic","focus":["Technical facility","Velocity","Brilliance"]},
   {"l":"A","c":"RAMEAU, J.-P.","t":"Gavotte and Doubles de la Gavotte [six doubles] in A minor from Nouvelles suites de pièces de clavecin (Pièces de clavecin (troisiéme recueil) – Bärenreiter)","nat":"French","era":"Baroque","focus":["Baroque style","Ornamentation","Variation technique"]},
   {"l":"A","c":"SCARLATTI, D.","t":"Sonata in E major K 28 (Scarlatti: 60 Sonatas Volume 1 – Schirmer)","nat":"Italian","era":"Baroque","focus":["Baroque style","Keyboard clarity","Hand crossing"]},
   {"l":"A","c":"SCARLATTI, D.","t":"Sonata in D major K 96 (Anthology of Baroque keyboard music – Alfred)","nat":"Italian","era":"Baroque","focus":["Baroque style","Keyboard clarity","Brilliance"]},

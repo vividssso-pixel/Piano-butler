@@ -42,7 +42,7 @@ const DATA_TRINITY_G5 = [
   { "c": "SCARLATTI, D.", "t": "Sonata in D minor, K. 9 (L. 413)", "nat": "Italian", "era": "Baroque", "focus": ["Baroque style", "Ornaments", "Binary form"] },
   { "c": "SCHUBERT, F.", "t": "Moment Musical, Op. 94 No. 3", "nat": "Austrian", "era": "Romantic", "focus": ["Dance character", "Clear phrasing", "Simple structure"] },
   { "c": "SCHUMANN, R.", "t": "Kinderszenen: Träumerei, Op. 15 No. 7", "nat": "German", "era": "Romantic", "focus": ["Dreamy character", "Inner voice balance", "Romantic phrasing"] },
-  { "c": "SCHMITZ, M.", "t": "Late Night Jazz (from Recital Collection for Piano, Grade 5)", "nat": "American", "era": "Contemporary", "focus": ["Jazz style", "Atmospheric playing", "Expressive phrasing"] },
+  { "c": "SCHMITZ, M.", "t": "Late Night Jazz (from Recital Collection for Piano, Grade 5)", "nat": "German", "era": "Contemporary", "focus": ["Jazz style", "Atmospheric playing", "Expressive phrasing"] },
   { "c": "SEBBA, J.", "t": "Midnight Blues (from Recital Collection for Piano, Grade 5)", "nat": "British", "era": "Contemporary", "focus": ["Blues style", "Night character", "Expressive playing"] },
   { "c": "SHOSTAKOVICH, D.", "t": "Prelude in D flat, Op. 34 No. 15", "nat": "Russian", "era": "Modern", "focus": ["Lyrical melody", "Simple texture", "Expressive playing"] },
   { "c": "STRECKE, G.", "t": "Ballade (from Recital Collection for Piano, Grade 5)", "nat": "German", "era": "Romantic", "focus": ["Narrative character", "Expressive phrasing", "Romantic character"] },
@@ -58,7 +58,7 @@ const DATA_TRINITY_G5 = [
   { "c": "HARRIS, P.", "t": "The Big Easy (from Recital Collection for Piano, Grade 5)", "nat": "British", "era": "Contemporary", "focus": ["Jazz style", "Relaxed character", "Simple syncopation"] },
   { "c": "CAINE, U.", "t": "Modal Jazz (from Recital Collection for Piano, Grade 5)", "nat": "American", "era": "Contemporary", "focus": ["Modal harmony", "Jazz style", "Expressive freedom"] },
   { "c": "LANE, R.", "t": "Jungle Beat (from Recital Collection for Piano, Grade 5)", "nat": "British", "era": "Contemporary", "focus": ["Rhythmic drive", "Simple ostinato", "Descriptive playing"] },
-  { "c": "SCHMITZ, M.", "t": "Piano Rag (from Recital Collection for Piano, Grade 5)", "nat": "American", "era": "Contemporary", "focus": ["Ragtime style", "Syncopation", "Clear structure"] },
+  { "c": "SCHMITZ, M.", "t": "Piano Rag (from Recital Collection for Piano, Grade 5)", "nat": "German", "era": "Contemporary", "focus": ["Ragtime style", "Syncopation", "Clear structure"] },
   { "c": "BULLARD, A.", "t": "Toccata Romana (from Recital Collection for Piano, Grade 5)", "nat": "British", "era": "Contemporary", "focus": ["Staccato technique", "Rhythmic drive", "Bright character"] },
   { "c": "BOBER, M.", "t": "Storm at Sea (from Recital Collection for Piano, Grade 5)", "nat": "American", "era": "Contemporary", "focus": ["Dramatic character", "Dynamic contrast", "Descriptive playing"] },
   { "c": "ARENS, E.", "t": "Arabesque (from Recital Collection for Piano, Grade 5)", "nat": "German", "era": "Contemporary", "focus": ["Flowing figurations", "Delicate touch", "Musical shape"] }

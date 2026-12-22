@@ -239,7 +239,7 @@ const DATA_TRINITY_ATCL = [
   { "c": "SZYMANOWSKI, K.", "t": "Mazurkas, op. 50, any two contrasting", "nat": "Polish", "era": "Modern", "focus": ["Polish character", "Impressionist colour", "Modern harmony"] },
   { "c": "TCHAIKOVSKY, P.", "t": "Dumka, op. 59", "nat": "Russian", "era": "Romantic", "focus": ["Russian Romantic style", "Lyrical expression", "Dramatic contrast"] },
   { "c": "TCHAIKOVSKY, P.", "t": "18 Pieces, op. 72, any one or more of the following: - Valse bluette (no. 11) - Un poco di Chopin (no. 15) - Valse à cinq temps (no. 16) - Passé lointain (no. 17)", "nat": "Russian", "era": "Romantic", "focus": ["Russian Romantic style", "Lyrical expression", "Dramatic contrast"] },
-  { "c": "TCHEREPNIN, A.", "t": "Chant (no. 5 from 5 Concert Studies, op. 52)", "nat": "Russian", "era": "Modern", "focus": ["Russian character", "Modern style", "Technical clarity"] },
+  { "c": "TCHEREPNIN, A.", "t": "Chant (no. 5 from 5 Concert Studies, op. 52)", "nat": "Russian-American", "era": "Modern", "focus": ["Russian character", "Modern style", "Technical clarity"] },
   { "c": "TREMAIN, R.", "t": "Three Inventions, any one or more", "nat": "New Zealand", "era": "Contemporary", "focus": ["New Zealand character", "Contemporary style", "Contrapuntal writing"] },
   { "c": "TURINA, J.", "t": "Danzas fantásticas, op. 22", "nat": "Spanish", "era": "Romantic", "focus": ["Spanish character", "Romantic expression", "Lyrical phrasing"] },
   { "c": "TURINA, J.", "t": "Mujeres Españolas, op. 17, any two or more movts", "nat": "Spanish", "era": "Romantic", "focus": ["Spanish character", "Romantic expression", "Lyrical phrasing"] },

@@ -41,7 +41,7 @@ const DATA_G6 = [
   { "l": "A", "s": "Manual", "c": "PURCELL, H.", "t": "Prelude (Suite Z 661)", "nat": "British", "era": "Baroque", "key": "Variable", "focus": ["Baroque style", "Articulation", "Lyrical phrasing"] },
   { "l": "A", "s": "Manual", "c": "SCARLATTI, D.", "t": "Sonata K 85", "nat": "Italian", "era": "Baroque", "key": "Variable", "focus": ["Rapid figuration", "Clarity", "Harpsichord style"] },
   { "l": "A", "s": "Manual", "c": "SCARLATTI, D.", "t": "Sonata K 3", "nat": "Italian", "era": "Baroque", "key": "Variable", "focus": ["Harpsichord style", "Rhythm", "Rhythmic drive"] },
-  { "l": "A", "s": "Manual", "c": "TANSMAN, A.", "t": "Fughetta", "nat": "Polish-French", "era": "Modern", "key": "Variable", "focus": ["Fugal form", "Counterpoint", "Counterpoint texture"] },
+  { "l": "A", "s": "Manual", "c": "TANSMAN, A.", "t": "Fughetta", "nat": "Polish", "era": "Modern", "key": "Variable", "focus": ["Fugal form", "Counterpoint", "Counterpoint texture"] },
   { "l": "A", "s": "Manual", "c": "TELEMANN, G.P.", "t": "Allegro (Fantasia No 4 TWV 33:4)", "nat": "German", "era": "Baroque", "key": "Variable", "focus": ["Baroque style", "Expression", "Stylistic clarity"] },
   { "l": "A", "s": "Manual", "c": "TELEMANN, G.P.", "t": "Vivace (Fantasia No 5 TWV 33:5)", "nat": "German", "era": "Baroque", "key": "Variable", "focus": ["Dance character", "Rhythm", "Baroque phrasing"] },
   { "l": "A", "s": "Manual", "c": "TELEMANN, G.P.", "t": "Allegro (Fantasia No 9 TWV 33:9)", "nat": "German", "era": "Baroque", "key": "Variable", "focus": ["Baroque form", "Articulation", "Baroque phrasing"] },
@@ -76,12 +76,12 @@ const DATA_G6 = [
   { "l": "B", "s": "Manual", "c": "HAYDN, J.", "t": "Finale (Sonata Hob XVI:14)", "nat": "Austrian", "era": "Classical", "key": "Variable", "focus": ["Finale form", "Rhythm", "Stylistic grace"] },
   { "l": "B", "s": "Manual", "c": "HAYDN, J.", "t": "Finale (Sonata Hob XVI:27)", "nat": "Austrian", "era": "Classical", "key": "Variable", "focus": ["Classical finale", "Character", "Melodic shaping"] },
   { "l": "B", "s": "Manual", "c": "HAYDN, J.", "t": "Scherzando (Sonata Hob XVI:36)", "nat": "Austrian", "era": "Classical", "key": "Variable", "focus": ["Playful character", "Rhythm", "Accompaniment balance"] },
-  { "l": "B", "s": "Manual", "c": "KUHLAU, F.", "t": "Allegro maestoso (Sonatina Op. 55 No 6)", "nat": "German-Danish", "era": "Classical", "key": "Variable", "focus": ["Classical form", "Majesty", "Singing tone"] },
-  { "l": "B", "s": "Manual", "c": "KUHLAU, F.", "t": "Allegro con spirito (Sonatina Op. 60 No 2)", "nat": "German-Danish", "era": "Classical", "key": "Variable", "focus": ["Classical style", "Spirit", "Phrasing"] },
-  { "l": "B", "s": "Manual", "c": "KUHLAU, F.", "t": "Allegro burlesco (Sonatina Op. 88 No 3)", "nat": "German-Danish", "era": "Classical", "key": "Variable", "focus": ["Burlesque character", "Humor", "Touch variety"] },
+  { "l": "B", "s": "Manual", "c": "KUHLAU, F.", "t": "Allegro maestoso (Sonatina Op. 55 No 6)", "nat": "Danish", "era": "Classical", "key": "Variable", "focus": ["Classical form", "Majesty", "Singing tone"] },
+  { "l": "B", "s": "Manual", "c": "KUHLAU, F.", "t": "Allegro con spirito (Sonatina Op. 60 No 2)", "nat": "Danish", "era": "Classical", "key": "Variable", "focus": ["Classical style", "Spirit", "Phrasing"] },
+  { "l": "B", "s": "Manual", "c": "KUHLAU, F.", "t": "Allegro burlesco (Sonatina Op. 88 No 3)", "nat": "Danish", "era": "Classical", "key": "Variable", "focus": ["Burlesque character", "Humor", "Touch variety"] },
   { "l": "B", "s": "Manual", "c": "MOZART, W.A.", "t": "Allegro (Sonata K 282)", "nat": "Austrian", "era": "Classical", "key": "Variable", "focus": ["Classical form", "Elegance", "Musical sensitivity"] },
   { "l": "B", "s": "Manual", "c": "MOZART, W.A.", "t": "Minuet and Trio (Sonata K 331)", "nat": "Austrian", "era": "Classical", "key": "Variable", "focus": ["Minuet form", "Character", "Expressive playing"] },
-  { "l": "B", "s": "Manual", "c": "PLEYEL, I.", "t": "Rondo (Sonatina III in G)", "nat": "Austrian-French", "era": "Classical", "key": "G Major", "focus": ["Rondo form", "Grace", "Tone control"] },
+  { "l": "B", "s": "Manual", "c": "PLEYEL, I.", "t": "Rondo (Sonatina III in G)", "nat": "Austrian", "era": "Classical", "key": "G Major", "focus": ["Rondo form", "Grace", "Tone control"] },
   { "l": "B", "s": "Manual", "c": "SCHUBERT, F.", "t": "Scherzo No 1 D 593", "nat": "Austrian", "era": "Romantic", "key": "Variable", "focus": ["Scherzo form", "Expression", "Classical clarity"] },
 
   // --- LIST C ---
@@ -175,7 +175,7 @@ const DATA_G6 = [
   { "l": "D", "s": "Manual", "c": "SHOSTAKOVICH, D.", "t": "Lyric waltz", "nat": "Russian", "era": "Modern", "key": "Variable", "focus": ["Waltz character", "Expression", "Tonal exploration"] },
   { "l": "D", "s": "Manual", "c": "SHOSTAKOVICH, D.", "t": "Polka No 4", "nat": "Russian", "era": "Modern", "key": "Variable", "focus": ["Dance character", "Rhythm", "Character"] },
   { "l": "D", "s": "Manual", "c": "SUTHERLAND, M.", "t": "Chorale prelude from Second suite", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Voicing", "Legato playing", "Contrapuntal texture"] },
-  { "l": "D", "s": "Manual", "c": "TCHEREPNIN, A.", "t": "Bagatelle Op. 5 No 4", "nat": "Russian", "era": "Modern", "key": "Variable", "focus": ["Bagatelle form", "Expression", "Rhythmic precision"] },
+  { "l": "D", "s": "Manual", "c": "TCHEREPNIN, A.", "t": "Bagatelle Op. 5 No 4", "nat": "Russian-American", "era": "Modern", "key": "Variable", "focus": ["Bagatelle form", "Expression", "Rhythmic precision"] },
   { "l": "D", "s": "Manual", "c": "VILLA-LOBOS, H.", "t": "Carangueijo [Crab] No 3 from Guia prático Volume 6", "nat": "Brazilian", "era": "Modern", "key": "Variable", "focus": ["Folk influence", "Rhythmic character", "Articulation"] },
 
   // --- COLLABORATIVE (듀엣) ---
