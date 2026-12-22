@@ -18,6 +18,9 @@ if bk == 4:
 if bk == 5:
     titles = ['D major: F♯ and C♯', 'D major in the bass clef', 'A major: three sharps', 'A major in the bass clef', 'B♭ major: B♭ and E♭',
               'B♭ major in the bass clef', 'E♭ major: three flats', 'E♭ major in the bass clef', 'A major, treble clef', 'B♭ major, bass clef']
+if bk == 6:
+    titles = ['E major: four sharps', 'E major in the bass clef', 'B major: five sharps', 'B major in the bass clef', 'A♭ major: four flats',
+              'A♭ major in the bass clef', 'D♭ major: five flats', 'D♭ major in the bass clef', 'F♯ major, treble clef', 'F♯ major, bass clef']
 if bk == 2:
     titles = ['Treble clef: A, B, C', 'Treble clef: D and E', 'Treble clef: F and G', 'Bass clef: E, D, C', 'Bass clef: B, A, G', 'Bass clef: F, every line and space',
               'Both staves: notes you always know', 'Both staves: write them', 'Both staves: 2nds to 5ths', 'Both staves: every line and space']
