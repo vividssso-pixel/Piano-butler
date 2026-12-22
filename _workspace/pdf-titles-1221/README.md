@@ -46,3 +46,10 @@ Files grew about 8 KB each (pypdf writes without object streams).
 - Rebuilds: run `python3 _workspace/pdf-titles-1221/set_titles.py . --write` after any rebuild of a PDF in
   printables/pdf/sheets/ (the app's print, sheet-frame-1215/compose.py, the blank-paper makers, patch_fonts.py). It stops on a
   file it has no name for.
+
+## The other folders (22 Dec 2026, Library window 2)
+- `set_titles_more.py . --write`: the 30 tracked PDFs in printables/pdf/ and printables/pdf/keys/ that had no Title: the 24 Scales
+  key PDFs (each key page's own h1, "G♯ Minor Scale | Piano Butler"), scales, scales-major, scales-minor, chords, and the two pocket
+  diaries. Incremental, old bytes kept (+0.4 to 0.6 KB each). practice-diary.pdf and its booklet already had theirs.
+- Checked: text and pages (40 dpi grey) identical to the old files, Title and Author shown by pdfinfo.
+- Re-run it after any rebuild of these PDFs. Not done: learn/print/ (held with Learn).
