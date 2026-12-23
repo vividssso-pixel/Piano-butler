@@ -627,7 +627,7 @@ def build(hb, wb, house, level, outdir, who='student', selftest=False):
                       'subject': 'Pages from The Piano Butler Handbook and Workbook, room by room', 'creator': 'levelbook.py', 'producer': 'PyMuPDF'})
     os.makedirs(outdir, exist_ok=True)
     tag = '-selftest' if selftest else ''
-    fn = os.path.join(outdir, f'The Piano Butler - {B.name} ({who}){tag}.pdf')
+    fn = os.path.join(outdir, f'The Piano Butler - {B.name} - {who}{tag}.pdf')     # the shelf's way: 'January bundle - Beginner - student.pdf'
     out.save(fn, garbage=3, deflate=True)
     rep = {'level': level, 'name': B.name, 'who': who, 'pages': len(out), 'file': os.path.basename(fn),
            'sources': {'handbook_md5': md5(hb.name), 'workbook_md5': md5(wb.name), 'house_src_md5': house.get('src_md5')},

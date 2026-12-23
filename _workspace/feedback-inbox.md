@@ -64,6 +64,9 @@ Small, on the pages:
 - [ ] *Her call.* The house has Piano finger numbers and fingering as the 4th Beginner room, before the staff, the beat, notes and bar lines its pages use; the floor's own sentence lists fingering last, and finger numbers are already on Handbook p. 19 and Workbook p. 5. Move it to the end of the floor (a drills change for the Dollhouse; the level book follows by itself)?
 
 
+### Whole books, known from the board (collected here by the books' owner, Library window 2, 23 Dec 2026)
+- [ ] Handbook p. 49 (Time signatures) REMEMBER: "Top number: how many beats." Not true for compound time, by the book's own p. 51 ("6/8 is two big beats"; "a top number of 6, 9 or 12 means compound. Divide it by 3 to find the beats"); p. 49's own body says "how many seats (counts)". Rec. (the Director's, 21 Dec): "Top number: how many counts", as the open Time signatures sheet says. Read on the page 23 Dec; a wording for the Handbook's next change.
+
 ### House rooms, Read & listen inside the room (January plan run, 14 Dec; a fresh reviewer, confirmed by a second measurement)
 Not fixed this run: drills.src.html changed by another window within 24 h (277f242). For Dollhouse.
 - [x] (15 Dec, b7a14e1) The Read & listen frame never stops growing: `HbRead` sets the iframe to the reported height + 8, the read page reports its full scrollHeight (which includes the new frame height), so the frame grows about 4 px a second up to the 2600 px cap, leaving a growing blank area under the book (measured in hbr-T2 at 1024 px: 1632, 1645, 1657 ... px every 3 s). Fix: ignore changes under ~20 px or drop the +8; better, the read page reports the height of its content wrapper, not documentElement.scrollHeight.
