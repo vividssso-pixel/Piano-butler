@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """STEP 3 (her 23 Dec 2026 10:42 "응 괜찮아 진행해줘"; claude/design-audit-2026-12-23.md): the one site header on the
 other public pages. Run from the repo root:  python3 _workspace/site-header-1223/patch_site.py <group>
-groups: lib | shelves | home | tools | sheets | check
+groups: lib | shelves | home | tools | sheets | learn | check
 A page that already has the header is skipped, so every group can be run again (after a generator rebuilt a page, say).
 `check` changes nothing: it lists pages in sitemap.xml that have no shared header."""
 import io, re, sys, subprocess
@@ -96,6 +96,17 @@ def sheets():
         p.link(); io.open(path, "w", encoding="utf8").write(p.s); n += 1
     print("sheets:", n, "pages")
 
+def learn():
+    """the held Learn pages (noindex stays): their own four-word menu becomes the site header"""
+    import glob
+    n = 0
+    for path in sorted(glob.glob("learn/*.html")):
+        p = P(path)
+        if p.has(): continue
+        p.rx(r'<header><a class="logo" href="/".*?</nav></header>\n?', lambda m: header("learn"), "old header"); p.link()
+        io.open(path, "w", encoding="utf8").write(p.s); n += 1
+    print("learn:", n, "pages")
+
 def check():
     bad = 0
     for u in re.findall(r"<loc>https://thepianobutler.com/([^<]*)</loc>", io.open("sitemap.xml", encoding="utf8").read()):
@@ -106,4 +117,4 @@ def check():
     print("check:", "ALL have the header" if not bad else "%d without" % bad); sys.exit(1 if bad else 0)
 
 for g in sys.argv[1:] or ["check"]:
-    {"lib": lib, "shelves": shelves, "home": home, "tools": tools, "sheets": sheets, "check": check}[g]()
+    {"lib": lib, "shelves": shelves, "home": home, "tools": tools, "sheets": sheets, "learn": learn, "check": check}[g]()
