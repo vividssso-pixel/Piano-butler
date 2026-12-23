@@ -544,8 +544,8 @@ const SYLLABUS_PAGES = [
         ['Grade 7','Trinity/G7/piano-repertoire_trinity_g7.html','58'],
         ['Grade 8','Trinity/G8/piano-repertoire_trinity_g8.html','59'],
         ['ATCL','Trinity/Diploma/piano-repertoire_trinity_atcl.html','241'],
-        ['LTCL','Trinity/Diploma/piano-repertoire_trinity_ltcl.html','306'],
-        ['FTCL','Trinity/Diploma/piano-repertoire_trinity_ftcl.html','155'],
+        ['LTCL','Trinity/Diploma/piano-repertoire_trinity_ltcl.html','307'],
+        ['FTCL','Trinity/Diploma/piano-repertoire_trinity_ftcl.html','157'],
     ]},
 ];
 
@@ -634,7 +634,9 @@ function PieceCard({ p, openVideo }) {
     const sb = SYLLABUS_BADGE[p._syllabus] || SYLLABUS_BADGE['AMEB'];
     const eraClass = ERA_TAG_CLASS[p.era] || '';
     const sheetUrl = 'https://www.google.com/search?q=' + encodeURIComponent(p.c.split(',')[0].trim() + ' ' + p.t + ' sheet music');
-    const wikiUrl  = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.c.split(',')[0].trim());
+    const wikiUrl  = /, [A-ZÀ-Þ][a-zà-ÿ]{2,}/.test(p.c) /* a full first name: search for the person, not the surname */
+        ? 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(p.c.replace(/^([^,]+), ([^,]+?)(,| and |$).*/, '$2 $1') + ' composer')
+        : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.c.split(',')[0].trim());
 
     // Show grade only for non-diploma grades (G1–G8, Prelim, Initial)
     const showGrade = p._grade && !['AMusA','LMusA','CertP','LRSM','FRSM','ATCL','LTCL','FTCL','TATCL','TLTCL','TFTCL'].includes(p._gradeKey);
@@ -701,7 +703,7 @@ function PieceCard({ p, openVideo }) {
                     </div>
                     <a href={wikiUrl} target="_blank" rel="noopener noreferrer"
                         style={{fontSize:12,color:'#8a8cb0',textDecoration:'none',fontWeight:500}}>
-                        {p.c.split(',').reverse().join(' ').trim()}
+                        {(p.c.split(',').length===2 && !/ and | & /.test(p.c)) ? p.c.split(',').reverse().join(' ').trim() : p.c}
                         {p.nat ? <span style={{color:'#8a8cb0'}}> · {p.nat}</span> : null}
                     </a>
                     {/* Focus tags */}
@@ -1688,8 +1690,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 <li><a href="/ABRSM/Diploma/piano-repertoire_abrsm_lrsm.html">ABRSM LRSM Piano Diploma</a> — 139 pieces</li>
 <li><a href="/ABRSM/Diploma/piano-repertoire_abrsm_frsm.html">ABRSM FRSM Piano Diploma</a> — 97 pieces</li>
 <li><a href="/Trinity/Diploma/piano-repertoire_trinity_atcl.html">Trinity ATCL Piano Diploma</a> — 241 pieces</li>
-<li><a href="/Trinity/Diploma/piano-repertoire_trinity_ltcl.html">Trinity LTCL Piano Diploma</a> — 306 pieces</li>
-<li><a href="/Trinity/Diploma/piano-repertoire_trinity_ftcl.html">Trinity FTCL Piano Diploma</a> — 155 pieces</li>
+<li><a href="/Trinity/Diploma/piano-repertoire_trinity_ltcl.html">Trinity LTCL Piano Diploma</a> — 307 pieces</li>
+<li><a href="/Trinity/Diploma/piano-repertoire_trinity_ftcl.html">Trinity FTCL Piano Diploma</a> — 157 pieces</li>
 </ul>
 
 <p style="margin-top:32px;font-size:0.85em;color:#666">Piano Butler is an independent repertoire reference tool. Not affiliated with AMEB, ABRSM, or Trinity College London.</p>
