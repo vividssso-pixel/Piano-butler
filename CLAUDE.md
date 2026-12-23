@@ -694,7 +694,7 @@ chapter, old and new; when a rule and a page disagree, fix the page.
 | 2 | Same 3 pieces duplicated in both C and D | piano-repertoire_g7.html | Removed from List D |
 | 3 | BEATH, B. *Contrasts* missing from HTML List D | piano-repertoire_g7.html | Added — confirmed by PDF p.72 |
 | 4 | Debussy title missing English translation | piano-repertoire_g7.html | Fixed to `[The girl with the flaxen hair]` |
-| 5 | BENDA sonatina wrong number (No 7 → No 13) | piano-repertoire_g7.html | Fixed — confirmed by PDF p.71 |
+| 5 | BENDA sonatina number | piano-repertoire_g7.html | Was set to No 13 in April; the PDF (p. 71) says No 7 in B flat: put right 23 Dec 2026 |
 | 6 | BURGMÜLLER title missing `[Spinning song]` | piano-repertoire_g7.html | Fixed to match JS and PDF |
 | 7 | Tchaikovsky missing English translation in HTML | piano-repertoire_g7.html | Fixed to `[March: Song of the lark]` |
 | 8 | All 168 G5 focus arrays had only 2 keywords | data_g5_1.js | Third keyword added to all 168 pieces |
