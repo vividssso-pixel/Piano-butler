@@ -396,12 +396,19 @@
       var doc; try { doc = dr.contentDocument; } catch (e) { return; } if (!doc || !doc.body) return;
       if (!doc.getElementById('pb-tap')) {   // taps of 44 px or more: seven letters in a row become two rows on a narrow screen
         var s = doc.createElement('style'); s.id = 'pb-tap';
-        s.textContent = '.pb-main .card button{min-height:48px}@media (max-width:420px){.pb-main .card div[style*="repeat(7"]{grid-template-columns:repeat(4,1fr)!important}}';
+        s.textContent = '.pb-main .card button{min-height:48px}' +
+          '.pb-main .card div[style*="repeat(7"]{max-width:420px;margin:26px auto 0!important}' +   // the answer row stands apart from the keys: shorter, centred
+          '@media (max-width:420px){.pb-main .card div[style*="repeat(7"]{grid-template-columns:repeat(4,1fr)!important}}';
         (doc.head || doc.body).appendChild(s);
       }
       var cards = [].slice.call(doc.querySelectorAll('.pb-main .card'));
       var card = cards.find(function (c) { return /Question\s*\d+\s*\/\s*\d+/.test(c.textContent); }) || cards.find(function (c) { return /correct|Well done|Again|score/i.test(c.textContent); });
       if (!card) return; var main = card.closest('.pb-main'), tx = card.textContent, fin = /Finished/.test(tx);
+      /* Her 23 Dec 22:28: the seven letter buttons sat right under the seven keys, in the keys' order, so the button under
+         the lit key was the answer. Until the drill has its own layout (Dollhouse, board): the letters go in the order
+         A B C D E F G, whatever order the drill gives them in. */
+      var cb = [].slice.call(card.querySelectorAll('button.choice-btn'));
+      if (cb.length === 7 && cb.every(function (x) { return /^[A-G]$/.test(x.textContent.trim()); })) cb.forEach(function (x) { var o = String('ABCDEFG'.indexOf(x.textContent.trim()) + 1); if (x.style.order !== o) x.style.order = o; });
       if (fin) {
         if (!dr._sent) { dr._sent = 1; var m = tx.match(/(\d+)\s*\/\s*(\d+)/); ev('drill_done', { chapter: CHK, score: m ? +m[1] : -1 }); if (res && m) result(+m[1], +m[2]); }
         var own = [].slice.call(card.querySelectorAll('button')).filter(function (x) { return /go again/i.test(x.textContent); })[0]; if (own && res && !res.hidden) own.style.display = 'none';   // one Go again, under the parts to hear
