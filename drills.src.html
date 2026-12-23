@@ -1016,7 +1016,7 @@ function DrillEngine({ drill, level, mode }) {
 
 // Phase 540: the right / not quite line (shared; a drill with feedbackAbove shows it between the question and the buttons)
 function DrillFeedback({ given, isGame, drill, q }) {
-  if (!isGame && q && (q.answer === 'ok' || q.kind === 'tapstrong') && /^(clap|clap2|cbeat|cstrong|cshort|tapstrong)$/.test(q.kind || '')) return null;   // p32: the pad shows its own result
+  if (!isGame && q && (q.answer === 'ok' || q.kind === 'tapstrong') && /^(clap|clap2|cbeat|cstrong|cshort|tapstrong|xbeat|xecho)$/.test(q.kind || '')) return null;   // p32: the pad shows its own result
   return given.ok ? (
     <div style={{color:isGame?'#8fd3b9':'var(--good)',fontWeight:800,fontSize:isGame?11:17}}>{isGame ? 'NICE!' : t('Correct!', '정답!')}</div>
   ) : (
@@ -18377,11 +18377,11 @@ const AURAL_G1 = [
 const rnd = (n) => Math.floor(Math.random() * n);
 const AURAL_PADS = {   // id: [practice pad, mock pad with new material]; mock pads are 'fixed': the exam's whole task, no chips
   home: [(cb) => <LwHomePad onResult={cb}/>, (cb, x) => <LwHomePad fixed={x} onResult={cb}/>, () => ({ pos: Math.random() < 0.5 ? 'C' : 'G', i: rnd(LW_HOME.length) })],
-  clap: [(cb) => <LwClapPad onResult={cb}/>, (cb, x) => <LwClapPad fixed={x} onResult={cb}/>, () => rnd(LW_CLAP.length)],
-  sing: [(cb) => <LwPhrasePad onResult={cb}/>, (cb, x) => <LwPhrasePad fixed={x} onResult={cb}/>, () => 1 + rnd(LW_PH.length - 1)],
-  pbeat: [(cb) => <LsBeatPad onResult={cb}/>, (cb, x) => <LsBeatPad fixed meter={x.m} speed={x.sp} onResult={cb}/>, () => ({ m: Math.random() < 0.5 ? 2 : 3, sp: ['slow', 'moderate', 'quick'][rnd(3)] })],
-  pecho: [(cb) => <LsEchoPad onResult={cb}/>, (cb, x) => <LsEchoPad fixed={x} onResult={cb}/>, () => LS_ECHO[rnd(LS_ECHO.length)]],
-  psing: [(cb) => <LsSingPad len0={5} onResult={cb}/>, (cb, x) => <LsSingPad fixed={x} onResult={cb}/>, () => { const L = Math.random() < 0.5 ? 5 : 6; return LS_SING[L][rnd(LS_SING[L].length)]; }],
+  clap: [(cb) => <LwClapPad onResult={cb}/>, (cb, x) => <LwClapPad fixed={x} onResult={cb}/>, () => rnd(LW_CLAP_X.length)],
+  sing: [(cb) => <LwPhrasePad onResult={cb}/>, (cb, x) => <LwPhrasePad fixed={x} onResult={cb}/>, () => 1 + rnd(LW_PH_X.length - 1)],
+  pbeat: [(cb) => <LsBeatPad onResult={cb}/>, (cb, x) => <EarBeatKeep m={x.m} sp={x.sp} onResult={cb}/>, () => ({ m: Math.random() < 0.5 ? 2 : 3, sp: ['slow', 'moderate', 'quick'][rnd(3)] })],
+  pecho: [(cb) => <LsEchoPad onResult={cb}/>, (cb, x) => <LsEchoPad fixed={x} onResult={cb}/>, () => LS_ECHO_X[rnd(LS_ECHO_X.length)]],
+  psing: [(cb) => <LsSingPad len0={5} onResult={cb}/>, (cb, x) => <LsSingPad fixed={x} onResult={cb}/>, () => { const L = Math.random() < 0.5 ? 5 : 6; return EAR_SING[L][rnd(EAR_SING[L].length)]; }],
   phl: [(cb) => <LsUpDownPad onResult={cb}/>, (cb) => <LsUpDownPad onResult={cb}/>, () => null],
 };
 // a test practised with its own drill's questions (the games are built to the syllabus): one question at a time, new each time
@@ -41352,7 +41352,7 @@ const clapNext = (E, res, C, extra) => { const x = ecNext(E, res, (f) => { C.res
 const clapTitle = (en, ko) => <div style={{...actTitle,textAlign:'center'}}>{t(en, ko)}</div>;
 function LwClapPad({ onResult, fixed }) {
   const [i, setI] = useState(fixed != null ? fixed : 0);
-  const E = useEcho(LW_CLAP[i], fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = srhTop(items), n = srhBeats(items);
+  const E = useEcho(LW_CLAP_X[i], fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = srhTop(items), n = srhBeats(items);
   const C = useClapPad({ items, bpm: LW_CLAP_BPM, notes, n, E, tolK: 0.22, beats: true, onFinish: (out) => { if (onResult && E.full) onResult(out); } });
   return (
     <div className="try-box" style={actBox} data-lw="clap">
@@ -41380,7 +41380,7 @@ function LwPills({ ph, got = 0, lit = -1, show = false }) {
 function LwPhrasePad({ onResult, fixed }) {
   const T = useSpTimers();
   const [i, setI] = useState(fixed != null ? fixed : 0), [lit, setLit] = useState(-1), [got, setGot] = useState(0), [miss, setMiss] = useState(0), [heard, setHeard] = useState(false), [wrong, setWrong] = useState(null);
-  const ph = LW_PH[i], ds = ph.map(([d]) => d), done = got >= ph.length;
+  const ph = LW_PH_X[i], ds = ph.map(([d]) => d), done = got >= ph.length;
   const notes = ph.map(([d, b]) => [hpSemi(d), b]);
   const listen = () => { T.clear(); setHeard(true); const len = lwPlay(notes, 84, T, setLit); const spb = 60 / 84; T.at((0.15 + (len + 1) * spb) * 1000, () => lwPlay(notes, 84, T, setLit)); };
   const reset = (j) => { T.clear(); setI(j); setGot(0); setMiss(0); setHeard(false); setWrong(null); setLit(-1); };
@@ -41563,9 +41563,11 @@ function genLwQuestion(lv, prev) {
   const uid = Math.random(), kind = lv.kind;
   if (kind === 'home') { let pos, i, g = 0; do { pos = Math.random() < 0.5 ? 'C' : 'G'; i = Math.floor(Math.random() * LW_HOME.length); } while (prev && prev.key === pos + i && g++ < 10); return { kind, pos, i, answer: spPc(LW_TON[pos]), key: pos + i, uid }; }
   if (kind === 'metre') { const m = Math.random() < 0.5 ? 2 : 3; return { kind, m, answer: m, choices: [2, 3], key: 'm' + m + Math.random(), uid }; }
-  if (kind === 'which') { const pool = shuffle(LW_CLAP.map((_, j) => j)).slice(0, 3), a = pick(pool); return { kind, pool, answer: a, choices: pool, key: 'w' + a, uid }; }
-  if (kind === 'shape') { const pool = shuffle(LW_SHAPES.map((_, j) => j)).slice(0, 3), a = pick(pool); return { kind, pool, answer: a, choices: pool, key: 's' + a, uid }; }
-  if (kind === 'clap') { let i, g = 0; do { i = Math.floor(Math.random() * LW_CLAP.length); } while (prev && prev.i === i && g++ < 10); return { kind, i, answer: 'ok', choices: [], key: 'c' + i, uid }; }
+  if (kind === 'which') { let a, g = 0; do { a = Math.floor(Math.random() * LW_CLAP_X.length); } while (prev && prev.kind === kind && prev.answer === a && g++ < 10);
+    const pool = shuffle([a].concat(shuffle(LW_CLAP_X.map((_, j) => j).filter(j => j !== a)).slice(0, 2))); return { kind, pool, answer: a, choices: pool, key: 'w' + a, uid }; }
+  if (kind === 'shape') { let a, g = 0; do { a = Math.floor(Math.random() * LW_SHAPES.length); } while (prev && prev.kind === kind && prev.answer === a && g++ < 10);
+    const pool = shuffle([a].concat(shuffle(LW_SHAPES.map((_, j) => j).filter(j => j !== a)).slice(0, 2))); return { kind, pool, answer: a, choices: pool, key: 's' + a, uid }; }
+  if (kind === 'clap') { let i, g = 0; do { i = Math.floor(Math.random() * LW_CLAP_X.length); } while (prev && prev.i === i && g++ < 10); return { kind, i, answer: 'ok', choices: [], key: 'c' + i, uid }; }
   let i, g = 0; do { i = Math.floor(Math.random() * LW_DICTS.length); } while (prev && prev.i === i && g++ < 10); return { kind: 'write', i, answer: 'ok', choices: [], key: 'd' + i, uid };
 }
 function lwAnswerLabel(q) {
@@ -41580,7 +41582,7 @@ function LwQuestion({ q, given, locked, onAnswer, pixel }) {
   const play = () => { T.clear(); stopClicks();
     if (q.kind === 'home') { const k = lwKeysOf(q.pos, LW_HOME[q.i]); lwPlay(k.map((x, j) => [x, j === k.length - 1 ? 2 : 1]), 100); }
     else if (q.kind === 'metre') lwMetrePlay(q.m);
-    else if (q.kind === 'which') rqRunS(LW_CLAP[q.answer], { bpm: LW_CLAP_BPM });
+    else if (q.kind === 'which') rqRunS(LW_CLAP_X[q.answer], { bpm: LW_CLAP_BPM });
     else if (q.kind === 'shape') lwPlay(LW_SHAPES[q.answer].map(d => [hpSemi(d), 1]), 110); };
   useEffect(() => { if (q.kind === 'clap' || q.kind === 'write') return;  return () => {  T.clear(); }; }, [q.uid]);   // her 20 Nov: no sound until the student presses play
   const btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
@@ -41591,7 +41593,7 @@ function LwQuestion({ q, given, locked, onAnswer, pixel }) {
   else if (q.kind === 'metre') { title = t('Two or three beats in a bar?', '한 마디에 두 박일까요, 세 박일까요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{[2, 3].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}} onClick={() => pickIt(c)}>{c === 2 ? t('Two: oom-pah', '두 박: 쿵-짝') : t('Three: oom-pah-pah', '세 박: 쿵-짝-짝')}</button>)}</div>; }
   else if (q.kind === 'which') { title = t('Listen: which rhythm was it?', '들어 봐요: 어떤 리듬이었나요?');
-    body = <div style={{display:'grid',gap:8}}>{q.pool.map((c, j) => <button key={c} disabled={locked} className={cls(c)} style={{padding:'6px 4px'}} onClick={() => pickIt(c)}><div style={{width:'100%',minWidth:0}}>{rqStaffEl(LW_CLAP[c], { counts: false, hearts: false })}</div></button>)}</div>; }
+    body = <div style={{display:'grid',gap:8}}>{q.pool.map((c, j) => <button key={c} disabled={locked} className={cls(c)} style={{padding:'6px 4px'}} onClick={() => pickIt(c)}><div style={{width:'100%',minWidth:0}}>{rqStaffEl(LW_CLAP_X[c], { counts: false, hearts: false })}</div></button>)}</div>; }
   else if (q.kind === 'shape') { title = t('Listen: which shape did the tune make?', '들어 봐요: 선율은 어떤 모양이었나요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{q.pool.map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'8px 4px'}} onClick={() => pickIt(c)}>{lwShapePic(LW_SHAPES[c], pixel ? 70 : 96)}</button>)}</div>; }
   else if (q.kind === 'clap') { title = null; body = <LwClapPad key={q.uid} fixed={q.i} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
@@ -41706,7 +41708,7 @@ function L2DegPad({ onResult, fixed }) {
 // ── step 4: clap it back, then say two or three (heard twice, as the tests are) ──
 function L2ClapPad({ onResult, fixed, askMetre = true }) {   // Build CC: askMetre false for Grade 2 (clap it back only)
   const [i, setI] = useState(fixed != null ? fixed : 0), [met, setMet] = useState(null);
-  const E = useEcho(L2_CLAP[i], fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = srhTop(items), n = srhBeats(items);
+  const E = useEcho(L2_CLAP_X[i], fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = srhTop(items), n = srhBeats(items);
   const C = useClapPad({ items, bpm: L2_CLAP_BPM, notes, n, E, tolK: 0.22, beats: true, onFinish: (out) => { setMet(null); if (!askMetre && E.full && onResult) onResult({ ok: out.ok, clap: out.ok }); } });
   const res = C.res, ask = res && !met && E.full && askMetre;
   const say = (m) => { if (!res || met) return; setMet(m); if (onResult) onResult({ ok: res.ok && m === top, clap: res.ok, metre: m === top }); };
@@ -41738,7 +41740,7 @@ const l2Half = (ph) => { const tot = ph.reduce((a, [, b]) => a + b, 0); let acc 
 function L2SingPad({ onResult, fixed }) {
   const T = useSpTimers();
   const [i, setI] = useState(fixed != null ? fixed : 0), [lit, setLit] = useState(-1), [got, setGot] = useState(0), [miss, setMiss] = useState(0), [heard, setHeard] = useState(false), [wrong, setWrong] = useState(null), [half, setHalf] = useState(fixed != null ? 2 : 0);
-  const PH = L2_PH[i], cut = l2Half(PH), ph = half === 0 ? PH.slice(0, cut) : half === 1 ? PH.slice(cut) : PH, ks = ph.map(([k]) => k), done = got >= ph.length;
+  const PH = L2_PH_X[i], cut = l2Half(PH), ph = half === 0 ? PH.slice(0, cut) : half === 1 ? PH.slice(cut) : PH, ks = ph.map(([k]) => k), done = got >= ph.length;
   const listen = () => { T.clear(); setHeard(true); const len = lwPlay(ph, 80, T, setLit); const spb = 60 / 80; if (half === 2) T.at((0.15 + (len + 1) * spb) * 1000, () => lwPlay(ph, 80, T, setLit)); };
   const reset = (j, h) => { T.clear(); setI(j); setGot(0); setMiss(0); setHeard(false); setWrong(null); setLit(-1); if (h != null) setHalf(h); };
   const tap = (k) => { playKey(k, 0.6); if (done || !heard) return; if (k === ks[got]) { const g = got + 1; setGot(g); setWrong(null); if (g >= ks.length && onResult && half === 2) onResult({ ok: miss === 0, miss }); } else { setMiss(m => m + 1); setWrong(k); } };
@@ -41907,9 +41909,9 @@ function genL2Question(lv, prev) {
   const uid = Math.random(), kind = lv.kind;
   if (kind === 'dyad' || kind === 'any') { const pool = kind === 'any' ? L2_G3 : L2_G2; let p, ask, g = 0; do { p = pick(pool); ask = Math.random() < 0.5 ? 'hi' : 'lo'; } while (prev && prev.key === p.join() + ask && g++ < 10); return { kind, fx: { p, ask }, answer: 'ok', choices: [], key: p.join() + ask, uid }; }
   if (kind === 'deg') { let k, n, g = 0; do { k = pick(L2_KEYS); n = pick([2, 3, 4, 5]); } while (prev && prev.key === k + '-' + n && g++ < 10); return { kind, k, n, answer: n, choices: [2, 3, 4, 5], key: k + '-' + n, uid }; }
-  if (kind === 'metre') { let i, g = 0; do { i = Math.floor(Math.random() * L2_CLAP.length); } while (prev && prev.i === i && g++ < 10); return { kind, i, answer: srhTop(L2_CLAP[i]), choices: [2, 3], key: 'm' + i, uid }; }
-  if (kind === 'clap' || kind === 'clap2') { let i, g = 0; do { i = Math.floor(Math.random() * L2_CLAP.length); } while (prev && prev.i === i && g++ < 10); return { kind, i, answer: 'ok', choices: [], key: 'c' + i, uid }; }
-  let i, g = 0; do { i = Math.floor(Math.random() * L2_PH.length); } while (prev && prev.i === i && g++ < 10); return { kind: 'sing', i, answer: 'ok', choices: [], key: 's' + i, uid };
+  if (kind === 'metre') { let i, g = 0; do { i = Math.floor(Math.random() * L2_CLAP_X.length); } while (prev && prev.i === i && g++ < 10); return { kind, i, answer: srhTop(L2_CLAP_X[i]), choices: [2, 3], key: 'm' + i, uid }; }
+  if (kind === 'clap' || kind === 'clap2') { let i, g = 0; do { i = Math.floor(Math.random() * L2_CLAP_X.length); } while (prev && prev.i === i && g++ < 10); return { kind, i, answer: 'ok', choices: [], key: 'c' + i, uid }; }
+  const pool = L2_LEVELS.includes(lv) ? L2_PH_G2 : L2_PH_G3; let i, g = 0; do { i = pick(pool); } while (prev && prev.i === i && g++ < 10); return { kind: 'sing', i, answer: 'ok', choices: [], key: 's' + i, uid };
 }
 function l2AnswerLabel(q) {
   if (q.kind === 'deg') return l2DegName(q.answer);
@@ -41918,7 +41920,7 @@ function l2AnswerLabel(q) {
 }
 function L2Question({ q, given, locked, onAnswer, pixel }) {
   const done = !!given;
-  const play = () => { stopClicks(); if (q.kind === 'deg') l2PlayDeg(q.k, L2_DEG.find(y => y[0] === q.n)[1]); else if (q.kind === 'metre') rqRunS(L2_CLAP[q.i], { bpm: L2_CLAP_BPM }); };
+  const play = () => { stopClicks(); if (q.kind === 'deg') l2PlayDeg(q.k, L2_DEG.find(y => y[0] === q.n)[1]); else if (q.kind === 'metre') rqRunS(L2_CLAP_X[q.i], { bpm: L2_CLAP_BPM }); };
   useEffect(() => { if (q.kind !== 'deg' && q.kind !== 'metre') return;  return () => {  stopClicks(); }; }, [q.uid]);   // her 20 Nov: no sound until the student presses play
   const btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
   const pickIt = (c) => { if (locked || done) return; stopClicks(); onAnswer(c); };
@@ -42107,7 +42109,7 @@ function L4MidPad({ onResult, fixed }) {
 // ── step 4: clap it back, then say two or three (heard twice) ──
 function L4ClapPad({ onResult, fixed, set = L4_CLAP, bpm = L4_CLAP_BPM, note = null }) {
   const [i, setI] = useState(fixed != null ? fixed : 0), [met, setMet] = useState(null);
-  const P = set[i], E = useEcho(P.items, fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = P.m, n = srhBeats(items);
+  const P = ((fixed != null && CLAP_X.get(set)) || set)[i], E = useEcho(P.items, fixed == null), items = E.sub, snd = srhSounds(items), notes = snd.map((s, j) => [s, j]).filter(([s]) => !s.rest), top = P.m, n = srhBeats(items);
   const C = useClapPad({ items, bpm, notes, n, E, tolK: 0.18, listenO: { quiet: true, stress: true }, onFinish: () => setMet(null) });
   const res = C.res, ask = res && !met && E.full;
   const say = (m) => { if (!res || met) return; setMet(m); if (onResult) onResult({ ok: res.ok && m === top, clap: res.ok, metre: m === top }); };
@@ -42228,7 +42230,7 @@ function genL4Question(lv, prev) {
   if (kind === 'iv') { let k, n, g = 0; do { k = pick(L4_KEYS); n = pick([2, 3, 4, 5, 6, 7, 8]); } while (prev && prev.key === k + '-' + n && g++ < 10); return { kind, k, n, answer: n, choices: [2, 3, 4, 5, 6, 7, 8], key: k + '-' + n, uid }; }
   if (kind === 'two') { let pr, ask, g = 0; do { pr = pick(L4_TWO); ask = Math.random() < 0.5 ? 'hi' : 'lo'; } while (prev && prev.key === JSON.stringify(pr) + ask && g++ < 10); return { kind, fx: { pr, ask }, answer: 'ok', choices: [], key: JSON.stringify(pr) + ask, uid }; }
   if (kind === 'mid') { let x, g = 0; do { x = pick(L4_TRIS); } while (prev && prev.key === x.join() && g++ < 10); return { kind, fx: x, answer: 'ok', choices: [], key: x.join(), uid }; }
-  let i, g = 0; do { i = Math.floor(Math.random() * L4_CLAP.length); } while (prev && prev.i === i && g++ < 10); return { kind: 'clap', i, answer: 'ok', choices: [], key: 'c' + i, uid };
+  let i, g = 0; do { i = Math.floor(Math.random() * L4_CLAP_X.length); } while (prev && prev.i === i && g++ < 10); return { kind: 'clap', i, answer: 'ok', choices: [], key: 'c' + i, uid };
 }
 function l4AnswerLabel(q) {
   if (q.kind === 'iv') return l4IvName(q.answer);
@@ -42308,17 +42310,17 @@ function genL4Step(lv, prev) {
   if (lv.exam) { const q = genL4Question({ kind: lv.kind }, mine && mine.kind === lv.kind ? mine : null); return { ...q, step: lv.n, exam: true }; }
   const fresh = (f) => { let x, g = 0; do { x = f(); } while (mine && mine.key === JSON.stringify(x) && g++ < 12); return { x, key: JSON.stringify(x) }; };
   const base = { step: lv.n, kind: lv.kind, uid };
-  const onBeat = L4_CLAP.map((P, j) => j).filter(j => { const f = L4_CLAP[j].items.find(it => it[0] !== '|' && it[0] !== 'ts'); return f && !/r$/.test(f[0]); });   // a passage that opens on a rest has no beat 1 without clicks
+  const onBeat = L4_CLAP_X.map((P, j) => j).filter(j => { const f = L4_CLAP_X[j].items.find(it => it[0] !== '|' && it[0] !== 'ts'); return f && !/r$/.test(f[0]); });   // a passage that opens on a rest has no beat 1 without clicks
   if (lv.kind === 'cbeat' || lv.kind === 'cstrong') { const { x, key } = fresh(() => pick(onBeat)); return { ...base, i: x, answer: 'ok', choices: [], key }; }
-  if (lv.kind === 'cshort') { const { x, key } = fresh(() => rnd(L4_CLAP.length)); return { ...base, i: x, answer: 'ok', choices: [], key }; }
-  if (lv.kind === 'cmetre') { const { x, key } = fresh(() => pick(onBeat)); return { ...base, i: x, answer: L4_CLAP[x].m, choices: [2, 3], key }; }
+  if (lv.kind === 'cshort') { const { x, key } = fresh(() => rnd(L4_CLAP_X.length)); return { ...base, i: x, answer: 'ok', choices: [], key }; }
+  if (lv.kind === 'cmetre') { const { x, key } = fresh(() => pick(onBeat)); return { ...base, i: x, answer: L4_CLAP_X[x].m, choices: [2, 3], key }; }
   if (lv.kind === 'ikey') { const { x, key } = fresh(() => pick(L4_KEYS)); return { ...base, k: x, answer: 'ok', choices: [], key }; }
   if (lv.kind === 'icount') { const { x, key } = fresh(() => ({ k: pick(L4_KEYS), n: pick([2, 3, 4, 5]) })); return { ...base, k: x.k, n: x.n, answer: x.n, choices: [2, 3, 4, 5], key }; }
-  if (lv.kind === 'iname') { const { x, key } = fresh(() => pick(lv.set)); return { ...base, k: 0, n: x, answer: x, choices: lv.set, key }; }
+  if (lv.kind === 'iname') { const { x, key } = fresh(() => ({ k: pick(L4_KEYS), n: pick(lv.set) })); return { ...base, k: x.k, n: x.n, answer: x.n, choices: lv.set, key }; }
   // her 21 Dec 19:25: no F-B (the tritone) in the one-interval steps
   if (lv.kind === 'd1') { const { x, key } = fresh(() => pick(L4_TWO.flat().filter(iv => iv[1] - iv[0] !== 6))); return { ...base, iv: x, ask: lv.ask, answer: 'ok', choices: [], key }; }
   if (lv.kind === 'd2') { const { x, key } = fresh(() => pick(L4_TWO)); return { ...base, pr: x, ask: lv.ask, answer: 'ok', choices: [], key }; }
-  if (lv.kind === 'tbroken' || lv.kind === 'tbm') { const { x, key } = fresh(() => [pick([0, 2, 5, 7]), 'maj', 0]); return { ...base, tri: x, answer: 'ok', choices: [], key }; }
+  if (lv.kind === 'tbroken' || lv.kind === 'tbm') { const { x, key } = fresh(() => [pick([0, 2, 4, 5, 7, 9, 3, -2]), 'maj', 0]); return { ...base, tri: x, answer: 'ok', choices: [], key }; }
   const { x, key } = fresh(() => pick(lv.set)); return { ...base, tri: x, answer: 'ok', choices: [], key };
 }
 function l4StepLabel(q) {
@@ -42388,7 +42390,7 @@ function PbBigPad({ big, small, live, hot, tone, press, onTap, onRelease, flash 
 }
 function L4BeatPad({ i, strong, onResult }) {
   const T = usePlTimers(), live = useLiveTap();
-  const P = L4_CLAP[i], items = l4Bars(P.items, 2), top = P.m, n = srhBeats(items);
+  const P = L4_CLAP_X[i], items = l4Bars(P.items, 2), top = P.m, n = srhBeats(items);
   const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]);
   const want = Array.from({ length: n }, (_, k) => k).filter(k => !strong || k % top === 0);
@@ -42428,14 +42430,14 @@ function L4StepQ({ q, given, locked, onAnswer, pixel }) {
   const ivKeys = (k, n) => [k, k + L4_SCALE[n - 1]];
   const playIv = (k, n) => spPlay([{ at: 0, keys: [k], len: 1.4 }, { at: 1.8, keys: [k + L4_SCALE[n - 1]], len: 1.8 }], 84);
   const walk = (k, n) => spPlay(L4_SCALE.slice(0, n).map((s, j) => ({ at: j * 0.55, keys: [k + s], len: 0.5 })), 100);
-  const metre = () => { const it = L4_CLAP[q.i].items, d = l4Dur(it); stopClicks(); rqRunS(it, { bpm: L4_CLAP_BPM, quiet: true, stress: true }); T.at((d + 0.8) * 1000, () => rqRunS(it, { bpm: L4_CLAP_BPM, quiet: true, stress: true })); };
+  const metre = () => { const it = L4_CLAP_X[q.i].items, d = l4Dur(it); stopClicks(); rqRunS(it, { bpm: L4_CLAP_BPM, quiet: true, stress: true }); T.at((d + 0.8) * 1000, () => rqRunS(it, { bpm: L4_CLAP_BPM, quiet: true, stress: true })); };
   const play = () => { setHeard(true); T.clear(); if (q.kind === 'cmetre') metre(); else playIv(q.k, q.n); };
   useEffect(() => { if (!given || given.ok) return; T.clear(); stopClicks();   // wrong: the right sound, at once
-    if (q.kind === 'cmetre') rqRunS(L4_CLAP[q.i].items, { bpm: L4_CLAP_BPM, accent: true }); else if (q.kind === 'icount' || q.kind === 'iname') T.at(300, () => walk(q.k, q.n)); }, [given]);
+    if (q.kind === 'cmetre') rqRunS(L4_CLAP_X[q.i].items, { bpm: L4_CLAP_BPM, accent: true }); else if (q.kind === 'icount' || q.kind === 'iname') T.at(300, () => walk(q.k, q.n)); }, [given]);
   const btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
   let title, body;
   if (q.kind === 'cbeat' || q.kind === 'cstrong') { title = null; body = <L4BeatPad key={q.uid} i={q.i} strong={q.kind === 'cstrong'} onResult={okNo}/>; }
-  else if (q.kind === 'cshort') { const P = L4_CLAP[q.i]; title = null; body = <L4ClapPad key={q.uid} fixed={0} set={[{ m: P.m, items: l4Bars(P.items, 2) }]} note={t('Two bars, heard twice. Tap them back with the clicks, then say two or three.', '두 마디를 두 번 들어요. 클릭에 맞춰 따라 치고, 두 박인지 세 박인지 말해요.')} onResult={okNo}/>; }
+  else if (q.kind === 'cshort') { const P = L4_CLAP_X[q.i]; title = null; body = <L4ClapPad key={q.uid} fixed={0} set={[{ m: P.m, items: l4Bars(P.items, 2) }]} note={t('Two bars, heard twice. Tap them back with the clicks, then say two or three.', '두 마디를 두 번 들어요. 클릭에 맞춰 따라 치고, 두 박인지 세 박인지 말해요.')} onResult={okNo}/>; }
   else if (q.kind === 'ikey') { title = t('Hear the keynote. Sing it back, then find it.', '으뜸음을 들어요. 따라 부르고, 찾아요.'); body = <L4FindPad key={q.uid} title={t('The keynote', '으뜸음')} play={() => spPlay([{ at: 0, keys: [q.k], len: 2 }], 84)} targets={[q.k]} onResult={okNo}/>; }
   else if (q.kind === 'd1') { const tg = q.ask === 'hi' ? q.iv[1] : q.iv[0]; title = q.ask === 'hi' ? t('Two notes together: sing the higher one, then find it.', '두 음이 함께: 위의 음을 부르고 찾아요.') : t('Two notes together: sing the lower one, then find it.', '두 음이 함께: 아래 음을 부르고 찾아요.');
     body = <L4FindPad key={q.uid} title={t('One interval', '음정 하나')} ask={q.ask === 'hi' ? t('Sing the higher note ↑', '위의 음 ↑') : t('Sing the lower note ↓', '아래 음 ↓')} play={() => spPlay([{ at: 0, keys: q.iv, len: 2, vol: 0.13 }], 72)} targets={[tg]} show={q.iv} lo={-2} hi={14} onResult={okNo}/>; }
@@ -42448,7 +42450,7 @@ function L4StepQ({ q, given, locked, onAnswer, pixel }) {
     body = <L4FindPad key={q.uid} title={t('The triad', '3화음')} ask={q.kind === 'tbm' ? t('The bottom, then the middle', '맨 아래, 그다음 가운데') : t('The middle note', '가운데 음')} play={pl} targets={tg} show={n} onResult={okNo}/>; }
   else {   // cmetre, icount, iname: hear it, say it, choose
     const ks = q.kind === 'cmetre' ? [] : ivKeys(q.k, q.n), lit = {}; if (done && q.kind !== 'cmetre') { L4_SCALE.slice(0, q.n).forEach(s => { lit[q.k + s] = 'pale'; }); lit[ks[0]] = 'cor'; lit[ks[1]] = given.ok ? 'good' : 'cor'; }
-    title = q.kind === 'cmetre' ? t('Listen twice, without clapping. Two beats in a bar, or three?', '손뼉 없이 두 번 들어요. 한 마디에 두 박, 아니면 세 박?') : q.kind === 'icount' ? t('The keynote, then a note of its scale. Sing up the scale from ' + l4Deg(0) + ' to that note: which one is it?', '으뜸음, 그다음 그 음계의 음. 1부터 그 음까지 음계를 올라가며 불러요: 몇 번째 음?') : t('The keynote (C), then a note of its scale. Sing up to it, then name the interval.', '으뜸음(C), 그다음 그 음계의 음. 올라가며 불러 보고 음정 이름을 말해요.');
+    title = q.kind === 'cmetre' ? t('Listen twice, without clapping. Two beats in a bar, or three?', '손뼉 없이 두 번 들어요. 한 마디에 두 박, 아니면 세 박?') : q.kind === 'icount' ? t('The keynote, then a note of its scale. Sing up the scale from ' + l4Deg(0) + ' to that note: which one is it?', '으뜸음, 그다음 그 음계의 음. 1부터 그 음까지 음계를 올라가며 불러요: 몇 번째 음?') : t('The keynote, then a note of its scale. Sing up to it, then name the interval.', '으뜸음, 그다음 그 음계의 음. 올라가며 불러 보고 음정 이름을 말해요.');
     const lab = (c) => q.kind === 'cmetre' ? (c === 2 ? t('Two', '두 박') : t('Three', '세 박')) : q.kind === 'icount' ? l4Deg(c - 1) : l4IvName(c);
     body = <>
       {q.kind !== 'cmetre' && <SpKb lo={Math.min(0, q.k)} hi={Math.max(14, q.k + 12)} W={24} H={74} lit={lit} names={done ? Object.fromEntries(L4_SCALE.slice(0, q.n).map((s, j) => [q.k + s, l4Deg(j)])) : { [q.k]: l4Deg(0) }} label={t('The keynote and its scale', '으뜸음과 음계')}/>}
@@ -42594,17 +42596,88 @@ function EarPlusQ({ q, given, locked, onAnswer, pixel }) {
 // step; nothing is locked. Sing from the page is out (her 20:43 "3. 아니"); writing it down waits until the basics are done
 // (her "2. 기본적인거 끝내고 물어봐줘"). Skill 11 (listen and describe) comes when it is built.
 // a step's third item: the grade whose exam test it is (the ear check's grade suggestion reads it)
+// ─── The real Prelim and Grade 1 tasks as ladder steps (23 Dec audit: the ladders stood in "same or different" and "which
+// shape" for them). Levels outside the drills' own lists, as the Grade 4 ladder's (records listen-sing|n|lesson, listen-write|n|lesson).
+const EAR_XSTEPS = {
+  'listen-sing': [
+    { n: 11, x: 'pbeat', kind: 'xbeat', en: 'Tap every beat, and keep going when the music stops', ko: '모든 박을 치고, 음악이 멈춰도 계속 쳐요', time: 60 },
+    { n: 12, x: 'pecho', kind: 'xecho', en: 'Echo a two-bar rhythm', ko: '두 마디 리듬 따라 치기', time: 60 },
+    { n: 13, x: 'psing3', kind: 'xsing', en: 'Sing three notes back, then find them', ko: '세 음을 따라 부르고 찾기', time: 60 },
+    { n: 14, x: 'psing', kind: 'xsing', en: 'Sing five or six notes back, then find them', ko: '다섯~여섯 음을 따라 부르고 찾기', time: 60 },
+  ],
+  'listen-write': [{ n: 11, x: 'phrase', kind: 'xsing', en: 'Sing a tune back with its rhythm, then play it', ko: '리듬까지 따라 부르고 치기', time: 60 }],
+};
+function genEarX(lv, prev) {
+  const uid = Math.random(), mine = prev && prev.x === lv.x ? prev : null, base = { x: lv.x, kind: lv.kind, answer: 'ok', choices: [], uid };
+  const fresh = (f) => { let v, k, g = 0; do { v = f(); k = JSON.stringify(v); } while (mine && mine.key === k && g++ < 12); return { fx: v, key: k }; };
+  if (lv.x === 'pbeat') return { ...base, ...fresh(() => ({ m: pick([2, 3]), sp: pick(['slow', 'moderate', 'quick']) })) };
+  if (lv.x === 'pecho') return { ...base, ...fresh(() => pick(LS_ECHO_X)) };
+  if (lv.x === 'psing3') return { ...base, ...fresh(() => pick(EAR_SING[3])) };
+  if (lv.x === 'psing') return { ...base, ...fresh(() => pick(EAR_SING[pick([5, 6])])) };
+  return { ...base, ...fresh(() => 1 + Math.floor(Math.random() * (LW_PH_X.length - 1))) };
+}
+// Tap every beat, and keep going when the music stops: two bars of music, two quiet bars, two bars of music again (the
+// Prelim room's chords and speeds). The big pad, a two-bar count-in, ✓ / ✗ under each beat at the tap, as the other beat steps.
+const EBK_PLAN = ['C', 'G', null, null, 'G', 'C'];
+function EarBeatKeep({ m = 2, sp = 'moderate', onResult }) {
+  const T = usePlTimers(), live = useLiveTap(), n = EBK_PLAN.length * m, lead = 2 * m, nQuiet = 2 * m;
+  const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
+  const run = useRef(null), taps = useRef([]), sent = useRef(false);
+  const quiet = (i) => !EBK_PLAN[Math.floor(i / m)];
+  const music = (clicks) => plRun(lead + n, { lead, top: m, bpm: LS_SPEEDS[sp], silentFrom: clicks ? null : lead, noVoice: true, vol: 0.22, extra: (ctx, tm, i, spb) => { if (i < lead) return; const b = i - lead, ch = EBK_PLAN[Math.floor(b / m)];
+    if (ch) LS_CHORD[ch].forEach(d => lsNote(ctx, tm, d, spb * 0.6, b % m === 0 ? 0.1 : 0.06)); } });
+  const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = music(true); if (!r) return;
+    setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('listen')); clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.2, () => setPhase('ready')); };
+  const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = music(false); if (!r) return; run.current = r;
+    setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const g = r.at[r.lead], tol = Math.min(PL_TOL, r.spb * 0.25), ws = Array.from({ length: n }, (_, k) => [g + k * r.spb, k]); r.want = ws.map(x => x[0]); r.tol = tol; live.arm(T, r, ws, tol);
+    T.at(r, g - 0.15, () => setPhase('play')); clapBeats(T, r, n, setBeat);
+    T.at(r, g + n * r.spb + 0.3, () => { const mt = live.result(taps.current.filter(x => x > g - tol).length), qh = Array.from({ length: n }, (_, k) => k).filter(k => quiet(k) && mt.marks[k] === '✓').length;
+      const ok = mt.hits >= n - (n > 12 ? 2 : 1) && qh >= nQuiet - 1 && mt.extra <= 1;
+      setRes({ ...mt, ok, quiet: qh }); setPhase('done'); run.current = null; if (!sent.current && onResult) { sent.current = true; onResult({ ok, hits: mt.hits, total: n, quiet: qh, extra: mt.extra }); } }); };
+  const tap = React.useCallback(() => { const r = run.current; if (r && phase === 'play') { const tp = r.now(); taps.current.push(tp); const ctx = getAudio(); if (ctx) blip(ctx, ctx.currentTime, 196, 0.32, 0.24, 'triangle'); live.hit(tp); } }, [phase]);
+  const busy = phase === 'lcount' || phase === 'listen' || phase === 'count' || phase === 'play', inQ = phase === 'play' && beat >= 0 && quiet(beat);
+  const pad = phase === 'lcount' ? { big: String(left || ''), small: t('Listen in…', '곧 들어요…') }
+    : phase === 'listen' ? { big: '♪', small: t('Listen: the music stops, the beat goes on', '들어요: 음악이 멈춰도 박은 계속돼요') }
+    : phase === 'count' ? { big: String(left || ''), small: t('Your turn in…', '곧 내 차례…') }
+    : phase === 'play' ? { big: inQ ? '…' : '♪', small: inQ ? t('Keep going!', '계속 쳐요!') : t('Tap every beat', '모든 박을 쳐요'), live: true }
+    : res ? { big: res.hits + ' / ' + n + (res.ok ? ' ✓' : ''), small: res.extra > 1 ? t(res.extra + ' extra', '더 친 것 ' + res.extra) : res.ok ? t('With the beat, all the way', '끝까지 박에 맞았어요') : t('✗ marks the beats missed', '✗가 놓친 박이에요'), tone: res.ok ? 'ok' : 'no' }
+    : { big: '👏', small: t('Tap here on every beat', '박마다 여기를 쳐요') };
+  const marks = res ? res.marks : live.nm;
+  return <div className="try-box" style={actBox} data-ebk={m + ':' + sp} data-ebk-phase={phase}>
+    <div style={{...actTitle,textAlign:'center'}}>{t('Tap every beat. Keep going when the music stops.', '모든 박을 쳐요. 음악이 멈춰도 계속 쳐요.')}</div>
+    <div style={{textAlign:'center',fontSize:13,fontWeight:800,color:'var(--muted)',margin:'2px 0 8px'}}>{t('In ' + (m === 2 ? 'two' : 'three'), m === 2 ? '두 박' : '세 박')} · {t(LS_SPEED_NAME[sp][0], LS_SPEED_NAME[sp][1])}</div>
+    <div data-ebk-beats data-lit={beat}>{[0, 1, 2].map(row => { const a = row * 2 * m, q = row === 1;
+      return <div key={row} style={{margin:'0 0 2px'}}>
+        <div style={{textAlign:'center',fontSize:11.5,fontWeight:900,letterSpacing:'0.08em',textTransform:'uppercase',color:q ? 'var(--coral)' : 'var(--muted)'}}>{q ? t('No music: keep going', '음악 없음: 계속 쳐요') : row === 0 ? t('Music', '음악') : t('Music again', '다시 음악')}</div>
+        <PlCircles n={2 * m} group={m} r={13} gap={34} lit={beat >= a && beat < a + 2 * m ? beat - a : -1} kind={(i) => (q ? 'silent' : i % m === 0 ? 'play' : 'beat')} label={(i) => String(i % m + 1)} mark={(i) => (marks && marks[a + i]) || null}/>
+      </div>; })}</div>
+    <PbBigPad {...pad} onTap={tap} onRelease={() => {}} flash={phase === 'play' ? live.fb : null}/>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}>
+      <button type="button" data-beat-listen className="ghost-btn" style={{...lwBtn,width:'100%',minHeight:50}} disabled={busy} onClick={listen}>{t('▶ Listen', '▶ 들어 보기')}</button>
+      <button type="button" data-beat-go className="primary-btn" style={{...lwBtn,width:'100%',minHeight:50}} disabled={busy} onClick={go}>{res ? t('👏 Again', '👏 다시 치기') : t('👏 My turn', '👏 내가 치기')}</button>
+    </div>
+  </div>;
+}
+function EarXQ({ q, given, locked, onAnswer }) {
+  const res = (r) => { if (locked || given) return; onAnswer(r && r.ok ? 'ok' : 'no'); };
+  return q.x === 'pbeat' ? <EarBeatKeep key={q.uid} m={q.fx.m} sp={q.fx.sp} onResult={res}/> : q.x === 'pecho' ? <LsEchoPad key={q.uid} fixed={q.fx} onResult={res}/>
+    : q.x === 'phrase' ? <LwPhrasePad key={q.uid} fixed={q.fx} onResult={res}/> : <LsSingPad key={q.uid} fixed={q.fx} onResult={res}/>;
+}
+[LISTEN_DRILL, LISTEN_WRITE_DRILL].forEach(C => { const gen0 = C.generate, Q0 = C.Question, lab0 = C.answerLabel;
+  Object.assign(C, { generate: (lv, prev) => (lv && lv.x ? genEarX(lv, prev) : gen0(lv, prev)), answerLabel: (q) => (q && q.x ? t('done', '완료') : lab0(q)), Question: (p) => (p.q && p.q.x ? <EarXQ {...p}/> : <Q0 {...p}/>) }); });
+Object.assign(LEVEL_KO, Object.fromEntries(Object.values(EAR_XSTEPS).flat().map(x => [x.en, x.ko])));
 const EAR_SKILLS = [
   { id: 'beat', en: 'Beat and metre', ko: '박과 박자', line: ['Feel the beat, find beat 1, hear two or three.', '박을 느끼고, 첫 박을 찾고, 두 박인지 세 박인지 들어요.'],
-    steps: [['time-signatures', 3, 'Prelim'], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13], ['listen-4', 51]] },
+    steps: [['listen-sing', 11, 'Prelim'], ['time-signatures', 3], ['listen-4', 11], ['listen-4', 12], ['listen-3', 3], ['listen-4', 13], ['listen-4', 51]] },
   { id: 'rhythm', en: 'Rhythm', ko: '리듬', line: ['Hear a rhythm, then clap it back.', '리듬을 듣고, 따라 쳐요.'],
-    steps: [['ear-prep', 2], ['listen-sing', 2, 'Prelim'], ['listen-write', 2], ['listen-write', 4, 'Grade 1'], ['listen-23', 2, 'Grade 2'], ['listen-4', 14], ['listen-3', 4, 'Grade 3'], ['listen-4', 15, 'Grade 4'], ['listen-5', 4, 'Grade 5']] },
+    steps: [['ear-prep', 2], ['listen-sing', 12, 'Prelim'], ['listen-write', 2], ['listen-write', 4, 'Grade 1'], ['listen-23', 2, 'Grade 2'], ['listen-4', 14], ['listen-3', 4, 'Grade 3'], ['listen-4', 15, 'Grade 4'], ['listen-5', 4, 'Grade 5']] },
   { id: 'updown', en: 'Higher or lower', ko: '높을까, 낮을까', line: ['Low or high, up or down, and find the note.', '낮은지 높은지, 위인지 아래인지, 그리고 그 음 찾기.'],
     steps: [['ear-prep', 1], ['listen-sing', 1, 'Prelim'], ['ear-prep', 4], ['listen-4', 53], ['ear-prep', 5]] },
   { id: 'home', en: 'Home note and key', ko: '으뜸음과 조', line: ['Hear where the tune wants to end, and whether it is major or minor.', '선율이 끝나고 싶은 음, 그리고 장조인지 단조인지 들어요.'],
     steps: [['listen-write', 1, 'Grade 1'], ['listen-4', 54]] },
   { id: 'sing', en: 'Sing it back', ko: '듣고 따라 부르기', line: ['Hear a tune, keep it in your head, sing it.', '선율을 듣고, 기억하고, 불러요.'],
-    steps: [['ear-prep', 3], ['listen-sing', 3, 'Prelim'], ['listen-write', 3, 'Grade 1'], ['listen-23', 3, 'Grade 2'], ['listen-3', 5, 'Grade 3'], ['listen-7', 3, 'Grade 7'], ['listen-8', 3, 'Grade 8']] },
+    steps: [['ear-prep', 3], ['listen-sing', 13], ['listen-sing', 14, 'Prelim'], ['listen-write', 3], ['listen-write', 11, 'Grade 1'], ['listen-23', 3, 'Grade 2'], ['listen-3', 5, 'Grade 3'], ['listen-7', 3, 'Grade 7'], ['listen-8', 3, 'Grade 8']] },
   { id: 'interval', en: 'Intervals', ko: '음정', line: ['From the keynote: sing up to the note, then name the gap.', '으뜸음에서: 그 음까지 불러 올라가고, 음정 이름을 말해요.'],
     steps: [['listen-4', 21], ['listen-4', 22], ['listen-4', 23], ['listen-3', 2, 'Grade 3'], ['listen-4', 24], ['listen-4', 25], ['listen-4', 26, 'Grade 4'], ['listen-5', 1, 'Grade 5'], ['listen-6', 1, 'Grade 6']] },
   { id: 'parts', en: 'Hear the parts', ko: '두 성부 듣기', line: ['Two notes or two lines at once: sing one of them.', '두 음이나 두 줄이 함께: 그중 하나를 불러요.'],
@@ -42617,7 +42690,7 @@ const EAR_SKILLS = [
 // a step's drill and level, as ConceptView takes them (the Grade 4 ladder's steps are levels of listen-4 outside its level list)
 function earStep(d, n, g) {
   const dd = DRILLS.find(x => x.id === d); if (!dd || !dd.concept) return null;
-  const C = dd.concept, lv = (C.levels || []).find(l => l.n === n) || (d === 'listen-4' ? L4_STEPS.find(s => s.n === n) : null);
+  const C = dd.concept, lv = (C.levels || []).find(l => l.n === n) || (d === 'listen-4' ? L4_STEPS.find(s => s.n === n) : null) || (EAR_XSTEPS[d] || []).find(s => s.n === n) || null;
   if (!lv) return null;
   return { d, n, g: g || null, lv, conc: (C.levels || []).includes(lv) ? C : { ...C, levels: [lv] }, name: lvName(lv.label || lv.en || '') };
 }
@@ -43077,6 +43150,166 @@ const L5_CLAP = [
   { m: 3, items: [['ts', 3], ['ds'], ['t3'], ['q'], ['|'], ['h'], ['q'], ['|'], ['e'], ['q'], ['q'], ['e'], ['|'], ['hd'], ['||']] },
 ];
 const L5_CLAP_BPM = 76;
+
+// ─── More music for the ear tests (23 Dec audit: every clap-back test had six passages, soon known by heart) ───
+// A new passage is made only of bars from the hand-written passages of the same test and metre, in a new order, and keeps
+// their counts (how many quaver pairs, dotted bars, triplets ...). The lists are made once, from a fixed seed, so passage 37
+// is the same on every device. The first entries of each list are the hand-written ones (the books and the teacher's copy
+// still print only those).
+const earRng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+const earShuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clapBarsOf = (items) => { const out = [[]]; items.forEach(it => { if (it[0] === 'ts') return; if (it[0] === '|' || it[0] === '||') out.push([]); else out[out.length - 1].push(it); }); return out.filter(b => b.length); };
+const clapBarKey = (b) => b.map(it => it[0]).join(' ');
+const clapCount = (bars, kind) => bars.reduce((a, b) => a + b.filter(it => it[0] === kind).length, 0);
+const clapVaried = (bars) => new Set(bars.slice(0, -1).map(clapBarKey)).size > 1;
+function clapMore(list, want, seed, ok) {
+  const rnd = earRng(seed), by = {};
+  list.forEach(items => { const m = items[0][1], bars = clapBarsOf(items), B = by[m] || (by[m] = { free: [], last: [], seen: {}, n: bars.length });
+    bars.forEach((b, j) => { const to = j === bars.length - 1 ? B.last : B.free, k = clapBarKey(b); if (!to.some(x => clapBarKey(x) === k)) to.push(b); }); B.seen[bars.map(clapBarKey).join('|')] = 1; });
+  const pools = Object.keys(by).map(m => { const B = by[m]; let seqs = [[]]; for (let j = 0; j < B.n - 1; j++) seqs = seqs.flatMap(sq => B.free.map(b => sq.concat([b])));
+    seqs = seqs.flatMap(sq => B.last.map(l => sq.concat([l]))).filter(bars => !B.seen[bars.map(clapBarKey).join('|')] && ok(bars, +m));
+    return earShuffle(seqs, rnd).map(bars => [['ts', +m]].concat(bars.flatMap((b, j) => b.map(it => it.slice()).concat([[j === bars.length - 1 ? '||' : '|']])))); });
+  const out = []; for (let i = 0; out.length < want && pools.some(p => p.length > i); i++) pools.forEach(p => { if (p[i] && out.length < want) out.push(p[i]); });
+  return out;
+}
+const CLAP_MORE = 120;
+const clapOneLong = (bars) => clapCount(bars.slice(0, -1), 'h') <= 1;
+const LW_CLAP_X = LW_CLAP.concat(clapMore(LW_CLAP, CLAP_MORE, 11, (bars) => { const p = clapCount(bars, 'p'); return p >= 1 && p <= 3 && clapOneLong(bars) && clapVaried(bars); }));
+const L2_CLAP_X = L2_CLAP.concat(clapMore(L2_CLAP, CLAP_MORE, 23, (bars) => clapCount(bars, 'qd') === 1 && clapCount(bars, 'p') <= 3 && clapOneLong(bars)));
+const L4_CLAP_X = L4_CLAP.concat(clapMore(L4_CLAP.map(P => P.items), CLAP_MORE, 41, (bars) => { const h = clapCount(bars, 'ds') + clapCount(bars, 'er') + clapCount(bars, 'qd');
+  return h >= 3 && h <= 4 && clapCount(bars, 'er') <= 1 && clapCount(bars, 'qd') <= 1 && clapCount(bars, 'ds') >= 1 && clapOneLong(bars) && clapVaried(bars); }).map(items => ({ m: items[0][1], items })));
+const CLAP_SYNC = { 'e q e': 1, 'e q e q': 1, 'e q q e': 1 };
+const L5_CLAP_X = L5_CLAP.concat(clapMore(L5_CLAP.map(P => P.items), CLAP_MORE, 53, (bars) => { const t3 = clapCount(bars, 't3');
+  return bars.filter(b => CLAP_SYNC[clapBarKey(b)]).length === 1 && t3 >= 1 && t3 <= 2 && clapCount(bars, 's4') <= 1 && clapCount(bars, 'er') <= 1 && clapCount(bars, 'qd') <= 1 && clapOneLong(bars) && clapVaried(bars); }).map(items => ({ m: items[0][1], items })));
+const CLAP_X = new Map([[L4_CLAP, L4_CLAP_X], [L5_CLAP, L5_CLAP_X]]);
+// the Prelim echo: a first bar from the hand-written bars (the echoes' and the "same or different" bars), a second bar that ends on a held note
+const LS_ECHO_X = (() => { const first = [], second = [], seen = {}, add = (to, k) => { if (!to.includes(k)) to.push(k); };
+  LS_ECHO.forEach(c => { const h = c.length / 2, a = c.slice(0, h).join(' '), b = c.slice(h).join(' '); add(first, a); add(second, b); seen[a + '|' + b] = 1; });
+  LS_R1.forEach(c => { const k = c.join(' '); add(first, k); if (c[c.length - 1] === '-') add(second, k); });
+  const more = []; first.forEach(a => second.forEach(b => { if (!seen[a + '|' + b]) more.push((a + ' ' + b).split(' ')); }));
+  return LS_ECHO.concat(earShuffle(more, earRng(7))); })();
+// Prelim tunes to sing back (finger numbers, C position): three and five notes move by step; six notes may skip a 3rd twice.
+// Five and six notes begin on 1, 3 or 5; five end on 1, 3 or 5, six on 1, 2 or 3 (as the hand-written ones do)
+const EAR_SING = (() => { const walk = (len, skips, starts, ends, kinds) => { const out = []; const go = (f, sk) => { if (f.length === len) { if (ends.includes(f[len - 1]) && new Set(f).size >= kinds) out.push(f.join(' ')); return; }
+      [-2, -1, 1, 2].forEach(d => { const x = f[f.length - 1] + d, big = Math.abs(d) === 2; if (x < 1 || x > 5 || (big && sk >= skips)) return; go(f.concat([x]), sk + (big ? 1 : 0)); }); };
+    starts.forEach(st => go([st], 0)); return out; };
+  const all = (len, more) => LS_SING[len].concat(more.filter(x => !LS_SING[len].includes(x)));
+  return { 3: all(3, walk(3, 0, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], 2)), 5: all(5, walk(5, 0, [1, 3, 5], [1, 3, 5], 3)), 6: all(6, walk(6, 2, [1, 3, 5], [1, 2, 3], 4)) }; })();
+// Grade 1 tunes to sing back with their rhythm: C to G, two to four walks with at most one run-ning pair (a step apart),
+// then a held note; they begin and end on C, E or G (as the hand-written ones do)
+const LW_PH_X = (() => { const rnd = earRng(101), out = LW_PH.slice(), seen = {}, TRI = [28, 30, 32]; LW_PH.forEach(p => { seen[JSON.stringify(p)] = 1; }); let guard = 0;
+  while (out.length < LW_PH.length + 60 && guard++ < 40000) { const k = 2 + Math.floor(rnd() * 3), pair = rnd() < 0.5 ? Math.floor(rnd() * k) : -1, durs = [];
+    for (let b = 0; b < k; b++) { if (b === pair) durs.push(0.5, 0.5); else durs.push(1); } durs.push(2);
+    const second = pair >= 0 ? durs.indexOf(0.5) + 1 : -1, ps = [TRI[Math.floor(rnd() * 3)]]; let zero = 0, ok = true;
+    for (let j = 1; j < durs.length && ok; j++) { const r = rnd(), m = j === second ? 1 : r < 0.58 ? 1 : r < 0.92 ? 2 : 0; if (m === 0 && ++zero > 1) { ok = false; break; }
+      const up = rnd() < 0.5 ? 1 : -1; let x = ps[j - 1] + up * m; if (x < 28 || x > 32) x = ps[j - 1] - up * m; if (x < 28 || x > 32) { ok = false; break; } ps.push(x); }
+    if (!ok || !TRI.includes(ps[ps.length - 1]) || new Set(ps).size < (ps.length >= 4 ? 3 : 2)) continue;
+    const ph = ps.map((p, j) => [p, durs[j]]), key = JSON.stringify(ph); if (seen[key]) continue; seen[key] = 1; out.push(ph); }
+  return out; })();
+// Grades 2 and 3 tunes: eight beats on the white keys within the octave from middle C: six beats of walks with at most one
+// run-ning pair, then a note held for two; steps and 3rds; the only larger leap is G to the C above or back, once; B is
+// reached and left by step; a note is repeated only into the last, held note; they end on C or G. All as the hand-written
+// ones. Made once by _workspace/dollhouse/ear-ladder-1221/l2ph.js (seed 202) and kept here as a list.
+const L2_PH_MORE = [[[12, 1], [9, 1], [5, 1], [4, 1], [0, 1], [2, 1], [0, 2]],
+  [[12, 1], [11, 0.5], [12, 0.5], [9, 1], [7, 1], [9, 1], [12, 1], [7, 2]],
+  [[0, 1], [2, 1], [5, 1], [4, 1], [5, 0.5], [4, 0.5], [7, 1], [7, 2]],
+  [[12, 1], [7, 1], [4, 1], [5, 1], [7, 1], [9, 0.5], [11, 0.5], [12, 2]],
+  [[12, 1], [9, 1], [11, 1], [12, 0.5], [11, 0.5], [9, 1], [5, 1], [7, 2]],
+  [[12, 1], [11, 1], [12, 1], [7, 1], [9, 0.5], [7, 0.5], [4, 1], [0, 2]],
+  [[0, 1], [4, 1], [7, 1], [4, 0.5], [2, 0.5], [4, 1], [5, 1], [7, 2]],
+  [[12, 1], [11, 0.5], [12, 0.5], [7, 1], [9, 1], [5, 1], [2, 1], [0, 2]],
+  [[0, 1], [4, 0.5], [2, 0.5], [0, 1], [4, 1], [5, 1], [4, 1], [0, 2]],
+  [[7, 1], [12, 1], [11, 1], [9, 1], [7, 1], [5, 1], [7, 2]],
+  [[4, 1], [5, 1], [7, 1], [4, 1], [7, 1], [9, 1], [7, 2]],
+  [[7, 1], [9, 0.5], [11, 0.5], [9, 1], [12, 1], [11, 1], [12, 1], [7, 2]],
+  [[4, 1], [5, 1], [4, 1], [0, 0.5], [2, 0.5], [5, 1], [9, 1], [12, 2]],
+  [[4, 0.5], [5, 0.5], [4, 1], [7, 1], [9, 1], [11, 1], [12, 1], [7, 2]],
+  [[7, 1], [5, 1], [9, 1], [5, 1], [2, 1], [4, 1], [0, 2]],
+  [[12, 0.5], [11, 0.5], [12, 1], [9, 1], [7, 1], [12, 1], [9, 1], [7, 2]],
+  [[12, 1], [11, 0.5], [9, 0.5], [5, 1], [2, 1], [0, 1], [2, 1], [0, 2]],
+  [[4, 1], [2, 1], [0, 1], [4, 1], [5, 1], [7, 1], [12, 2]],
+  [[7, 1], [9, 1], [5, 1], [4, 0.5], [2, 0.5], [0, 1], [4, 1], [0, 2]],
+  [[4, 1], [0, 1], [2, 1], [5, 1], [7, 0.5], [5, 0.5], [7, 1], [12, 2]],
+  [[0, 1], [2, 1], [5, 0.5], [4, 0.5], [2, 1], [5, 1], [4, 1], [7, 2]],
+  [[4, 0.5], [5, 0.5], [7, 1], [12, 1], [9, 1], [7, 1], [4, 1], [7, 2]],
+  [[4, 1], [5, 1], [2, 1], [4, 1], [5, 1], [9, 1], [7, 2]],
+  [[12, 1], [11, 1], [9, 1], [5, 1], [7, 0.5], [9, 0.5], [7, 1], [12, 2]],
+  [[12, 1], [9, 1], [11, 0.5], [9, 0.5], [11, 1], [12, 1], [9, 1], [7, 2]],
+  [[12, 1], [9, 1], [12, 1], [7, 1], [5, 1], [4, 1], [0, 2]],
+  [[0, 1], [4, 1], [0, 1], [4, 1], [2, 1], [5, 1], [7, 2]],
+  [[0, 1], [2, 1], [5, 1], [7, 1], [12, 0.5], [11, 0.5], [9, 1], [7, 2]],
+  [[4, 0.5], [2, 0.5], [5, 1], [2, 1], [0, 1], [4, 1], [2, 1], [0, 2]],
+  [[4, 1], [2, 1], [0, 1], [4, 1], [7, 0.5], [5, 0.5], [7, 1], [12, 2]],
+  [[7, 0.5], [9, 0.5], [7, 1], [5, 1], [4, 1], [5, 1], [2, 1], [0, 2]],
+  [[12, 1], [11, 1], [12, 1], [7, 1], [5, 1], [9, 1], [12, 2]],
+  [[0, 1], [4, 0.5], [5, 0.5], [2, 1], [4, 1], [5, 1], [2, 1], [0, 2]],
+  [[4, 1], [2, 1], [4, 0.5], [5, 0.5], [9, 1], [11, 1], [12, 1], [7, 2]],
+  [[0, 1], [4, 1], [2, 1], [5, 1], [7, 1], [5, 1], [7, 2]],
+  [[4, 1], [7, 1], [12, 1], [11, 1], [9, 0.5], [11, 0.5], [9, 1], [7, 2]],
+  [[4, 1], [2, 0.5], [0, 0.5], [2, 1], [0, 1], [4, 1], [5, 1], [7, 2]],
+  [[12, 1], [9, 1], [7, 1], [12, 0.5], [11, 0.5], [9, 1], [7, 1], [7, 2]],
+  [[0, 0.5], [2, 0.5], [5, 1], [7, 1], [9, 1], [12, 1], [11, 1], [12, 2]],
+  [[4, 1], [2, 1], [5, 1], [4, 1], [5, 1], [7, 1], [12, 2]],
+  [[12, 1], [11, 0.5], [9, 0.5], [11, 1], [12, 1], [9, 1], [5, 1], [7, 2]],
+  [[12, 1], [7, 1], [9, 0.5], [7, 0.5], [4, 1], [5, 1], [4, 1], [0, 2]],
+  [[4, 1], [0, 0.5], [2, 0.5], [0, 1], [2, 1], [5, 1], [4, 1], [0, 2]],
+  [[12, 1], [7, 1], [5, 1], [7, 1], [4, 1], [5, 1], [7, 2]],
+  [[7, 1], [5, 0.5], [7, 0.5], [5, 1], [9, 1], [7, 1], [4, 1], [0, 2]],
+  [[12, 1], [7, 1], [9, 0.5], [7, 0.5], [9, 1], [5, 1], [4, 1], [7, 2]],
+  [[4, 0.5], [2, 0.5], [0, 1], [2, 1], [5, 1], [9, 1], [11, 1], [12, 2]],
+  [[7, 1], [12, 1], [11, 1], [9, 1], [5, 1], [2, 0.5], [4, 0.5], [7, 2]],
+  [[12, 1], [9, 1], [11, 1], [9, 1], [5, 1], [9, 1], [12, 2]],
+  [[7, 1], [5, 1], [9, 1], [5, 1], [9, 1], [12, 1], [7, 2]],
+  [[0, 0.5], [2, 0.5], [0, 1], [4, 1], [5, 1], [2, 1], [5, 1], [7, 2]],
+  [[12, 1], [7, 1], [4, 1], [0, 1], [4, 0.5], [2, 0.5], [5, 1], [7, 2]],
+  [[12, 1], [11, 1], [9, 1], [7, 0.5], [9, 0.5], [11, 1], [9, 1], [7, 2]],
+  [[12, 1], [7, 1], [9, 1], [7, 1], [4, 1], [5, 0.5], [4, 0.5], [0, 2]],
+  [[7, 1], [9, 0.5], [7, 0.5], [9, 1], [11, 1], [12, 1], [9, 1], [7, 2]],
+  [[7, 1], [9, 1], [11, 1], [12, 1], [11, 1], [12, 1], [7, 2]],
+  [[7, 1], [9, 1], [12, 1], [9, 1], [11, 1], [9, 1], [12, 2]],
+  [[12, 1], [7, 0.5], [9, 0.5], [12, 1], [11, 1], [12, 1], [9, 1], [7, 2]],
+  [[4, 1], [0, 1], [2, 1], [0, 0.5], [2, 0.5], [4, 1], [7, 1], [7, 2]],
+  [[7, 1], [5, 1], [7, 1], [9, 0.5], [11, 0.5], [9, 1], [12, 1], [7, 2]],
+  [[4, 1], [0, 1], [4, 1], [0, 1], [2, 1], [5, 1], [7, 2]],
+  [[12, 1], [7, 0.5], [5, 0.5], [2, 1], [0, 1], [4, 1], [5, 1], [7, 2]],
+  [[0, 1], [2, 1], [5, 1], [4, 1], [2, 1], [4, 1], [7, 2]],
+  [[12, 0.5], [11, 0.5], [9, 1], [12, 1], [7, 1], [4, 1], [5, 1], [7, 2]],
+  [[4, 1], [0, 1], [4, 0.5], [2, 0.5], [0, 1], [2, 1], [4, 1], [7, 2]],
+  [[4, 1], [7, 1], [9, 1], [11, 1], [12, 1], [7, 0.5], [9, 0.5], [7, 2]],
+  [[7, 1], [5, 1], [2, 1], [4, 1], [5, 1], [7, 1], [7, 2]],
+  [[7, 1], [9, 1], [7, 1], [4, 1], [5, 1], [7, 1], [12, 2]],
+  [[12, 1], [11, 1], [9, 1], [12, 0.5], [11, 0.5], [9, 1], [5, 1], [7, 2]],
+  [[0, 0.5], [2, 0.5], [4, 1], [7, 1], [5, 1], [9, 1], [12, 1], [7, 2]],
+  [[0, 0.5], [2, 0.5], [0, 1], [2, 1], [4, 1], [7, 1], [9, 1], [12, 2]],
+  [[0, 1], [2, 0.5], [4, 0.5], [7, 1], [5, 1], [9, 1], [12, 1], [7, 2]],
+  [[0, 0.5], [2, 0.5], [5, 1], [4, 1], [5, 1], [9, 1], [11, 1], [12, 2]],
+  [[4, 0.5], [2, 0.5], [4, 1], [2, 1], [5, 1], [4, 1], [7, 1], [12, 2]],
+  [[7, 1], [4, 1], [0, 1], [2, 1], [5, 0.5], [7, 0.5], [9, 1], [12, 2]],
+  [[12, 1], [7, 1], [4, 1], [5, 1], [9, 1], [11, 1], [12, 2]],
+  [[12, 1], [9, 1], [12, 0.5], [11, 0.5], [9, 1], [5, 1], [9, 1], [12, 2]],
+  [[12, 1], [11, 0.5], [9, 0.5], [11, 1], [12, 1], [7, 1], [5, 1], [7, 2]],
+  [[4, 1], [0, 1], [4, 1], [2, 1], [4, 0.5], [5, 0.5], [2, 1], [0, 2]],
+  [[7, 1], [4, 0.5], [5, 0.5], [4, 1], [7, 1], [9, 1], [12, 1], [7, 2]],
+  [[4, 1], [5, 1], [2, 1], [5, 1], [7, 0.5], [5, 0.5], [4, 1], [0, 2]],
+  [[7, 1], [4, 1], [2, 1], [5, 0.5], [4, 0.5], [5, 1], [4, 1], [7, 2]],
+  [[0, 1], [2, 1], [4, 1], [5, 1], [7, 1], [9, 1], [7, 2]],
+  [[4, 1], [0, 0.5], [2, 0.5], [5, 1], [2, 1], [5, 1], [4, 1], [7, 2]],
+  [[0, 1], [2, 1], [5, 1], [4, 1], [5, 0.5], [7, 0.5], [9, 1], [7, 2]],
+  [[4, 1], [0, 1], [2, 0.5], [4, 0.5], [2, 1], [5, 1], [2, 1], [0, 2]],
+  [[0, 1], [4, 0.5], [2, 0.5], [5, 1], [2, 1], [0, 1], [4, 1], [0, 2]],
+  [[4, 1], [2, 1], [5, 1], [4, 1], [7, 1], [5, 1], [7, 2]],
+  [[7, 1], [5, 1], [2, 1], [4, 0.5], [2, 0.5], [4, 1], [0, 1], [0, 2]],
+  [[0, 1], [2, 0.5], [0, 0.5], [4, 1], [0, 1], [2, 1], [5, 1], [7, 2]],
+  [[4, 1], [7, 1], [4, 1], [2, 1], [5, 0.5], [7, 0.5], [9, 1], [12, 2]],
+  [[0, 1], [4, 1], [5, 1], [2, 1], [4, 1], [5, 0.5], [4, 0.5], [0, 2]],
+  [[0, 1], [2, 1], [0, 1], [4, 1], [5, 0.5], [7, 0.5], [9, 1], [12, 2]],
+  [[7, 1], [4, 0.5], [2, 0.5], [4, 1], [7, 1], [9, 1], [11, 1], [12, 2]]];
+const L2_PH_X = L2_PH.concat(L2_PH_MORE);
+// the same test in two grades: Grade 2 sings the tunes that move by step and by 3rd; Grade 3 the ones with the leap between
+// G and the C above (our reading of "adjusted to the standard of the grade": flagged to Sohyun)
+const l2PhLeap = (ph) => ph.some((x, j) => j && Math.abs(L2_DIA[x[0]] - L2_DIA[ph[j - 1][0]]) > 2);
+const L2_PH_G2 = L2_PH_X.map((ph, i) => i).filter(i => !l2PhLeap(L2_PH_X[i]));
+const L2_PH_G3 = L2_PH_X.map((ph, i) => i).filter(i => l2PhLeap(L2_PH_X[i]));
 const l5ClapNote = () => (LANG === 'ko' ? <>리듬을 <b>두 번</b> 들어요. 클릭에 맞춰 똑같이 치고, <b>두 박인지 세 박인지</b> 말해요. 이번에는 <b>셋잇단음표</b>(한 박에 셋)와 <b>당김음</b>(8분-4분-8분)도 나와요.</>
   : <>Hear the passage <b>twice</b>. Tap it back with the clicks, then say <b>two or three</b>. Now with <b>the triplet</b> (three in a beat) and <b>syncopation</b> (quaver, crotchet, quaver).</>);
 
@@ -43235,7 +43468,7 @@ function genL5Question(lv, prev) {
   if (kind === 'iv') { let k, n, g = 0; do { k = pick(L5_KEYS); n = pick([2, 3, 4, 5, 6, 7, 8]); } while (prev && prev.key === k + '-' + n && g++ < 10); return { kind, k, n, answer: n, choices: [2, 3, 4, 5, 6, 7, 8], key: k + '-' + n, uid }; }
   if (kind === 'two') { let pr, ask, g = 0; do { pr = pick(L5_TWO); ask = Math.random() < 0.5 ? 'hi' : 'lo'; } while (prev && prev.key === JSON.stringify(pr) + ask && g++ < 10); return { kind, fx: { pr, ask }, answer: 'ok', choices: [], key: JSON.stringify(pr) + ask, uid }; }
   if (kind === 'tri') { let x, dir, g = 0; do { x = pick(L5_TRIS); dir = Math.random() < 0.5 ? 'up' : 'down'; } while (prev && prev.key === x.join() + dir && g++ < 10); return { kind, fx: { tri: x, dir }, answer: 'ok', choices: [], key: x.join() + dir, uid }; }
-  let i, g = 0; do { i = Math.floor(Math.random() * L5_CLAP.length); } while (prev && prev.i === i && g++ < 10); return { kind: 'clap', i, answer: 'ok', choices: [], key: 'c' + i, uid };
+  let i, g = 0; do { i = Math.floor(Math.random() * L5_CLAP_X.length); } while (prev && prev.i === i && g++ < 10); return { kind: 'clap', i, answer: 'ok', choices: [], key: 'c' + i, uid };
 }
 function L5Question({ q, given, locked, onAnswer, pixel }) {
   const done = !!given;
