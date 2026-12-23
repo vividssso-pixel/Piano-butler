@@ -291,7 +291,7 @@ const DATA_G7_LEISURE = [
     "focus": ["Romantic expression", "Impromptu character", "Lyrical phrasing"] },
 
   { "g": 7, "type": "Leisure", "l": "Manual", "s": "Manual",
-    "c": "CHOPIN, F.", "t": "Nocturne in G minor Op. 37 No 1/CT 109",
+    "c": "CHOPIN, F.", "t": "Nocturne in G minor Op. 37 No 1/CT 118",
     "nat": "Polish", "era": "Romantic", "key": "G minor",
     "focus": ["Nocturne atmosphere", "Cantabile melody", "Expressive rubato"] },
 

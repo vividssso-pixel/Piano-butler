@@ -2,7 +2,7 @@
 // Source: Piano LRSM Repertoire [7 Nov 2023] FINAL.pdf
 // Valid from November 2023 until further notice
 // Open repertoire pool — candidates programme from this list per qualification spec
-// Total: 91 entries
+// Total: 139 entries
 
 const DATA_ABRSM_LRSM = [
   // A
@@ -14,7 +14,7 @@ const DATA_ABRSM_LRSM = [
   { "c": "BACH, J.S.", "t": "Chromatic Fantasia and Fugue in D minor, BWV 903", "nat": "German", "era": "Baroque", "focus": ["Contrapuntal mastery", "Fantasy and fugue contrast", "Baroque ornamentation"] },
   { "c": "BACH, J.S.", "t": "Partita No. 2 in C minor, BWV 826: complete", "nat": "German", "era": "Baroque", "focus": ["Suite structure", "Baroque dance forms", "Contrapuntal texture"] },
   { "c": "BACH, J.S.", "t": "Partita No. 5 in G, BWV 829: complete", "nat": "German", "era": "Baroque", "focus": ["Suite structure", "Baroque style", "Keyboard clarity"] },
-  { "c": "BACH, J.S.", "t": "Any one or two Preludes and Fugues from 'The Well-Tempered Clavier' (selected)", "nat": "German", "era": "Baroque", "focus": ["Contrapuntal mastery", "Key variety", "Preludes and fugues"] },
+  { "c": "BACH, J.S.", "t": "Any one or two Preludes and Fugues from ‘The Well-Tempered Clavier’: Part 1 Nos. 3, 4, 7, 8, 20, 24; Part 2 Nos. 3, 4, 10, 14, 16, 18, 21, 22, 23, 24", "nat": "German", "era": "Baroque", "focus": ["Contrapuntal mastery", "Key variety", "Preludes and fugues"] },
   { "c": "BARTÓK, B.", "t": "Suite, Op. 14: complete", "nat": "Hungarian", "era": "Modern", "focus": ["Percussive texture", "Folk-influenced modality", "Rhythmic drive"] },
   { "c": "BEACH, A.", "t": "Four Sketches, Op. 15: complete", "nat": "American", "era": "Romantic", "focus": ["Late-Romantic harmony", "Character pieces", "Lyrical expression"] },
   { "c": "BEETHOVEN, L.", "t": "Sonata in C, Op. 2 No. 3: complete", "nat": "German", "era": "Classical", "focus": ["Classical sonata form", "Virtuosic writing", "Dynamic contrast"] },
@@ -56,9 +56,9 @@ const DATA_ABRSM_LRSM = [
   { "c": "DALLAPICCOLA, L.", "t": "Sonatina Canonica in E♭: complete", "nat": "Italian", "era": "Modern", "focus": ["Twelve-tone technique", "Canon writing", "Structural rigour"] },
   { "c": "DEBUSSY, C.", "t": "Any one or more of the 3 pieces from 'Estampes' (Pagodes / La soirée dans Grenade / Jardins sous la pluie)", "nat": "French", "era": "Modern", "focus": ["Impressionist colour", "Evocative imagery", "Tonal ambiguity"] },
   { "c": "DEBUSSY, C.", "t": "Any one, two or three of the '12 Études'", "nat": "French", "era": "Modern", "focus": ["Technical study", "Impressionist texture", "Pianistic innovation"] },
-  { "c": "DEBUSSY, C.", "t": "Any one, two or three of the 6 pieces from 'Images', 1st and 2nd Sets (selected)", "nat": "French", "era": "Modern", "focus": ["Impressionist colour", "Tonal ambiguity", "Evocative imagery"] },
+  { "c": "DEBUSSY, C.", "t": "Any one, two or three of the 6 pieces from ‘Images’, 1st and 2nd Sets", "nat": "French", "era": "Modern", "focus": ["Impressionist colour", "Tonal ambiguity", "Evocative imagery"] },
   { "c": "DEBUSSY, C.", "t": "L'Isle joyeuse", "nat": "French", "era": "Modern", "focus": ["Brilliant writing", "Impressionist colour", "Rhythmic energy"] },
-  { "c": "DEBUSSY, C.", "t": "Any two selected Préludes from Books 1 and 2", "nat": "French", "era": "Modern", "focus": ["Character sketches", "Impressionist colour", "Tonal ambiguity"] },
+  { "c": "DEBUSSY, C.", "t": "Any two Préludes from: Book 1 Nos. 3, 5, 7, 11; Book 2 Nos. 4, 7, 8, 11, 12", "nat": "French", "era": "Modern", "focus": ["Character sketches", "Impressionist colour", "Tonal ambiguity"] },
   { "c": "DOHNÁNYI, E.", "t": "Rhapsody in C, Op. 11 No. 3", "nat": "Hungarian", "era": "Romantic", "focus": ["Romantic sweep", "Virtuosic writing", "Late-Romantic idiom"] },
   { "c": "DUTILLEUX, H.", "t": "Le jeu des contraires: No. 3 from 'Trois Préludes'", "nat": "French", "era": "Contemporary", "focus": ["Contrasting characters", "Contemporary harmony", "Tonal ambiguity"] },
 
@@ -83,7 +83,7 @@ const DATA_ABRSM_LRSM = [
   { "c": "HAYDN, J.", "t": "Sonata in C, Hob.XVI/50: complete", "nat": "Austrian", "era": "Classical", "focus": ["Classical sonata form", "Wit and humour", "Structural clarity"] },
   { "c": "HAYDN, J.", "t": "Sonata in E♭, Hob.XVI/52: complete", "nat": "Austrian", "era": "Classical", "focus": ["Classical sonata form", "Lyrical writing", "Structural mastery"] },
   { "c": "HENSEL, F.", "t": "Ostersonate: complete", "nat": "German", "era": "Romantic", "focus": ["Sonata form", "Romantic lyricism", "Expressive depth"] },
-  { "c": "HINDEMITH, P.", "t": "Selected Interludes and Fugues from 'Ludus Tonalis'", "nat": "German", "era": "Modern", "focus": ["Contrapuntal mastery", "Neo-classical idiom", "Structural rigour"] },
+  { "c": "HINDEMITH, P.", "t": "Any one or two Interludes and Fugues from ‘Ludus Tonalis’: Fuga secunda in G, Fuga quinta in E, Fuga nona in B♭ (each with its Interludium)", "nat": "German", "era": "Modern", "focus": ["Contrapuntal mastery", "Neo-classical idiom", "Structural rigour"] },
   { "c": "HINDEMITH, P.", "t": "Sonata No. 2 in G: complete", "nat": "German", "era": "Modern", "focus": ["Neo-classical style", "Linear writing", "Structural clarity"] },
   { "c": "HINDEMITH, P.", "t": "Sonata No. 3 in B♭: complete", "nat": "German", "era": "Modern", "focus": ["Neo-classical style", "Rhythmic energy", "Contrapuntal texture"] },
   { "c": "HOUGH, Stephen", "t": "Fanfare Toccata", "nat": "British", "era": "Contemporary", "focus": ["Toccata style", "Brilliant writing", "Contemporary idiom"] },
@@ -112,10 +112,10 @@ const DATA_ABRSM_LRSM = [
 
   // M
   { "c": "MENDELSSOHN, F.", "t": "Rondo Capriccioso, Op. 14: complete", "nat": "German", "era": "Romantic", "focus": ["Brilliant writing", "Early Romantic style", "Technical demands"] },
-  { "c": "MENDELSSOHN, F.", "t": "Selected Preludes and Fugues from 'Six Preludes and Fugues', Op. 35", "nat": "German", "era": "Romantic", "focus": ["Contrapuntal mastery", "Romantic idiom", "Structural clarity"] },
+  { "c": "MENDELSSOHN, F.", "t": "Any one or two from ‘Six Preludes and Fugues’, Op. 35: No. 1 in E minor, No. 3 in B minor, No. 5 in F minor", "nat": "German", "era": "Romantic", "focus": ["Contrapuntal mastery", "Romantic idiom", "Structural clarity"] },
   { "c": "MENDELSSOHN, F.", "t": "Variations Sérieuses, Op. 54", "nat": "German", "era": "Romantic", "focus": ["Theme and variations", "Contrapuntal texture", "Dramatic depth"] },
-  { "c": "MESSIAEN, O.", "t": "Selected Préludes from '8 Préludes' (No. 3 / No. 4)", "nat": "French", "era": "Modern", "focus": ["Modes of limited transposition", "Spiritual expression", "Colouristic harmony"] },
-  { "c": "MESSIAEN, O.", "t": "Selected pieces from '20 Regards sur l'Enfant Jésus' (Nos. 8/11/14/15/16)", "nat": "French", "era": "Modern", "focus": ["Spiritual expression", "Modes of limited transposition", "Meditative depth"] },
+  { "c": "MESSIAEN, O.", "t": "Any one from the 8 ‘Préludes’: No. 3 ‘Le Nombre léger’, No. 4 ‘Instants défunts’", "nat": "French", "era": "Modern", "focus": ["Modes of limited transposition", "Spiritual expression", "Colouristic harmony"] },
+  { "c": "MESSIAEN, O.", "t": "Any one from ‘20 Regards sur l’Enfant Jésus’: Nos. 8, 11, 14, 15, 16", "nat": "French", "era": "Modern", "focus": ["Spiritual expression", "Modes of limited transposition", "Meditative depth"] },
   { "c": "MOZART, W.A.", "t": "Rondo in A minor, K. 511", "nat": "Austrian", "era": "Classical", "focus": ["Rondo form", "Expressive lyricism", "Classical elegance"] },
   { "c": "MOZART, W.A.", "t": "Sonata in A minor, K. 310: complete", "nat": "Austrian", "era": "Classical", "focus": ["Classical sonata form", "Dramatic intensity", "Minor key expression"] },
   { "c": "MOZART, W.A.", "t": "Sonata in C minor, K. 457: complete", "nat": "Austrian", "era": "Classical", "focus": ["Classical sonata form", "Dramatic contrast", "Minor key expression"] },
@@ -138,9 +138,9 @@ const DATA_ABRSM_LRSM = [
 
   // R
   { "c": "RACHMANINOFF, S.", "t": "Any one of the 9 'Etudes-tableaux', Op. 39", "nat": "Russian", "era": "Romantic", "focus": ["Expressive depth", "Technical demands", "Late-Romantic idiom"] },
-  { "c": "RACHMANINOFF, S.", "t": "Selected Preludes from Op. 23 and Op. 32", "nat": "Russian", "era": "Romantic", "focus": ["Singing tone", "Late-Romantic harmony", "Technical demands"] },
+  { "c": "RACHMANINOFF, S.", "t": "Any one Prelude from: Op. 23 Nos. 3, 4, 5, 10; Op. 32 Nos. 1, 2, 3, 4, 6, 8, 9, 10, 13", "nat": "Russian", "era": "Romantic", "focus": ["Singing tone", "Late-Romantic harmony", "Technical demands"] },
   { "c": "RAVEL, M.", "t": "Jeux d'eau", "nat": "French", "era": "Modern", "focus": ["Water imagery", "Impressionist texture", "Technical demands"] },
-  { "c": "RAVEL, M.", "t": "Selected movts from 'Miroirs' (Nos. 1/3/4)", "nat": "French", "era": "Modern", "focus": ["Impressionist colour", "Evocative imagery", "Technical demands"] },
+  { "c": "RAVEL, M.", "t": "Any one from ‘Miroirs’: No. 1 ‘Noctuelles’, No. 3 ‘Une Barque sur l’Océan’, No. 4 ‘Alborada del gracioso’", "nat": "French", "era": "Modern", "focus": ["Impressionist colour", "Evocative imagery", "Technical demands"] },
   { "c": "RAVEL, M.", "t": "Ondine: No. 1 from 'Gaspard de la Nuit'", "nat": "French", "era": "Modern", "focus": ["Water imagery", "Technical virtuosity", "Impressionist colour"] },
   { "c": "RAVEL, M.", "t": "Toccata: No. 6 from 'Le Tombeau de Couperin'", "nat": "French", "era": "Modern", "focus": ["Toccata style", "Neo-classical idiom", "Technical demands"] },
   { "c": "REDGATE, Roger", "t": "Trace", "nat": "British", "era": "Contemporary", "focus": ["Extended technique", "Contemporary notation", "Sonic exploration"] },
@@ -149,7 +149,7 @@ const DATA_ABRSM_LRSM = [
   { "c": "SATIE, E.", "t": "Any five pieces from 'Sports et Divertissements'", "nat": "French", "era": "Modern", "focus": ["Wit and irony", "Miniature form", "French eccentricity"] },
   { "c": "SAY, Fazıl", "t": "Black Earth", "nat": "Turkish", "era": "Contemporary", "focus": ["Extended technique", "Folk-inspired writing", "Percussive texture"] },
   { "c": "SAY, Fazıl", "t": "Paganini Jazz ('extra' variations optional)", "nat": "Turkish", "era": "Contemporary", "focus": ["Jazz fusion", "Virtuosic writing", "Cross-cultural style"] },
-  { "c": "SCARLATTI, D.", "t": "Selected pairs of Sonatas from specified list", "nat": "Italian", "era": "Baroque", "focus": ["Baroque keyboard style", "Binary form", "Ornamentation"] },
+  { "c": "SCARLATTI, D.", "t": "Any one or two pairs of Sonatas: Kp. 52 and 96; Kp. 115 and 116; Kp. 426 and 427; Kp. 544 and 545; Kp. 424 and 425", "nat": "Italian", "era": "Baroque", "focus": ["Baroque keyboard style", "Binary form", "Ornamentation"] },
   { "c": "SCHOENBERG, A.", "t": "Any two of the 'Five Pieces', Op. 23", "nat": "Austrian", "era": "Modern", "focus": ["Twelve-tone technique", "Expressionist style", "Structural rigour"] },
   { "c": "SCHOENBERG, A.", "t": "Suite, Op. 25: any two movts", "nat": "Austrian", "era": "Modern", "focus": ["Twelve-tone technique", "Suite structure", "Expressionist style"] },
   { "c": "SCHUBERT, F.", "t": "Sonata in A minor, Op. 143, D. 784: complete", "nat": "Austrian", "era": "Romantic", "focus": ["Sonata form", "Lyrical expression", "Romantic depth"] },
@@ -164,7 +164,7 @@ const DATA_ABRSM_LRSM = [
   { "c": "SCRIABIN, A.", "t": "Sonata No. 4 in F#, Op. 30: complete", "nat": "Russian", "era": "Romantic", "focus": ["Mystical character", "Late-Romantic harmony", "Sonata form"] },
   { "c": "SCRIABIN, A.", "t": "Sonata No. 5 in F#, Op. 53", "nat": "Russian", "era": "Modern", "focus": ["One-movement sonata", "Atonal foreshadowing", "Concentrated intensity"] },
   { "c": "SEIBER, M.", "t": "Scherzando capriccioso", "nat": "Hungarian", "era": "Modern", "focus": ["Scherzo character", "Wit and humour", "20th-century idiom"] },
-  { "c": "SHOSTAKOVICH, D.", "t": "Selected Preludes and Fugues from '24 Preludes and Fugues', Op. 87 (selected)", "nat": "Russian", "era": "Modern", "focus": ["Contrapuntal mastery", "Soviet modernism", "Structural clarity"] },
+  { "c": "SHOSTAKOVICH, D.", "t": "Any one or two from ‘24 Preludes and Fugues’, Op. 87: No. 4 in E minor, No. 7 in A, No. 15 in D♭, No. 17 in A♭", "nat": "Russian", "era": "Modern", "focus": ["Contrapuntal mastery", "Soviet modernism", "Structural clarity"] },
   { "c": "STILL, W.G.", "t": "Mystic Pool or Out of the Silence: No. 2 or No. 4 from 'Seven Traceries'", "nat": "American", "era": "Modern", "focus": ["Impressionist colour", "African-American idiom", "Evocative imagery"] },
   { "c": "STRAVINSKY, I.", "t": "Serenade in A: complete", "nat": "Russian", "era": "Modern", "focus": ["Neo-classical style", "Suite structure", "Tonal clarity"] },
 
@@ -176,5 +176,5 @@ const DATA_ABRSM_LRSM = [
   { "c": "WEBERN, A.", "t": "Variations, Op. 27: complete", "nat": "Austrian", "era": "Modern", "focus": ["Twelve-tone technique", "Pointillist texture", "Extreme concentration"] },
   { "c": "WEIR, Judith", "t": "The King of France", "nat": "Scottish", "era": "Contemporary", "focus": ["Narrative character", "Contemporary idiom", "Wit and clarity"] },
   { "c": "WILD, E.", "t": "Any one or two of the 'Seven Virtuoso Etudes based on Gershwin Songs'", "nat": "American", "era": "Contemporary", "focus": ["Jazz transcription", "Virtuosic writing", "Technical demands"] },
-  { "c": "WILLIAMS, M.L.", "t": "Any two or three of the following, arr. MacGregor (Aries / Miss D.D. / Scorpio)", "nat": "American", "era": "Modern", "focus": ["Jazz idiom", "Swing character", "African-American tradition"] }
+  { "c": "WILLIAMS, M.L.", "t": "Any two or three of Aries, Miss D. D. and Scorpio, arr. Joanna MacGregor", "nat": "American", "era": "Modern", "focus": ["Jazz idiom", "Swing character", "African-American tradition"] }
 ];
