@@ -89,15 +89,15 @@ const DATA_ABRSM_LRSM = [
   { "c": "HOUGH, Stephen", "t": "Fanfare Toccata", "nat": "British", "era": "Contemporary", "focus": ["Toccata style", "Brilliant writing", "Contemporary idiom"] },
 
   // I
-  { "c": "IRELAND, J.", "t": "Amberley Wild Brooks", "nat": "British", "era": "Modern", "focus": ["Landscape evocation", "English pastoral", "Impressionist influence"] },
-  { "c": "IRELAND, J.", "t": "April", "nat": "British", "era": "Modern", "focus": ["Lyrical expression", "English pastoral", "Impressionist influence"] },
-  { "c": "IRELAND, J.", "t": "Chelsea Reach: No. 1 from 'London Pieces'", "nat": "British", "era": "Modern", "focus": ["Urban character", "English idiom", "Impressionist colour"] },
-  { "c": "IRELAND, J.", "t": "Ragamuffin: No. 2 from 'London Pieces'", "nat": "British", "era": "Modern", "focus": ["Character sketch", "English idiom", "Rhythmic wit"] },
+  { "c": "IRELAND, J.", "t": "Amberley Wild Brooks", "nat": "British", "era": "Romantic", "focus": ["Landscape evocation", "English pastoral", "Impressionist influence"] },
+  { "c": "IRELAND, J.", "t": "April", "nat": "British", "era": "Romantic", "focus": ["Lyrical expression", "English pastoral", "Impressionist influence"] },
+  { "c": "IRELAND, J.", "t": "Chelsea Reach: No. 1 from 'London Pieces'", "nat": "British", "era": "Romantic", "focus": ["Urban character", "English idiom", "Impressionist colour"] },
+  { "c": "IRELAND, J.", "t": "Ragamuffin: No. 2 from 'London Pieces'", "nat": "British", "era": "Romantic", "focus": ["Character sketch", "English idiom", "Rhythmic wit"] },
 
   // K
   { "c": "KABALEVSKY, D.", "t": "Sonata No. 3 in F, Op. 46: complete", "nat": "Russian", "era": "Modern", "focus": ["Sonata form", "Soviet modernism", "Rhythmic vitality"] },
-  { "c": "KAZHLAYEV, Murad", "t": "Romantic Sonatina: complete", "nat": "Russian", "era": "Modern", "focus": ["Sonatina form", "Romantic lyricism", "Accessible modernism"] },
-  { "c": "KELLY, Bryan", "t": "Sonata: complete", "nat": "British", "era": "Modern", "focus": ["Sonata form", "20th-century idiom", "Structural clarity"] },
+  { "c": "KAZHLAYEV, Murad", "t": "Romantic Sonatina: complete", "nat": "Russian", "era": "Contemporary", "focus": ["Sonatina form", "Romantic lyricism", "Accessible modernism"] },
+  { "c": "KELLY, Bryan", "t": "Sonata: complete", "nat": "British", "era": "Contemporary", "focus": ["Sonata form", "20th-century idiom", "Structural clarity"] },
   { "c": "KNUSSEN, O.", "t": "Sonya's Lullaby, Op. 16", "nat": "British", "era": "Contemporary", "focus": ["Lullaby character", "Contemporary harmony", "Expressive simplicity"] },
 
   // L

@@ -13,7 +13,7 @@ const DATA_TRINITY_INITIAL = [
   { "c": "DAVEY, J.", "t": "My Goldfish (from Recital Collection for Piano, Initial)", "nat": "British", "era": "Contemporary", "focus": ["Descriptive playing", "Gentle touch", "Smooth legato"] },
   { "c": "DAXBÖCK, C.", "t": "Elephant Ride (from Piano Time Jazz, Book 1)", "nat": "Austrian", "era": "Contemporary", "focus": ["Jazz style", "Heavy touch", "Simple rhythm"] },
   { "c": "DUNHILL, T.", "t": "Playmates (from Recital Collection for Piano, Initial)", "nat": "British", "era": "Modern", "focus": ["Light character", "Simple binary form", "Balanced hands"] },
-  { "c": "ELLINGTON, D. / STRAYHORN, B.", "t": "Take the A Train (arr. for Piano, Initial)", "nat": "American", "era": "Contemporary", "focus": ["Jazz style", "Swing character", "Simple arrangement"] },
+  { "c": "ELLINGTON, D. / STRAYHORN, B.", "t": "Take the A Train (arr. for Piano, Initial)", "nat": "American", "era": "Modern", "focus": ["Jazz style", "Swing character", "Simple arrangement"] },
   { "c": "GEROU, T.", "t": "Rolling Waves (from Recital Collection for Piano, Initial)", "nat": "American", "era": "Contemporary", "focus": ["Descriptive playing", "Flowing motion", "Smooth phrasing"] },
   { "c": "GRUBER, F.", "t": "Silent Night (arr.)", "nat": "Austrian", "era": "Romantic", "focus": ["Lyrical melody", "Simple accompaniment", "Gentle touch"] },
   { "c": "HANDEL, G.F.", "t": "Bourree in A minor (from Suite in E minor, HWV 429)", "nat": "German", "era": "Baroque", "focus": ["Baroque dance", "Clear articulation", "Two-voice texture"] },

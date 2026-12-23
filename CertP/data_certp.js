@@ -40,7 +40,7 @@ const DATA_CERTP = [
 
   // ── LIST B — Classical & Sonata Works (28 pieces) ────────────────────────
 
-  {"l":"B","c":"BACH, C.P.E.","t":"Sonata in F minor H 173/W 57.6","nat":"German","era":"Baroque","focus":["Classical style","Formal structure","Expressive tone"]},
+  {"l":"B","c":"BACH, C.P.E.","t":"Sonata in F minor H 173/W 57.6","nat":"German","era":"Classical","focus":["Classical style","Formal structure","Expressive tone"]},
   {"l":"B","c":"BACH, J.C.","t":"Sonata in E major Op. 5 No 5 (Sonatas Volume I – Henle)","nat":"German","era":"Classical","focus":["Classical phrasing","Formal structure","Elegance"]},
   {"l":"B","c":"BACH, J.C.","t":"Sonata in B♭ major Op. 17 No 6 (Sonatas Volume II – Henle)","nat":"German","era":"Classical","focus":["Classical phrasing","Formal structure","Elegance"]},
   {"l":"B","c":"BACH, J.S.","t":"'French' Suite [No 3] in B minor BWV 814","nat":"German","era":"Baroque","focus":["Baroque style","Dance character","Keyboard clarity"]},

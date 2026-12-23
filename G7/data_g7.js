@@ -62,7 +62,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "A", "s": "Series 17",
     "c": "HYDE, M.", "t": "Concert waltz, for left hand",
-    "nat": "Australian", "era": "Contemporary", "key": "Variable",
+    "nat": "Australian", "era": "Modern", "key": "Variable",
     "focus": ["Left hand technique", "Australian music", "Waltz style"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Series 17",
@@ -123,7 +123,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
     "c": "CZERNY, C.", "t": "Study in B♭ major No 13 from Die Schule der Geläufigkeit Op. 299",
-    "nat": "Austrian", "era": "Romantic", "key": "B♭ major",
+    "nat": "Austrian", "era": "Classical", "key": "B♭ major",
     "focus": ["Technical exercise", "Velocity", "Clarity"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
@@ -133,7 +133,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
     "c": "GILLOCK, W.", "t": "Valse étude",
-    "nat": "American", "era": "Modern", "key": "Variable",
+    "nat": "American", "era": "Contemporary", "key": "Variable",
     "focus": ["Waltz style", "Tone colour", "Elegance"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
@@ -148,7 +148,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
     "c": "HYDE, M.", "t": "Rhapsodic study for the left hand",
-    "nat": "Australian", "era": "Contemporary", "key": "Variable",
+    "nat": "Australian", "era": "Modern", "key": "Variable",
     "focus": ["Left hand technique", "Australian music", "Expressive range"] },
 
   { "g": 7, "type": "General", "l": "A", "s": "Manual",
@@ -707,7 +707,7 @@ const DATA_G7 = [
 
   { "g": 7, "type": "General", "l": "D", "s": "Manual",
     "c": "HYDE, M.", "t": "Ear-rings from Spain",
-    "nat": "Australian", "era": "Contemporary", "key": "Variable",
+    "nat": "Australian", "era": "Modern", "key": "Variable",
     "focus": ["Australian contemporary", "Spanish colour", "Character"] },
 
   { "g": 7, "type": "General", "l": "D", "s": "Manual",

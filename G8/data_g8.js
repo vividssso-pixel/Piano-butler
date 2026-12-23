@@ -12,7 +12,7 @@ const DATA_G8 = [
 
   // ── LIST A ── Series 18 ────────────────────────────────────────────────────
   { "l": "A", "s": "S18", "c": "BACH, J.S.", "t": "Presto 3rd movement from Concerto nach italienischen Gusto BWV 971", "nat": "German", "era": "Baroque", "key": "F major", "focus": ["Concerto style", "Technical dexterity", "Rhythmic drive"] },
-  { "l": "A", "s": "S18", "c": "CZERNY, C.", "t": "Molto vivace con velocità No 24 from Op. 740", "nat": "Austrian", "era": "Romantic", "key": "Variable", "focus": ["Velocity étude", "Finger independence", "Technical brilliance"] },
+  { "l": "A", "s": "S18", "c": "CZERNY, C.", "t": "Molto vivace con velocità No 24 from Op. 740", "nat": "Austrian", "era": "Classical", "key": "Variable", "focus": ["Velocity étude", "Finger independence", "Technical brilliance"] },
   { "l": "A", "s": "S18", "c": "JENSEN, A.", "t": "Andante con sentimento No 7 from Op. 32", "nat": "German", "era": "Romantic", "key": "Variable", "focus": ["Romantic lyricism", "Song without words", "Expressive playing"] },
   { "l": "A", "s": "S18", "c": "SCARLATTI, D.", "t": "Sonata K 484", "nat": "Italian", "era": "Baroque", "key": "D major", "focus": ["Binary form", "Ornamentation", "Baroque texture"] },
 
@@ -43,7 +43,7 @@ const DATA_G8 = [
 
   // ── LIST B ── Series 19 ────────────────────────────────────────────────────
   { "l": "B", "s": "S19", "c": "CLEMENTI, M.", "t": "Allegro con brio First movement of Sonata Op. 24 No 2", "nat": "Italian", "era": "Classical", "key": "G major", "focus": ["Sonata form", "Articulation", "Virtuosity"] },
-  { "l": "B", "s": "S19", "c": "GALUPPI, B.", "t": "Allegro Second movement of Sonata T 12", "nat": "Italian", "era": "Classical", "key": "Variable", "focus": ["Galant style", "Melody", "Classical elegance"] },
+  { "l": "B", "s": "S19", "c": "GALUPPI, B.", "t": "Allegro Second movement of Sonata T 12", "nat": "Italian", "era": "Baroque", "key": "Variable", "focus": ["Galant style", "Melody", "Classical elegance"] },
   { "l": "B", "s": "S19", "c": "HAYDN, J.", "t": "Moderato First movement of Sonata Hob XVI:44", "nat": "Austrian", "era": "Classical", "key": "G minor", "focus": ["Sonata form", "Classical style", "Ornamentation"] },
   { "l": "B", "s": "S19", "c": "MOZART, W.A.", "t": "Allegro First movement of Sonata K 281", "nat": "Austrian", "era": "Classical", "key": "B♭ major", "focus": ["Sonata form", "Mozartian grace", "Singing tone"] },
 
@@ -146,7 +146,7 @@ const DATA_G8 = [
   // ── LIST D ── Manual ────────────────────────────────────────────────────────
   { "l": "D", "s": "Manual", "c": "HOLLAND, D.", "t": "The lake from AMEB Piano Australian anthology (Fifth–Eighth grades)", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Australian music", "Tone painting", "Imagery"] },
   { "l": "D", "s": "Manual", "c": "PARKER, K.", "t": "Down Longford way from AMEB Piano Australian anthology (Fifth–Eighth grades)", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Australian music", "Character piece", "Landscape"] },
-  { "l": "D", "s": "Manual", "c": "BARRATT, C.", "t": "Capriccio No 6 from Fantasy preludes", "nat": "British", "era": "Modern", "key": "Variable", "focus": ["Capriccio", "Humor", "Contemporary style"] },
+  { "l": "D", "s": "Manual", "c": "BARRATT, C.", "t": "Capriccio No 6 from Fantasy preludes", "nat": "British", "era": "Contemporary", "key": "Variable", "focus": ["Capriccio", "Humor", "Contemporary style"] },
   { "l": "D", "s": "Manual", "c": "BARTÓK, B.", "t": "Dance in Bulgarian rhythm No 153 from Mikrokosmos BB 105", "nat": "Hungarian", "era": "Modern", "key": "Variable", "focus": ["Bulgarian rhythm", "Asymmetric metre", "Modernity"] },
   { "l": "D", "s": "Manual", "c": "BENJAMIN, A.", "t": "Jamaican rumba from Piano music by British and American composers", "nat": "Australian", "era": "Modern", "key": "Variable", "focus": ["Caribbean influence", "Rhythm", "Character piece"] },
   { "l": "D", "s": "Manual", "c": "BUTTERLEY, N.", "t": "Il Gubbo", "nat": "Australian", "era": "Contemporary", "key": "Variable", "focus": ["Australian music", "Contemporary style", "Character"] },

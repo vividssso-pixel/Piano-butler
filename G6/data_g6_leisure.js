@@ -119,7 +119,7 @@ const DATA_G6_LEISURE = [
     "c": "GILLOCK, W.",
     "t": "Nocturne",
     "nat": "American",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Nocturne mood",
@@ -503,7 +503,7 @@ const DATA_G6_LEISURE = [
     "c": "LENNON, J. and McCARTNEY, P. arr. HILL.",
     "t": "Yesterday",
     "nat": "British",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "F Major",
     "focus": [
       "Ballad style",
@@ -599,7 +599,7 @@ const DATA_G6_LEISURE = [
     "c": "HEFTI, N.",
     "t": "Li'l darlin'",
     "nat": "American",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Jazz style",
@@ -711,7 +711,7 @@ const DATA_G6_LEISURE = [
     "c": "SCHIFRIN, L.",
     "t": "Mission: Impossible",
     "nat": "Argentine-American",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Dramatic character",
@@ -1191,7 +1191,7 @@ const DATA_G6_LEISURE = [
     "c": "LENNON, J. and McCARTNEY, P. arr. HILL.",
     "t": "With a little help from my friends",
     "nat": "British",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Rock ballad",

@@ -47,7 +47,7 @@ const DATA_TRINITY_G1 = [
   { "c": "PROUDLER, G.", "t": "The Sad Clown (from Recital Collection for Piano, Grade 1)", "nat": "British", "era": "Contemporary", "focus": ["Expressive playing", "Lyrical melody", "Simple phrasing"] },
   { "c": "REINAGLE, A.", "t": "Allegretto in F (from 24 Short and Easy Pieces, Op. 1)", "nat": "British", "era": "Classical", "focus": ["Classical style", "Clear phrasing", "Balanced texture"] },
   { "c": "RINGHAM, S.", "t": "Dragon Dance (from Recital Collection for Piano, Grade 1)", "nat": "British", "era": "Contemporary", "focus": ["Exotic character", "Pentatonic flavour", "Rhythmic drive"] },
-  { "c": "RODGERS, R.", "t": "My Favourite Things (arr.)", "nat": "American", "era": "Contemporary", "focus": ["Musical theatre", "Waltz character", "Simple arrangement"] },
+  { "c": "RODGERS, R.", "t": "My Favourite Things (arr.)", "nat": "American", "era": "Modern", "focus": ["Musical theatre", "Waltz character", "Simple arrangement"] },
   { "c": "SCHEIN, J.H.", "t": "Allemande in D minor (from Recital Collection for Piano, Grade 1)", "nat": "German", "era": "Baroque", "focus": ["Baroque dance", "Smooth legato", "Simple counterpoint"] },
   { "c": "STRECKE, G.", "t": "Little Song (from Recital Collection for Piano, Grade 1)", "nat": "German", "era": "Romantic", "focus": ["Lyrical melody", "Simple accompaniment", "Singing tone"] },
   { "c": "TANNER, P.", "t": "Rock a Little (from Recital Collection for Piano, Grade 1)", "nat": "British", "era": "Contemporary", "focus": ["Rock style", "Simple arrangement", "Strong beat"] },

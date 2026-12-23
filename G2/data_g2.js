@@ -53,7 +53,7 @@ const DATA_G2 = [
   { "l":"A","s":"Manual","c":"CLARKE, J.","t":"Trumpet tune","nat":"British","era":"Baroque","key":"Variable","focus":["Polyphonic texture","Articulate playing","Historical style"] },
   { "l":"A","s":"Manual","c":"COUPERIN, F.","t":"The benevolent cuckoos","nat":"French","era":"Baroque","key":"Variable","focus":["Baroque dance","Light touch","Musical clarity"] },
   { "l":"A","s":"Manual","c":"COUPERIN, F.","t":"The trifle","nat":"French","era":"Baroque","key":"Variable","focus":["Ornamentation","Stylistic flair","Period character"] },
-  { "l":"A","s":"Manual","c":"CZERNY, C.","t":"Etude in G major No 45 from Op. 599","nat":"Austrian","era":"Romantic","key":"Variable","focus":["Romantic style","Cantabile tone","Phrase nuance"] },
+  { "l":"A","s":"Manual","c":"CZERNY, C.","t":"Etude in G major No 45 from Op. 599","nat":"Austrian","era":"Classical","key":"Variable","focus":["Romantic style","Cantabile tone","Phrase nuance"] },
   { "l":"A","s":"Manual","c":"DUVERNOY, J.","t":"Study No 4 from Op. 176","nat":"French","era":"Romantic","key":"Variable","focus":["Singing melody","Romantic phrasing","Tonal beauty"] },
   { "l":"A","s":"Manual","c":"DUVERNOY, J.","t":"Study No 13 from Op. 176","nat":"French","era":"Romantic","key":"Variable","focus":["Expressive melody","Romantic elegance","Musical feeling"] },
   { "l":"A","s":"Manual","c":"GURLITT, C.","t":"Study (Con grazia) Op. 50 No 3","nat":"German","era":"Romantic","key":"Variable","focus":["Dance character","Romantic flair","Rhythmic flow"] },
@@ -85,7 +85,7 @@ const DATA_G2 = [
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
 
   { "l":"B","s":"S19","c":"BEETHOVEN, L. van","t":"Romanze (2nd mvt from Sonatina Anh. 5 No 1)","nat":"German","era":"Classical","key":"Variable","focus":["Classical elegance","Clear articulation","Formal structure"] },
-  { "l":"B","s":"S19","c":"GOEDICKE, A.","t":"Sonatina No 20 from Op. 36","nat":"Russian","era":"Modern","key":"Variable","focus":["Modern idiom","Rhythmic precision","Stylistic clarity"] },
+  { "l":"B","s":"S19","c":"GOEDICKE, A.","t":"Sonatina No 20 from Op. 36","nat":"Russian","era":"Romantic","key":"Variable","focus":["Modern idiom","Rhythmic precision","Stylistic clarity"] },
   { "l":"B","s":"S19","c":"GURLITT, C.","t":"Der Leiermann No 19 from Op. 210","nat":"German","era":"Romantic","key":"Variable","focus":["Romantic expression","Lyrical melody","Tonal colour"] },
   { "l":"B","s":"S19","c":"SCHMITT, J.","t":"Allegro moderato (1st mvt from Sonatine Op. 249 No 1)","nat":"German","era":"Romantic","key":"Variable","focus":["Expressive phrasing","Singing tone","Musical sensitivity"] },
 
@@ -93,7 +93,7 @@ const DATA_G2 = [
   //  LIST B — S18  (4 pieces)
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
 
-  { "l":"B","s":"S18","c":"GOEDICKE, A.","t":"Petite pièce No 5 from Op. 6","nat":"Russian","era":"Modern","key":"Variable","focus":["Rhythmic energy","Modern character","Tonal contrast"] },
+  { "l":"B","s":"S18","c":"GOEDICKE, A.","t":"Petite pièce No 5 from Op. 6","nat":"Russian","era":"Romantic","key":"Variable","focus":["Rhythmic energy","Modern character","Tonal contrast"] },
   { "l":"B","s":"S18","c":"LYNES, F.","t":"Allegro (1st mvt from Sonatina No 1 Op. 39)","nat":"American","era":"Romantic","key":"Variable","focus":["Romantic character","Dynamic range","Legato playing"] },
   { "l":"B","s":"S18","c":"MOZART, W.A.","t":"Minuet KV 5","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical phrasing","Melodic clarity","Period style"] },
   { "l":"B","s":"S18","c":"ROLLIN, C.","t":"Mazurka for Chopin","nat":"American","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
@@ -122,8 +122,8 @@ const DATA_G2 = [
   { "l":"B","s":"Manual","c":"DIABELLI, A.","t":"Rondo – Allegro (3rd mvt from Sonatina Op. 168 No 3)","nat":"Austrian","era":"Classical","key":"Variable","focus":["Classical phrasing","Melodic clarity","Period style"] },
   { "l":"B","s":"Manual","c":"DUNCOMBE, W.","t":"Gigue in C major","nat":"British","era":"Baroque","key":"Variable","focus":["Baroque style","Finger independence","Keyboard clarity"] },
   { "l":"B","s":"Manual","c":"GILLOCK, W.","t":"Mazurka","nat":"American","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Stylistic awareness","Expressive playing"] },
-  { "l":"B","s":"Manual","c":"GRECHANINOV, A.","t":"Horse and rider (Riding the hobby-horse) from Op. 98","nat":"Russian","era":"Modern","key":"Variable","focus":["Modern style","Dynamic contrast","Rhythmic drive"] },
-  { "l":"B","s":"Manual","c":"GRECHANINOV, A.","t":"In a woodland glade from Op. 98","nat":"Russian","era":"Modern","key":"Variable","focus":["Harmonic colour","Precise articulation","Modern phrasing"] },
+  { "l":"B","s":"Manual","c":"GRECHANINOV, A.","t":"Horse and rider (Riding the hobby-horse) from Op. 98","nat":"Russian","era":"Romantic","key":"Variable","focus":["Modern style","Dynamic contrast","Rhythmic drive"] },
+  { "l":"B","s":"Manual","c":"GRECHANINOV, A.","t":"In a woodland glade from Op. 98","nat":"Russian","era":"Romantic","key":"Variable","focus":["Harmonic colour","Precise articulation","Modern phrasing"] },
   { "l":"B","s":"Manual","c":"GURLITT, C.","t":"A little flower No 11 from Op. 205","nat":"German","era":"Romantic","key":"Variable","focus":["Emotional depth","Tonal warmth","Romantic idiom"] },
   { "l":"B","s":"Manual","c":"GURLITT, C.","t":"Bolero","nat":"German","era":"Romantic","key":"Variable","focus":["Lyrical playing","Musical depth","Expressive character"] },
   { "l":"B","s":"Manual","c":"GURLITT, C.","t":"Gavotte No 9 from Op. 210","nat":"German","era":"Romantic","key":"Variable","focus":["Romantic style","Cantabile tone","Phrase nuance"] },
@@ -176,7 +176,7 @@ const DATA_G2 = [
   { "l":"C","s":"S17","c":"BULLARD, A.","t":"Thin ice No 3 from Fantasies","nat":"British","era":"Contemporary","key":"Variable","focus":["Jazz-influenced","Contemporary idiom","Rhythmic awareness"] },
   { "l":"C","s":"S17","c":"CHUA, S.","t":"T-rex hungry from A day in the life of a T-rex","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Stylistic flair","Contemporary expression","Musical colour"] },
   { "l":"C","s":"S17","c":"KUTNOWSKI, M.","t":"Stars and galaxies","nat":"Argentine","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical imagery","Expressive character"] },
-  { "l":"C","s":"S17","c":"SUTHERLAND, M.","t":"Patter dance No 5 from Miniature ballet suite","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Dance character","Contemporary idiom","Rhythmic energy"] },
+  { "l":"C","s":"S17","c":"SUTHERLAND, M.","t":"Patter dance No 5 from Miniature ballet suite","nat":"Australian","era":"Modern","key":"Variable","focus":["Dance character","Contemporary idiom","Rhythmic energy"] },
 
   // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═  // ═
   //  LIST C — AustAnth  (4 pieces)
@@ -219,9 +219,9 @@ const DATA_G2 = [
   { "l":"C","s":"Manual","c":"GILLOCK, W.","t":"Tarantella","nat":"American","era":"Contemporary","key":"Variable","focus":["Australian character","Contemporary style","Musical identity"] },
   { "l":"C","s":"Manual","c":"GOLSTON, M.","t":"Flamenco dancer","nat":"American","era":"Contemporary","key":"Variable","focus":["Dance character","Contemporary idiom","Rhythmic energy"] },
   { "l":"C","s":"Manual","c":"HARRIS, P.","t":"Dragonflies","nat":"British","era":"Contemporary","key":"Variable","focus":["Film character","Contemporary style","Expressive melody"] },
-  { "l":"C","s":"Manual","c":"HESSE, M.","t":"Hustle, bustle","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
+  { "l":"C","s":"Manual","c":"HESSE, M.","t":"Hustle, bustle","nat":"Australian","era":"Modern","key":"Variable","focus":["Contemporary style","Musical expression","Creative character"] },
   { "l":"C","s":"Manual","c":"HOLLAND, D.","t":"Echoes around the mountain","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Contemporary idiom","Stylistic awareness","Expressive playing"] },
-  { "l":"C","s":"Manual","c":"HYDE, M.","t":"Starry night","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
+  { "l":"C","s":"Manual","c":"HYDE, M.","t":"Starry night","nat":"Australian","era":"Modern","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
   { "l":"C","s":"Manual","c":"KABALEVSKY, D.","t":"Ditty (A little song) No 2 from Op. 27","nat":"Russian","era":"Modern","key":"Variable","focus":["Rhythmic momentum","Harmonic interest","Modern style"] },
   { "l":"C","s":"Manual","c":"KABALEVSKY, D.","t":"At night on the river No 4 from Op. 27","nat":"Russian","era":"Modern","key":"Variable","focus":["Folk-influenced","Rhythmic clarity","Modern expression"] },
   { "l":"C","s":"Manual","c":"KABALEVSKY, D.","t":"Clowns No 20 from Op. 39","nat":"Russian","era":"Modern","key":"Variable","focus":["Character piece","Modern phrasing","Musical personality"] },
@@ -240,7 +240,7 @@ const DATA_G2 = [
   { "l":"C","s":"Manual","c":"PEETERS, F.","t":"Chagrin d’enfant No 4 from Op. 27","nat":"Belgian","era":"Modern","key":"Variable","focus":["Rhythmic drive","Modern language","Expressive playing"] },
   { "l":"C","s":"Manual","c":"PEETERS, F.","t":"Tempo di minuetto from Sonatina Op. 45","nat":"Belgian","era":"Modern","key":"Variable","focus":["Modern idiom","Rhythmic precision","Stylistic clarity"] },
   { "l":"C","s":"Manual","c":"RAHBEE, D.G.","t":"Prelude: Lullaby for Elias from Op. 87 No 2","nat":"American","era":"Contemporary","key":"Variable","focus":["Creative expression","Contemporary character","Musical imagery"] },
-  { "l":"C","s":"Manual","c":"REBIKOV, V.","t":"The clown (Masterpieces with flair! Book 2)","nat":"Russian","era":"Modern","key":"Variable","focus":["Character piece","Modern style","Musical imagery"] },
+  { "l":"C","s":"Manual","c":"REBIKOV, V.","t":"The clown (Masterpieces with flair! Book 2)","nat":"Russian","era":"Romantic","key":"Variable","focus":["Character piece","Modern style","Musical imagery"] },
   { "l":"C","s":"Manual","c":"ROWLEY, A.","t":"Miniature prelude and Miniature Fugue No 1","nat":"British","era":"Modern","key":"Variable","focus":["Rhythmic energy","Modern character","Tonal contrast"] },
   { "l":"C","s":"Manual","c":"SCHMITZ, M.","t":"Jazz invention No 1","nat":"German","era":"Contemporary","key":"Variable","focus":["Rhythmic feel","Contemporary style","Musical personality"] },
   { "l":"C","s":"Manual","c":"SCHÖNMEHL, M.","t":"The somersault king","nat":"German","era":"Contemporary","key":"Variable","focus":["Lyrical expression","Contemporary idiom","Technical fluency"] },
