@@ -42,9 +42,9 @@ const DATA_AMUSA = [
   {"l":"A","c":"MOZART, W.A.","t":"Sonata in F major K 332","nat":"Austrian","era":"Classical","focus":["Classical phrasing","Formal structure","Hand coordination"]},
   {"l":"A","c":"MOZART, W.A.","t":"Sonata in B♭ major K 333","nat":"Austrian","era":"Classical","focus":["Classical phrasing","Formal structure","Hand coordination"]},
   {"l":"A","c":"MOZART, W.A.","t":"Sonata in B♭ major K 570","nat":"Austrian","era":"Classical","focus":["Classical phrasing","Formal structure","Hand coordination"]},
-  {"l":"A","c":"SCHUBERT, F.","t":"Sonata in A♭ minor D 537 / Op. 164","nat":"Austrian","era":"Romantic","focus":["Expressive tone","Formal structure","Lyrical phrasing"]},
-  {"l":"A","c":"SCHUBERT, F.","t":"Sonata in A major D 557","nat":"Austrian","era":"Romantic","focus":["Expressive tone","Formal structure","Lyrical phrasing"]},
-  {"l":"A","c":"SCHUBERT, F.","t":"Sonata in A♭ major D 664 / Op. 120","nat":"Austrian","era":"Romantic","focus":["Expressive tone","Formal structure","Lyrical phrasing"]},
+  {"l":"A","c":"SCHUBERT, F.","t":"Sonata in A minor D 537 / Op. 164","nat":"Austrian","era":"Romantic","focus":["Expressive tone","Formal structure","Lyrical phrasing"]},
+  {"l":"A","c":"SCHUBERT, F.","t":"Sonata in A♭ major D 557","nat":"Austrian","era":"Romantic","focus":["Expressive tone","Formal structure","Lyrical phrasing"]},
+  {"l":"A","c":"SCHUBERT, F.","t":"Sonata in A major D 664 / Op. 120","nat":"Austrian","era":"Romantic","focus":["Expressive tone","Formal structure","Lyrical phrasing"]},
 
   // LIST B — Contrapuntal Works
   {"l":"B","c":"BACH, J.S.","t":"Prelude (1st movt) from 'English' Suite in A minor BWV 807","nat":"German","era":"Baroque","focus":["Baroque style","Contrapuntal texture","Keyboard clarity"]},
@@ -73,7 +73,7 @@ const DATA_AMUSA = [
   {"l":"B","c":"SCHUMANN, R.","t":"Fugue in D minor Op. 72 No. 2","nat":"German","era":"Romantic","focus":["Contrapuntal texture","Expressive tone","Dynamic shaping"]},
   {"l":"B","c":"SHOSTAKOVICH, D.","t":"Prelude and Fugue in A minor No. 2 from 24 Preludes and Fugues Op. 87","nat":"Russian","era":"Modern","focus":["Contrapuntal texture","Modern harmony","Rhythmic precision"]},
   {"l":"B","c":"SHOSTAKOVICH, D.","t":"Prelude and Fugue in E minor No. 4 from 24 Preludes and Fugues Op. 87","nat":"Russian","era":"Modern","focus":["Contrapuntal texture","Modern harmony","Rhythmic precision"]},
-  {"l":"B","c":"SHOSTAKOVICH, D.","t":"Prelude and Fugue in A♭ major No. 7 from 24 Preludes and Fugues Op. 87","nat":"Russian","era":"Modern","focus":["Contrapuntal texture","Modern harmony","Rhythmic precision"]},
+  {"l":"B","c":"SHOSTAKOVICH, D.","t":"Prelude and Fugue in A major No. 7 from 24 Preludes and Fugues Op. 87","nat":"Russian","era":"Modern","focus":["Contrapuntal texture","Modern harmony","Rhythmic precision"]},
 
   // LIST C — Romantic/Modern Character Pieces
   {"l":"C","c":"BEETHOVEN, L.","t":"Fantasia Op. 77","nat":"German","era":"Classical","focus":["Classical phrasing","Expressive tone","Musical expression"]},
@@ -91,7 +91,7 @@ const DATA_AMUSA = [
   {"l":"C","c":"CHOPIN, F.","t":"Nocturne in E♭ major No. 2 from Two Nocturnes Op. 55 / CT 123","nat":"Polish","era":"Romantic","focus":["Expressive tone","Singing tone","Lyrical phrasing"]},
   {"l":"C","c":"CHOPIN, F.","t":"Etude in A♭ major No. 1 from Etudes Op. 25 / CT 26","nat":"Polish","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
   {"l":"C","c":"CHOPIN, F.","t":"Etude in F minor No. 2 from Etudes Op. 25 / CT 27","nat":"Polish","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
-  {"l":"C","c":"CHOPIN, F.","t":"Etude in C minor No. 7 from Etudes Op. 25 / CT 32","nat":"Polish","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
+  {"l":"C","c":"CHOPIN, F.","t":"Etude in C♯ minor No. 7 from Etudes Op. 25 / CT 32","nat":"Polish","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
   {"l":"C","c":"CHOPIN, F.","t":"Etude in G♭ major No. 9 from Etudes Op. 25 / CT 34","nat":"Polish","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
   {"l":"C","c":"CHOPIN, F.","t":"Waltz in F major Op. 34 No. 3 / CT 210","nat":"Polish","era":"Romantic","focus":["Expressive tone","Dance character","Dynamic shaping"]},
   {"l":"C","c":"CHOPIN, F.","t":"Waltz in A♭ major Op. 64 No. 3 / CT 214","nat":"Polish","era":"Romantic","focus":["Expressive tone","Dance character","Dynamic shaping"]},
@@ -109,10 +109,10 @@ const DATA_AMUSA = [
   {"l":"C","c":"LISZT, F.","t":"Paysage No. 3 from Etudes d'exécution transcendante S 139","nat":"Hungarian","era":"Romantic","focus":["Expressive tone","Dynamic shaping","Musical expression"]},
   {"l":"C","c":"MENDELSSOHN, F.","t":"Scherzo in E minor No. 2 from Trois fantaisies Op. 16","nat":"German","era":"Romantic","focus":["Expressive tone","Dynamic shaping","Musical expression"]},
   {"l":"C","c":"MENDELSSOHN, F.","t":"Rondo Capriccioso Op. 14","nat":"German","era":"Romantic","focus":["Expressive tone","Dynamic shaping","Musical expression"]},
-  {"l":"C","c":"RACHMANINOFF, S.","t":"Elégie in E minor No. 1 from Morceaux de fantaisie Op. 3","nat":"Russian","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
+  {"l":"C","c":"RACHMANINOFF, S.","t":"Elégie in E♭ minor No. 1 from Morceaux de fantaisie Op. 3","nat":"Russian","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
   {"l":"C","c":"RACHMANINOFF, S.","t":"Prelude in D major No. 4 from 10 Preludes Op. 23","nat":"Russian","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
   {"l":"C","c":"RACHMANINOFF, S.","t":"Prelude in G major No. 5 from 13 Preludes Op. 32","nat":"Russian","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
-  {"l":"C","c":"RACHMANINOFF, S.","t":"Prelude in G minor No. 12 from 13 Preludes Op. 32","nat":"Russian","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
+  {"l":"C","c":"RACHMANINOFF, S.","t":"Prelude in G♯ minor No. 12 from 13 Preludes Op. 32","nat":"Russian","era":"Romantic","focus":["Expressive tone","Singing tone","Dynamic shaping"]},
   {"l":"C","c":"RACHMANINOFF, S.","t":"Etude-tableau (Grave) in C minor No. 3 from Etudes-tableaux Op. 33","nat":"Russian","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
   {"l":"C","c":"RACHMANINOFF, S.","t":"Etude-tableau (Moderato) in G minor No. 8 from Etudes-tableaux Op. 33","nat":"Russian","era":"Romantic","focus":["Expressive tone","Finger independence","Dynamic shaping"]},
   {"l":"C","c":"SCHUMANN, R.","t":"Grillen [Whims] No. 4 from Fantasiestücke Op. 12","nat":"German","era":"Romantic","focus":["Expressive tone","Dynamic shaping","Musical expression"]},

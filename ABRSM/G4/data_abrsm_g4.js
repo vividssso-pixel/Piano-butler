@@ -9,7 +9,7 @@ const DATA_ABRSM_G4 = [
   {"l":"A","c":"BURGMÜLLER, J.","t":"Ballade, Op. 100 No. 15","nat":"German","era":"Romantic","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
   {"l":"A","c":"BUXTEHUDE, D.","t":"Saraband (from Suite in E minor, BuxWV 236)","nat":"Danish","era":"Baroque","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
   {"l":"A","c":"DRING, M.","t":"Scherzando (from 12 Pieces in the Form of Studies)","nat":"British","era":"Modern","focus":["Rhythmic precision","Modern harmony","Character contrast"]},
-  {"l":"A","c":"GAMBARINI, E.","t":"Grazioso (from Sonata No. 2)","nat":"Italian","era":"Baroque","focus":["Rhythmic precision","Formal structure","Character contrast"]},
+  {"l":"A","c":"GAMBARINI, E.","t":"Grazioso (from Sonata No. 2)","nat":"British","era":"Baroque","focus":["Rhythmic precision","Formal structure","Character contrast"]},
   {"l":"A","c":"GURLITT, C.","t":"Allegretto scherzando (3rd movt from Sonatina in C, Op. 188 No. 4)","nat":"German","era":"Romantic","focus":["Classical phrasing","Formal structure","Light staccato"]},
   {"l":"A","c":"HAYDN, J.","t":"Allegro scherzando in F","nat":"Austrian","era":"Classical","focus":["Classical phrasing","Formal structure","Wit and humour"]},
   {"l":"A","c":"HELLER, S.","t":"Study in A minor, Op. 45 No. 2","nat":"Hungarian","era":"Romantic","focus":["Expressive tone","Lyrical phrasing","Dynamic shaping"]},

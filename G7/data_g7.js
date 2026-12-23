@@ -293,8 +293,8 @@ const DATA_G7 = [
     "focus": ["Early Beethoven", "Cantabile style", "Classical form"] },
 
   { "g": 7, "type": "General", "l": "B", "s": "Manual",
-    "c": "BENDA, J.", "t": "Sonatina (Allegro moderato) No 13 in B♭ major",
-    "nat": "Czech", "era": "Classical", "key": "C minor",
+    "c": "BENDA, J.", "t": "Sonatina (Allegro moderato) No 7 in B♭ major",
+    "nat": "Czech", "era": "Classical", "key": "B♭ major",
     "focus": ["Classical style", "Galant expression", "Ornaments"] },
 
   { "g": 7, "type": "General", "l": "B", "s": "Manual",
@@ -454,7 +454,7 @@ const DATA_G7 = [
     "focus": ["Nocturne style", "Cantabile", "Singing melody"] },
 
   { "g": 7, "type": "General", "l": "C", "s": "Manual",
-    "c": "GADE, N.", "t": "Andantino con moto No 8",
+    "c": "GADE, N.", "t": "Andantino con moto No 2 from Frühlingsblumen Op. 2B",
     "nat": "Danish", "era": "Romantic", "key": "Variable",
     "focus": ["Romantic expression", "Singing melody", "Nordic atmosphere"] },
 
