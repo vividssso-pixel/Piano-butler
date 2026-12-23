@@ -1,0 +1,431 @@
+/* Lesson screen: SAMPLE for chapter 1 (Library, 23 Dec 2026). Held: used only by learn/p1-player-preview.html.
+   One file, two jobs.
+   1. On a Learn chapter page (pageSide): Read & listen sits at the top as one small screen; the drill is fetched before
+      the learner reaches it; the drill's result is shown on the page (8 of 10 or more: Next; under 8: parts to hear again).
+   2. Inside the Read & listen frame, same site (frameSide): the reader is rearranged into that screen. The picture being
+      talked about fills the screen, the caption has a fixed height, the controls are 48 px. It uses the reader's own
+      data and functions; books/read/index-preview.html is NOT changed, and without this file it looks as before. */
+(function () {
+  'use strict';
+  var SELF = document.currentScript ? document.currentScript.src : '';
+  var inReader = false;
+  try { inReader = typeof CH !== 'undefined' && !!document.getElementById('stage') && !!document.getElementById('lens'); } catch (e) {}
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ------------------------------------------------------------------ inside Read & listen */
+  function frameSide() {
+    var D = document, html = D.documentElement, cfg = window.PB_SCR || {};
+    var sheet = D.getElementById('zoom'), stage = D.getElementById('stage'), lensEl = D.getElementById('lens'),
+        sub = D.getElementById('sub'), side = D.getElementById('side'), reader = D.querySelector('.reader');
+    function tell(m) { try { parent.postMessage(m, '*'); } catch (e) {} }
+    var c0 = CH[ci];
+    if (!sheet || !stage || !sub || !side || !reader || !c0 || !c0.clips) { tell({ pb: 'scr-ready', ok: false }); return; }
+
+    /* The pictures of a chapter, cut from the Handbook's own page (the print PDF) at 2400 px a page, so they stay sharp
+       when they fill the screen. b = [x, y, w, h] as parts of the page. Set by hand for chapter 1; a chapter without a
+       list falls back to the page itself. */
+    var FIG = {
+      P1: [
+        { p: 22, b: [0.221, 0.2752, 0.5451, 0.1434], src: 'P1-a.webp' },   // 0: two black keys: C D E / three black keys: F G A B
+        { p: 22, b: [0.2368, 0.5632, 0.5263, 0.0939], src: 'P1-b.webp' },  // 1: the pattern all the way along: C and F
+        { p: 22, b: [0.1981, 0.7976, 0.6076, 0.1237], src: 'P1-c.webp' },  // 2: the seven letters, round and round
+        { p: 23, b: [0.1672, 0.2322, 0.6672, 0.2011], src: 'P1-d.webp' }   // 3: walk left: A G F E D C B A
+      ]
+    };
+    /* Set by hand: a line whose words are about another picture than the one the rules below would pick.
+       'part:line' (both counted from 0) -> [from this second of the part, picture]. */
+    var PIC = {
+      P1: {
+        '2:4': [[24.46, 3]],            // "Practise saying them backwards...": the walk-left keyboard
+        '2:5': [[0, 1], [36.52, 3]]     // the two traps: "find the nearest group", then "the backwards letters"
+      }
+    };
+    var figs = (FIG[c0.k] || []).map(function (f, i) { return { p: f.p, b: f.b, src: f.src, i: i }; });
+    var pic = PIC[c0.k] || {};
+
+    var css = [
+      'html.scr,html.scr body{background:#fff}html.scr body{padding:0}',
+      'html.scr .top,html.scr .prac,html.scr .nextch,html.scr #mplay,html.scr .nav{display:none!important}',
+      'html.scr .desk{display:block;max-width:none;margin:0;padding:0}',
+      'html.scr .reader{max-width:none;width:100%;position:relative}',
+      'html.scr .sheet{display:block;aspect-ratio:2/1;border-radius:0;box-shadow:none;background:#fff;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}',
+      'html.scr .stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1000/1416;transform-origin:0 0;transition:none}',
+      'html.scr .stage.scin{animation:scin .28s ease}@keyframes scin{from{opacity:0}to{opacity:1}}',
+      'html.scr #img{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden}html.scr.scr-raw #img{visibility:visible}',
+      'html.scr .scf{position:absolute;display:none;max-width:none}',
+      'html.scr .mkhi,html.scr .hl{display:none}html.scr.scr-raw .mkhi,html.scr.scr-raw .hl{display:block}',
+      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1))}',
+      'html.scr #lens:not(:empty){background:transparent}',
+      'html.scr #lens .popl{position:absolute!important;left:0!important;top:0!important;bottom:auto!important;transform:none!important;width:100%!important;height:100%;max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;display:flex!important;align-items:center;justify-content:center;background:#fff;animation:none!important;opacity:1;transition:opacity .25s ease;pointer-events:none}',
+      'html.scr #lens .popl.wait{opacity:0}',
+      'html.scr #lens .popl img{display:block;border-radius:0;max-width:none;max-height:none!important;margin:0!important;flex:none}',
+      'html.scr .sub{display:block!important;position:relative;bottom:auto;z-index:auto;box-shadow:none;margin:8px 0 0;border:0;border-radius:0;background:transparent;padding:0 14px;font-size:16px;line-height:1.4;height:5.6em;min-height:0;overflow:hidden;color:#26296b;scroll-behavior:smooth}',
+      'html.scr .sub b{margin-right:7px}html.scr .sub b:empty{display:none}html.scr .sub mark{margin:0 -2px}',
+      '@media (min-width:560px){html.scr .sub{font-size:17px;height:4.2em}}',
+      '@media (hover:none){html.scr .phint{display:none}}',
+      '#scrprog{display:flex;gap:3px;padding:0 14px;margin-top:10px}',
+      '#scrprog i{display:block;height:4px;border-radius:2px;background:#e3e1ee;overflow:hidden;min-width:6px}',
+      '#scrprog b{display:block;height:100%;width:0;background:#e4572e}#scrprog i.done b{width:100%!important}',
+      '#scrbar{padding:8px 12px 12px}',
+      '#scrbar .r1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}',
+      '#scrbar .mid{display:flex;align-items:center;gap:8px}',
+      "#scrbar button{font:700 15px/1 'Atkinson Hyperlegible',system-ui,sans-serif;color:#26296b;background:#fff;border:1.5px solid #e3e1ee;border-radius:12px;min-width:48px;min-height:48px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}",
+      '#scrbar button:disabled{opacity:.35;cursor:default}',
+      '#scrbar #sbPlay{background:#e4572e;border-color:#e4572e;color:#fff;min-width:76px;min-height:52px;border-radius:26px}',
+      '#scrbar #sbRate{justify-self:end;min-width:56px;font-variant-numeric:tabular-nums}',
+      '#scrbar #sbPage{justify-self:start;min-width:56px;padding:0 8px;font-size:13px;line-height:1.15;flex-direction:column;gap:0}',
+      '#scrbar .r2{margin-top:8px}',
+      '#scrbar #sbParts{width:100%;min-height:52px;justify-content:space-between;text-align:left;padding:6px 14px}',
+      '#scrbar #sbParts span{min-width:0;display:block}',
+      '#scrbar #sbParts small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a5d8f;margin-bottom:3px}',
+      '#scrbar #sbParts b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#scrbar #sbParts i{font-style:normal;flex:none;margin-left:8px}html.scr-parts #scrbar #sbParts i{transform:rotate(180deg)}',
+      'html.scr .side{display:none;position:static;border:0;border-top:1px solid #e3e1ee;border-radius:0;padding:10px 12px 12px;background:#fff}',
+      'html.scr.scr-parts .side{display:block}',
+      'html.scr .side>*:not(.clips){display:none!important}',
+      'html.scr .clip{min-height:48px;font-size:15px;color:#26296b;cursor:pointer}',
+      '#scrgo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:#e4572e;color:#fff;box-shadow:0 6px 20px rgba(38,41,107,.28);display:none;align-items:center;justify-content:center;z-index:6;cursor:pointer;padding:0 0 0 6px}',
+      'html.scr-idle #scrgo{display:flex}',
+      '#scrbar button:focus-visible,#scrgo:focus-visible,html.scr .clip:focus-visible{outline:3px solid #26296b;outline-offset:2px}',
+      '@media (max-width:340px){#scrbar{padding:8px 8px 10px}#scrbar .mid{gap:6px}#scrbar button{min-width:44px;padding:0 6px}#scrbar #sbPlay{min-width:64px}#scrbar #sbPage,#scrbar #sbRate{min-width:48px}html.scr .sub,#scrprog{padding-left:10px;padding-right:10px}}',
+      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl{transition:none}html.scr .sub{scroll-behavior:auto}}'
+    ].join('\n');
+    var st = D.createElement('style'); st.id = 'scr-css'; st.textContent = css; D.head.appendChild(st);
+    html.classList.add('scr'); html.setAttribute('data-theme', 'light');
+
+    var IC = {
+      play: '<svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4" height="14" rx="1" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1" fill="currentColor"/></svg>',
+      prev: '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      next: '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      big: '<svg width="34" height="34" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z" fill="currentColor"/></svg>'
+    };
+
+    /* the pictures */
+    var veil = D.getElementById('veil');
+    var fimg = figs.map(function (f) {
+      var im = D.createElement('img'); im.className = 'scf'; im.alt = ''; im.decoding = 'async';
+      im.style.left = f.b[0] * 100 + '%'; im.style.top = f.b[1] * 100 + '%'; im.style.width = f.b[2] * 100 + '%'; im.style.height = f.b[3] * 100 + '%';
+      im.src = (cfg.base || '') + 'scr/' + f.src; stage.insertBefore(im, veil); return im;
+    });
+
+    /* the screen's own parts */
+    var goBtn = D.createElement('button'); goBtn.id = 'scrgo'; goBtn.type = 'button'; goBtn.setAttribute('aria-label', 'Play'); goBtn.innerHTML = IC.big; sheet.appendChild(goBtn);
+    var prog = D.createElement('div'); prog.id = 'scrprog'; prog.setAttribute('aria-hidden', 'true');
+    c0.clips.forEach(function (k) { var s = D.createElement('i'); s.style.flex = (k.s || 10) + ' 1 0'; s.appendChild(D.createElement('b')); prog.appendChild(s); });
+    reader.insertBefore(prog, sub);
+    var segs = [].slice.call(prog.children);
+    var bar = D.createElement('div'); bar.id = 'scrbar';
+    bar.innerHTML = '<div class="r1"><button type="button" id="sbPage" aria-label="The book page"><span>Book</span><span>page</span></button><div class="mid"><button type="button" id="sbPrev" aria-label="Back one line">' + IC.prev + '</button><button type="button" id="sbPlay" aria-label="Play">' + IC.play + '</button><button type="button" id="sbNext" aria-label="On one line">' + IC.next + '</button></div><button type="button" id="sbRate" aria-label="Speed">1×</button></div>' +
+      '<div class="r2"><button type="button" id="sbParts" aria-expanded="false"><span><small></small><b></b></span><i aria-hidden="true">▾</i></button></div>';
+    reader.appendChild(bar);
+    var bPrev = D.getElementById('sbPrev'), bPlay = D.getElementById('sbPlay'), bNext = D.getElementById('sbNext'), bRate = D.getElementById('sbRate'), bParts = D.getElementById('sbParts'), bPage = D.getElementById('sbPage');
+
+    /* which picture a line is about */
+    function boxOf(ms) {
+      var x0 = 9, y0 = 9, x1 = -9, y1 = -9;
+      ms.forEach(function (m) { m.r.forEach(function (r) { x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[0] + r[2]); y1 = Math.max(y1, r[1] + r[3]); }); });
+      return [x0, y0, x1 - x0, y1 - y0];
+    }
+    function figAt(p, bx) {
+      var cx = bx[0] + bx[2] / 2, cy = bx[1] + bx[3] / 2;
+      for (var i = 0; i < figs.length; i++) { var f = figs[i]; if (f.p === p && cx >= f.b[0] - 0.03 && cx <= f.b[0] + f.b[2] + 0.03 && cy >= f.b[1] - 0.03 && cy <= f.b[1] + f.b[3] + 0.03) return f; }
+      return null;
+    }
+    function ownFig(ln, t) {   // 1 the keys lit now; 2 the keys this line lights; 3 the picture inside the part of the page being read
+      var ms = (ln.mk || []).filter(function (m) { return !m.pop && m.k !== 'hi' && m.p; }), i, f;
+      if (ms.length) {
+        var a = ms.filter(function (m) { return t >= m.t && t < m.e; });
+        if (!a.length) { var past = ms.filter(function (m) { return m.t <= t; }); past.sort(function (x, y) { return x.t - y.t; }); a = [past.length ? past[past.length - 1] : ms[0]]; }
+        f = figAt(a[a.length - 1].p, boxOf(a)); if (f) return f;
+      }
+      var c = ln.cue, rg = c && (REG[c.p] || {})[c.r];
+      if (rg) for (i = 0; i < figs.length; i++) { f = figs[i]; var cy = f.b[1] + f.b[3] / 2; if (f.p === c.p && cy >= rg.b[1] && cy <= rg.b[1] + rg.b[3]) return f; }
+      return null;
+    }
+    var last = null;
+    function figFor(k, li, t, clipNo, pure) {   // 0 set by hand; 4 the picture already up; 5 the next picture of this part; 6 the nearest picture on the page
+      var ln = k.l[li], i, f = null, ov = clipNo >= 0 ? pic[clipNo + ':' + li] : null, page = (ln.cue && ln.cue.p) || k.p;
+      if (ov) { for (i = 0; i < ov.length; i++) if (t >= ov[i][0] && figs[ov[i][1]]) f = figs[ov[i][1]]; if (f) return f; }
+      f = ownFig(ln, t);
+      if (f) { if (!pure) last = { clip: clipNo, f: f }; return f; }
+      if (!pure && last && last.clip === clipNo && last.f.p === page) return last.f;
+      for (i = li + 1; i < k.l.length; i++) { if (k.l[i].lens) break; f = ownFig(k.l[i], -1); if (f && f.p === page) return f; }
+      var rg = ln.cue && (REG[ln.cue.p] || {})[ln.cue.r], y = rg ? rg.b[1] + rg.b[3] / 2 : 0.3, best = null, bd = 9;
+      figs.forEach(function (g) { if (g.p === page) { var d = Math.abs(g.b[1] + g.b[3] / 2 - y); if (d < bd) { bd = d; best = g; } } });
+      return best;
+    }
+
+    /* the camera: the picture fills the screen */
+    var SW = 0, SH = 0, LH = 22, curKey = '';
+    function measure() { SW = sheet.clientWidth; SH = sheet.clientHeight; LH = parseFloat(getComputedStyle(sub).lineHeight) || 22; }
+    function camera(b, px, py) {
+      if (!SW) measure(); if (!SW) return;
+      var pw = SW, ph = SW * 1.416, w = (b[2] + 2 * px) * pw, h = b[3] * ph + 2 * py * SH;
+      var S = Math.min(SW / w, SH / h, 2.4);
+      var v = 'translate(' + (SW / 2 - S * (b[0] + b[2] / 2) * pw).toFixed(1) + 'px,' + (SH / 2 - S * (b[1] + b[3] / 2) * ph).toFixed(1) + 'px) scale(' + S.toFixed(4) + ')';
+      if (stage.style.transform !== v) { stage.style.transform = v; stage.style.setProperty('--s', S.toFixed(3)); }
+      if (stage.style.transition !== 'none') stage.style.transition = 'none';
+    }
+    function show(sc) {
+      var i;
+      if (sc.f) { for (i = 0; i < fimg.length; i++) fimg[i].style.display = i === sc.f.i ? 'block' : 'none'; html.classList.remove('scr-raw'); camera(sc.f.b, 0.03, 0.05); }
+      else {
+        for (i = 0; i < fimg.length; i++) fimg[i].style.display = 'none'; html.classList.add('scr-raw');
+        var c = sc.ln && sc.ln.cue, rg = c && (REG[c.p] || {})[c.r];
+        camera(rg ? [rg.b[0], rg.b[1], rg.b[2], Math.min(rg.b[3], 0.3)] : [0.05, 0.06, 0.9, 0.3], 0.01, 0);
+      }
+      if (sc.key !== curKey) { curKey = sc.key; stage.classList.remove('scin'); void stage.offsetWidth; stage.classList.add('scin'); }
+    }
+
+    /* before Play, and after the end: the first picture, the Butler's one line, a big Play button */
+    var lastLine = null, lastTarget = -1;
+    function idle() {
+      if (playing >= 0) return;
+      sub.innerHTML = cfg.hook ? '<b>Butler</b>' + esc(cfg.hook) : ''; sub.scrollTop = 0; lastLine = null; lastTarget = -1;
+      var k = CH[ci].clips[0], f = figFor(k, 0, k.l[0] ? k.l[0].t0 : 0, -1, true);
+      show(f ? { key: 'f' + f.i, f: f } : { key: 'raw', ln: k.l[0] });
+    }
+
+    /* an example fills the screen. One picture element for the whole chapter: the answer takes the question's place
+       without a blink, and the picture before it stays up until the example has arrived. */
+    var lens0 = drawLens, keep = [], pre = false;
+    drawLens = function (L, t) {
+      if (!L || L.k !== 'pop') return lens0(L, t);
+      if (lensEl.dataset.k === L.src) return;
+      var box = lensEl.querySelector('.popl'), im = box && box.querySelector('img');
+      if (!im) {
+        lensEl.innerHTML = '<div class="lens popl wait"><img alt="Worked example"></div>'; box = lensEl.firstChild; im = box.firstChild;
+        im.onload = function () { sizePop(); box.classList.remove('wait'); };
+        im.onerror = function () { if (!im.dataset.r) { im.dataset.r = 1; var s = im.src; setTimeout(function () { im.src = s + (s.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 700); } };
+      }
+      lensEl.dataset.k = L.src; lensEl.dataset.t = ''; im.src = L.src;
+    };
+    sizePop = function () {
+      var box = lensEl.querySelector('.popl'), im = box && box.querySelector('img'); if (!im || !im.naturalWidth) return;
+      measure(); var ar = im.naturalWidth / im.naturalHeight, w = Math.min(SW, SH * ar);
+      box.style.width = ''; box.style.left = ''; box.style.top = ''; box.style.bottom = ''; box.style.maxWidth = '';
+      im.style.setProperty('width', w.toFixed(1) + 'px', 'important'); im.style.setProperty('height', (w / ar).toFixed(1) + 'px', 'important');
+    };
+    function preload() {   // every example of the chapter, once, when Play is first pressed
+      if (pre) return; pre = true; var seen = {};
+      CH[ci].clips.forEach(function (k) { k.l.forEach(function (x) { if (x.lens && x.lens.k === 'pop' && !seen[x.lens.src]) { seen[x.lens.src] = 1; var im = new Image(); im.src = x.lens.src; keep.push(im); } }); });
+    }
+
+    /* one line back, one line on: across the parts */
+    function lineIdx() { var L = CH[ci].clips[playing].l, t = audio.currentTime, i; for (i = 0; i < L.length; i++) if (t < L[i].t1) return i; return L.length - 1; }
+    function seek(t) { audio.currentTime = Math.max(0, Math.min(t, (audio.duration || 1e9) - 0.05)); if (audio.paused) audio.play().catch(function () {}); }
+    function atEnd() { var c = CH[ci]; return playing === c.clips.length - 1 && lineIdx() === c.clips[playing].l.length - 1; }
+    function stepOn() { if (playing < 0) return; var c = CH[ci], L = c.clips[playing].l, i = lineIdx(); if (i + 1 < L.length) seek(L[i + 1].t0); else if (playing + 1 < c.clips.length) play(playing + 1); }
+    function stepBack() { if (playing < 0) return; var L = CH[ci].clips[playing].l, i = lineIdx(), cur = L[i]; if (audio.currentTime - cur.t0 > 1.2) seek(cur.t0); else if (i > 0) seek(L[i - 1].t0); else if (playing > 0) play(playing - 1); else seek(0); }
+
+    function after() {   // runs after each of the reader's own frames
+      if (playing < 0) return;
+      var k = CH[ci].clips[playing], t = audio.currentTime, L = k.l, li = -1, i, cur = true;
+      for (i = 0; i < L.length; i++) if (t >= L[i].t0 && t < L[i].t1) { li = i; break; }
+      if (li < 0) { cur = false; for (i = 0; i < L.length; i++) if (t < L[i].t0) { li = i; break; } if (li < 0) li = L.length - 1; }
+      var ln = L[li], d = audio.duration || k.s || 1;
+      if (segs[playing]) segs[playing].firstChild.style.width = Math.min(100, t / d * 100).toFixed(1) + '%';
+      if (ln.lens && follow) { if (cur) curKey = 'lens'; }
+      else { var f = figFor(k, li, t, playing, false); show(f ? { key: 'f' + f.i, f: f } : { key: 'raw', ln: ln }); }
+      var end = atEnd(); if (bNext.disabled !== end) bNext.disabled = end;
+      if (!cur && lastLine === null) return;   // the lead-in: the opening line stays
+      // a long caption: keep the words being said inside the box
+      var over = sub.scrollHeight - sub.clientHeight, target = ln === lastLine && lastTarget > 0 ? lastTarget : 0;
+      if (over > 3) {
+        var mk = sub.querySelector('mark');
+        if (mk) { var top = mk.offsetTop, bot = top + mk.offsetHeight; if (bot > target + sub.clientHeight - 2 || top < target) target = Math.max(0, Math.min(over, top - LH)); }
+        else if (cur) target = Math.min(over, Math.round(Math.max(0, Math.min(1, (t - ln.t0) / Math.max(0.5, ln.t1 - ln.t0))) * over / LH) * LH);
+      } else target = 0;
+      lastLine = ln;
+      if (target !== lastTarget) { lastTarget = target; sub.scrollTop = target; }
+    }
+
+    function mins(c) { var s = 0; c.clips.forEach(function (k) { s += k.s || 0; }); return Math.max(1, Math.round(s / 60)); }
+    var wasOn = false, lastPart = -2, solo = null;
+    function sync() {
+      var c = CH[ci], on = playing >= 0, run = on && !audio.paused, n = c.clips.length, m = mins(c), i;
+      if (on && !wasOn) preload();
+      wasOn = on;
+      html.classList.toggle('scr-idle', !on);
+      bPlay.innerHTML = run ? IC.pause : IC.play; bPlay.setAttribute('aria-label', run ? 'Pause' : 'Play');
+      bPrev.disabled = !on; bNext.disabled = !on || atEnd();
+      bRate.textContent = rate + '×';
+      bParts.querySelector('small').textContent = on ? 'Part ' + (playing + 1) + ' of ' + n : m + (m === 1 ? ' minute' : ' minutes');
+      bParts.querySelector('b').textContent = on ? c.clips[playing].t : n + (n === 1 ? ' part' : ' parts');
+      for (i = 0; i < segs.length; i++) { segs[i].className = (on && i < playing) || (!on && chDone) ? 'done' : ''; if (!on || i > playing) segs[i].firstChild.style.width = ''; }
+      [].forEach.call(side.querySelectorAll('.clip'), function (b) {   // a part chosen from the list plays on to the end, and the screen comes back into view
+        b.onclick = function () { solo = null; chain = true; html.classList.remove('scr-parts'); bParts.setAttribute('aria-expanded', 'false'); play(+b.getAttribute('data-i')); tell({ pb: 'scr-top' }); };
+      });
+      if (playing !== lastPart) { lastPart = playing; if (on) tell({ pb: 'scr-at', i: playing, n: n }); else if (solo !== null) { tell({ pb: 'scr-part-end', i: solo }); solo = null; } }
+      if (!on) idle();
+      size();
+    }
+    var lastH = 0;
+    function size() { var h = Math.ceil(reader.getBoundingClientRect().height + (html.classList.contains('scr-parts') ? side.getBoundingClientRect().height : 0)); if (h && h !== lastH) { lastH = h; tell({ pb: 'scr-h', h: h }); } }
+
+    /* hook into the reader (its functions are looked up by name each time they are called) */
+    var tick0 = tick, side0 = drawSide, clear0 = clearFollow, page0 = showPage;
+    tick = function () { tick0(); try { after(); } catch (e) {} };
+    drawSide = function () { side0(); try { sync(); } catch (e) {} };
+    clearFollow = function () { clear0(); try { idle(); } catch (e) {} };
+    showPage = function () { page0(); sheet.removeAttribute('href'); sheet.removeAttribute('target'); sheet.removeAttribute('title'); };
+    sheet.removeAttribute('href'); sheet.removeAttribute('target'); sheet.removeAttribute('title');
+    sheet.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); solo = null; togglePlay(); }, true);
+    D.addEventListener('keydown', function (e) {   // before the reader's own keys: its arrows turn pages and chapters, its Space takes a focused button's press
+      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); if (playing >= 0) { e.preventDefault(); if (e.key === 'ArrowLeft') stepBack(); else stepOn(); } return; }
+      if ((e.key === ' ' || e.key === 'Spacebar') && b) e.stopPropagation();
+    }, true);
+    bPlay.onclick = function () { solo = null; togglePlay(); };
+    bPrev.onclick = stepBack; bNext.onclick = stepOn;
+    bRate.onclick = function () { var R = [1, 1.2, 1.5, 0.8]; rate = R[(R.indexOf(rate) + 1) % R.length]; audio.playbackRate = rate; drawSide(); };
+    bParts.onclick = function () { var o = html.classList.toggle('scr-parts'); bParts.setAttribute('aria-expanded', o ? 'true' : 'false'); size(); };
+    bPage.onclick = function () { if (playing >= 0 && !audio.paused) audio.pause(); tell({ pb: 'scr-page', pages: CH[ci].pages.slice(), at: CH[ci].pages[pi] }); };
+    window.pbScr = {
+      part: function (i) { if (CH[ci].clips[i]) { solo = i; chain = false; play(i); } },   // one part only (asked for from the drill's result)
+      pause: function () { if (playing >= 0 && !audio.paused) audio.pause(); },
+      toggle: function () { solo = null; togglePlay(); },
+      focus: function (id) { var b = D.getElementById(id); if (b) b.focus(); },
+      state: function () { return { playing: playing, paused: audio.paused, key: curKey, t: audio.currentTime }; }
+    };
+    try { new ResizeObserver(function () { measure(); if (playing < 0) idle(); else { try { after(); } catch (e) {} } sizePop(); size(); }).observe(sheet); new ResizeObserver(size).observe(reader); new ResizeObserver(size).observe(side); } catch (e) {}
+    if (!figs.length) CH[ci].pages.forEach(function (n) { var im = new Image(); im.src = 'pages/p' + String(n).padStart(3, '0') + '.webp?v=1130'; keep.push(im); });   // only when the page itself is the picture
+    measure(); drawSide();
+    tell({ pb: 'scr-ready', ok: true }); lastH = 0; size();
+  }
+
+  /* ------------------------------------------------------------------ on the chapter page */
+  function pageSide() {
+    var cfg = window.PB_LESSON || {}, f = document.getElementById('rl'); if (!f) return;
+    window.pbLessonScreen = 1;
+    var base = SELF.replace(/[^\/]*$/, ''), CHK = cfg.key || '';
+    var calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    function ev(n, p) { try { if (window.pbEv) window.pbEv(n, p || { chapter: CHK }); } catch (e) {} }
+    function bring(el, block) { if (el) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: block || 'start' }); }
+    function scr() { try { return f.contentWindow.pbScr || null; } catch (e) { return null; } }
+
+    /* 1. the screen */
+    var injected = false, mode = 'wait', root = document.documentElement;
+    function seen() { root.classList.remove('scr-wait'); }
+    function inject() {
+      if (injected) return; var w, d;
+      try { w = f.contentWindow; d = w.document; } catch (e) { return; }
+      if (!d || d.readyState === 'loading' || !d.getElementById('stage') || !d.getElementById('side') || !d.getElementById('side').firstChild) return;
+      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base };
+      var s = d.createElement('script'); s.src = SELF; d.body.appendChild(s);
+    }
+    f.addEventListener('load', inject); inject();
+    var iv = setInterval(function () { inject(); if (injected) clearInterval(iv); }, 120);
+    setTimeout(function () { if (mode === 'wait') { mode = 'classic'; seen(); } }, 5000);   // never leave the screen hidden
+    var back = false;
+    addEventListener('message', function (e) {
+      var d = e.data || {}; if (e.source !== f.contentWindow) return;
+      if (d.pb === 'scr-ready') { mode = d.ok ? 'scr' : 'classic'; seen(); }
+      if (d.pb === 'scr-h' && mode === 'scr') { if (Math.abs(d.h - f.offsetHeight) > 1) f.style.height = d.h + 'px'; }
+      if (d.pb === 'read-h' && mode === 'classic') { f.style.height = Math.max(500, d.h + 2) + 'px'; }
+      if (d.pb === 'read-play') ev('chapter_play');
+      if (d.pb === 'scr-at' && d.i === d.n - 1) loadDrill();   // the last part has begun: fetch the questions now
+      if (d.pb === 'scr-top') { var r = f.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.4) scrollTo({ top: Math.max(0, r.top + scrollY - 12), behavior: calm ? 'auto' : 'smooth' }); }
+      if (d.pb === 'scr-part-end' && back) { back = false; if (res && !res.hidden) bring(res, 'center'); }
+      if (d.pb === 'read-done') {
+        ev('chapter_done');
+        try { var K = 'pb_learn_done_v1', m = JSON.parse(localStorage.getItem(K) || '{}'); m[CHK] = m[CHK] || Date.now(); localStorage.setItem(K, JSON.stringify(m)); } catch (x) {}
+        loadDrill(); bring(document.getElementById('drill'));
+      }
+      if (d.pb === 'scr-page') openPage(d.pages || [], d.at);
+    });
+    addEventListener('keydown', function (e) {   // Space on the page plays and pauses while the screen is in view
+      if (e.key !== ' ' || e.repeat || e.target !== document.body || mode !== 'scr') return;
+      var o = document.getElementById('pgov'); if (o && o.classList.contains('on')) return;
+      var r = f.getBoundingClientRect(), s = scr(); if (!s || r.bottom < 80 || r.top > innerHeight - 80) return;
+      e.preventDefault(); s.toggle();
+    });
+
+    /* 2. the whole book page, one tap away (the talk waits) */
+    function openPage(pages, at) {
+      var o = document.getElementById('pgov');
+      if (!o) {
+        o = document.createElement('div'); o.id = 'pgov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'The book page');
+        o.innerHTML = '<div class="bar"><b>The book page</b><button type="button" class="x">Close</button></div><div class="pp" tabindex="-1"></div>';
+        document.body.appendChild(o);
+        o.querySelector('.x').onclick = closePage;
+        o.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePage(); if (e.key === 'Tab') { e.preventDefault(); o.querySelector('.x').focus(); } });
+      }
+      o.querySelector('.pp').innerHTML = pages.map(function (n) { return '<img alt="Handbook page ' + n + '" data-n="' + n + '" width="1000" height="1416" src="../books/read/pages/p' + String(n).padStart(3, '0') + '.webp?v=1130">'; }).join('');
+      o.classList.add('on'); document.body.style.overflow = 'hidden';
+      var im = o.querySelector('img[data-n="' + at + '"]'); if (im) im.scrollIntoView({ block: 'start' });
+      o.querySelector('.x').focus(); ev('page_open');
+    }
+    function closePage() { var o = document.getElementById('pgov'); if (o) o.classList.remove('on'); document.body.style.overflow = ''; var s = scr(); try { f.focus(); if (s) s.focus('sbPage'); } catch (e) {} }
+
+    /* 3. the drill: fetched before the learner reaches it; its result on the page */
+    var dr = document.getElementById('dr'), res = document.getElementById('drres'), wait = document.getElementById('drwait'), loaded = false, shown = false, top = 0;
+    function loadDrill() { if (loaded || !dr) return; loaded = true; dr.src = dr.getAttribute('data-src'); hook(); }
+    if (dr && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { loadDrill(); io.disconnect(); } }); }, { rootMargin: '0px' });   // on the screen: not before (2.4 MB), and the last part of the talk fetches it too
+      io.observe((wait && wait.parentNode) || dr);
+    } else if (dr) setTimeout(loadDrill, 3000);
+    function result(n, of) {
+      var pass = cfg.pass || 8, ok = n >= pass, h;
+      if (ok) {
+        h = '<p class="rs">You know this one.</p>' +
+          (cfg.next ? '<a class="go" href="' + esc(cfg.next.href) + '">Next: ' + esc(cfg.next.title) + ' ›</a>' : '') +
+          '<button type="button" class="lk" data-a="again">Go again</button>';
+      } else {
+        h = '<p class="rs">Get ' + pass + ' to move on.</p>' +
+          ((cfg.again || []).length ? '<p class="rh">Hear ' + (cfg.again.length > 1 ? 'these parts' : 'this part') + ' again:</p><div class="rb">' + cfg.again.map(function (a) { return '<button type="button" data-part="' + (a.n - 1) + '"><span aria-hidden="true">▶</span> ' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') +
+          '<button type="button" class="go" data-a="again">Go again</button>';
+      }
+      res.className = 'res' + (ok ? ' ok' : ''); res.innerHTML = h; res.hidden = false;
+      ev('drill_result', { chapter: CHK, score: n, pass: ok ? 1 : 0 });
+    }
+    if (res) res.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null, s = scr(); if (!b) return;
+      if (b.getAttribute('data-part') != null) {
+        back = true; try { s.part(+b.getAttribute('data-part')); } catch (x) {}
+        bring(f, 'start'); ev('hear_again', { chapter: CHK, part: +b.getAttribute('data-part') + 1 });
+      }
+      if (b.getAttribute('data-a') === 'again') {
+        back = false; if (s) s.pause();
+        try { var doc = dr.contentDocument, bs = [].slice.call(doc.querySelectorAll('button')), g = bs.filter(function (x) { return /go again/i.test(x.textContent); })[0]; if (g) g.click(); } catch (x) {}
+        res.hidden = true; top = 0; bring(document.getElementById('drill'));
+      }
+    });
+    var tidy = function () {
+      var doc; try { doc = dr.contentDocument; } catch (e) { return; } if (!doc || !doc.body) return;
+      if (!doc.getElementById('pb-tap')) {   // taps of 44 px or more: seven letters in a row become two rows on a narrow screen
+        var s = doc.createElement('style'); s.id = 'pb-tap';
+        s.textContent = '.pb-main .card button{min-height:48px}@media (max-width:420px){.pb-main .card div[style*="repeat(7"]{grid-template-columns:repeat(4,1fr)!important}}';
+        (doc.head || doc.body).appendChild(s);
+      }
+      var cards = [].slice.call(doc.querySelectorAll('.pb-main .card'));
+      var card = cards.find(function (c) { return /Question\s*\d+\s*\/\s*\d+/.test(c.textContent); }) || cards.find(function (c) { return /correct|Well done|Again|score/i.test(c.textContent); });
+      if (!card) return; var main = card.closest('.pb-main'), tx = card.textContent, fin = /Finished/.test(tx);
+      if (fin) {
+        if (!dr._sent) { dr._sent = 1; var m = tx.match(/(\d+)\s*\/\s*(\d+)/); ev('drill_done', { chapter: CHK, score: m ? +m[1] : -1 }); if (res && m) result(+m[1], +m[2]); }
+        var own = [].slice.call(card.querySelectorAll('button')).filter(function (x) { return /go again/i.test(x.textContent); })[0]; if (own && res && !res.hidden) own.style.display = 'none';   // one Go again, under the parts to hear
+      } else if (/Question\s*1\s*\//.test(tx)) { dr._sent = 0; if (res) res.hidden = true; }
+      [].slice.call(main.querySelectorAll('[data-pbh]')).forEach(function (x) { if (x.contains(card)) { x.style.display = ''; x.removeAttribute('data-pbh'); } });
+      var n = card; while (n && n !== main && n.parentElement) { [].slice.call(n.parentElement.children).forEach(function (x) { if (x !== n && !x.contains(card)) { x.style.display = 'none'; x.setAttribute('data-pbh', '1'); } }); n = n.parentElement; }
+      var mm = main; while (mm && mm !== doc.body && mm.parentElement) { [].slice.call(mm.parentElement.children).forEach(function (x) { if (x !== mm && x.tagName !== 'SCRIPT' && x.tagName !== 'STYLE') x.style.display = 'none'; }); mm = mm.parentElement; }
+      main.style.padding = '8px';
+      var h = Math.round(card.getBoundingClientRect().bottom + (doc.defaultView.scrollY || 0) + 16);
+      if (h > 120) {   // while the questions run the box only grows (the answer line comes and goes); at the end it fits the result
+        if (!fin) { top = Math.max(top, h); h = top; }
+        if (Math.abs(h - dr.offsetHeight) > 2) dr.style.height = h + 'px';
+        if (!shown) { shown = true; dr.classList.remove('off'); if (wait) wait.hidden = true; }
+      }
+    };
+    var mo = null, hooked = false;
+    function hook() {
+      if (hooked) return; hooked = true;
+      var go = function () { try { var b = dr.contentDocument && dr.contentDocument.body; if (b && b !== mo) { mo = b; new MutationObserver(tidy).observe(b, { childList: true, subtree: true }); } } catch (e) {} tidy(); };
+      dr.addEventListener('load', go); setInterval(go, 700);
+    }
+    [].slice.call(document.querySelectorAll('.prt a')).forEach(function (a) { a.addEventListener('click', function () { ev('print_click', { chapter: CHK, book: /hb-/.test(a.href) ? 'handbook' : 'workbook' }); }); });
+  }
+
+  if (inReader) { try { frameSide(); } catch (e) { try { document.documentElement.classList.remove('scr'); parent.postMessage({ pb: 'scr-ready', ok: false }, '*'); } catch (x) {} } }
+  else pageSide();
+})();
