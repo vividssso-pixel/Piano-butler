@@ -407,7 +407,7 @@ const DATA_G5_LEISURE = [
     "c": "HUTCHENS, F.",
     "t": "Evening",
     "nat": "Australian",
-    "era": "Romantic",
+    "era": "Modern",
     "key": "Variable",
     "focus": [
       "Nocturne mood",
@@ -423,7 +423,7 @@ const DATA_G5_LEISURE = [
     "c": "JOBIM, A. arr. BOOTH.",
     "t": "Desafinado",
     "nat": "Brazilian",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "F Major",
     "focus": [
       "Bossa nova",
@@ -455,7 +455,7 @@ const DATA_G5_LEISURE = [
     "c": "LEGRAND, M. arr. BRIMHALL.",
     "t": "The summer knows",
     "nat": "French",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Film style",
@@ -487,7 +487,7 @@ const DATA_G5_LEISURE = [
     "c": "MYERS, S. and WILLIAMS, J. arr. DURO.",
     "t": "Cavatina",
     "nat": "British",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "C Major",
     "focus": [
       "Lyrical expression",
@@ -615,7 +615,7 @@ const DATA_G5_LEISURE = [
     "c": "BOYD, B.",
     "t": "Everyone's blues",
     "nat": "American",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Blues style",
@@ -887,7 +887,7 @@ const DATA_G5_LEISURE = [
     "c": "CAPERS, V.",
     "t": "Sweet Mister Jelly Roll",
     "nat": "American",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "Variable",
     "focus": [
       "Jazz/stride style",
@@ -1079,7 +1079,7 @@ const DATA_G5_LEISURE = [
     "c": "HUTCHENS, F.",
     "t": "Two little birds",
     "nat": "Australian",
-    "era": "Romantic",
+    "era": "Modern",
     "key": "Variable",
     "focus": [
       "Charm",
@@ -1111,7 +1111,7 @@ const DATA_G5_LEISURE = [
     "c": "LENNON, J. and McCARTNEY, P. arr. HILL.",
     "t": "Get back",
     "nat": "British",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "A Major",
     "focus": [
       "Rock style",
@@ -1127,7 +1127,7 @@ const DATA_G5_LEISURE = [
     "c": "LENNON, J. and McCARTNEY, P. arr. BAUMGARTNER.",
     "t": "Let it be",
     "nat": "British",
-    "era": "Modern",
+    "era": "Contemporary",
     "key": "C Major",
     "focus": [
       "Ballad style",

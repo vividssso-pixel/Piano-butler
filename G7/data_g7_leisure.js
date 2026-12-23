@@ -37,7 +37,7 @@ const DATA_G7_LEISURE = [
 
   { "g": 7, "type": "Leisure", "l": "S4", "s": "Series 4",
     "c": "PETERSON, O. arr. JORDAN.", "t": "Laurentide waltz",
-    "nat": "Canadian", "era": "Contemporary", "key": "Variable",
+    "nat": "Canadian", "era": "Modern", "key": "Variable",
     "focus": ["Jazz waltz style", "Swing feel", "Lyrical expression"] },
 
   { "g": 7, "type": "Leisure", "l": "S4", "s": "Series 4",
@@ -95,7 +95,7 @@ const DATA_G7_LEISURE = [
     "c": "JARRE, M.", "t": "Lawrence of Arabia",
     "nat": "French", "era": "Contemporary", "key": "Variable",
     "focus": ["Film music", "Lyrical melody", "Evocative atmosphere"] },
-  { "l": "S3", "s": "Series 3", "c": "JOEL, B.", "t": "Root beer rag", "nat": "American", "era": "Modern", "key": "Variable", "focus": ["Ragtime style", "Finger agility", "Rhythmic drive"] },
+  { "l": "S3", "s": "Series 3", "c": "JOEL, B.", "t": "Root beer rag", "nat": "American", "era": "Contemporary", "key": "Variable", "focus": ["Ragtime style", "Finger agility", "Rhythmic drive"] },
 
   { "g": 7, "type": "Leisure", "l": "S3", "s": "Series 3",
     "c": "LLOYD WEBBER, A. arr. GRAMA.", "t": "All I ask of you",
@@ -196,7 +196,7 @@ const DATA_G7_LEISURE = [
 
   { "g": 7, "type": "Leisure", "l": "S1", "s": "Series 1",
     "c": "BRUBECK, D.", "t": "Three to get ready",
-    "nat": "American", "era": "Contemporary", "key": "Variable",
+    "nat": "American", "era": "Modern", "key": "Variable",
     "focus": ["Jazz style", "Asymmetric metre", "Cool jazz character"] },
 
   { "g": 7, "type": "Leisure", "l": "S1", "s": "Series 1",
@@ -452,7 +452,7 @@ const DATA_G7_LEISURE = [
 
   { "g": 7, "type": "Leisure", "l": "Manual", "s": "Manual",
     "c": "RUSSELL, O.", "t": "Jamaican dance No 2",
-    "nat": "Jamaican", "era": "Modern", "key": "Variable",
+    "nat": "Jamaican", "era": "Contemporary", "key": "Variable",
     "focus": ["Caribbean rhythms", "Dance character", "Syncopation"] },
 
   { "g": 7, "type": "Leisure", "l": "Manual", "s": "Manual",

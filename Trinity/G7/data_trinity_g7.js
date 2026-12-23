@@ -6,7 +6,7 @@
 const DATA_TRINITY_G7 = [
   // ── GROUP A ──────────────────────────────────────────────────────────────────
   // Baroque / Classical / Early Romantic (23 pieces)
-  { "grp": "A", "c": "ARNE, T.", "t": "Sonata No. 6 in G (1st mvt)", "nat": "British", "era": "Classical", "focus": ["Classical sonata", "Clear phrasing", "Ornamentation"] },
+  { "grp": "A", "c": "ARNE, T.", "t": "Sonata No. 6 in G (1st mvt)", "nat": "British", "era": "Baroque", "focus": ["Classical sonata", "Clear phrasing", "Ornamentation"] },
   { "grp": "A", "c": "BACH, C.P.E.", "t": "Solfeggio in C minor, H. 220 (extended)", "nat": "German", "era": "Classical", "focus": ["Baroque–Classical transition", "Expressive ornament", "Singing melody"] },
   { "grp": "A", "c": "BACH, J.S.", "t": "Prelude in C minor, BWV 847 (from Well-Tempered Clavier, Book 1)", "nat": "German", "era": "Baroque", "focus": ["Continuous figurations", "Harmonic awareness", "Smooth legato"] },
   { "grp": "A", "c": "BACH, J.S.", "t": "Toccata in D minor, BWV 913 (excerpt)", "nat": "German", "era": "Baroque", "focus": ["Baroque toccata style", "Dramatic character", "Technical fluency"] },
@@ -57,14 +57,14 @@ const DATA_TRINITY_G7 = [
   { "grp": "B", "c": "PETER-HORAS, P.", "t": "Nocturne (from Recital Collection for Piano, Grade 7)", "nat": "German", "era": "Contemporary", "focus": ["Night character", "Lyrical melody", "Atmospheric playing"] },
   { "grp": "B", "c": "POULENC, F.", "t": "Mouvement perpétuel No. 1", "nat": "French", "era": "Modern", "focus": ["Perpetual motion", "Light touch", "Clear articulation"] },
   { "grp": "B", "c": "PROKOFIEV, S.", "t": "Visions Fugitives, Op. 22 No. 10", "nat": "Russian", "era": "Modern", "focus": ["Lyrical playing", "Delicate touch", "Simple texture"] },
-  { "grp": "B", "c": "RAVEL, M.", "t": "Sonatine (1st mvt)", "nat": "French", "era": "Romantic", "focus": ["French style", "Delicate touch", "Clear phrasing"] },
+  { "grp": "B", "c": "RAVEL, M.", "t": "Sonatine (1st mvt)", "nat": "French", "era": "Modern", "focus": ["French style", "Delicate touch", "Clear phrasing"] },
   { "grp": "B", "c": "SAKAMOTO, R.", "t": "Merry Christmas Mr Lawrence (arr.)", "nat": "Japanese", "era": "Contemporary", "focus": ["Film music", "Lyrical melody", "Simple arrangement"] },
   { "grp": "B", "c": "SAMUEL, R. (arr.)", "t": "Over the Rainbow (arr.)", "nat": "American", "era": "Contemporary", "focus": ["Musical theatre", "Lyrical melody", "Simple arrangement"] },
   { "grp": "B", "c": "SCHUBERT, F.", "t": "Impromptu in G flat, Op. 90 No. 3", "nat": "Austrian", "era": "Romantic", "focus": ["Lyrical melody", "Broken chord accompaniment", "Romantic phrasing"] },
   { "grp": "B", "c": "SCHWERTSIK, K.", "t": "Bagatelle (from Recital Collection for Piano, Grade 7)", "nat": "Austrian", "era": "Contemporary", "focus": ["Contemporary character", "Simple texture", "Expressive playing"] },
   { "grp": "B", "c": "SZALIT, P.", "t": "Nocturne (from Recital Collection for Piano, Grade 7)", "nat": "Polish", "era": "Romantic", "focus": ["Night character", "Lyrical melody", "Romantic phrasing"] },
   { "grp": "B", "c": "TEBBS, P.", "t": "Tango (from Recital Collection for Piano, Grade 7)", "nat": "British", "era": "Contemporary", "focus": ["Tango style", "Rhythmic character", "Expressive playing"] },
-  { "grp": "B", "c": "TURINA, J.", "t": "Danzas Gitanas, Op. 55 No. 5", "nat": "Spanish", "era": "Romantic", "focus": ["Spanish character", "Flamenco flavour", "Expressive phrasing"] },
+  { "grp": "B", "c": "TURINA, J.", "t": "Danzas Gitanas, Op. 55 No. 5", "nat": "Spanish", "era": "Modern", "focus": ["Spanish character", "Flamenco flavour", "Expressive phrasing"] },
   { "grp": "B", "c": "WARLOCK, P.", "t": "Capriol Suite: Pieds-en-l'air", "nat": "British", "era": "Modern", "focus": ["Lyrical melody", "Gentle character", "Clear texture"] },
   { "grp": "B", "c": "YORKE, T. et al. (arr.)", "t": "Creep (arr.)", "nat": "British", "era": "Contemporary", "focus": ["Alternative rock", "Lyrical melody", "Simple arrangement"] }
 ];

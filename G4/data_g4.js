@@ -27,7 +27,7 @@ const DATA_G4 = [
   { "l":"A","s":"S17","c":"TELEMANN, G.P.","t":"Bourrée 2nd movement of Suite No 12 from Exercizii musici TWV 32:4","nat":"German","era":"Baroque","key":"Variable","focus":["Baroque dance","Articulation","Rhythmic precision"] },
 
   // --- List A · Manual ---
-  { "l":"A","s":"Manual","c":"BACH, J.C.F.","t":"Trio (The joy of Baroque)","nat":"German","era":"Baroque","key":"Variable","focus":["Baroque trio texture","Counterpoint","Stylistic awareness"] },
+  { "l":"A","s":"Manual","c":"BACH, J.C.F.","t":"Trio (The joy of Baroque)","nat":"German","era":"Classical","key":"Variable","focus":["Baroque trio texture","Counterpoint","Stylistic awareness"] },
   { "l":"A","s":"Manual","c":"BACH, J.S.","t":"Allemande 1st movement from Suite in F major BWV Anh 80","nat":"German","era":"Baroque","key":"F major","focus":["Baroque dance suite","Ornamentation","Legato playing"] },
   { "l":"A","s":"Manual","c":"BACH, J.S.","t":"Gavotte I 5th movement from 'English' suite in G minor BWV 808","nat":"German","era":"Baroque","key":"G minor","focus":["Baroque dance","Articulation","Rhythmic precision"] },
   { "l":"A","s":"Manual","c":"BACH, J.S.","t":"Invention No 1 in C major BWV 772","nat":"German","era":"Baroque","key":"C major","focus":["Two-part invention","Voice independence","Counterpoint"] },
@@ -42,7 +42,7 @@ const DATA_G4 = [
   { "l":"A","s":"Manual","c":"BURGMÜLLER, J.","t":"L'hirondelle (The swallow) No 24 from 25 easy and progressive studies Op.100","nat":"German","era":"Romantic","key":"Variable","focus":["Swallow imagery","Light touch","Musical shaping"] },
   { "l":"A","s":"Manual","c":"BURGMÜLLER, J.","t":"Le retour (Returning home) No 23 from 25 easy and progressive studies Op.100","nat":"German","era":"Romantic","key":"Variable","focus":["Return theme","Lyrical melody","Romantic character"] },
   { "l":"A","s":"Manual","c":"CONCONE, J.","t":"Allegro brillante (also listed as Winter Wind) Op.24 No 25","nat":"Italian","era":"Romantic","key":"Variable","focus":["Brilliance","Finger velocity","Technical fluency"] },
-  { "l":"A","s":"Manual","c":"CZERNY, C.","t":"Etude in B♭ major No 7 from 25 studies for small hands Op.748","nat":"Austrian","era":"Romantic","key":"B♭ major","focus":["Finger technique","Velocity","Equal finger training"] },
+  { "l":"A","s":"Manual","c":"CZERNY, C.","t":"Etude in B♭ major No 7 from 25 studies for small hands Op.748","nat":"Austrian","era":"Classical","key":"B♭ major","focus":["Finger technique","Velocity","Equal finger training"] },
   { "l":"A","s":"Manual","c":"HANDEL, G.F.","t":"Aria from Suite in G HWV 441","nat":"German","era":"Baroque","key":"G major","focus":["Baroque aria","Ornamentation","Singing melody"] },
   { "l":"A","s":"Manual","c":"HANDEL, G.F.","t":"Sarabande 3rd movement from Suite in D minor HWV 437","nat":"German","era":"Baroque","key":"D minor","focus":["Baroque dance","Slow movement","Ornamentation"] },
   { "l":"A","s":"Manual","c":"HELLER, S.","t":"Etude (Allegretto) in A minor No 3 from 30 études progressives Op.46","nat":"Hungarian","era":"Romantic","key":"A minor","focus":["Cantabile melody","Étude","Accompaniment balance"] },
@@ -97,7 +97,7 @@ const DATA_G4 = [
   { "l":"B","s":"Manual","c":"CLEMENTI, M.","t":"Spiritoso 1st movement from Sonatina in C major Op.36 No 3","nat":"Italian","era":"Classical","key":"C major","focus":["Sonatina form","Spirited character","Technical fluency"] },
   { "l":"B","s":"Manual","c":"DUSSEK, J.","t":"Allegro non tanto 1st movement from Sonatina in G major Op.20 No 1","nat":"Czech","era":"Classical","key":"G major","focus":["Classical elegance","Singing tone","Articulation"] },
   { "l":"B","s":"Manual","c":"FIBICH, Z.","t":"Capriccio","nat":"Czech","era":"Romantic","key":"Variable","focus":["Romantic character","Improvisatory style","Expressive playing"] },
-  { "l":"B","s":"Manual","c":"GILLOCK, W.","t":"Legend","nat":"American","era":"Modern","key":"Variable","focus":["Musical imagery","Tone colour","Phrasing"] },
+  { "l":"B","s":"Manual","c":"GILLOCK, W.","t":"Legend","nat":"American","era":"Contemporary","key":"Variable","focus":["Musical imagery","Tone colour","Phrasing"] },
   { "l":"B","s":"Manual","c":"GLINKA, M.","t":"Mazurka","nat":"Russian","era":"Romantic","key":"Variable","focus":["Dance rhythm","Mazurka style","Musical character"] },
   { "l":"B","s":"Manual","c":"GRANADOS, E.","t":"Dedicatoria (Dedication) No 1 from Op.1","nat":"Spanish","era":"Romantic","key":"Variable","focus":["Singing melody","Spanish Romantic style","Lyrical phrasing"] },
   { "l":"B","s":"Manual","c":"GRIEG, E.","t":"Alfedans (Fairy dance) No 4 from Lyriske smástykker Op.12","nat":"Norwegian","era":"Romantic","key":"Variable","focus":["Elf dance","Light touch","Rhythmic precision"] },

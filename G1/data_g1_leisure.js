@@ -10,7 +10,7 @@ const DATA_G1_LEISURE = [
   {"l":"S4","s":"S4","c":"HAMMOND, H.","t":"Dudes keep struttin'","nat":"British","era":"Contemporary","key":"Variable","focus":["Lyrical expression", "Contemporary idiom", "Technical fluency"]},
   {"l":"S4","s":"S4","c":"HANNAN, M.","t":"Prayer","nat":"Australian","era":"Contemporary","key":"Variable","focus":["Musical narrative", "Contemporary character", "Expressive tone"]},
   {"l":"S4","s":"S4","c":"NORTON, C.","t":"Sea bird","nat":"British","era":"Contemporary","key":"Variable","focus":["Popular character", "Contemporary style", "Musical engagement"]},
-  {"l":"S4","s":"S4","c":"ROSSI, W.-A.","t":"A wild chase","nat":"American","era":"Baroque","key":"Variable","focus":["Baroque phrasing", "Dance character", "Ornamental detail"]},
+  {"l":"S4","s":"S4","c":"ROSSI, W.-A.","t":"A wild chase","nat":"American","era":"Contemporary","key":"Variable","focus":["Baroque phrasing", "Dance character", "Ornamental detail"]},
   {"l":"S4","s":"S4","c":"ROSSINI, G. (arr. HOWELL)","t":"Overture","nat":"Italian","era":"Romantic","key":"Variable","focus":["Romantic expression", "Lyrical melody", "Tonal colour"]},
   {"l":"S4","s":"S4","c":"SHORE, H. (arr. HODGSON)","t":"In dreams","nat":"Canadian","era":"Contemporary","key":"Variable","focus":["Jazz-influenced", "Contemporary idiom", "Rhythmic awareness"]},
   {"l":"S4","s":"S4","c":"VERDI, G. (arr. HODGSON)","t":"La donna \u00e8 mobile","nat":"Italian","era":"Romantic","key":"Variable","focus":["Expressive phrasing", "Singing tone", "Musical sensitivity"]},
