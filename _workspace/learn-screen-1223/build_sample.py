@@ -99,7 +99,7 @@ html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <nav class="ft" aria-label="More lessons"><a class="nx" href="p2.html"><span><small>Next</small>Middle C and the octave</span><span aria-hidden="true">›</span></a><a class="all" href="index.html">All lessons</a></nav>
 </main>
 <script>window.PB_LESSON={{key:'P1',hook:{HOOK!r},pass:8,next:{{href:'p2.html',title:'Middle C and the octave'}},again:[{{n:2,t:'Twos and threes'}},{{n:3,t:'Seven letters, round and round'}}]}};</script>
-<script src="lesson-screen.js?v=1223b"></script>
+<script src="lesson-screen.js?v=1223c"></script>
 </body></html>
 '''
 out = os.path.join(root, 'learn/p1-player-preview.html')

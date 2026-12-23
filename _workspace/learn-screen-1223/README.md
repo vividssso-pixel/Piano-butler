@@ -108,6 +108,23 @@ another window's uncommitted lines today, so the findings are written here). The
   key" lights D for 0.8 s only; "every two starts on C" lights one C; Hot Cross Buns: the outline on the black key is
   a third taller than the key, and the repeated 2 2 2 2 / 3 3 3 3 stay lit without a blink.
 
+## Her 23 Dec 22:28: "드릴 이름이 너무 건반 바로아래 있어서 ㅎㅎ 답을 바로 알잖아" (23:15 "너가 생각해서 해줘")
+
+The drill (`note-names` level 1) always shows the seven white keys C to B, and its seven answer buttons C D E F G A B
+sat right under them, one to a key: the button under the lit key was the answer. Measured: pressing "the button
+right under the lit key" scored 10 of 10. It is the drill's own layout, the same on the open `learn/p1.html`.
+
+Decided by the Library at her word: the answer letters go in the order **A B C D E F G**, in a row that stands apart
+from the keys. Done here from the chapter page (in `tidy`, as the page already restyles the drill): the letters are put
+in A to G order by their text, whatever order the drill gives them in, in a row 420 px wide, centred, 26 px under the
+keys (two rows under 420 px). `t6.js`: at 1280, 768, 390 and 320 "the button under the lit key" now scores 0 of 10;
+buttons 45 x 48 or more; no sideways scroll; 0 errors. The Tab order is still the drill's (C to B).
+
+NOT done here, for the Dollhouse (board, For the Dollhouse): the drill itself, so every page that uses it is right,
+and the keyboard starting on a different white key each question so that the black keys have to be read. The drill's
+files were mid-build (uncommitted) on 23 Dec 23:16, so this window did not touch them. When the drill has its own
+layout, take the letter order and the row out of `tidy`.
+
 ## Known limits (said to her)
 
 - The small print inside the example pictures is 4 to 6 px on a phone, as before; the caption carries the words. Bigger
