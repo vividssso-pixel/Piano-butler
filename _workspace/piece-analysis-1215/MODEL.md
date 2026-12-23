@@ -264,15 +264,18 @@ from that module (today they read model_mozart; make the module a parameter when
   gap in 57 of 79 bars), Clair de lune (41 / 34), the Rondo (33 / 26). A new piece is measured the same way before it is given a place.
 - **Check:** every counted beat with the label placed: the label stands inside the gap at 390 and 1280 (21 Dec: 1054 of 1054 beats on the four pieces, at each width).
 
-## 16. One phrase, one screen: a SAMPLE, not decided (Director, 23 Dec 2026; her 20:07 "음악분석 연습기능은 너가 맡아줘", 20:11 "응" to a sample of two phrases)
-- `analysis/mozart-rondo-sonata-c-major-k545-steps.html`, HELD (noindex, nofollow; not linked; not in the sitemap). Phrase 1, the join, phrase 2 only.
-- One phrase or join on one phone screen, the same score on top, in steps: **Listen, Know, Play, Check** (a join: Listen, Play, Check).
-  Listen and Know: both hands, at speed, no click, no count-in; a tap on the score does nothing there. Know: one thing, its bars marked, "Hear the ending".
-  Play: Right, Left, Both; Slow, At speed; the practice page's switches behind "⋯" (a first visit: right hand, slow). The keyboard (Keys) shows in Play only.
-  Check: record (in the page's memory only: never stored, never sent, no event), hear it, tick what went well; in Check the phrase is drawn smaller until it fits its box.
-  All ticks mark the phrase "got it", some "not yet", in the practice page's own log.
+## 16. One phrase, one screen: a SAMPLE, not decided (Director, 23 Dec 2026; her 20:07 "음악분석 연습기능은 너가 맡아줘", 20:11 "응" to a sample; 21:00 "1+2 조인되는걸 굳이 따로해?", 21:01 "해줘봐")
+- `analysis/mozart-rondo-sonata-c-major-k545-steps.html`, HELD (noindex, nofollow; not linked; not in the sitemap). Phrases 1 and 2 only.
+- One phrase on one phone screen, the same score on top, in **three** steps: **Listen, Play, Check** (the first sample had four, and a screen for the join: both gone at her word).
+  Listen: one line of what to hear, then the one thing to know with its own button "Hear it" (it marks the ending's bars and plays from them).
+  Always both hands, at speed, no click, no count-in; a tap on the score does nothing there.
+  Play: Right, Left, Both; Slow, At speed; the practice page's switches behind "⋯" (a first visit: right hand, slow); the keyboard (Keys) shows in Play only.
+  **No join screen:** from the second phrase on, Play has "This phrase" and "1 + 2 together", the pair drawn and played as one score (`PAIRS`, its own tiles `ph-p1p2-*.webp`).
+  Check: record (in the page's memory only: never stored, never sent, no event), hear it, tick what went well; the phrase is drawn smaller until it fits its box.
+  All ticks mark the phrase "got it", some "not yet", in the practice page's own log. **A phrase heard before opens in Play** (kept on the device, `pb_steps_<piece>`).
 - Built as the practice page with a shell on top: `model_steps.py` (the words: STEPS), `steps/steps.js`, `steps/steps.css`. practice.js is unchanged: one line added at build
-  time gives the shell its handle (`window.PBP`). `python3 model_steps.py <site>`; the page is the same, byte for byte, as `--from` the published practice page.
-- Check: `node t-steps.js [shots]` (320x500, 375x553, 390x664, 1280x800; a fake microphone, tapped twice; no microphone). A fresh reviewer read the words against the notes (23 Dec).
-- Not in the sample: three in a row, the three-level mark, Tap, the note picture. A computer shows the phone layout in a column. Not tried: a real phone, Safari, the sound by ear.
+  time gives the shell its handle (`window.PBP`). `python3 model_steps.py <site>`; `--restyle <built page> <out>` puts the shell's files in again (the same bytes).
+- Check: `node t-steps.js [shots]` (320x500, 375x553, 390x664, 1280x800; a fake microphone, tapped twice; no microphone). A fresh reviewer read the first sample's words against the notes (23 Dec);
+  the three-step version was checked by the test and by eye only.
+- Not in the sample: three in a row, the three-level mark, Tap, the note picture, one bar each side of a join. A computer shows the phone layout in a column. Not tried: a real phone, Safari, the sound by ear.
 - If she says yes: the words for all 18 phrases (hers to read), then this becomes the phone view of the practice page, and the long analysis page stays for computers and search.
