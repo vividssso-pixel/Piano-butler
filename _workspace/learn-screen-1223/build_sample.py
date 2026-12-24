@@ -16,7 +16,7 @@ root = '.'
 for a in sys.argv[1:]:
     if a.startswith('--root='): root = a[7:]
 CHAP = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))
-STAMP = '1224d'
+STAMP = '1224e'
 
 CSS = r'''
 @font-face{font-family:PF;src:url(pf.woff2) format('woff2');font-weight:700}
@@ -68,7 +68,7 @@ p{margin:0}p+p{margin-top:12px}
 #pgov img{display:block;width:100%;max-width:900px;height:auto;background:#fff;box-shadow:0 2px 10px rgba(20,22,60,.12)}
 :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 @media(max-height:480px) and (orientation:landscape){main{padding-top:10px}.hd .mini{display:none}h1{font-size:26px;margin:2px 0 6px}#listen{margin-top:8px}}
-@media(max-height:480px) and (orientation:landscape){.scrbox .ph img{top:var(--t2)!important}.scrbox{width:min(100%,calc((100vh - 140px)*2));width:min(100%,calc((100svh - 140px)*2));margin:0 auto}.player{height:calc(min(100vw - 42px,(100vh - 140px)*2 - 2px)/2 + 226px);height:calc(min(100vw - 42px,(100svh - 140px)*2 - 2px)/2 + 226px)}}
+@media(max-height:480px) and (orientation:landscape){.kick{display:none}.scrbox{width:min(100%,calc((100vh - 140px)*2));width:min(100%,calc((100svh - 140px)*2));margin:0 auto}.player{height:calc(min(100vw - 42px,(100vh - 140px)*2 - 2px)/2 + 226px);height:calc(min(100vw - 42px,(100svh - 140px)*2 - 2px)/2 + 226px)}}
 @media(max-height:420px) and (orientation:landscape){.player{height:calc(min(100vw - 42px,(100vh - 140px)*2 - 2px)/2 + 244px);height:calc(min(100vw - 42px,(100svh - 140px)*2 - 2px)/2 + 244px)}}
 @media(max-width:520px){h1{font-size:30px}main{padding:20px 16px 60px}section{margin-bottom:40px}.lab h2{font-size:23px}.nb{padding:16px 14px 16px}.def p{font-size:18px}}
 @media(max-width:340px){h1{font-size:27px}}
@@ -82,7 +82,7 @@ def poster_css(fb, box):
     cx, cy = b[0] + b[2] / 2, b[1] + b[3] / 2
     left = (0.5 + S * (fb[0] - cx)) * 100
     top = (0.25 + S * (fb[1] - cy) * 1.416) / 0.5 * 100 - (18 if low else 0)
-    return 'left:%.3f%%;top:%.3f%%;width:%.3f%%;--t2:%.3f%%' % (left, top, S * fb[2] * 100, top + (18 if low else 0))
+    return 'left:%.3f%%;top:%.3f%%;width:%.3f%%' % (left, top, S * fb[2] * 100)
 
 def build(name):
     c = CHAP[name]
@@ -107,7 +107,7 @@ def build(name):
     prev = ('<a class="all pv" href="%s">‹ %s</a>' % (c['prev'][0], H.escape(c['prev'][1]))) if c.get('prev') else ''
     assert not c.get('prev') or c['prev'][0] in src
     cfg = {'key': c['key'], 'hook': c['hook'], 'pass': c['pass'], 'next': {'href': c['next'][0], 'title': c['next'][1]},
-           'again': [{'n': n, 't': t} for n, t in c['again']], 'figs': figs, 'pic': c.get('pic') or {}, 'popcam': c.get('popcam') or {}}
+           'again': [{'n': n, 't': t} for n, t in c['again']], 'figs': figs, 'pic': c.get('pic') or {}, 'popcam': c.get('popcam') or {}, 'cam': c.get('cam') or {}}
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD sample of the lesson screen ({name}; 23-24 Dec 2026); built by _workspace/learn-screen-1223/build_sample.py; not linked, not in the sitemap --><link rel="canonical" href="https://thepianobutler.com/learn/{name}.html"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <script>/* the screen is drawn by lesson-screen.js; if that file does not arrive, the reader shows as it always did */document.documentElement.classList.add('scr-wait');setTimeout(function(){{var r=document.documentElement,f=document.getElementById('rl');if(!r.classList.contains('scr-wait'))return;r.classList.remove('scr-wait');if(!window.pbLessonScreen&&f){{f.style.height='900px';addEventListener('message',function(e){{var d=e.data||{{}};if(d.pb==='read-h'&&e.source===f.contentWindow)f.style.height=Math.max(500,d.h+2)+'px'}})}}}},6000);</script>

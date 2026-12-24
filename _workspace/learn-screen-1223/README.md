@@ -229,3 +229,40 @@ Not mine to change, said to her and on the board:
   examples holds those keys. Still as it was: chapter 1 part 3, "Going left, the letters run backwards": the keys light
   on the lettered keyboard while the screen shows the walk-left picture (set by hand on 23 Dec, so they are off the
   screen).
+
+## The second fresh reviewer (24 Dec, on the build above: chapters 2 and 1 at real speed, with video)
+
+Done after it (the second commit of the day):
+- **A white blink whenever the picture itself changed** (six times in chapter 1, once in chapter 2): the picture that
+  leaves now stays under the one that comes and fades as it comes; after an example the picture is simply there and the
+  example fades away over it. `rr.js`: 0 frames fading in over white, both chapters.
+- An example part that follows another example showed the old picture in the new cut for 0.2 s: a cut is placed only
+  when its own picture is up (never on the one before).
+- The slide between two parts of one example crossed what lies between them: the new part now comes over the old one
+  (no slide). "The two ends" goes to both keyboards at the piano line again.
+- "And from one C to the next is an octave?": the view of the five Cs stays and the camera goes to the octave at 2.95 s
+  (`cam` in chapters.json: 'stay', 'next'), so it is at rest when C D E F G A B C light; one move less. Letter badges
+  are there at once (a letter said for a fifth of a second had no time to fade in).
+- The same keys always give the same view: a tie between left and right goes left, and the store of views is gone (it
+  made the view depend on what had been played before).
+- A phone turned while the talk runs: the screen comes back to the top. On its side before Play: a smaller Play button
+  under the raised picture, and the page's small top line is hidden so that it fits.
+- "Back one line" on the first line of a part goes to the last line of the part before (it went to its start).
+- The keys of an example no longer linger into the next part.
+
+`c7.js` (back and on one line across parts, the camera on that line, the phone turned and turned back): 8 of 8;
+`t7.js p2` ALL OK at six sizes; `t5.js` (chapter 1) 46 of 46; `rr.js` phone: chapter 2 has 6 camera moves on the
+picture, chapter 1 the same pictures in the same order as on 23 Dec.
+
+Not done: none of it is in this screen. Written into `_workspace/feedback-inbox.md` (24 Dec), for her and for the
+reader's next pass:
+- **Handbook pp. 22-23, Example 2 "Walk down from E", step 1, and the same words in the recording: "Start on E, between
+  the two black keys."** On the keyboard D is the key between the two black keys; E is just right of them, and the
+  example's own picture shows E there. Her call. The same example's keyboard runs from A to A, so its black keys read
+  one, two, two.
+- When keys light against the words (the reader's marks, chapter 2): part 5 keeps A lit through the sentence about
+  the black key and lights Lowest C only at 12.2 s; part 4 lights Middle C for 0.9 s; part 6, "Left is Bass C, right is
+  Treble C", lights nothing until Middle C at 18.3 s; part 2, "Those five", lights only the two end keys.
+- Names on the lit keys of an example (they say "C"; the printed names are about 4 px on a phone): the name badge works
+  on the chapter's own picture only.
+- A phone on its side before Play: the Butler's line is below the fold. The lit colour is the reader's amber.
