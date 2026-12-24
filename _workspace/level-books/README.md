@@ -186,8 +186,64 @@ Bar lines, not to the end of the Beginner floor (see the next section). So:
   p. 50) and its calls for her are in the feedback inbox.
 - **The request to the Dollhouse and the books in the new order, tried**: see the next section.
 
+## 25 Dec 2026: the posture and finger-number pictures drawn again (her 24 Dec 23:05)
+Her words after her first look at a level book: "봤어 근데 자세랑 손가락 번호 너무 어색한데 너가 다시 손봐줘". Read as the
+pictures (said to her with a first draft; she had not answered when this was written): the player was a jointed
+mannequin at a blank box, the two hands were mittens, and the hands seen from the side were jointed rods. Those drawings
+were only on Handbook pp. 18, 19, 20 and 127 and Workbook p. 5 (both books searched for the old drawings' own marks).
+- **`pbfig.py`**: the drawings, computed (shapely 2.x in the cloud: `pip install --break-system-packages shapely`): a
+  skeleton of points, each limb a shape round two joints, the shapes joined and smoothed, drawn as vector paths with a
+  45 degree hatch for cloth. One person everywhere (straight back leaning a little from the hips, long sleeves hatched
+  the other way so an arm shows in front of its shirt), an upright piano in profile, hands seen from above as a child
+  traces a hand, the playing hand from the thumb side (`POSES`: round, flat, caved, above). Lengths are in cm; a
+  `Canvas` places a drawing on a page at a scale. `LOW, RIGHT, HIGH` in `fix_1225.py` are the stool's three heights
+  (41, 54, 64 cm against keys at 73.5): the forearm comes out uphill, level and downhill by itself.
+- **`fix_1225.py <handbook> <workbook> <out dir>`** (record `records/fix-1225.json`, 15 changes on 5 pages): takes the
+  old drawings out (a path goes only if it lies wholly inside its measured box; MuPDF wants the box wider than the
+  path by half its line width times the miter limit, so the cut is widened and refused if the wider box would take
+  anything else), takes out the drawings' own small labels and writes them again, draws the new pictures in the same
+  places and the same order. No sentence, heading, table or answer changed: Handbook Example 1 is still A flat, B the
+  knuckle caved in, C round; Example 2 A too low, B right, C too high; Workbook p. 5 ex. 2 A flat, B round, C caved in
+  (answer B, p. 27). Labels: "key level" 10.4 pt (p. 18) and 8 pt (p. 20, was 6); "elbow leads" and "sitting back:
+  room for the arm to travel" 8 pt (were 4); "left hand" / "right hand" 12.5 and 13 pt (were 7 and 10).
+  `check_fix.py … fix-1225.json`: only the noted places differ, the other 286 pages identical. `ERASE_ONLY=1` makes
+  the script take the old drawings out and draw nothing: the noted places were then empty but for the page's own two
+  floor lines on p. 19 and a box's border (nothing of an old drawing is left; one old sleeve was a pattern fill, which
+  the list of a page's drawings does not show: seen in the page's picture, its box is widened by hand).
+- **Two fresh readers** (reviews 7 and 8, `records/review-7-findings.md`, `review-8-findings.md`): 0 blockers both
+  times. Review 7's six SHOULD FIX and eleven MINOR were all worked in (the caved-in hand on the same level arm with a
+  clear sag; the thumb in front of the ball; a straight back; no label under 8 pt; elbows clearly out with curved
+  arrows; the high stool's feet clear of floor and piano; the key-level line unbroken across the player; one kind of
+  sleeve; shelf and line under the Handbook's quiz hands; a whole line for the real ball). Review 8 found 13 of its 17
+  checks cured and 4 partly, and six new SHOULD FIX: all six worked in after it (the arm glide's arm now lies over the
+  shoulders so its elbow is seen; the left little hand mirrored; the line's white margin only over cloth, so no limb's
+  outline is cut; shoes clear of the piano's foot; the rag doll's knees give and its shake marks are larger; the two
+  names larger). **What was changed after review 8 was looked at by the builder only.**
+- **Into every copy** (`find_copies.py hb:18,19,20,127 wb:5`; the ten live files as they were:
+  `Claude outputs/_books-1225/before/`): the two whole books, six part and chapter PDFs, the Beginner January bundle
+  (student and teacher): `records/swap-1225-report.json`, RESULT ALL OK; `learn/print/hb-l1.pdf` re-cut; the Read &
+  listen pictures p018, p019, p020, p127 drawn again whole (`rl_whole.py`); the reader's own measures of the moved
+  labels (`rl_marks_1225.py`: the "l" lists of pp. 18, 19, 20, both copies); `check_read.py` afterwards.
+- **Not changed, and why it matters:** the moving drawings of Read & listen (`books/read/pen.js`, `warm.js`: "the
+  app's warm-up drawings", her 11 Nov) and the app's own posture room still show the old jointed figure beside the
+  new page pictures. They are the Dollhouse's drawings; whether they follow is her call (feedback inbox). Older forms
+  that still hold the old pictures and are not kept up: `Claude outputs/Sale files/`, `books/handbook-draft*.pdf`,
+  `books/workbook-draft*.pdf` (not tracked), `Claude outputs/Piano Butler - teacher pack (draft).pdf` (17 Nov).
+- **Two pop-up pictures of Read & listen, the same commit** (asked on the board by the Library room window; her yes
+  24 Dec 23:57 "1,2,3 추천대로"): `books/read/pops/P1-3.webp` and `P1-3-q.webp`, Example 2 "Walk down from E", step 1
+  now reads "Start on E, just right of the two black keys." (was "between the two black keys": D is between them).
+  Only that step's two lines were set again in the pictures (Atkinson Hyperlegible at 23.2 px, fitted to the old
+  words first: the old sentence drawn this way lies on the old one); the rest of each picture is the old picture
+  saved again (largest difference 25 of 255). The old two are in `Claude outputs/_books-1225/before/read-pops/`.
+  **The printed Handbook does not carry this example** (both whole books searched for "Start on E", "Walk down from
+  E", "between the two black keys": no page): nothing to change on paper.
+- **The level books, the same night, in the house's new room order** (the Dollhouse's f148d06, 25 Dec 00:35; see the
+  next section): Beginner 37 / 38 pp., Prelim 52 / 54, Grade 1 35 / 36, Grade 2 27 / 28. Self-test 135 body pages, 0
+  pixels outside the written places, 0 places that fail; checker 8 x ALL OK (78, 122, 76 and 61 page references; 16,
+  25, 15 and 13 answer rows). `mutate.py` was not run again: builder and checker are as on 24 Dec evening.
+
 ## When the house's room order changes (asked of the Dollhouse on 24 Dec; her yes 23 Dec 23:11 and 24 Dec 18:31)
-**Asked on the board, not yet in the house when this was written.** Five moves in `HB_GRADE_FLOORS`, one line of
+**IN THE HOUSE since 25 Dec 00:35 (the Dollhouse's f148d06, `house_order_1224.py --go` as it was). On the Mac `extract_house.py` reported exactly the eight differences below; `house.json` here is the new order; the four level books on the shelf are built in it (see the section above). STILL OWED: step 2 below, the Handbook's own "The levels" pages (pp. 9-10), which keep the old order until they are set again; and the inbox's three order lines ticked.** As written on 24 Dec: Five moves in `HB_GRADE_FLOORS`, one line of
 drills.src.html, with the four floors' sentences (English and Korean): `house_order_1224.py` (dry run by default;
 `--go` writes; it stops if the four floors are not as they were on 24 Dec; its head says why each move, read on the
 pages). Beginner: Piano finger numbers and fingering from 4th place to 9th, just after Bar lines (NOT to the very end,
