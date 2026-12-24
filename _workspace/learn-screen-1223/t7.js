@@ -24,6 +24,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
  for(const [w,h,tag] of [[390,844,'m'],[1280,800,'d']]){
   const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',w,h,{mobile:w<700,dpr:w<700?2:1,wait:3500});
   const plan=await F(p).evaluate(()=>CH[ci].clips.map((k,i)=>k.l.map((l,j)=>({i,j,t0:l.t0,t1:l.t1,who:l.who,lens:!!l.lens,tx:(l.text||'').slice(0,38),ts:[...new Set((l.mk||[]).filter(m=>m.k!=='hi').map(m=>+(m.t+0.2).toFixed(2)))].slice(0,3)}))).flat());
+  const hand=await p.evaluate(()=>(window.PB_LESSON&&PB_LESSON.cam)||{});   // lines whose camera is set by hand: some of the lit keys may be outside the view on purpose
   let bad=0,rows=[],subH=new Set(),frameH=new Set();
   for(const L of plan){const times=L.ts.length?L.ts.filter(t=>t<L.t1):[L.t0+Math.min(1.2,(L.t1-L.t0)/2)];
    for(const t of times){
@@ -37,7 +38,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
      const bd=[...document.querySelectorAll('.mkbadge')].filter(e=>getComputedStyle(e).display!=='none');
      return {key:st.key,cam:st.cam&&st.cam.map(v=>+v.toFixed(3)),pg:pg.length,pgIn:pg.filter(inS).length,pop:pop.length,popIn:pop.filter(inS).length,popImg:im?cover(im):null,wait:!!document.querySelector('#lens .popl.wait'),badge:bd.map(e=>e.textContent.trim()).join(','),bdOut:bd.filter(e=>!inS(e)).length,name:pbScr.name(),subH:document.getElementById('sub').offsetHeight}});
     subH.add(r.subH);frameH.add(await p.evaluate(()=>document.getElementById('rl').offsetHeight));
-    const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&r.pop===r.popIn&&!r.bdOut);const figOk=L.lens||(/^f\d/.test(r.key)&&r.pg===r.pgIn&&!r.bdOut);
+    const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&r.pop===r.popIn&&!r.bdOut);const figOk=L.lens||(/^f\d/.test(r.key)&&(hand[L.i+':'+L.j]?r.pgIn>=3:(r.pg===r.pgIn&&!r.bdOut)));
     if(!(lensOk&&figOk))bad++;
     if(tag==='m')rows.push(`${L.i+1}:${L.j} ${t.toFixed(1)}s ${L.who.padEnd(5)} ${r.key}${r.cam&&!L.lens?' x'+r.cam[0]+'+'+r.cam[2]:''} lit ${L.lens?r.popIn+'/'+r.pop+' on the example':r.pgIn+'/'+r.pg}${r.badge?' ['+r.badge+']':''}${lensOk&&figOk?'':'  <-- BAD'} | ${L.tx}`);
    }}

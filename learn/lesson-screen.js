@@ -29,9 +29,10 @@
        pick. 'part:line' (both counted from 0) -> [from this second of the part, picture].
        A wide picture may also carry snap (where a close view may end, so that no name is cut) and names (the name of
        a key by the middle of its place: 'Bass C'). PB_LESSON.popcam: on a phone, the part of an example to show,
-       by the example's file name or by 'part:line'. All of it set by hand, from the page itself. */
+       by the example's file name or by 'part:line'. PB_LESSON.cam: a line whose camera is not the rule's:
+       'part:line' -> [[from this second, 'stay' | 'next' (the next line's view)], ...]. All of it set by hand, from the page itself. */
     var figs = (cfg.figs || []).map(function (f, i) { return { p: f.p, b: f.b, src: f.src, snap: f.snap || null, names: f.names || null, i: i }; });
-    var pic = cfg.pic || {}, popcam = cfg.popcam || {};
+    var pic = cfg.pic || {}, popcam = cfg.popcam || {}, camset = cfg.cam || {};
     var calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     var touch = false; try { touch = matchMedia('(hover: none)').matches; } catch (e) {}
 
@@ -49,13 +50,14 @@
       'html.scr #img{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden}html.scr.scr-raw #img{visibility:visible}',
       'html.scr .scf{position:absolute;display:none;max-width:none}',
       'html.scr .mkhi,html.scr .hl{display:none}html.scr.scr-raw .mkhi,html.scr.scr-raw .hl{display:block}',
-      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1));transition:font-size .7s ease-in-out}',
+      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1));transition:font-size .7s ease-in-out;animation:none!important}',   // a letter said for a fifth of a second is there at once
       'html.scr #scrname{display:none;z-index:3;white-space:nowrap;padding:0 .62em;transform:translate(calc(-50% + var(--dx,0px)),-118%);animation:none!important}html.scr.scr-named #scrname{display:block}',
       'html.scr.scr-named #ov2 .mkbadge:not(#scrname){display:none!important}',
       'html.scr #lens:not(:empty){background:transparent}',
       'html.scr #lens .popl{position:absolute!important;left:0!important;top:0!important;bottom:auto!important;transform:none!important;width:100%!important;height:100%;max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;display:block!important;overflow:hidden;background:#fff;animation:none!important;opacity:1;transition:opacity .25s ease;pointer-events:none}',
       'html.scr #lens .popl.wait{opacity:0}',
-      'html.scr #lens .popw{position:absolute;left:0;top:0;transform-origin:0 0}html.scr #lens .popw.mv{transition:transform .6s ease-in-out,clip-path .6s ease-in-out}',
+      'html.scr #lens .popw{position:absolute;left:0;top:0;transform-origin:0 0}html.scr #lens .popw.scnew{animation:scin .28s ease}html.scr #lens .popw.scgone{animation:scout .28s ease forwards}',
+      '@keyframes scout{from{opacity:1}to{opacity:0}}html.scr .sheet .scghost{position:absolute;max-width:none;pointer-events:none;animation:scout .28s ease forwards}',
       'html.scr #lens .popl img{display:block;position:static;width:100%!important;height:100%!important;border-radius:0;max-width:none;max-height:none!important;margin:0!important}',
       'html.scr .sub{display:block!important;position:relative;bottom:auto;z-index:auto;box-shadow:none;margin:8px 0 0;border:0;border-radius:0;background:transparent;padding:0 14px;font-size:16px;line-height:1.4;height:5.6em;min-height:0;overflow:hidden;color:#26296b;scroll-behavior:smooth}',
       'html.scr .sub b{margin-right:7px}html.scr .sub b:empty{display:none}html.scr .sub mark{margin:0 -2px}',
@@ -82,10 +84,10 @@
       'html.scr .side>*:not(.clips){display:none!important}',
       'html.scr .clip{min-height:48px;font-size:15px;color:#26296b;cursor:pointer}',
       '#scrgo{position:absolute;left:50%;top:var(--goy,50%);transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:#e4572e;color:#fff;box-shadow:0 6px 20px rgba(38,41,107,.28);display:none;align-items:center;justify-content:center;z-index:6;cursor:pointer;padding:0 0 0 6px}',
-      'html.scr-idle #scrgo{display:flex}',
+      'html.scr-idle #scrgo{display:flex}html.scr-short #scrgo{width:60px;height:60px}',
       '#scrbar button:focus-visible,#scrgo:focus-visible,html.scr .clip:focus-visible{outline:3px solid #26296b;outline-offset:2px}',
       '@media (max-width:340px){#scrgo{width:60px;height:60px}#scrbar{padding:8px 8px 10px}#scrbar .mid{gap:6px}#scrbar button{min-width:44px;padding:0 6px}#scrbar #sbPlay{min-width:64px}#scrbar #sbPage,#scrbar #sbRate{min-width:48px}html.scr .sub,#scrprog{padding-left:10px;padding-right:10px}}',
-      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl,html.scr #lens .popw.mv,html.scr .mkbadge{transition:none}html.scr .sub{scroll-behavior:auto}}'
+      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl,html.scr .mkbadge{transition:none}html.scr #lens .popw.scnew,html.scr #lens .popw.scgone,html.scr .sheet .scghost{animation:none!important}html.scr .sub{scroll-behavior:auto}}'
     ].join('\n');
     var st = D.createElement('style'); st.id = 'scr-css'; st.textContent = css; D.head.appendChild(st);
     html.classList.add('scr'); html.setAttribute('data-theme', 'light');
@@ -166,6 +168,14 @@
       if (stage.style.transition !== tr) stage.style.transition = tr;
       cam = b; camS = S; camX = SW / 2 - S * (b[0] + b[2] / 2) * pw;
     }
+    function ghostFig() {   // the picture that leaves stays under the one that comes, and fades as it comes
+      if (calm) return; var old = null, i; for (i = 0; i < fimg.length; i++) if (fimg[i].style.display === 'block') old = fimg[i];
+      if (!old || !old.naturalWidth) return;
+      var r = old.getBoundingClientRect(), s = sheet.getBoundingClientRect(), g = D.createElement('img');
+      g.className = 'scghost'; g.alt = ''; g.src = old.src;
+      g.style.left = (r.left - s.left).toFixed(1) + 'px'; g.style.top = (r.top - s.top).toFixed(1) + 'px'; g.style.width = r.width.toFixed(1) + 'px'; g.style.height = r.height.toFixed(1) + 'px';
+      sheet.insertBefore(g, stage); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 330);
+    }
     var lastScene = null;
     function show(sc) {
       var i, bx = null, zoomed = false, sig; lastScene = sc;
@@ -173,7 +183,10 @@
       sig = sc.key + (bx ? ':' + bx[0].toFixed(3) + ':' + bx[2].toFixed(3) + ':' + (sc.dy || 0) : '');
       if (sig !== curSig) {   // the same picture, another part of it: the camera glides. Another picture: it fades in.
         if (sc.f && prevFi === sc.f.i && curKey !== 'lens') glideUntil = performance.now() + 800;
-        else { glideUntil = 0; stage.classList.remove('scin'); void stage.offsetWidth; stage.classList.add('scin'); }
+        else {
+          glideUntil = 0; stage.classList.remove('scin');
+          if (curKey !== 'lens') { ghostFig(); void stage.offsetWidth; stage.classList.add('scin'); }   // after an example the picture is simply there: the example fades away over it (drawLens)
+        }
         curSig = sig; curKey = sc.key; prevFi = sc.f ? sc.f.i : -1;
       }
       if (sc.f) {
@@ -191,7 +204,6 @@
        the part the line lights, the names under it included, and stays for the whole line. Its edges land on the
        picture's snap points (set by hand: midway between two names), so no name is cut; when the part is narrow the
        tops of the keys are left out so that the names are big. A picture that is big enough is shown whole. */
-    var zooms = {};
     function marksOn(f, ln) { return (ln && ln.mk || []).filter(function (m) { if (m.pop || m.k === 'hi' || m.p !== f.p) return false; var u = boxOf([m]), cy = u[1] + u[3] / 2; return cy >= f.b[1] - 0.03 && cy <= f.b[1] + f.b[3] + 0.03; }); }
     function firstT(ms) { return Math.min.apply(null, ms.map(function (m) { return m.t; })); }
     function zoomBox(f, ln, t) {
@@ -199,14 +211,15 @@
       if (!ms.length) return null;
       if (1 / (f.b[2] + 0.06) >= 1.3) return f.b;
       if (t !== undefined && t < firstT(ms) - 0.7) return null;   // nothing lit yet: the camera stays where it is, and arrives as the first key lights
-      var u = boxOf(ms), L = f.b[0], R = f.b[0] + f.b[2], x0 = u[0], x1 = u[0] + u[2], MINW = 0.3, c = (x0 + x1) / 2, z = null;
-      (zooms[f.i] || []).forEach(function (q) { if (x0 >= q[0] - 0.002 && x1 <= q[0] + q[2] + 0.002 && (!z || q[2] < z[2])) z = q; });
-      if (z) return z;   // a close view used before still holds these keys: the same view again
+      var u = boxOf(ms); return viewOf(f, u[0], u[0] + u[2]);
+    }
+    function viewOf(f, x0, x1) {   // the close view that holds the keys from x0 to x1
+      var L = f.b[0], R = f.b[0] + f.b[2], MINW = 0.3, c = (x0 + x1) / 2;
       if (f.snap && f.snap.length) {
         var sn = [L].concat(f.snap, [R]).sort(function (a, b) { return a - b; }), i0 = 0, i1 = sn.length - 1, i;
         for (i = 0; i < sn.length; i++) if (sn[i] <= x0 - 0.004) i0 = i;
         for (i = sn.length - 1; i >= 0; i--) if (sn[i] >= x1 + 0.004) i1 = i;
-        while (sn[i1] - sn[i0] < MINW && (i0 > 0 || i1 < sn.length - 1)) { if (i0 > 0 && (i1 >= sn.length - 1 || c - sn[i0 - 1] <= sn[i1 + 1] - c)) i0--; else i1++; }
+        while (sn[i1] - sn[i0] < MINW && (i0 > 0 || i1 < sn.length - 1)) { if (i0 > 0 && (i1 >= sn.length - 1 || c - sn[i0 - 1] <= sn[i1 + 1] - c + 1e-6)) i0--; else i1++; }   // a tie goes left, always
         x0 = sn[i0]; x1 = sn[i1];
       } else {
         x0 = Math.max(L, x0 - 0.05); x1 = Math.min(R, x1 + 0.05);
@@ -214,10 +227,13 @@
       }
       if (x1 - x0 > f.b[2] * 0.85) return f.b;
       var Sw = Math.min(1 / (x1 - x0 + 0.02), 3.2), hb = Math.min(f.b[3], 0.45 / (Sw * 1.416));
-      z = [+x0.toFixed(4), +(f.b[1] + f.b[3] - hb).toFixed(4), +(x1 - x0).toFixed(4), +hb.toFixed(4)]; (zooms[f.i] = zooms[f.i] || []).push(z); return z;
+      return [+x0.toFixed(4), +(f.b[1] + f.b[3] - hb).toFixed(4), +(x1 - x0).toFixed(4), +hb.toFixed(4)];   // ends on snap points, so the same keys always give the same view
     }
     function boxFor(f, k, li, t) {
-      var ln = k.l[li], nx = k.l[li + 1], b, ms, lit, u;
+      var ln = k.l[li], nx = k.l[li + 1], b, ms, lit, u, hc = null, v = camset[playing + ':' + li], i;
+      if (v) for (i = 0; i < v.length; i++) if (t >= v[i][0]) hc = v[i][1];
+      if (hc === 'next' && nx && (b = zoomBox(f, nx))) return b;
+      if (hc === 'stay') return (lastScene && lastScene.f === f && lastScene.box && curKey === 'f' + f.i) ? lastScene.box : f.b;
       if (nx && !nx.lens && (ms = marksOn(f, nx)).length && firstT(ms) - nx.t0 < 0.7 && t >= firstT(ms) - 0.7) {
         b = zoomBox(f, nx);   // the next line lights a key as it begins: the camera is there in time, when the keys lit now stay in view
         lit = marksOn(f, ln).filter(function (m) { return t >= m.t && t < m.e; }); u = lit.length ? boxOf(lit) : null;
@@ -257,21 +273,31 @@
       var k = CH[ci].clips[0], f = figFor(k, 0, k.l[0] ? k.l[0].t0 : 0, -1, true);
       if (!f) { html.style.setProperty('--goy', '50%'); show({ key: 'raw', ln: k.l[0] }); return; }
       var bx = zoomBox(f, k.l[0], k.l[0] ? k.l[0].t0 : 0) || f.b, short = false, low; try { short = parent.innerHeight <= 480 && parent.innerWidth > parent.innerHeight; } catch (e) {}
-      low = !short && scaleOf(bx, 0.03, 0.05, 2.4) * bx[3] * 1.416 / 0.5 <= 0.5;   // the picture fills half the screen's height or less: it goes up, the Play button under it (not on a phone on its side: no room)
-      html.style.setProperty('--goy', low ? '76%' : '50%');
+      low = scaleOf(bx, 0.03, 0.05, 2.4) * bx[3] * 1.416 / 0.5 <= 0.5;   // the picture fills half the screen's height or less: it goes up, the Play button under it (smaller and a little higher on a phone on its side)
+      html.classList.toggle('scr-short', short); html.style.setProperty('--goy', low ? (short ? '70%' : '76%') : '50%');
       show({ key: 'f' + f.i, f: f, box: bx, dy: low ? -0.18 : 0 });
     }
 
     /* an example fills the screen. One picture element for the whole chapter: the answer takes the question's place
        without a blink, and the picture before it stays up until the example has arrived. */
     var lens0 = drawLens, keep = [], pre = false, popBox = null;
+    var going = 0;
     drawLens = function (L, t) {
-      if (!L || L.k !== 'pop') return lens0(L, t);
+      var box0 = lensEl.querySelector('.popl');
+      if (!L || L.k !== 'pop') {
+        if (!L && box0 && !calm) {   // the example fades away over the picture that follows it
+          if (!going) { box0.classList.add('wait'); going = setTimeout(function () { going = 0; lens0(null, t); }, 270); }
+          return;
+        }
+        if (going) { clearTimeout(going); going = 0; }
+        return lens0(L, t);
+      }
+      if (going) { clearTimeout(going); going = 0; if (box0 && box0.querySelector('img') && box0.querySelector('img').dataset.ok === lensEl.dataset.k) box0.classList.remove('wait'); }
       if (lensEl.dataset.k === L.src) return;
       var box = lensEl.querySelector('.popl'), wrap = box && box.querySelector('.popw'), im = wrap && wrap.querySelector('img');
       if (!im) {
         lensEl.innerHTML = '<div class="lens popl wait"><div class="popw"><img alt="Worked example"><div class="mkpop"></div></div></div>'; box = lensEl.firstChild; wrap = box.firstChild; im = wrap.firstChild;
-        im.onload = function () { im.dataset.ok = lensEl.dataset.k; placePop(true); box.classList.remove('wait'); };
+        im.onload = function () { im.dataset.ok = lensEl.dataset.k; placePop(); if (!going) box.classList.remove('wait'); };
         im.onerror = function () { if (!im.dataset.r) { im.dataset.r = 1; var s = im.src; setTimeout(function () { im.src = s + (s.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 700); } };
       }
       lensEl.dataset.k = L.src; lensEl.dataset.t = ''; im.src = L.src;
@@ -283,21 +309,24 @@
       if (v && typeof v[0] !== 'number') { for (i = 0; i < v.length; i++) if (t >= v[i][0]) r = v[i][1]; return r; }
       return v || popcam[String(L.src || '').replace(/^.*\//, '').replace(/\.\w+(\?.*)?$/, '')] || null;
     }
-    function placePop(now) {
+    function placePop(fade) {
       var box = lensEl.querySelector('.popl'), wrap = box && box.querySelector('.popw'), im = wrap && wrap.querySelector('img'); if (!im || !im.naturalWidth || im.dataset.ok !== lensEl.dataset.k) return;   // not before its own picture has come
       measure(); if (!SW) return;
+      if (fade === 'fade' && !calm && wrap.style.transform) {   // another part of the same example: it comes over the part that leaves (no slide across what lies between)
+        var g = wrap.cloneNode(true), gl = g.querySelector('.mkpop'); if (gl) gl.className = 'mkgone';
+        g.classList.remove('scnew'); g.classList.add('scgone'); box.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 330);
+        wrap.classList.remove('scnew'); void wrap.offsetWidth; wrap.classList.add('scnew');
+      }
       var nw = im.naturalWidth, nh = im.naturalHeight, s0 = Math.min(SW / nw, SH / nh), w0 = nw * s0, h0 = nh * s0;
       var c = (SW < 520 && popBox) || [0, 0, 1, 1], k = Math.min(SW / (c[2] * w0), SH / (c[3] * h0));
-      if (now) wrap.classList.remove('mv');
       box.style.width = ''; box.style.left = ''; box.style.top = ''; box.style.bottom = ''; box.style.maxWidth = '';
       wrap.style.width = w0.toFixed(1) + 'px'; wrap.style.height = h0.toFixed(1) + 'px';
       wrap.style.transform = 'translate(' + (SW / 2 - (c[0] + c[2] / 2) * w0 * k).toFixed(1) + 'px,' + (SH / 2 - (c[1] + c[3] / 2) * h0 * k).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
       wrap.style.clipPath = c[4] ? 'polygon(' + c[4].map(function (q) { return (q[0] * 100).toFixed(2) + '% ' + (q[1] * 100).toFixed(2) + '%'; }).join(',') + ')'   // nothing of the rest of the example shows round the part (a fifth entry: the outline, when the part is not a plain box)
         : 'inset(' + (c[1] * 100).toFixed(2) + '% ' + ((1 - c[0] - c[2]) * 100).toFixed(2) + '% ' + ((1 - c[1] - c[3]) * 100).toFixed(2) + '% ' + (c[0] * 100).toFixed(2) + '%)';
       wrap.style.setProperty('--s', k.toFixed(3));
-      if (!wrap.classList.contains('mv')) setTimeout(function () { wrap.classList.add('mv'); }, 80);   // a later move slides; the first placing, and a turn of the phone, do not
     }
-    sizePop = function () { placePop(true); };
+    sizePop = function () { placePop(); };
     function preload() {   // every example of the chapter, once, when Play is first pressed
       if (pre) return; pre = true; var seen = {};
       CH[ci].clips.forEach(function (k) { k.l.forEach(function (x) { if (x.lens && x.lens.k === 'pop' && !seen[x.lens.src]) { seen[x.lens.src] = 1; var im = new Image(); im.src = x.lens.src; keep.push(im); } }); });
@@ -308,7 +337,12 @@
     function seek(t) { audio.currentTime = Math.max(0, Math.min(t, (audio.duration || 1e9) - 0.05)); if (audio.paused) audio.play().catch(function () {}); }
     function atEnd() { var c = CH[ci]; return playing === c.clips.length - 1 && lineIdx() === c.clips[playing].l.length - 1; }
     function stepOn() { if (playing < 0) return; var c = CH[ci], L = c.clips[playing].l, i = lineIdx(); if (i + 1 < L.length) seek(L[i + 1].t0); else if (playing + 1 < c.clips.length) play(playing + 1); }
-    function stepBack() { if (playing < 0) return; var L = CH[ci].clips[playing].l, i = lineIdx(), cur = L[i]; if (audio.currentTime - cur.t0 > 1.2) seek(cur.t0); else if (i > 0) seek(L[i - 1].t0); else if (playing > 0) play(playing - 1); else seek(0); }
+    function stepBack() { if (playing < 0) return; var L = CH[ci].clips[playing].l, i = lineIdx(), cur = L[i]; if (audio.currentTime - cur.t0 > 1.2) seek(cur.t0); else if (i > 0) seek(L[i - 1].t0); else if (playing > 0) { var P = CH[ci].clips[playing - 1].l; playAt(playing - 1, P.length ? P[P.length - 1].t0 : 0); } else seek(0); }
+    function playAt(i, t) {   // a part from one of its lines (the recording has to be there first)
+      play(i); if (t < 0.3) return;
+      var h = function () { audio.removeEventListener('loadedmetadata', h); try { audio.currentTime = t; } catch (e) {} };
+      audio.addEventListener('loadedmetadata', h); if (audio.readyState >= 1 && audio.duration > t) h();
+    }
 
     function after() {   // runs after each of the reader's own frames
       if (playing < 0) return;
@@ -318,12 +352,12 @@
       var ln = L[li], d = audio.duration || k.s || 1;
       if (segs[playing]) segs[playing].firstChild.style.width = Math.min(100, t / d * 100).toFixed(1) + '%';
       if (!cur && li === 0 && curSig && lastClipShown !== playing) {   // the lead-in of a part: the picture stays until its first line; the keys of the part before go dark
-        if (leadClip !== playing) { leadClip = playing; noName(); try { if (curKey !== 'lens') clearMarks(); } catch (e) {} }
-        if (ln.lens && follow) { var p0 = popCut(playing, 0, ln.lens, ln.t0); if (p0 !== popBox) { popBox = p0; placePop(true); } }   // an example that is already coming up: its own part from the start
+        if (leadClip !== playing) { leadClip = playing; noName(); try { clearMarks(); } catch (e) {} }
+        if (ln.lens && follow) { var p0 = popCut(playing, 0, ln.lens, ln.t0); if (p0 !== popBox) { popBox = p0; if (lensEl.dataset.k === ln.lens.src) placePop(); } }   // the part of the coming example: placed when its own picture is up, never on the one before
       }
       else if (ln.lens && follow) {
         noName();
-        if (cur) { curKey = 'lens'; curSig = 'lens'; prevFi = -1; lastClipShown = playing; var pc = popCut(playing, li, ln.lens, t); if (pc !== popBox) { popBox = pc; placePop(); } }
+        if (cur) { curKey = 'lens'; curSig = 'lens'; prevFi = -1; lastClipShown = playing; var pc = popCut(playing, li, ln.lens, t); if (pc !== popBox) { popBox = pc; placePop('fade'); } }
       }
       else {
         lastClipShown = playing; var f = figFor(k, li, t, playing, false);
@@ -394,7 +428,7 @@
       name: function () { return html.classList.contains('scr-named') ? nameEl.textContent : ''; },
       state: function () { return { playing: playing, paused: audio.paused, key: curKey, t: audio.currentTime, cam: cam }; }
     };
-    try { new ResizeObserver(function () { measure(); if (playing < 0) idle(); else { try { after(); } catch (e) {} } placePop(true); size(); }).observe(sheet); new ResizeObserver(size).observe(reader); new ResizeObserver(size).observe(side); } catch (e) {}
+    try { new ResizeObserver(function () { measure(); if (playing < 0) idle(); else { try { after(); } catch (e) {} } placePop(); size(); }).observe(sheet); new ResizeObserver(size).observe(reader); new ResizeObserver(size).observe(side); } catch (e) {}
     if (!figs.length) CH[ci].pages.forEach(function (n) { var im = new Image(); im.src = 'pages/p' + String(n).padStart(3, '0') + '.webp?v=1130'; keep.push(im); });   // only when the page itself is the picture
     measure(); drawSide();
     tell({ pb: 'scr-ready', ok: true }); lastH = 0; size();
@@ -417,7 +451,7 @@
       if (injected) return; var w, d;
       try { w = f.contentWindow; d = w.document; } catch (e) { return; }
       if (!d || d.readyState === 'loading' || !d.getElementById('stage') || !d.getElementById('side') || !d.getElementById('side').firstChild) return;
-      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {} };
+      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {}, cam: cfg.cam || {} };
       var s = d.createElement('script'); s.src = SELF; d.body.appendChild(s);
     }
     f.addEventListener('load', inject); inject();
@@ -442,6 +476,12 @@
         loadDrill(); bring(document.getElementById('drill'));
       }
       if (d.pb === 'scr-page') openPage(d.pages || [], d.at);
+    });
+    var land = innerWidth > innerHeight;
+    addEventListener('resize', function () {   // the phone is turned while the talk runs: the screen comes back to the top
+      var l = innerWidth > innerHeight; if (l === land) return; land = l;
+      var s = scr(), st = null; try { st = s && s.state(); } catch (e) {} if (!st || st.playing < 0 || st.paused) return;
+      setTimeout(function () { var r = f.getBoundingClientRect(); scrollTo({ top: Math.max(0, r.top + scrollY - (innerHeight <= 480 ? 4 : 12)), behavior: 'auto' }); }, 320);
     });
     addEventListener('keydown', function (e) {   // Space on the page plays and pauses while the screen is in view
       if (e.key !== ' ' || e.repeat || e.target !== document.body || mode !== 'scr') return;
