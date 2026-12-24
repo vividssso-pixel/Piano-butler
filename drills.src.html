@@ -42440,7 +42440,9 @@ function EarHearPick({ title, ask, late, play, opts, oi, show, bpm = 90, onResul
 }
 // ─── The rhythm heard, among three, as notation (her 23 Dec 23:20 "1,2,3ok": the tests too are listen-and-choose). The child claps it
 // with their own hands, then chooses. With `metre`, "two or three" is asked first, by ear, before the notation shows the time.
-const whichPool = (N, it, a) => { const sig = (i) => clapBarsOf(it(i)).map(clapBarKey).join('|'), m = it(a)[0][1], seen = { [sig(a)]: 1 }, same = [];
+// what the hands clap: where the notes start (p41: a dotted crotchet and a crotchet with a quaver rest clap the same, so they are never offered together)
+const clapOnsets = (items) => rqTied(items).filter(x => !x.rest).map(x => Math.round(x.b * 1000)).join(',');
+const whichPool = (N, it, a) => { const sig = (i) => clapOnsets(it(i)), m = it(a)[0][1], seen = { [sig(a)]: 1 }, same = [];
   shuffle(Array.from({ length: N }, (_, j) => j)).forEach(j => { const sj = sig(j); if (same.length < 2 && it(j)[0][1] === m && !seen[sj]) { seen[sj] = 1; same.push(j); } }); return shuffle([a].concat(same)); };
 function EarWhichCore({ title, play, opts, oi, draw, metre, onResult }) {
   const [heard, setHeard] = useState(false), [m, setM] = useState(null), [pick1, setPick1] = useState(null);
@@ -42463,7 +42465,7 @@ function EarWhichPad({ title, n, it, i, bpm, metre, playO, onResult }) {
   return <EarWhichCore title={title} play={() => { stopClicks(); rqRunS(it(i), { bpm, ...(playO || {}) }); }} opts={pool} oi={pool.indexOf(i)} draw={(j) => rqStaffEl(it(j), { counts: false, hearts: false })} metre={metre ? it(i)[0][1] : null} onResult={onResult}/>;
 }
 function EarWhichCells({ cells, onResult }) {
-  const [opts] = useState(() => { const key = (c) => c.join(' '), seen = { [key(cells)]: 1 }, others = []; hpMix(LS_ECHO_X).forEach(c => { if (others.length < 2 && !seen[key(c)]) { seen[key(c)] = 1; others.push(c); } }); return hpMix([cells].concat(others)); });
+  const [opts] = useState(() => { const key = (c) => c.map(x => (x === 'w' ? 'x' : x === 'r' ? 'xx' : '_')).join(' '), seen = { [key(cells)]: 1 }, others = []; hpMix(LS_ECHO_X).forEach(c => { if (others.length < 2 && !seen[key(c)]) { seen[key(c)] = 1; others.push(c); } }); return hpMix([cells].concat(others)); });
   const half = cells.length / 2;
   return <EarWhichCore title={t('Echo the rhythm', '리듬 메아리')} play={() => { stopClicks(); lsCallRun(cells); }} opts={opts} oi={opts.indexOf(cells)} onResult={onResult}
     draw={(c) => <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>{[lsBarCard(c.slice(0, half)), lsBarCard(c.slice(half))].map((bc, b) => <RhythmCard key={b} card={bc} compact/>)}</div>}/>;
@@ -42760,7 +42762,7 @@ const EAR_XSTEPS = {
 // Grades 2-3, 4 and 5: the one played and two others in the same time, as notation. It is the step before each clap-back test.
 const WHICH = { L2: { n: () => L2_CLAP_X.length, it: (i) => L2_CLAP_X[i], bpm: () => L2_CLAP_BPM }, L4: { n: () => L4_CLAP_X.length, it: (i) => L4_CLAP_X[i].items, bpm: () => L4_CLAP_BPM }, L5: { n: () => L5_CLAP_X.length, it: (i) => L5_CLAP_X[i].items, bpm: () => L5_CLAP_BPM } };
 function genWhich(g, mine) {
-  const W = WHICH[g], N = W.n(), sig = (i) => clapBarsOf(W.it(i)).map(clapBarKey).join('|'); let a, k = 0; do { a = rnd(N); } while (mine && mine.answer === a && k++ < 10);
+  const W = WHICH[g], N = W.n(), sig = (i) => clapOnsets(W.it(i)); let a, k = 0; do { a = rnd(N); } while (mine && mine.answer === a && k++ < 10);
   const m = W.it(a)[0][1], sa = sig(a), seen = { [sa]: 1 }, same = [];
   shuffle(Array.from({ length: N }, (_, j) => j)).forEach(j => { const sj = sig(j); if (same.length < 2 && W.it(j)[0][1] === m && !seen[sj]) { seen[sj] = 1; same.push(j); } });
   const pool = shuffle([a].concat(same)); return { wg: g, pool, answer: a, choices: pool, key: 'w' + g + a };
