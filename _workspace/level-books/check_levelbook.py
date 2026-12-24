@@ -135,16 +135,26 @@ def main():
             short = norm(re.sub(r'\s*\([^)]*\)$', '', R[i]['en']))
             if 'review' not in i and 'ear' not in i and short not in level_of_room: level_of_room[short] = f['en'][0]
     level_of_hbpage = {q: (f['en'][0], R[i]['en']) for f in house['floors'] for i in f['ids'] for q in rng(R[i].get('pages'))}
-    BY = [e for e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'byhand.json'), encoding='utf8')) if e['level'] == level]
+    plan = []
+    for i in floor['ids']:
+        if 'review' in i: continue
+        plan.append((len(plan) + 1, R[i]['en'], rng(R[i].get('pages')), rng(R[i]['wb'][1] if R[i].get('wb') else '')))
+    # byhand.json: an entry counts for this book only while its page stands in this level (a page may be in one level
+    # today and in another after a change of the house's order; entries for both may wait in the file)
+    here = {('hb', p) for n, name, h, w in plan for p in h} | {('wb', p) for n, name, h, w in plan for p in w}
+    ALLBY = [e for e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'byhand.json'), encoding='utf8'))
+             if level in ([e['level']] if isinstance(e['level'], str) else e['level'])]
+    def asleep(e):                                                      # "else": "rule": it waits until the page it names stands in the level it names
+        return e.get('else') == 'rule' and level_of_hbpage.get(e['hb_page'], ('Handbook', None))[0] != e['its_level']
+    BY = [e for e in ALLBY if (e['book'], e['page']) in here and not asleep(e)]
+    waiting = [e for e in ALLBY if (e['book'], e['page']) not in here or asleep(e)]
+    if waiting: print('  NOTE byhand.json entries asleep (written for another order of the house\'s rooms):', sorted({(e['book'], e['page']) for e in waiting}))
     def by_pat(e): return e['find'].replace('{sp}', '[' + SP + ']?')
     for e in BY:                                                        # each one must still be true in the house
         if e.get('next_room'): continue                                 # (checked below, against this book's order of rooms)
         lv, rm = level_of_hbpage.get(e['hb_page'], ('Handbook', None))
         if lv != e['its_level'] or (e.get('room') and rm != e['room']): fail(f"byhand.json: Handbook p. {e['hb_page']} is {rm!r} in {lv}, not {e.get('room')!r} in {e['its_level']}")
-    plan = []
-    for i in floor['ids']:
-        if 'review' in i: continue
-        plan.append((len(plan) + 1, R[i]['en'], rng(R[i].get('pages')), rng(R[i]['wb'][1] if R[i].get('wb') else '')))
+        if '{p}' in e['put'] and e['its_level'] != NAME: fail(f"byhand.json: {e['book']} p. {e['page']} puts this book's own page number for Handbook p. {e['hb_page']}, which is in {e['its_level']}")
 
     for e in BY:                                                        # "the next room" must be the next room
         if e.get('next_room'):

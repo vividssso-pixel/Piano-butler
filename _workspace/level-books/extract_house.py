@@ -17,8 +17,10 @@ new = {'from': 'drills.src.html HB_GRADE_FLOORS + HB_ROOMS', 'src_md5': hashlib.
 p = os.path.join(HERE, 'house.json')
 if os.path.exists(p):
     old = json.load(open(p)); R0 = {r['id']: r for r in old['rooms']}; R1 = {r['id']: r for r in new['rooms']}; n = 0
+    if len(old['floors']) != len(new['floors']): n += 1; print('LEVELS:', len(old['floors']), '->', len(new['floors']))
     for f0, f1 in zip(old['floors'], new['floors']):
         if f0['ids'] != f1['ids']: n += 1; print('ROOMS MOVED in', f1['en'][0], ':', [R0.get(i, {}).get('en', i) for i in f0['ids']], '->', [R1[i]['en'] for i in f1['ids']])
+        if f0['en'] != f1['en']: n += 1; print('SENTENCE CHANGED in', f1['en'][0], ':', f0['en'][1], '->', f1['en'][1])      # printed on the covers, the contents and Handbook pp. 9-10
     for i in R1:
         a, b = R0.get(i), R1[i]
         if not a: n += 1; print('NEW ROOM', b['en']); continue
