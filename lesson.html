@@ -14,6 +14,9 @@
      time, asked by 2 hours before. So the page has two choices only: online, or we will miss it. The server records the time
      of the request (Australia/Sydney clock); the hours shown after sending are the server's. No timetable, no slot picking.
      lesson.html#demo shows sample data and sends nothing.
+     Phase K (24 Dec 2026, migrations/2026-12-24_phaseK_lesson-info-closed-days.sql): pb_lesson_info also sends `off`
+     (terms, days with no lesson, closed ranges); days with no lesson are left out of the list and named above it.
+     Without phase K (no `off`) the page works as before.
      Studio F13 (13 Dec 2026; her 12 Dec 22:00): "Times that suit you": the family marks the times their child can come each week
      (30-minute cells, Monday to Sunday, 7 am to 9 pm) and a 1st, 2nd and 3rd preferred time, for planning the next term. Reads
      pb_avail_get and writes pb_save_avail (migrations/2026-12-13_phaseH_family-times.sql); nothing of the teacher's timetable is
@@ -33,6 +36,8 @@ h1{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.15;
 h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:22px 0 10px}
 .tz{font-size:12.5px;color:var(--soft);margin:-4px 0 10px}
 .lessons{display:grid;gap:10px}
+.offnote{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--soft);margin:0 0 10px}
+.offnote b{color:var(--ink)}
 .les{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
 .les[aria-pressed="true"]{border-color:var(--ink);box-shadow:4px 4px 0 var(--coral)}
 .les .d{flex:none;width:52px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
@@ -113,6 +118,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 <div id="pickBox">
 <h2>Which lesson?</h2>
 <p class="tz" id="tz" hidden>Times are Sydney time.</p>
+<div class="offnote" id="offnote" hidden></div>
 <div class="lessons" id="lessons"></div>
 </div>
 
@@ -170,7 +176,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   // Same call as drills' pbRpc: POST /rest/v1/rpc/<fn> with the anon key, 8 s timeout.
   async function rpc(fn, args){
     if (demo) return fn === 'pb_lesson_info'
-      ? { ok: true, data: { name: 'Clara', lessons: [{ day: 'Monday', time: '16:00' }, null], minutes: 30, server_time: new Date().toISOString() } }
+      ? { ok: true, data: { name: 'Clara', lessons: [{ day: 'Monday', time: '16:00' }, null], minutes: 30, server_time: new Date().toISOString(), off: demoOff() } }
       : fn === 'pb_avail_get' ? { ok: true, data: { ok: true, from: 'none', avail: { cells: ['Tuesday 16:00', 'Tuesday 16:30', 'Thursday 15:30', 'Thursday 16:00'], pref: [{ day: 'Thursday', time: '15:30' }], note: '' } } }
       : fn === 'pb_save_avail' ? { ok: true, data: { ok: true, at: new Date().toISOString() } }
       : { ok: true, data: { ok: true, hours_before: Math.round((new Date(args.p_lesson_at) - Date.now()) / 36e4) / 10 } };
@@ -201,23 +207,56 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     }
     return new Date(guess);
   }
+  // the demo's closed range: the 2nd and 3rd weeks from today
+  function demoOff(){ var p = syd(new Date()), f = function(k){ return ymdUTC(new Date(Date.UTC(p.y, p.mo - 1, p.d + k))); };
+    return { terms: [], days: [], closed: [{ from: f(8), to: f(21), label: 'Christmas break' }] }; }
+  function ymdUTC(c){ return c.getUTCFullYear() + '-' + String(c.getUTCMonth() + 1).padStart(2, '0') + '-' + String(c.getUTCDate()).padStart(2, '0'); }
+  var YMD = /^\d{4}-\d{2}-\d{2}$/;
+  // why a day has no lesson ('' when it has one): a closed range, a Settings day, or a day on or after the first
+  // term's first day that is in no term (Studio phase K; the dashboard's stOffWhy and the server's pb_day_off).
+  function dayOff(ymd){
+    var off = info && info.off; if (!off || typeof off !== 'object') return '';
+    var cl = Array.isArray(off.closed) ? off.closed : [], days = Array.isArray(off.days) ? off.days : [], terms = (Array.isArray(off.terms) ? off.terms : []).filter(function(t){ return t && YMD.test(t.start) && YMD.test(t.end); });
+    for (var i = 0; i < cl.length; i++) { var c = cl[i]; if (c && YMD.test(c.from) && ymd >= c.from && ymd <= (YMD.test(c.to) ? c.to : c.from)) return c.label || 'Studio closed'; }
+    if (days.indexOf(ymd) >= 0) return 'No lesson';
+    if (terms.length && ymd >= terms.map(function(t){ return t.start; }).sort()[0] && !terms.some(function(t){ return ymd >= t.start && ymd <= t.end; })) return 'Holidays';
+    return '';
+  }
+  var skipped = [];   // usual lessons left out because the studio is closed: [{ t, why }]
   function nextLessons(from){
-    var out = [], base = syd(from);
+    var out = [], base = syd(from); skipped = [];
     // pb_lesson_info sends [first, null] for a student with one lesson a week (jsonb_strip_nulls keeps null array
     // elements), so skip every entry that is not a { day, time } object (Studio, 21 Dec: the blank page found live).
     (Array.isArray(info.lessons) ? info.lessons : []).forEach(function(l){
       if (!l || typeof l !== 'object') return;
       var wd = DAY_NAMES.indexOf(l.day), hm = /^(\d{1,2}):(\d{2})/.exec(typeof l.time === 'string' ? l.time : '');
       if (wd < 0 || !hm) return;
-      for (var k = 0; k < 21; k++) {
+      // 60 days ahead, as far as the server takes a request
+      for (var k = 0; k < 60; k++) {
         var cal = new Date(Date.UTC(base.y, base.mo - 1, base.d + k));
         if (cal.getUTCDay() !== wd) continue;
         var t = sydInstant(cal.getUTCFullYear(), cal.getUTCMonth() + 1, cal.getUTCDate(), +hm[1], +hm[2]);
-        if (t > from) out.push(t);
+        if (t <= from) continue;
+        var why = dayOff(ymdUTC(cal));
+        if (why) skipped.push({ t: t, why: why }); else out.push(t);
       }
     });
     out.sort(function(a, b){ return a - b; });
-    return out.slice(0, SHOW);
+    out = out.slice(0, SHOW);
+    // name only the closed days before the last lesson shown (or all, when no lesson is left in the 60 days)
+    var last = out.length ? out[out.length - 1] : null;
+    skipped = skipped.filter(function(x){ return !last || x.t < last; }).sort(function(a, b){ return a.t - b.t; });
+    return out;
+  }
+  function dayDate(t){ var p = syd(t); return DAYS[p.wd] + ' ' + p.d + ' ' + MONTHS[p.mo - 1]; }
+  function drawOff(){
+    var el = $('offnote'), groups = [];
+    // one line per run: the same reason with no lesson between (Easter Monday and Anzac Day stay two lines)
+    skipped.forEach(function(x){ var g = groups[groups.length - 1];
+      if (g && g.why === x.why && !lessons.some(function(t){ return t > g.b && t < x.t; })) g.b = x.t; else groups.push({ why: x.why, a: x.t, b: x.t }); });
+    if (!groups.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.innerHTML = groups.map(function(g){ return '<b>' + esc(g.why) + '</b>: no lesson ' + (+g.a === +g.b ? 'on ' + dayDate(g.a) : 'from ' + dayDate(g.a) + ' to ' + dayDate(g.b)) + '.'; }).join('<br>');
+    el.hidden = false;
   }
   function clock(p){ var h = p.h, m = p.mi; return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }
   function longDate(t){ var p = syd(t); return DAYS[p.wd] + ' ' + p.d + ' ' + MONTHS[p.mo - 1] + ', ' + clock(p); }
@@ -230,8 +269,8 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   }
 
   function drawLessons(){
-    var box = $('lessons'); box.innerHTML = '';
-    if (!lessons.length) { box.innerHTML = '<p class="sub">No usual lesson time is set for this link yet. Please message me directly.</p>'; return; }
+    var box = $('lessons'); box.innerHTML = ''; drawOff();
+    if (!lessons.length) { box.innerHTML = skipped.length ? '<p class="sub">No lessons in the next 60 days.</p>' : '<p class="sub">No usual lesson time is set for this link yet. Please message me directly.</p>'; return; }
     lessons.forEach(function(t, i){
       var ok = hoursLeft(t) >= notice, p = syd(t);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'les'; b.setAttribute('aria-pressed', String(pick === i));
@@ -269,6 +308,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   var REASONS = {
     date: 'That lesson has already started or is too far ahead. Please choose another one.',
     not_a_lesson: 'That is not one of the usual lesson times any more. Please reload the page.',
+    closed: 'There is no lesson on that day: the studio is closed. Please reload the page.',
     too_many: 'Too many requests were sent today from this link. Please message me directly.',
     note: 'The note is too long (500 characters at most).',
     link: 'This link is no longer active. Please ask me for a new one.',
