@@ -33,13 +33,16 @@ def layout(text, k, size, ls=0.0, ws=0.0):
             out.append((ch, kk, x + pos.x_offset * size / upm)); x += pos.x_advance * size / upm + ls + (ws if ch == ' ' else 0.0)
     return out, x - (ls if out else 0)
 def width(text, k, size, ls=0.0, ws=0.0): return layout(text, k, size, ls, ws)[1]
-def write(page, x, y, text, k, size, color, ls=0.0, align='L', ws=0.0):
-    """Write text with its baseline at y. align L: starts at x; R: ends at x; C: centred on x. Returns (x0, x1)."""
+def write(page, x, y, text, k, size, color, ls=0.0, align='L', ws=0.0, skew=0.0):
+    """Write text with its baseline at y. align L: starts at x; R: ends at x; C: centred on x. Returns (x0, x1).
+    skew: the books have no italic font; their slanted words are the upright letters leaned over by a quarter
+    (the browser's own way), so skew=0.25 writes them the same."""
     lay, w = layout(text, k, size, ls, ws)
     x0 = x if align == 'L' else x - w if align == 'R' else x - w / 2
     tw = fitz.TextWriter(page.rect, color=color)
     for ch, kk, cx in lay:
         tw.append((x0 + cx, y), ch, font=fzfont(kk), fontsize=size)
-    tw.write_text(page)
+    if skew: tw.write_text(page, morph=(fitz.Point(x0, y), fitz.Matrix(1, 0, skew, 1, 0, 0)))
+    else: tw.write_text(page)
     return x0, x0 + w
 def rgb(c): return ((c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255)
