@@ -23,6 +23,24 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
+### Ear training, "listen and choose" (b09f5ad + e7af4a9): a fresh reviewer, 24 Dec 2026 (Dollhouse window)
+The whole report: `_workspace/dollhouse/ear-ladder-1221/review-p40.md` (12 clear problems, 9 her calls, 8 viewer's eye, 9 checked and fine). Sound was judged by recording every note and click the pages schedule; the syllabus PDF was not in its workspace.
+- [x] 1 Grade 3 clap test: the count-in (two clicks or three) answered "Two or three beats in a bar?". **11010e5**: no clicks, first beats stronger; the same on the Beat ladder's step "Two or three beats in a bar?".
+- [x] 2 Next's Start landed 1,040 px above its step; no opened step scrolled into view. **11010e5**: a step that opens comes to the top.
+- [x] 3 Prelim "Sing the tune" was not the exam's task. **11010e5**: the notes, then again slowly, waiting on each note.
+- [x] 4 Grade 3 two notes: a "wrong" sound could be the right note an octave away (139 of 3,000). **11010e5**: 0 of 3,000; octave pairs not asked.
+- [x] 5 Grade 8 lower part: the three sounds lost the rhythm. **11010e5**.
+- [x] 6 "Told after you hear it" was told at once. **11010e5**: the question and the answers come when the playing ends (three sounds and three rhythms).
+- [x] 7 Tunes: the right one found without the question (two of three sounds agree). **11010e5**: the right tune is "between" the others a third of the time. Grade 5 triad: the other inversion above or below.
+- [x] 8 The result said twice on ear-prep 5 and listen-write 1. **1c06b1e**.
+- [x] 9 "This one" looked ready; the instruction came last. **11010e5**.
+- [ ] 10 One test, three names. Done (**11010e5**): Grades 3 to 5 "Two or three? Then clap it back" in the ladder, the grade page, the mock and the box. OPEN: the home note ("Find the home note" / "Which note is home?" / "Hum the home note"), the Prelim tune ("Sing the tune" / "Sing five or six notes back" / "Sing it back"), Grade 8 ("with passing notes" / "passing notes and all").
+- [ ] 11 390 px: the notated rhythms are small and each at its own scale (four bars in 280 px at 0.46 to 0.55). Rec.: one scale for the three. Two lines of two bars under 480 px: *Her call* (more scrolling). Done (**11010e5**): grade chips and the mock's Stop 44 px high.
+- [x] 12 Waiting with nothing to see. **11010e5**: Prelim echo four clicks (was eight), "Listen…" while a question plays. Left: Grades 4 and 5 start after 1.7 to 2.5 s of silence (the line shows meanwhile).
+- Viewer's eye, done in **11010e5**: the mock's end lists the tests with ✓ / ✗ and no longer says "Ready for the examiner"; "Higher or lower?" in the mock is one question; no "TRY IT" tag on the choosing pages; the instruction names the thing on the home-note and triad pages; the skill line; one result line a test in the mock.
+- [ ] Viewer's eye, open: after 5 / 5 the big button is "Go again" and "Step 2 ›" the small one (swap); after 3 / 5 only "Finished" (add "4 opens the next step"); rows with one name ("Clap it back" twice: say what is new); the site header, the "Ear training" title and its line take the first 429 px on a 664 px phone (rec. the big title on the home only: *Her call*, she asked for the sign on 22 Dec); three headings on the tests not changed (intervals, positions, cadences).
+- *Her call*, each with the Dollhouse's rec.: the clap test's order at Grades 3 to 5 (rec. keep two-or-three first: the notation would give it away); play twice by itself, and no Again in the mock (rec. yes in the mock only); long tunes that differ by one note, and no wrong tune that differs in rhythm; 2nds among Grade 3's two notes (모름: is that what examiners play?); small pools (Grade 8 lower part 6, Grade 2 two notes 14); "Next" following the exam grade (rec. no); the numbers strip first on the page.
+
 ### Prelim, Grade 1 and Grade 2 level books: three fresh reviewers, 24 Dec 2026 (Library window 2)
 Each reviewer read every page picture of one book (46, 39 and 29 pages), followed every reference and worked every answer row (22, 17 and 14 rows: no wrong answer). Their points about the level books themselves are fixed in the kit (`_workspace/level-books/README.md`). What follows is about the whole books' own pages and the house's order: nothing here is fixed yet. (One reviewer compared with an old staged copy of the whole books and reported "&" counts on Handbook pp. 44, 54 and Workbook p. 37: not so, the shelf's books print "+" since 23 Dec.)
 
