@@ -18484,7 +18484,7 @@ function AuralMockRun({ g, tests, onDone }) {
       <button className="ghost-btn" style={{padding:'4px 14px',fontSize:12.5,minHeight:44}} onClick={onDone}>{t('Stop', '그만')}</button>
     </div>
     <div style={{fontSize:14,color:'var(--muted)',margin:'0 2px 8px',lineHeight:1.45}}><b style={{color:'var(--navy)'}}>{t(cur.en, cur.ko)}{/[?!.]$/.test(cur.en) ? '' : '.'}</b> {t(cur.exam, cur.examko)}</div>
-    <div key={k}><PbEarCx.Provider value={1}>{auralPad(cur.id, fx[k], (r) => { if (res[k] != null) return; const ok = !!r.ok; auralLog(g, cur.id, ok); setRes(x => { const y = x.slice(); y[k] = ok; return y; }); })}</PbEarCx.Provider></div>
+    <div key={k}><PbEarCx.Provider value={3}>{auralPad(cur.id, fx[k], (r) => { if (res[k] != null) return; const ok = !!r.ok; auralLog(g, cur.id, ok); setRes(x => { const y = x.slice(); y[k] = ok; return y; }); })}</PbEarCx.Provider></div>
     {got != null && <div style={{textAlign:'center',marginTop:10}}>
       <button className="primary-btn" style={{width:'auto',padding:'10px 18px'}} onClick={() => { const nk = k + 1; if (nk >= tests.length) auralMock(g, res.filter(x => x).length, tests.length); setK(nk); }}>{k + 1 < tests.length ? t('Next test ›', '다음 시험 ›') : t('See my score ›', '점수 보기 ›')}</button></div>}
   </div>;
@@ -41437,7 +41437,7 @@ function LwPhrasePad({ onResult, fixed }) {
   const ph = LW_PH_X[i], ds = ph.map(([d]) => d), done = got >= ph.length;
   const notes = ph.map(([d, b]) => [hpSemi(d), b]);
   const cx = React.useContext(PbEarCx), [hp] = useState(() => hpPick(notes, hpTuneOthers(notes, HP_C5)));
-  if (cx && fixed != null) return <EarHearPick title={t('Sing it back', '따라 부르기')} play={() => hpPlayTune(hp.opts[hp.oi], 84)} opts={hp.opts} oi={hp.oi} bpm={84} onResult={(r) => onResult && onResult({ ok: r.ok, miss: r.ok ? 0 : 1 })}/>;
+  if (cx && fixed != null) return <EarHearPick twice title={t('Sing it back', '따라 부르기')} play={() => hpPlayTune(hp.opts[hp.oi], 84)} opts={hp.opts} oi={hp.oi} bpm={84} onResult={(r) => onResult && onResult({ ok: r.ok, miss: r.ok ? 0 : 1 })}/>;
   const listen = () => { T.clear(); setHeard(true); const len = lwPlay(notes, 84, T, setLit); const spb = 60 / 84; T.at((0.15 + (len + 1) * spb) * 1000, () => lwPlay(notes, 84, T, setLit)); };
   const reset = (j) => { T.clear(); setI(j); setGot(0); setMiss(0); setHeard(false); setWrong(null); setLit(-1); };
   const tap = (d) => { lsPlay(d, 0.6); if (done || !heard) return; if (d === ds[got]) { const g = got + 1; setGot(g); setWrong(null); if (g >= ds.length && onResult) onResult({ ok: miss === 0, miss }); } else { setMiss(m => m + 1); setWrong(d); } };
@@ -41803,7 +41803,7 @@ function L2SingPad({ onResult, fixed }) {
   const [i, setI] = useState(fixed != null ? fixed : 0), [lit, setLit] = useState(-1), [got, setGot] = useState(0), [miss, setMiss] = useState(0), [heard, setHeard] = useState(false), [wrong, setWrong] = useState(null), [half, setHalf] = useState(fixed != null ? 2 : 0);
   const PH = L2_PH_X[i], cut = l2Half(PH), ph = half === 0 ? PH.slice(0, cut) : half === 1 ? PH.slice(cut) : PH, ks = ph.map(([k]) => k), done = got >= ph.length;
   const cx = React.useContext(PbEarCx), [hp] = useState(() => hpPick(PH, hpTuneOthers(PH, HP_WHITE)));
-  if (cx && fixed != null) return <EarHearPick title={t('Sing it back', '따라 부르기')} play={() => hpPlayTune(hp.opts[hp.oi], 80)} opts={hp.opts} oi={hp.oi} bpm={80} onResult={(r) => onResult && onResult({ ok: r.ok, miss: r.ok ? 0 : 1 })}/>;
+  if (cx && fixed != null) return <EarHearPick twice title={t('Sing it back', '따라 부르기')} play={() => hpPlayTune(hp.opts[hp.oi], 80)} opts={hp.opts} oi={hp.oi} bpm={80} onResult={(r) => onResult && onResult({ ok: r.ok, miss: r.ok ? 0 : 1 })}/>;
   const listen = () => { T.clear(); setHeard(true); const len = lwPlay(ph, 80, T, setLit); const spb = 60 / 80; if (half === 2) T.at((0.15 + (len + 1) * spb) * 1000, () => lwPlay(ph, 80, T, setLit)); };
   const reset = (j, h) => { T.clear(); setI(j); setGot(0); setMiss(0); setHeard(false); setWrong(null); setLit(-1); if (h != null) setHalf(h); };
   const tap = (k) => { playKey(k, 0.6); if (done || !heard) return; if (k === ks[got]) { const g = got + 1; setGot(g); setWrong(null); if (g >= ks.length && onResult && half === 2) onResult({ ok: miss === 0, miss }); } else { setMiss(m => m + 1); setWrong(k); } };
@@ -42435,12 +42435,13 @@ const hpMoves = (tune, scale, skip) => { const out = []; tune.forEach((x, j) => 
 const hpTuneOthers = (tune, scale) => { const a = hpMoves(tune, scale, -1); if (!a.length) return [];
   const b = a[0], from = Math.random() < 1 / 3 ? tune : b[1], c = hpMoves(from, scale, b[0])[0] || a.find(y => y !== b);
   return c ? [b[1], c[1]] : [b[1]]; };
-function EarHearPick({ title, ask, late, play, opts, oi, show, bpm = 90, doIt, onResult }) {
-  const T = useSpTimers();
+function EarHearPick({ title, ask, late, play, opts, oi, show, bpm = 90, doIt, twice, onResult }) {
+  const T = useSpTimers(), mock = React.useContext(PbEarCx) === 3;   // in a mock exam: played twice by itself where the exam does, and no Again
   const [st, setSt] = useState('wait'), [pick1, setPick1] = useState(null), [res, setRes] = useState(null), [on, setOn] = useState(-1);   // wait, listen (the question is sounding), ask
   const heard = st === 'ask', dis = pick1 == null;
   const sound = (j) => { const ev = hpEvents(opts[j]), r = spPlay(ev, bpm), last = ev[ev.length - 1]; setOn(j); if (r) T.at(r.ms(last.at + last.len + 0.3), () => setOn(-1)); };
-  const ask1 = () => { T.clear(); setOn(-1); const r = play(), d = r && r.end ? r.end : typeof r === 'number' ? r : 1200; if (st === 'wait') setSt('listen'); T.at(d + 150, () => setSt('ask')); };
+  const ask1 = () => { T.clear(); setOn(-1); const dur = (r) => (r && r.end ? r.end : typeof r === 'number' ? r : 1200), d = dur(play()); if (st === 'wait') setSt('listen');
+    if (mock && twice) T.at(d + 900, () => { const d2 = dur(play()); T.at(d2 + 150, () => setSt('ask')); }); else T.at(d + 150, () => setSt('ask')); };
   const hear = (j) => { if (!heard) return; T.clear(); sound(j); if (!res) setPick1(j); };
   const sure = () => { if (pick1 == null || res) return; const r = { ok: pick1 === oi }; setRes(r); if (onResult) onResult(r); if (!r.ok) T.at(700, () => sound(oi)); };
   const right = opts[oi].map(hpK), lit = {}, names = {};
@@ -42449,8 +42450,8 @@ function EarHearPick({ title, ask, late, play, opts, oi, show, bpm = 90, doIt, o
   return <div className="try-box no-tag" style={actBox} data-hear-pick={res ? (res.ok ? 'ok' : 'no') : st} data-hp-right={oi}>
     <div style={{...actTitle,textAlign:'center'}}>{title}</div>
     {ask && (!late || heard) && <div data-hp-ask="" style={{textAlign:'center',fontSize:16,fontWeight:900,color:BK.coral,margin:'2px 0 0'}}>{ask}</div>}
-    <div style={{textAlign:'center',margin:'10px 0'}}><button type="button" data-hp-play className={st === 'wait' ? 'primary-btn' : 'ghost-btn'} style={{...lwBtn,width:'auto',minWidth:160,minHeight:50,fontSize:16}} onClick={ask1}>{st === 'wait' ? t('▶ Play', '▶ 듣기') : t('▶ Again', '▶ 다시 듣기')}</button></div>
-    {st === 'listen' && <div data-hp-listening="" style={{textAlign:'center',fontSize:15,fontWeight:800,color:'var(--muted)',margin:'4px 0 2px'}}>{t('Listen…', '들어 봐요…')}</div>}
+    {!(mock && st !== 'wait') && <div style={{textAlign:'center',margin:'10px 0'}}><button type="button" data-hp-play className={st === 'wait' ? 'primary-btn' : 'ghost-btn'} style={{...lwBtn,width:'auto',minWidth:160,minHeight:50,fontSize:16}} onClick={ask1}>{st === 'wait' ? t('▶ Play', '▶ 듣기') : t('▶ Again', '▶ 다시 듣기')}</button></div>}
+    {st === 'listen' && <div data-hp-listening="" style={{textAlign:'center',fontSize:15,fontWeight:800,color:'var(--muted)',margin:mock ? '14px 0 10px' : '4px 0 2px'}}>{mock && twice ? t('Listen: it is played twice.', '들어 봐요: 두 번 들려줘요.') : t('Listen…', '들어 봐요…')}</div>}
     {heard && !res && <div data-hp-do="" style={{textAlign:'center',fontSize:15,fontWeight:800,color:'var(--navy)',margin:'0 0 8px'}}>{(doIt || t('Sing it.', '불러 봐요.')) + ' ' + t('Then tap ♪ 1, 2, 3 to hear each.', '그다음 ♪ 1, 2, 3을 눌러 들어요.')}</div>}
     {heard && <div style={{display:'grid',gridTemplateColumns:'repeat(' + opts.length + ',minmax(0,1fr))',gap:8}}>{opts.map((o, j) => { const isR = res && j === oi, isW = res && !res.ok && j === pick1, sel = !res && j === pick1;
       return <button key={j} type="button" data-hp-opt={j} data-hp-on={on === j ? '1' : '0'} onClick={() => hear(j)} className="choice-btn"
@@ -42466,16 +42467,17 @@ function EarHearPick({ title, ask, late, play, opts, oi, show, bpm = 90, doIt, o
 const clapOnsets = (items) => rqTied(items).filter(x => !x.rest).map(x => Math.round(x.b * 1000)).join(',');
 const whichPool = (N, it, a) => { const sig = (i) => clapOnsets(it(i)), m = it(a)[0][1], seen = { [sig(a)]: 1 }, same = [];
   shuffle(Array.from({ length: N }, (_, j) => j)).forEach(j => { const sj = sig(j); if (same.length < 2 && it(j)[0][1] === m && !seen[sj]) { seen[sj] = 1; same.push(j); } }); return shuffle([a].concat(same)); };
-function EarWhichCore({ title, play, opts, oi, draw, metre, onResult }) {
-  const T = useSpTimers();
+function EarWhichCore({ title, play, opts, oi, draw, metre, twice, onResult }) {
+  const T = useSpTimers(), mock = React.useContext(PbEarCx) === 3;
   const [st, setSt] = useState('wait'), [m, setM] = useState(null), [pick1, setPick1] = useState(null);   // wait, listen (the rhythm is sounding), ask
   const heard = st === 'ask', done = pick1 != null, mOk = metre == null || m === metre, ok = done && pick1 === oi && mOk, showOpts = heard && (metre == null || m != null);
-  const go = () => { T.clear(); const d = play(); if (st === 'wait') setSt('listen'); T.at((typeof d === 'number' && d > 0 ? d : 1500) + 150, () => setSt('ask')); };
+  const go = () => { T.clear(); const dur = (d) => (typeof d === 'number' && d > 0 ? d : 1500), d = dur(play()); if (st === 'wait') setSt('listen');
+    if (mock && twice) T.at(d + 900, () => { const d2 = dur(play()); T.at(d2 + 150, () => setSt('ask')); }); else T.at(d + 150, () => setSt('ask')); };
   const choose = (j) => { if (done) return; T.clear(); stopClicks(); setPick1(j); if (onResult) onResult({ ok: j === oi && mOk, clap: j === oi, metre: mOk }); };
   return <div className="try-box no-tag" style={actBox} data-which-pad={done ? (ok ? 'ok' : 'no') : st} data-wp-right={oi} data-wp-metre={metre == null ? '' : metre}>
     <div style={{...actTitle,textAlign:'center'}}>{title}</div>
-    <div style={{textAlign:'center',margin:'10px 0'}}><button type="button" data-wp-play className={st === 'wait' ? 'primary-btn' : 'ghost-btn'} style={{...lwBtn,width:'auto',minWidth:160,minHeight:50,fontSize:16}} onClick={go}>{st === 'wait' ? t('▶ Play', '▶ 듣기') : t('▶ Again', '▶ 다시 듣기')}</button></div>
-    {st === 'listen' && <div data-wp-listening="" style={{textAlign:'center',fontSize:15,fontWeight:800,color:'var(--muted)',margin:'4px 0 2px'}}>{t('Listen…', '들어 봐요…')}</div>}
+    {!(mock && st !== 'wait') && <div style={{textAlign:'center',margin:'10px 0'}}><button type="button" data-wp-play className={st === 'wait' ? 'primary-btn' : 'ghost-btn'} style={{...lwBtn,width:'auto',minWidth:160,minHeight:50,fontSize:16}} onClick={go}>{st === 'wait' ? t('▶ Play', '▶ 듣기') : t('▶ Again', '▶ 다시 듣기')}</button></div>}
+    {st === 'listen' && <div data-wp-listening="" style={{textAlign:'center',fontSize:15,fontWeight:800,color:'var(--muted)',margin:mock ? '14px 0 10px' : '4px 0 2px'}}>{mock && twice ? t('Listen: it is played twice.', '들어 봐요: 두 번 들려줘요.') : t('Listen…', '들어 봐요…')}</div>}
     {heard && metre != null && <div data-wp-metre-ask="" style={{margin:'0 0 12px'}}>
       <div style={{textAlign:'center',fontSize:15,fontWeight:900,color:'var(--navy)',margin:'0 0 6px'}}>{t('Two or three beats in a bar?', '한 마디에 두 박? 세 박?')}</div>
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{[2, 3].map(c => <button key={c} type="button" data-wp-m={c} disabled={m != null} className={'choice-btn' + (m == null ? '' : c === metre ? ' good' : m === c ? ' bad' : '')} style={{padding:'11px 4px',fontSize:16,fontWeight:900}} onClick={() => setM(c)}>{c === 2 ? t('Two', '두 박') : t('Three', '세 박')}</button>)}</div></div>}
@@ -42487,7 +42489,7 @@ function EarWhichCore({ title, play, opts, oi, draw, metre, onResult }) {
 }
 function EarWhichPad({ title, n, it, i, bpm, metre, playO, onResult }) {
   const [pool] = useState(() => whichPool(n, it, i));
-  return <EarWhichCore title={title} play={() => { stopClicks(); const r = rqRunS(it(i), { bpm, ...(playO || {}) }); return r ? (r.lead + Math.ceil(srhBeats(it(i)) - 1e-6)) * r.spb * 1000 + 250 : 1500; }} opts={pool} oi={pool.indexOf(i)} draw={(j) => rqStaffEl(it(j), { counts: false, hearts: false })} metre={metre ? it(i)[0][1] : null} onResult={onResult}/>;
+  return <EarWhichCore twice title={title} play={() => { stopClicks(); const r = rqRunS(it(i), { bpm, ...(playO || {}) }); return r ? (r.lead + Math.ceil(srhBeats(it(i)) - 1e-6)) * r.spb * 1000 + 250 : 1500; }} opts={pool} oi={pool.indexOf(i)} draw={(j) => rqStaffEl(it(j), { counts: false, hearts: false })} metre={metre ? it(i)[0][1] : null} onResult={onResult}/>;
 }
 function EarWhichCells({ cells, onResult }) {
   const [opts] = useState(() => { const key = (c) => c.map(x => (x === 'w' ? 'x' : x === 'r' ? 'xx' : '_')).join(' '), seen = { [key(cells)]: 1 }, others = []; hpMix(LS_ECHO_X).forEach(c => { if (others.length < 2 && !seen[key(c)]) { seen[key(c)] = 1; others.push(c); } }); return hpMix([cells].concat(others)); });
@@ -43197,8 +43199,9 @@ function EarGrade({ g, r, onBack }) {
   </div>;
 }
 // the skills home: my exam (a door into that grade's room, with its tests and mock exam) and the skills, each a ladder
-function EarSkillsHome({ onGrade }) {
+function EarSkillsHome({ onGrade, onInner }) {
   const [sk, setSk] = useState(null), [skNext, setSkNext] = useState(false), [mode, setMode] = useState('home'), [ear, setEar] = useState(() => loadEarCheck());
+  useEffect(() => { if (onInner) onInner(!!sk || mode !== 'home'); }, [sk, mode]);   // p44: the big sign is for the home; an inner page starts with its own back button
   const rooms = HB_ROOMS.filter(r => r.ear && EAR_GRADES.includes(ROOM_GRADE[r.id])), ex = loadExam(), ready = ear ? earReady(ear.start) : null;
   const sugg = ear ? EAR_GRADES[ready ? Math.min(EAR_GRADES.indexOf(ready) + 1, EAR_GRADES.length - 1) : 0] : null;
   const S = sk && EAR_SKILLS.find(x => x.id === sk);
@@ -43372,8 +43375,8 @@ function EarOnly() {
   LANG = 'en';   // her 21 Dec 19:01: English first; no Korean version of these pages for now
   const sl = useStudentLink(false);
   const rooms = HB_ROOMS.filter(r => r.ear), PAGES = { 'Grade 4': '/ear-training/grade-4/' };
-  const [g, setG] = useState(cfg.grade || null);
-  const r = g && rooms.find(x => ROOM_GRADE[x.id] === g);
+  const [g, setG] = useState(cfg.grade || null), [inner, setInner] = useState(false);
+  const r = g && rooms.find(x => ROOM_GRADE[x.id] === g), small = !!r || inner;
   const gname = (x) => (LANG === 'ko' ? (x === 'Beginner' ? '비기너' : x === 'Prelim' ? '프렐림' : x.replace('Grade ', '') + '급') : x);
   const navA = (href, label, on) => <a href={href} style={{color:on ? 'var(--coral)' : 'var(--navy)',textDecoration:'none'}}>{label}</a>;
   return <div data-ear-only={g || 'hub'}>
@@ -43381,12 +43384,14 @@ function EarOnly() {
       <a href="/" style={{fontFamily:"'Playfair Display', Georgia, serif",fontWeight:700,fontSize:20,display:'flex',alignItems:'center',gap:8,textDecoration:'none',color:'var(--navy)'}}><svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" strokeWidth="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" strokeWidth="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a>
       <nav style={{display:'flex',gap:18,fontSize:15,fontWeight:600,flexWrap:'wrap'}}>{navA('/', 'Find pieces')}{navA('/practise.html', 'Learn & Practise', true)}{navA('/printables.html', 'Books & Sheets')}</nav>
     </header>
-    <div style={{maxWidth:760,margin:'0 auto',padding:'30px 16px 40px'}}>
+    <div data-ear-sign-size={small ? 'small' : 'big'} style={{maxWidth:760,margin:'0 auto',padding:(small ? '14px' : '30px') + ' 16px 40px'}}>
+    {!small && <>
     <a href="/ear-training/" style={{textDecoration:'none',color:'var(--navy)'}}><h1 style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:'clamp(38px, 6vw, 58px)',fontWeight:900,lineHeight:1.04,margin:0}}>{t('Ear training', '청음')}</h1></a>
     <div style={{fontSize:17,color:'#4a4d86',margin:'10px 0 0'}}>{t('Listen, sing, choose: one small step at a time.', '듣고, 부르고, 골라요: 한 번에 작은 한 걸음.')}</div>
-    <div style={{borderTop:'1.5px solid var(--navy)',margin:'22px 0 22px',position:'relative'}}><div style={{position:'absolute',left:0,right:0,top:3,borderTop:'1px solid var(--navy)'}}/></div>
+    <div style={{borderTop:'1.5px solid var(--navy)',margin:'22px 0 22px',position:'relative'}}><div style={{position:'absolute',left:0,right:0,top:3,borderTop:'1px solid var(--navy)'}}/></div></>}
+    {small && cfg.grade ? <a href="/ear-training/" data-ear-sign-small="" style={{display:'inline-block',textDecoration:'none',color:'var(--navy)',fontFamily:"'Playfair Display', Georgia, serif",fontSize:20,fontWeight:900,margin:'0 0 10px'}}>{t('← Ear training', '← 청음')}</a> : null}
     {sl && sl.link && sl.link.name ? <div style={{fontSize:13,color:'var(--muted)',margin:'0 0 8px'}}>{t('Practising as ' + sl.link.name, sl.link.name + '(으)로 연습 중')}</div> : null}
-    {r ? <EarGrade key={r.id} g={g} r={r} onBack={cfg.grade ? null : () => setG(null)}/> : <EarSkillsHome onGrade={setG}/>}
+    {r ? <EarGrade key={r.id} g={g} r={r} onBack={cfg.grade ? null : () => setG(null)}/> : <EarSkillsHome onGrade={setG} onInner={setInner}/>}
     </div>
   </div>;
 }
