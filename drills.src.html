@@ -1232,7 +1232,9 @@ function NoteNameQuestion({ q, level, given, locked, onAnswer, pixel }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [q, level, locked, onAnswer]);
 
-  const choices = level.black ? PC_INFO : PC_INFO.filter(p => p.white);
+  // her 23 Dec 22:28: the letters must not sit under their keys in the keys' order (the button under the lit key was the answer):
+  // white-key names go in the order A B C D E F G, in a shorter centred row apart from the keys (night run 24 Dec)
+  const choices = level.black ? PC_INFO : PC_INFO.filter(p => p.white).slice().sort((a, b) => 'ABCDEFG'.indexOf(a.names[0]) - 'ABCDEFG'.indexOf(b.names[0]));
   const promptStyle = pixel
     ? { fontSize: 10, textAlign: 'center', margin: '0 0 12px', lineHeight: 1.7 }
     : { fontSize: 14, fontWeight: 700, textAlign: 'center', margin: '0 0 12px', color: 'var(--muted)' };
@@ -1242,7 +1244,8 @@ function NoteNameQuestion({ q, level, given, locked, onAnswer, pixel }) {
       <div>
         <p style={promptStyle}>{pixel ? t('WHICH NOTE?', '어떤 음?') : t('Which note is the highlighted key?', '표시된 건반은 어떤 음일까요?')}</p>
         <TapKeyboard octaves={level.octaves} marks={marks} pixel={pixel} />
-        <div style={{display:'grid',gridTemplateColumns:'repeat(' + (level.black ? 4 : 7) + ',1fr)',gap:6,marginTop:14}}>
+        {!level.black && <style>{'.nn-letters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px;margin:26px auto 0}.nn-letters>button{min-height:48px}@media (max-width:440px){.nn-letters{grid-template-columns:repeat(4,minmax(0,1fr))}}'}</style>}
+        <div className={level.black ? undefined : 'nn-letters'} style={level.black ? {display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:6,marginTop:14} : undefined}>
           {choices.map(p => {
             let state = '';
             if (done && p.pc === q.pc) state = ' good';
