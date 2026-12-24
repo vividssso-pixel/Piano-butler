@@ -35,7 +35,7 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - in
   // 1. before the migration: pb_avail_get answers 404 -> no section, page as before
   let o = await open(b, { avail: 'missing' });
   ok(await o.p.isHidden('#times') && await o.p.isHidden('#tlink'), 'no migration: the section and its link stay hidden');
-  ok(await o.p.$$eval('#lessons .les', x => x.length) === 3 && o.errs.length === 0, 'no migration: lessons listed as before (3 Mondays in 21 days, as the unpatched page), no errors');
+  ok(await o.p.$$eval('#lessons .les', x => x.length) === 4 && o.errs.length === 0, 'no migration: the next four Mondays (60 days ahead since phase K; before it 3 in 21 days), no errors');
   await o.ctx.close();
   // 2. saved times show; mouse drag paints; save sends the right value
   o = await open(b, { w: 1280, h: 900 });
