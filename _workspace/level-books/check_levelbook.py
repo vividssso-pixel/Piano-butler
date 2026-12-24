@@ -17,7 +17,7 @@ It fails (exit 1) unless ALL of these hold:
   8 teacher's copy: one answer row for each practice page that has one in the Workbook, word for word, under this book's number
 It also REPORTS (does not fail on) where the Handbook's own 'The levels' pages disagree with the house.
 """
-import sys, re, json
+import sys, os, re, json
 import numpy as np
 import pymupdf as fitz
 
@@ -77,16 +77,79 @@ def arr(pg, dpi=100):
     return np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.width, 3).astype(np.int16)
 
 
+def nz(t): return re.sub(r'\s+', ' ', t.replace('\u2009', '').replace('\u200a', '').replace('\u00a0', ' ')).strip()   # a thin space is too narrow to be read back as a space
+
+
+PAGEW = re.compile(r'\b([Pp]ages?)[' + SP + r'](\d+)(?:[–-](\d+))?')      # 'on page 19': a page of the same book
+PREFH = re.compile(r'(?:(Handbook[ \u00a0])|(?<![A-Za-z]))(pp?)\.[' + SP + r']?(\d+)(?:[–-](\d+))?')
+
+
+def expect(text, k, p, newno, level_of_hbpage, BY, by_pat):
+    """What the level book must print for one line of a whole book: (new line, page references in it, why not).
+    In the level: the number becomes this book's number ('Handbook p. 22' loses its 'Handbook'). Outside it: the level's
+    name takes the number's place, '(Name, p. 75)' -> '(Name, Prelim)', 'Name, p. 64.' -> 'Name (Grade 1).', '(p. 60)' -> '(Beginner)'.
+    A line in byhand.json is put as it says there."""
+    spans = []; n = 0
+    for e in BY:
+        if e['book'] == k and e['page'] == p:
+            for m in re.finditer(by_pat(e), text):
+                put = e['put']
+                if '{p}' in put:
+                    if ('hb', e['hb_page']) not in newno: return None, 0, 'byhand names a page that is not in this book'
+                    put = put.replace('{p}', str(newno[('hb', e['hb_page'])]))
+                spans.append((m.start(), m.end(), put)); n += 1
+    for m in PAGEW.finditer(text):                                      # the Workbook's own page on a practice page, the Handbook's on a lesson page
+        if any(a <= m.start() < b for a, b, _ in spans): continue
+        for g in (2, 3):
+            if m.group(g) is None: continue
+            if (k, int(m.group(g))) not in newno: return None, 0, f'{m.group(0)!r} names a page of the same book that is not in this level'
+            spans.append((m.start(g), m.end(g), str(newno[(k, int(m.group(g)))]))); n += 1
+    for m in PREFH.finditer(text):
+        if any(a <= m.start(2) < b for a, b, _ in spans): continue
+        if m.group(4): return None, 0, 'a page range inside a sentence'
+        N = int(m.group(3)); n += 1
+        if ('hb', N) in newno:
+            spans.append((m.start(3), m.end(3), str(newno[('hb', N)])))
+            if m.group(1): spans.append((m.start(1), m.end(1), ''))
+            continue
+        lv = level_of_hbpage.get(N, ('Handbook',))[0]; before = text[:m.start()]; nxt = text[m.end():m.end() + 1]
+        if before.endswith(', '):
+            inside = before.count('(') > before.count(')') or nxt == ')'
+            spans.append((m.start() - 2, m.end(), f', {lv}' if inside else f' ({lv})'))
+        elif before.endswith('(') and nxt == ')': spans.append((m.start(), m.end(), 'see ' + lv))
+        else: return None, 0, f'a page outside the level, Handbook p. {N}, in a form the rule does not know'
+    out = text
+    for a, b, rep in sorted(spans, reverse=True): out = out[:a] + rep + out[b:]
+    if k == 'wb': out = out.replace(CHAPTER_LINE, CHAPTER_LINE.replace('chapter', 'room'))
+    return out, n, ''
+
+
 def main():
     outp, hbp, wbp, hj, level = sys.argv[1:6]; who = sys.argv[6] if len(sys.argv) > 6 else 'student'
     O = fitz.open(outp); HB = fitz.open(hbp); WB = fitz.open(wbp); house = json.load(open(hj))
     R = {r['id']: r for r in house['rooms']}
     floor = next(f for f in house['floors'] if f['en'][0].lower().replace(' ', '') == level); NAME = floor['en'][0]
     level_of_room = {norm(R[i]['en']): f['en'][0] for f in house['floors'] for i in f['ids'] if 'review' not in i and 'ear' not in i}
+    for f in house['floors']:                                           # a room with its other name in a bracket may be cited without it ('Upbeats')
+        for i in f['ids']:
+            short = norm(re.sub(r'\s*\([^)]*\)$', '', R[i]['en']))
+            if 'review' not in i and 'ear' not in i and short not in level_of_room: level_of_room[short] = f['en'][0]
+    level_of_hbpage = {q: (f['en'][0], R[i]['en']) for f in house['floors'] for i in f['ids'] for q in rng(R[i].get('pages'))}
+    BY = [e for e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'byhand.json'), encoding='utf8')) if e['level'] == level]
+    def by_pat(e): return e['find'].replace('{sp}', '[' + SP + ']?')
+    for e in BY:                                                        # each one must still be true in the house
+        if e.get('next_room'): continue                                 # (checked below, against this book's order of rooms)
+        lv, rm = level_of_hbpage.get(e['hb_page'], ('Handbook', None))
+        if lv != e['its_level'] or (e.get('room') and rm != e['room']): fail(f"byhand.json: Handbook p. {e['hb_page']} is {rm!r} in {lv}, not {e.get('room')!r} in {e['its_level']}")
     plan = []
     for i in floor['ids']:
         if 'review' in i: continue
         plan.append((len(plan) + 1, R[i]['en'], rng(R[i].get('pages')), rng(R[i]['wb'][1] if R[i].get('wb') else '')))
+
+    for e in BY:                                                        # "the next room" must be the next room
+        if e.get('next_room'):
+            i = next((i for i, (n, name, h, w) in enumerate(plan) if e['page'] in (h if e['book'] == 'hb' else w)), None)
+            if i is None or i + 1 >= len(plan) or norm(plan[i + 1][1]) != norm(e['next_room']): fail(f"byhand.json: after the room of {e['book']} p. {e['page']} the next room is not {e['next_room']!r}")
 
     # ---- 1 the order ------------------------------------------------------------------------------------------
     seq = [('front', None, None)] * 4                                   # cover, belongs-to + cast + imprint, how to use, contents
@@ -122,7 +185,8 @@ def main():
             below = min([o[0] - 9 for o in tags if o[0] > t[0] + 2 and abs(o[1] - t[1]) < 2] + [803])
             allow(t[1], t[0] - 11, right, below); bands.append((t[0] - 1, below, t[1] - 1, right))
         for r in SR:                                                       # a line that names a page
-            if 80 < r[0] < 803 and (PREF.search(r[3]) or (k == 'wb' and CHAPTER_LINE in r[3])):   # ... or says 'in this chapter' on a practice page
+            if 80 < r[0] < 803 and (PREF.search(r[3]) or PAGEW.search(r[3]) or (k == 'wb' and CHAPTER_LINE in r[3])       # ... or says 'in this chapter' on a practice page
+                                    or any(e['book'] == k and e['page'] == p and re.search(by_pat(e), r[3]) for e in BY)):   # ... or is decided by hand
                 allow(r[1] - 2, r[0] - r[4] - 2, S.rect.width, r[0] + r[4] * 0.45); bands.append((r[0] - 1, r[0] + 1, r[1] - 2, S.rect.width))
         if k == 'wb':
             was = sum(r[3].count(CHAPTER_LINE) for r in SR); now = sum(r[3].count(CHAPTER_LINE.replace('chapter', 'room')) for r in rows(N))
@@ -185,32 +249,34 @@ def main():
                 if list(range(a, b + 1)) != want: fail(f'4 page {newp}: PRACTISE IT {words!r}, but room {n} is practised on {want}')
             else:
                 for it in words.split(' · '):
-                    m = re.fullmatch(r'(.+?)[' + SP + r']p\.[' + SP + r']?(\d+)', it); m2 = re.fullmatch(r'(.+?) \((.+)\)', it)
+                    it = it.replace('Grade\u00a0', 'Grade ')
+                    m = re.fullmatch(r'(.+?)[' + SP + r']p\.[' + SP + r']?(\d+)', it); m2 = re.fullmatch(r'(.+)[ \u00a0]\((Beginner|Prelim|Grade \d|Handbook)\)', it)
                     if m:
                         refs += 1; q = int(m.group(2))
                         if kind_of_page.get(q) != 'hb' or norm(titles.get(q, '')) != norm(m.group(1)): fail(f'4 page {newp}: SEE ALSO {it!r}, but page {q} is {titles.get(q)!r}')
                     elif m2:
-                        refs += 1; lv = level_of_room.get(norm(m2.group(1)))
+                        refs += 1; lv = level_of_room.get(norm(m2.group(1)), 'Handbook')   # not a room of any level: it is in the big book only
                         if lv != m2.group(2): fail(f'6 page {newp}: SEE ALSO {it!r}, but the house has that room in {lv}')
                         if lv == NAME: fail(f'6 page {newp}: {it!r} is in this book: it needs a page number')
                     else: fail(f'4 page {newp}: SEE ALSO item {it!r}')
-        for r in RR:                                                       # a page named inside a sentence
+        # a page named inside a sentence: the line must be the whole book's line, changed by the rule (written here a second time)
+        SRC = rows((HB if k == 'hb' else WB)[p - 1]); stags = [r for r in SRC if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 600]
+        for r in SRC:
+            if not (80 < r[0] < 803) or r[5] and r[3] in ('SEE ALSO', 'PRACTISE IT'): continue
+            if any(abs(r[0] - t[0]) < 40 and r[0] >= t[0] - 1 for t in stags): continue
+            want, nref, why = expect(r[3], k, p, newno, level_of_hbpage, BY, by_pat)
+            if want is None: fail(f'4 page {newp}: no rule for {r[3]!r} ({why})'); continue
+            if want == r[3]: continue
+            got = [q for q in RR if abs(q[0] - r[0]) < 0.6 and abs(q[1] - r[1]) < 0.6]
+            if len(got) != 1: fail(f'4 page {newp}: the line {r[3]!r} is not where it was'); continue
+            refs += nref
+            if nz(got[0][3]) != nz(want): fail(f'4 page {newp}: the line reads {got[0][3]!r}; by the rule it should read {want!r}')
+            if got[0][2] > max(552.5, r[2]) + 0.6: fail(f'4 page {newp}: {got[0][3]!r} runs to x {got[0][2]:.1f}, past the text edge')
+        for r in RR:                                                       # and no page number in a sentence that the whole book did not have there
             if not (80 < r[0] < 803) or r[5] and r[3] in ('SEE ALSO', 'PRACTISE IT'): continue
             if any(abs(r[0] - t[0]) < 40 and r[0] >= t[0] - 1 for t in tags): continue
-            for m in PREF.finditer(r[3]):
-                refs += 1; q = int(m.group(1))
-                if q > nbody or kind_of_page.get(q) != 'hb': fail(f'4 page {newp}: {r[3]!r} names page {q}, which is not a lesson page'); continue
-                before = norm(r[3][:m.start()])
-                if not before.endswith(norm(titles[q])) and not norm(roomname[room_of_page[q]]).endswith(before[-12:]):
-                    fail(f'4 page {newp}: {r[3]!r} names page {q}, which is {titles[q]!r}')
-            for m in re.finditer(r'(Beginner|Prelim|Grade \d) \(([^)]+)\)', r[3]):      # a line decided by hand: 'Grade 1 (Speed words)'
-                refs += 1
-                if level_of_room.get(norm(m.group(2))) != m.group(1): fail(f'6 page {newp}: {r[3]!r}: the house does not have {m.group(2)!r} in {m.group(1)}')
-            for m in re.finditer(r'\((Beginner|Prelim|Grade \d)\)|, (Beginner|Prelim|Grade \d)\)', r[3]):
-                lv = m.group(1) or m.group(2); before = norm(r[3][:m.start()])
-                hit = [nm for nm, l in level_of_room.items() if before.endswith(nm)]
-                if not hit or level_of_room[max(hit, key=len)] != lv: fail(f'6 page {newp}: {r[3]!r}: the house does not have that room in {lv}')
-                refs += 1
+            if (PREF.search(r[3]) or PAGEW.search(r[3])) and not any(abs(q[0] - r[0]) < 0.6 and abs(q[1] - r[1]) < 0.6 and (PREF.search(q[3]) or PAGEW.search(q[3]) or any(e['book'] == k and e['page'] == p and re.search(by_pat(e), q[3]) for e in BY)) for q in SRC):
+                fail(f'4 page {newp}: {r[3]!r} names a page, and the whole book has no such line there')
     # the contents page
     C = rows(O[3]); cr = {}
     for r in C:
@@ -254,7 +320,7 @@ def main():
         src = {}                                                           # workbook page -> its answer text in the Workbook
         for ap in range(WB.page_count):
             RR = rows(WB[ap])
-            if not any(r[3] == 'Answers' for r in RR): continue
+            if not any(55 < r[0] < 80 and r[6] == CORAL and 'ANSWERS' in r[3] for r in RR): continue   # also a part's second answers page, which has no title
             labs = sorted([r for r in RR if r[6] == CORAL and r[5] and re.fullmatch(r'p\. ?\d+', r[3]) and r[1] < 60])
             for j, l in enumerate(labs):
                 y1 = labs[j + 1][0] - 1 if j + 1 < len(labs) else min([r[0] for r in RR if r[0] > l[0] and r[1] < 60 and r[6] != CORAL and not r[5]] + [700]) - 1
@@ -263,7 +329,7 @@ def main():
         for i in range(nbody, len(O)):
             RR = rows(O[i]); labs = sorted([r for r in RR if r[6] == CORAL and r[5] and re.fullmatch(r'p\. ?\d+', r[3]) and r[1] < 60])
             for j, l in enumerate(labs):
-                y1 = labs[j + 1][0] - 1 if j + 1 < len(labs) else min([r[0] for r in RR if r[0] > l[0] and r[1] < 60 and r[6] != CORAL and not r[5]] + [700]) - 1
+                y1 = labs[j + 1][0] - 1 if j + 1 < len(labs) else min([r[0] for r in RR if r[0] > l[0] and r[1] < 60 and r[6] != CORAL and not r[5]] + [803]) - 1
                 q = int(l[3].split('.')[1])
                 if q in got: fail(f'8 two answer rows for page {q}')
                 got[q] = norm(' '.join(r[3] for r in RR if l[0] - 1 < r[0] < y1 and r[1] > 100))
