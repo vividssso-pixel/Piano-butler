@@ -24,12 +24,14 @@ REF = re.compile(r'(?:(Handbook[ \u00a0])|(?<![A-Za-z]))(pp?)\.[' + SP + r']?(\d
 PAGEW = re.compile(r'\b([Pp]ages?)[' + SP + r'](\d+)(?:[–-](\d+))?')      # 'the keyboard on page 19': the SAME book's page (the Workbook's own number on a practice page)
 TAGS = ('SEE ALSO', 'PRACTISE IT', 'LISTEN')
 CHAPTER_LINE = 'The Remember line in this chapter helps.'      # on practice pages; this book calls a chapter a room
+COUNT = re.compile(r'1 \+ a\b|1 e \+ a|\(\+ \d\) \+|“\+”|\b\d \+ \d \+(?! ?\d* ?=)|Count 1 \+')   # a count that says "and" with a +
 # Lines decided by hand, because the rule's result reads badly or the rule has no answer: byhand.json, read by this script
 # and by check_levelbook.py. (level, book, source page) -> [(pattern, new words, Handbook page named, its level)]
 OVERRIDES = {}
 for _e in json.load(open(os.path.join(HERE, 'byhand.json'), encoding='utf8')):
-    OVERRIDES.setdefault((_e['level'], _e['book'], _e['page']), []).append(
-        (_e['find'].replace('{sp}', '[' + SP + ']?'), _e['put'], _e.get('hb_page'), _e.get('its_level'), _e.get('next_room')))
+    for _lv in ([_e['level']] if isinstance(_e['level'], str) else _e['level']):       # a page may stand in one level today and another after a change of the house's order
+        OVERRIDES.setdefault((_lv, _e['book'], _e['page']), []).append(
+            (_e['find'].replace('{sp}', '[' + SP + ']?'), _e['put'], _e.get('hb_page'), _e.get('its_level'), _e.get('next_room'), _e.get('else') == 'rule'))
 LEVEL_KEYS = {'Beginner': 'beginner', 'Prelim': 'prelim'}
 
 
@@ -341,12 +343,13 @@ class Book:
 
     def sentence_refs(self, g, src, workbook=False):
         eds = []; taken = []
-        for pat, rep, n, lv, nxt in OVERRIDES.get((self.level, 'wb' if workbook else 'hb', src), []):   # a line decided by hand
+        for pat, rep, n, lv, nxt, soft in OVERRIDES.get((self.level, 'wb' if workbook else 'hb', src), []):   # a line decided by hand
+            if soft and self.where(n) != ('level', lv): continue      # "else": "rule": the entry sleeps until the page it names stands in that level
             for m in re.finditer(pat, g.text):
                 if nxt:                                               # words about "the next room": true only in this order of rooms
                     i = next(i for i, r in enumerate(self.plan) if src in r['wb' if workbook else 'hb'])
                     assert i + 1 < len(self.plan) and norm(self.plan[i + 1]['name']) == norm(nxt), (src, pat, nxt)
-                elif '{p}' in rep:                                    # it names a page of this book: the number comes from the numbering
+                elif lv == self.name:                                 # it names a page of this book: the number comes from the numbering
                     assert self.where(n)[0] == 'in' and self.level_of_hb[n][0] == lv, (src, pat, self.where(n))
                     rep = rep.replace('{p}', str(self.hbmap[n]))
                 else: assert self.where(n) == ('level', lv), (src, pat, self.where(n))             # still true in the house
@@ -521,12 +524,21 @@ def cover(B, out, who):
     c = 297.75
     T.write(pg, c, title.y, B.name, 'P', title.size, T.rgb(title.color), align='C')
     # the level in one sentence: the house's own words for this floor
-    words = B.floor['en'][1].split(' '); lines = ['']
-    for w in words:
-        t = (lines[-1] + ' ' + w).strip()
-        if T.width(t, 'R', 12.75) > 384 and lines[-1]: lines.append(w)
-        else: lines[-1] = t
-    assert len(lines) <= 3
+    def broken(width):
+        lines = ['']
+        for w in B.floor['en'][1].split(' '):
+            t = (lines[-1] + ' ' + w).strip()
+            if T.width(t, 'R', 12.75) > width and lines[-1]: lines.append(w)
+            else: lines[-1] = t
+        return lines
+    lines = broken(384)
+    assert len(lines) <= 4                                  # three lines sit as the Handbook's own two do; a fourth has room (Prelim after 24 Dec's order)
+    wide = lambda t: T.width(t, 'R', 12.75)
+    if len(lines) == 4 or (len(lines) > 1 and wide(lines[-1]) < 0.3 * max(wide(t) for t in lines)):
+        n = len(lines)                                      # four lines, or a last line of a word alone: lines of even length
+        for width in range(380, 300, -4):
+            if len(broken(width)) > n: break
+            lines = broken(width)
     for i, t in enumerate(lines): T.write(pg, c, sub[0].y + i * (sub[1].y - sub[0].y), t, 'R', 12.75, T.rgb(sub[0].color), align='C')
     def caps(txt, y, size, col, key='R'):
         ls = 0.2 * size; w = T.layout(txt, key, size, ls)[1]
@@ -551,7 +563,9 @@ def belongs(B, out):
     boxes = sorted([d['rect'] for d in cast.get_drawings() if d['type'] == 's' and 200 < d['rect'].width < 300 and d['rect'].height > 60], key=lambda r: (r.y0, r.x0))
     assert len(boxes) == len(names), (len(boxes), names)
     words = ' '.join(d[p - 1].get_text() for r in B.plan for d, key in ((B.hb, 'hb'), (B.wb, 'wb')) for p in r[key])
-    pick = [(n, bx) for n, bx in zip(names, boxes) if n in names[:4] or re.search(r'\b' + re.escape(n) + r'\b', words, re.I)]   # ... and whoever else speaks here
+    def met(n):                                                       # ... and whoever else speaks or is named here: 'THE GUEST', 'the Guest', and 'a Guest' or 'Our Guest' (the name alone, with its capital)
+        return re.search(r'\b' + re.escape(n) + r'\b', words, re.I) or (n.startswith('The ') and re.search(r'\b' + re.escape(n[4:]) + r'\b', words))
+    pick = [(n, bx) for n, bx in zip(names, boxes) if n in names[:4] or met(n)]
     B.cast = [n for n, _ in pick]
     rows_ = [pick[i:i + 2] for i in range(0, len(pick), 2)]
     y = 300.0 if len(rows_) <= 2 else 248.0
@@ -596,15 +610,21 @@ def how(B, out, who):
              [('Remember the story?', 'B'), (' A question about the little story on the pages you read: often the handwritten line that Clara or another character says.', 'R')]]
     if re.search(r'\bT\s?R\s?A\s?P\b', lesson_words):                 # (the stamp's letters are spaced out)
         items.append([('TRAP', 'B'), (' shows a mistake that is easy to make, then how to avoid it.', 'R')]
-                     + ([(' Extra', 'B'), (' marks something good to know that you do not need yet.', 'R')] if re.search(r'\bExtra\b', lesson_words) else []))
+                     + ([(' Extra', 'B'), (' marks something good to know that you do not need yet.', 'R')] if re.search(r'\bExtra\b|\bE\s?X\s?T\s?R\s?A\b', lesson_words) else []))   # (a box head spells it in spaced capitals: Prelim's only Extra)
+    # a count with + in it ('1 + 2 +', '1 (+ 2) +', '1 e + a'): the books never say how + is said (her rule: it is read 'and')
+    lines_ = ' | '.join(g.text for r in B.plan for d, key in ((B.hb, 'hb'), (B.wb, 'wb')) for p in r[key] for g in segments(d[p - 1]))
+    if COUNT.search(lines_): items.append([('Counting.', 'B'), (' In a count, + is said “and”: “1 + 2 +” is “one and two and”.', 'R')])
     items += [[('A name in brackets,', 'B'), (f' such as ({example}), is the level where that idea is taught. The levels in order: Beginner, Prelim, then Grade 1 to Grade 8. (Handbook) means The\u00a0Piano\u00a0Butler\u00a0Handbook, the big book for every level.', 'R')],
-              [('Online.', 'B'), (' A LISTEN line names worked examples to hear online: the part, then the chapter’s number there.' + (f" Room {online[0]['n']}, {online[0]['name']}, is online too." if online else '')
-                                + (' Ask your teacher for the link.' if who == 'student' else ''), 'R')],
+              [('Online.', 'B'), (' A LISTEN line tells you where to hear the page explained online: first the name of the part, then the number of the chapter in that part.' + (f" Room {online[0]['n']}, {online[0]['name']}, is online too." if online else '')
+                                + (' Ask\u00a0your\u00a0teacher\u00a0for\u00a0the\u00a0link.' if who == 'student' else ''), 'R')],
               [('You will need', 'B'), (f' a pencil and your piano. A task says so when it needs something more{more}.', 'R')]]
     items.append([('Answers', 'B'), (' are at the back of this copy, in the order of the pages.' if who == 'teacher' else ' are in the teacher’s copy of this book.', 'R')])
     y = 150.0; size, lead, gap = 13.5, 20.25, 26.0
+    tall = sum(para(None, x, 0.0, it, right, size, lead, 0, measure=True) for it in items)       # the lines' own height, without the gaps
+    gap = min(gap, (760.0 - y - tall) / (len(items) - 1)); assert gap >= lead + 3.0, (gap, 'the page is too full')   # a level with every entry: a little closer
+    B.how_gap = round(gap, 2)
     for it in items: y = para(pg, x, y, it, right, size, lead, NAVY) + gap
-    assert y < 790, y
+    assert y - gap < 762, y
     return pg
 
 
@@ -698,7 +718,7 @@ def answers(B, out):
         B.answer_rows.append((p, B.wbmap[p], ap))
     # the Workbook's note under its answers speaks to the child ("with your teacher"); this copy is the teacher's
     if y + 34 > 782: new_page()
-    para(pg, 43.5, y + 15.0, [('Tasks to play, to tick day by day, to plan, or to find in the child’s own music have no single answer: check them with the child, at the piano or in the music.', 'R')], 552.0, 10.125, 15.0, GREY)
+    para(pg, 43.5, y + 15.0, [('Tasks to play, to tick day by day, to plan, to explain in the child’s own words, or to find in the child’s own music have no single answer: check them with the child, at the piano or in the music.', 'R')], 552.0, 10.125, 15.0, GREY)
     flush()
     return pages
 

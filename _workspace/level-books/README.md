@@ -11,7 +11,7 @@ Plan, state and her open calls: project doc `claude/plan-level-books-2026-12-23.
   `drills.src.html` by `extract_house.py` (it only reads that file; drills is the Dollhouse's).
 - **Every other form is cut from the two by a script**: the level books here; the shelf's part and chapter PDFs, the
   January bundles, `learn/print/*.pdf` and the Read & listen page pictures by `find_copies.py` + `swap_1223.py`,
-  `learn-print-recut-1209.py` and `rl_1223.py`; the seven Workbook chapters the app opens for everyone
+  `learn-print-recut-1209.py` and `rl_1223.py` / `rl_box.py` / `rl_whole.py`; the seven Workbook chapters the app opens for everyone
   (`Claude outputs/Workbook chapters/`, tracked and public) by `recut_free_chapters.py`. Nobody edits a copy.
 - The PDFs are never committed (the repository is public): they live in `Claude outputs/` on the Mac.
 
@@ -44,9 +44,13 @@ piece (a note sign, more words), the piece is spread over its old length, so not
 
 **Lines decided by hand: `byhand.json`** (read by the build AND by the checker). One entry per line where the rule's
 result reads badly or the rule has no answer: the level, the book and page, the words to find, the words to put,
-which Handbook page and room is meant and in which level (or which room must be the next one), and why. 24 Dec:
-eight entries (Beginner 1, Prelim 1, Grade 1 3, Grade 2 3). `{p}` in an entry is this book's own page number, filled
-in by the numbering.
+which Handbook page and room is meant and in which level (or which room must be the next one), and why. `{p}` in an
+entry is this book's own page number, filled in by the numbering. An entry counts only while its page stands in its
+level: `"level"` may be a list (a page that is in Grade 1 today and in Prelim after a change of the house's order), and
+`"else": "rule"` lets an entry sleep until the page it names stands in the level it names (till then the rule writes
+the line). So one file serves the house's order of today and the order asked for on 24 Dec; the checker prints which
+entries are asleep. 24 Dec evening: twelve entries (Beginner 1, Prelim 1, Grade 1 or Prelim 2, Grade 1 1, Grade 2 3 for
+today's order, Grade 1 4 for the new one).
 
 The answers are cuts of the Workbook's answer rows (all its answer pages, also a part's second, untitled one)
 at one type size, under this book's page numbers. What every change was: `<out dir>/edits-<level>-<who>.json`
@@ -84,11 +88,12 @@ listed, as in the Handbook's own "The levels" pages; Ear training is listed as "
    reference the script then did not know ("page 19", the Workbook's own page number: Prelim 2, Grade 1 1) or the
    house's order (Prelim's scales before sharps and flats: hers to decide); no wrong answer in 53 answer rows.
    Their points about the level books were then fixed (the "page N" rule, the front pages, the label of a page a
-   room goes on to, the new lines decided by hand). **Those changed parts have NOT had a fresh reader yet**: the builder
-   looked at them on pictures, and they pass the checker, the self-test and `mutate.py`, but the second reviewer
-   started for them was cut off by the session's usage limit before it reported. Start one before anything is
-   printed or sold (pages 2-4 of each book, every `· CONTINUED` label, the lines in `byhand.json`, the lines with
-   "page N", the answers pages' note). What the reviewers found in the whole books' own pages
+   room goes on to, the new lines decided by hand). Those changed parts were read on 24 Dec evening by two more fresh
+   readers (review 5: all four shelf books, and the same books in the order asked of the Dollhouse) and by a third
+   for what was fixed after them (review 6): 0 blockers in all three (`records/review-5-shelf-findings.md`,
+   `review-5-new-order-findings.md`, `review-6-findings.md`; the evening section below says what was done with their
+   points). Read by the builder only, after review 6: page 3's "Online" sentence in its new words, Grade 2's cover
+   (line breaks) and the three captions on Handbook p. 44. What the reviewers found in the whole books' own pages
    is in `_workspace/feedback-inbox.md` (top of Open). **What the checker cannot see, only a reader can**: a
    reference in words the rule does not know, a sentence that is true in the Handbook's order and not in the level's
    ("Warm-up for Relative minor", "the next chapter"). So: no level book goes out without a reader.
@@ -114,22 +119,132 @@ listed, as in the Handbook's own "The levels" pages; Ear training is listed as "
   page 71; no royal lines). Cut again from the whole Workbook, `recut_free_chapters.py --go` on the Mac, 24 Dec: 11
   pages, each the Workbook's page in picture and words; a second dry run finds 0; titles kept.
 
-## When the house's room order changes (asked of the Dollhouse 24 Dec: Beginner, fingering to the end of the floor)
-1. Mac: `python3 _workspace/level-books/extract_house.py` (it says what differs from the house.json that was here).
-2. Cloud: the Handbook's "The levels" list for that floor (pp. 9-10) in the new order, as `fix_1223.py` did it; then
-   every copy of that page (the steps under "To build again").
-3. Cloud: `levelbook.py` for that level (the rooms renumber by themselves), the selftest, the checker, `mutate.py` if
-   the checker changed; a fresh reviewer for the pages whose references changed.
+## 24 Dec 2026, evening: what was done (her 18:31 "응" to the four order calls put to her that day)
+Before any room was asked to move, each move was read on the pages (what the moved room needs before it, and which
+rooms need it). One recommendation was wrong as it stood: Time signatures cannot simply go before Dotted notes,
+because its own practice page used two dotted notes. One was refined after a fresh reader: fingering goes just after
+Bar lines, not to the end of the Beginner floor (see the next section). So:
+- **Whole-book fixes** (`fix_1224.py`, record `records/fix-1224.json`, 10 changes on 5 pages; `check_fix.py …
+  fix-1224.json`: only the noted places differ, the other 286 pages identical):
+  - Handbook p. 44 (Triplets): "Count 1 +", "Count 1 + a", "Count 1 e + a" under the three pizzas; the box one line
+    taller (its path is edited in the page's embedded drawing, 16 of its units = 15.6 pt); the three captions set
+    alike, each broken after its colon ("Two quavers:" / "one beat cut in 2" / "Count 1 +"), so the three counts
+    stand on one line. Four semiquavers counted
+    aloud is asked on Workbook p. 50 and was printed nowhere. The Workbook's own bar on p. 50 is left as it is.
+  - Handbook p. 50: a sliver of a notehead outside the edge of the picture "Changing time signature" taken out.
+  - Handbook p. 80 (Relative minor, first page): the room's three foot lines taken off; they stand on the room's last
+    page (p. 81), as in the other 17 rooms that run over more than one page. They sat inside the TRAP block, whose
+    closing rule came under them: the rule is drawn again under the TRAP line, as far under it as on p. 81 in this
+    page's scale (the page is set at 0.795 of p. 81's size; measured by the script, not typed).
+  - Workbook p. 45 ex. 1 "Add the bar lines": no dotted notes (3/4 bar 3 a crotchet and a minim; 4/4 bar 2 crotchet,
+    crotchet, minim), each new sign an exact copy of a sign on the same line, on the line's own beat grid; the answers
+    row on p. 56 follows ("after notes 3, 5 and 7, final bar line after note 10; 4/4 after notes 3 and 6, final bar line
+    after note 7").
+  How a drawing is taken out of a page: a redaction box with `PDF_REDACT_LINE_ART_REMOVE_IF_COVERED` takes out only
+  what lies wholly inside it. `…_IF_TOUCHED` goes by bounding boxes and took out the page's clips and panels with a dot.
+  (PyMuPDF's `Rect |=` skips a rect of no width, such as a stem: add the corners by hand.)
+- **Into every live copy**, in two rounds and a third for p. 44's captions (`find_copies.py hb:44 wb:45,56`, then `hb:44,50,80`; `swap_1223.py`, records
+  `records/swap-1224-report.json`, `swap-1224b-report.json`, `swap-1224c-report.json`: ALL OK): 18 files in all: the 2 whole books, 9 part and
+  chapter PDFs, 7 January bundles; `learn/print/hb-t11.pdf`, `hb-t6.pdf`, `hb-s4.pdf`, `wb-t6.pdf` re-cut (second dry
+  run 0); the free chapters: 0 behind. The files as they were that morning: `Claude outputs/_books-1224/before/`.
+- **Read & listen** (held page): `pages/p044.webp`, `p050.webp`, `p080.webp` drawn again whole from the fixed pages by
+  `rl_whole.py` (it first draws the OLD page the same way and refuses unless the picture that is there is that page);
+  the reader's own measures by `rl_marks_1224.py` (p. 44: the veil "more" and the three yellow frames reach down to
+  the counts; `rl_marks_1224c.py` the same for the three marks that light all three pizzas at once, missed at
+  first and found by listing every mark on the page) and `rl_marks_1224b.py` (p. 80: the TRAP block and the body
+  end at the new rule), both copies;
+  `check_read.py`: no problems. `rl_box.py` (a whole box pasted into the picture, lined up by its own ink) was used
+  for the first round and is kept for a page that must not be redrawn whole. **A picture must reach the Mac inside a
+  .tgz**: a picture put into the session's outputs folder gets a 5.8 KB C2PA chunk written into it (the six pictures
+  of 23 Dec, p009, p010, p045, p052, p054, p136, carry one; they show as they should).
+- **The four level books** rebuilt from the fixed whole books and put on the shelf with `checks.txt` beside each:
+  Beginner 37 / 38 pp., Prelim 46 / 48, Grade 1 39 / 40, Grade 2 29 / 30 (today's order of the house). Against the
+  noon build these pages differ: page 3 of every copy; the last answers page of each teacher's copy; Prelim pp. 22
+  and 24, the Prelim teacher's p. 47; Grade 1 p. 21; Grade 2's cover and p. 10. Self-test (135 body
+  pages, 0 pixels outside the written places, 0 failing places), checker (8 x ALL OK) and `mutate.py` (the checker
+  changed that day: Prelim 16 of 16, Grade 1 16 of 16) as before.
+- **Two fresh readers (review 5)** read the shelf books (63 pictures) and the same books in the new order (50
+  pictures, all four texts): **0 blockers in either**; records `records/review-5-shelf-findings.md` and
+  `review-5-new-order-findings.md`. What they found in the level books was then fixed in the kit: Prelim's page 3
+  lacked the "Extra" sentence (the box's head is spaced capitals); page 3 of Prelim, Grade 1 and Grade 2 now says how
+  a count is said ("Counting. In a count, + is said “and”": only in a level whose pages print a + count); the
+  teacher's note under the answers also names tasks "to explain in the child's own words"; "Ask your teacher for
+  the link." no longer leaves one word on a line; in the new order a Guest named without "the" still gets her card
+  (`met()`), and Prelim's sentence says "road signs and repeats", the order of its rooms.
+- **A third fresh reader (review 6)** read what was changed after review 5 (59 pictures: page 3 and the contents
+  page of each book, the teacher's note, Handbook pp. 44, 50 and 80 before and after, the level-book pages that
+  hold them, the new order with fingering after Bar lines, the three reader pictures): **0 blockers**; the three
+  pages are as described and nothing else on them changed; in the new order nothing before the fingering room needs
+  it and the two rooms after it ask only for what is taught by then. Done with its points: page 3's "Online"
+  sentence in plain words ("A LISTEN line tells you where to hear the page explained online: first the name of the
+  part, then the number of the chapter in that part."), "Ask your teacher for the link." kept whole on a line, a
+  cover sentence whose last line would be a word alone set in lines of even length (Grade 2 today; Grade 1 in the
+  new order), p. 44's captions set alike. Left, and why: the Beginner book's sentence names fingering last while its
+  list has it as Room 4, and Prelim's says "repeats and road signs": both are the house's own of today, the book
+  says what the house says, and the order asked of the Dollhouse cures both. Its points on the whole books' own
+  pages (the ff bar cut off on Handbook p. 59; the double bar line "or a change of time signature" on p. 48 against
+  p. 50) and its calls for her are in the feedback inbox.
+- **The request to the Dollhouse and the books in the new order, tried**: see the next section.
+
+## When the house's room order changes (asked of the Dollhouse on 24 Dec; her yes 23 Dec 23:11 and 24 Dec 18:31)
+**Asked on the board, not yet in the house when this was written.** Five moves in `HB_GRADE_FLOORS`, one line of
+drills.src.html, with the four floors' sentences (English and Korean): `house_order_1224.py` (dry run by default;
+`--go` writes; it stops if the four floors are not as they were on 24 Dec; its head says why each move, read on the
+pages). Beginner: Piano finger numbers and fingering from 4th place to 9th, just after Bar lines (NOT to the very end,
+as first recommended: a fresh reader found that Crescendo and accents then asks "Play C D E F G ..." one room before
+the five-finger position is shown). Prelim: Time signatures before Dotted notes; Tones and semitones and Sharps, flats
+and naturals in from Grade 1, just before Major scales. Grade 1: Finding the key in from Grade 2, between Key
+signatures and Relative minor. The patch was run on a scratch copy of the drills.src.html of 24 Dec 20:16 (md5
+2b265c4c…): one line differs (same length: the same words move between the sentences); `extract_house.py` on that copy
+reports 8 differences (4 ROOMS MOVED, 4 SENTENCE CHANGED); the house list it gives is `scan/house-after-1224.json`
+(not tracked).
+**Tried in the cloud on 24 Dec with that list, from the fixed whole books** (nothing of it is on the shelf: the book
+never runs ahead of the house): Beginner 37 / 38 pp., Prelim 52 / 54, Grade 1 35 / 36, Grade 2 27 / 28; self-test and
+checker pass; what the kit needed for it is in the kit now (a fourth line on the cover, of even length; `byhand.json`
+entries that follow their page between levels; a line for "a Guest (p. 34)" on Handbook p. 78, whose rule result ran
+25 pt past the line; the Guest's card). A fresh reader read the four books in that order (review 5, part 2, with
+fingering still LAST): 0 blockers, "the new order is sound", no move broke a task; its one SHOULD FIX is the reason
+fingering now stands after Bar lines; review 6 then read the Beginner book with fingering as Room 9 (see above).
+When the Dollhouse has written its line on the board:
+1. Mac: `python3 _workspace/level-books/extract_house.py`. It must report the eight differences of
+   `house_order_1224.py` (four ROOMS MOVED, four SENTENCE CHANGED) and nothing else.
+2. Cloud: the Handbook's "The levels" pages (pp. 9-10) in the new order, then every copy of them (the steps under "To
+   build again": `find_copies.py hb:9,10`, swap, `learn/print`, the pictures p009 and p010 drawn again whole with
+   `rl_whole.py`). This time rows move between lists and columns, so `fix_1223.py`'s swap of rows is not enough: the
+   lists are set again. Measured on 24 Dec (pt; measure again before use): two columns, x 43.5-289.5 and 306.0-552.0;
+   p. 9 is set at 0.976 of p. 10's size. On p. 9 a level's name is Atkinson Bold 13.72 navy (p. 10: 14.06); its
+   sentence Regular 10.07 grey 6d6f9c on a 13.5 / 12.75 grid; a navy rule 1.5 high; rows Regular 10.98 (p. 10: 11.25),
+   the name navy at the column's left, the pages grey and right-aligned, 17 pt apart (16.5, 17.25, 17.25); under each
+   row a dotted line 4.5 pt below the baseline, drawn as 164 single dots 0.75 wide every 1.5 pt, colour .89 .882 .933
+   (thousands of small drawings: take them out with one COVERED box per column); 28.5 pt from a level's last row to
+   the next level's name; p. 9's columns end at about y 685, p. 10's at about 773; a list may break between rows from
+   the left column to the right (Prelim will: about 6 rows left, 12 and Grade 1 right). Set it from `house.json`, and
+   prove the setter first: set today's order and compare with today's pages.
+3. Cloud: `levelbook.py` for the four levels, the self-test, the checker; the books and `records/` to the shelf (the
+   folders' names carry the date: a new folder, the old one to "Older versions" with her yes).
+4. A fresh reader for whatever no reader has seen by then (the new pp. 9-10 at least).
+5. Feedback inbox: tick the three order lines; plan doc and board.
 
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
 beginner prelim grade1 grade2`, the selftest, `check_levelbook.py`; send the PDFs back to `5 Level books/`. After ANY
-fix to a whole book: `find_copies.py` (Mac) → swap (cloud) → `learn-print-recut-1209.py --go` (Mac; a second dry run
-must find 0) → `recut_free_chapters.py --go` (Mac) → Read & listen pictures → `check_read.py` → the level books again.
+fix to a whole book: move `scan/done.txt` and `scan/hits.jsonl` aside, `find_copies.py` (Mac) → the live files into
+`scan/live.json` (shelf `1 Handbook`, `2 Workbook`, `Print - January`; no `.bak`) and a copy of each as it was →
+swap (cloud) → `learn-print-recut-1209.py --go` (Mac; a second dry run must find 0) → `recut_free_chapters.py --go`
+(Mac) → Read & listen pictures (`rl_whole.py`; to the Mac inside a .tgz) and, if a box grew or moved, the reader's measures of that page (`rl_marks_*.py` are the models) →
+`check_read.py` → the level books again.
 Grades 3 to 8: the same script; it stops at each line the rule cannot write, and that line goes into `byhand.json`.
 
 ## Known, left as it is
+- **Read & listen's pop-up pictures still print "&" for the count** (seen 24 Dec on `pops/T11-1`, `T11-1-q`, `T11-2`,
+  `T11-3`, `T12-1`, `T12-2`, `T9-1`: "2 & a", "3 e & a", "on &"; how many of the 860 pop-ups: not counted). Her rule
+  (23 Dec) is "+"; the two books follow it since 23 Dec. The pop-ups are not the books' pages: a job of its own
+  (feedback inbox, board).
+- After the moves: Handbook p. 77 (Minor scales, Prelim) still shows two ledger lines; Ledger lines stays a Grade 1 room.
+- A foot line that runs over (SEE ALSO with a level's name in it) goes on at the page's left edge, under its label:
+  the Handbook's own way (pp. 120, 125, 133), kept so that a level book reads like its Handbook. A reader finds the
+  last words look like an item of their own; a hanging indent would be a change to the whole book first (inbox).
 - Printed on both sides, about half the rooms have their last lesson page facing their first practice page; the
   others need a page turn (two lesson pages, then two practice pages, read as two spreads). A blank "notes" page
   where a room ends on a left-hand page would make every room open on a spread: her call, it adds pages.

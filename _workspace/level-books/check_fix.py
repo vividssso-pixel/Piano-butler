@@ -1,8 +1,11 @@
-"""Old whole books against the fixed ones: only the noted places may differ, on the noted pages only."""
+"""Old whole books against the fixed ones: only the noted places may differ, on the noted pages only.
+
+    python3 check_fix.py <old hb> <old wb> <new dir> [fix-1224.json]     (the record's name; fix-1223.json if left out)
+"""
 import sys, json, numpy as np, pymupdf as fitz
 from cmp import arr, diff
 old = {'hb': fitz.open(sys.argv[1]), 'wb': fitz.open(sys.argv[2])}; new = {'hb': fitz.open(sys.argv[3] + '/hb.pdf'), 'wb': fitz.open(sys.argv[3] + '/wb.pdf')}
-log = json.load(open(sys.argv[3] + '/fix-1223.json')); k_ = 110 / 72; bad = 0
+log = json.load(open(sys.argv[3] + '/' + (sys.argv[4] if len(sys.argv) > 4 else 'fix-1223.json'))); k_ = 110 / 72; bad = 0
 boxes = {}
 for e in log: boxes.setdefault((e['book'], e['page']), []).extend(e['boxes'])
 for b in ('hb', 'wb'):

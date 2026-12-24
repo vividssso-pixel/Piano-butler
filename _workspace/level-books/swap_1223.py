@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Put the fixed whole-book pages into every live copy (as swap_1216.py / swap_1221c.py did), 23 Dec 2026.
 
-    python3 swap_1223.py <staged root> <old hb> <old wb> <new dir> <live.json> <out root>
+    python3 swap_1223.py <staged root> <old hb> <old wb> <new dir> <live.json> <out root> [report name]
 
 live.json comes from find_copies.py on the Mac (a page whose words are the old whole-book page's words). Here each such
 page is swapped only if its PICTURE is the old page's too (40 dpi), so a copy that is already different is left alone.
@@ -9,6 +9,7 @@ After each file: same page count, every other page the same words and picture, t
 """
 import sys, os, json, pymupdf as fitz
 ROOT, OHB, OWB, NEWDIR, LIVE, OUT = sys.argv[1:7]
+REPORT = sys.argv[7] if len(sys.argv) > 7 else 'swap-1223-report.json'      # 24 Dec: the record's name may be given
 OLD = {'hb': fitz.open(OHB), 'wb': fitz.open(OWB)}; NEW = {'hb': fitz.open(NEWDIR + '/hb.pdf'), 'wb': fitz.open(NEWDIR + '/wb.pdf')}
 WHOLE = {'Claude outputs/Books - latest/1 Handbook/The Piano Butler Handbook (whole).pdf': 'hb', 'Claude outputs/Books - latest/2 Workbook/The Piano Butler Workbook (whole).pdf': 'wb'}
 def diff(a, b, dpi=40, thr=40):
@@ -44,5 +45,5 @@ for f in L['files']:
     if bad or skipped: ok = False if bad else ok
     print('SWAP' if not bad else 'BAD ', [(i + 1, f'{b}:{n}') for i, b, n in hits], len(src), 'pages', '| skipped', skipped, '| bad', bad, '|', f)
     report.append((f, [(i + 1, f'{b}:{n}') for i, b, n in hits], skipped, bad))
-json.dump(report, open(os.path.join(OUT, 'swap-1223-report.json'), 'w'), indent=1)
+json.dump(report, open(os.path.join(OUT, REPORT), 'w'), indent=1)
 print('RESULT:', 'ALL OK' if ok else 'PROBLEMS')
