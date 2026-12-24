@@ -143,3 +143,89 @@ layout, take the letter order and the row out of `tidy`.
 3. The screen as the reader's own mode (`?embed=2`) instead of a file added from outside: same code, inside
    `index-preview.html` and `index.html`, then `check_read.py`.
 4. The six-part generator with the screen first; the picture boxes for the other 24 open chapters, each looked at.
+
+---
+
+# Chapter 2 with the same screen (Library, 24 Dec 2026, her 12:27 "다음")
+
+`learn/p2-player-preview.html` (HELD like the first sample: noindex, not linked, not in the sitemap), `learn/scr/P2-a.webp`,
+and a more general `learn/lesson-screen.js`. `learn/p1-player-preview.html` is rebuilt by the same builder.
+
+## What is new in the files
+
+- `chapters.json` (new): everything that differs from chapter to chapter, set by hand from the page itself: the Butler's
+  line (a sentence of the open page, only words left out: the builder checks it), the idea (the Handbook's REMEMBER line),
+  the pictures' boxes, the parts to hear again, the next and the previous lesson, and for a wide picture `snap`, `names`
+  and `popcam` (below).
+- `build_sample.py [p1 p2 ...]` and `make_figs.py <name> <outdir> <page pngs>` read it. A new chapter = one more entry and
+  its pictures. Pictures are built on the Mac, in place (files sent from the cloud arrive with an extra chunk).
+- `t7.js <name> [right answers]`: any chapter, line by line (still and reserved height at six sizes, two of them a phone
+  on its side; every line's picture, lit keys and badges on the screen; caption and player height; end, drill, result).
+- `rr.js <name> [w] [h] [from part] [to part]`: the chapter at real speed; logs the camera, the lit keys, the badges and
+  blank frames every 150 ms and takes stills at every change. `g7.js`: one camera move, frame by frame.
+
+## What the screen now does (all in `lesson-screen.js`, nothing in the reader)
+
+1. **A close view on a wide picture** (chapter 2's is all 88 keys: on a phone the eight names were about 6 px type).
+   Once a line lights its first key the camera goes to the part the line lights and stays for the line. It ends on the
+   picture's `snap` points (midway between two Cs), so no name is cut at the edge; a narrow part leaves the tops of the
+   keys out so that the names are big (Middle C with Bass C and Treble C: about 16 px type on a 390-px phone, before
+   about 11.6). A view used before is used again when it still holds the keys (no sideways shuffle between parts).
+2. **The camera glides** on the same picture (0.7 s, measured: 42 frames, one way only, opacity 1 throughout); only
+   another picture fades in. It **arrives as the first key lights**: until then the view before stays (the first line
+   of the chapter is said over the whole keyboard), and when the next line lights a key as it begins, the camera goes
+   0.7 s early if the keys lit now stay in view.
+3. **The names of the keys** (`names`, read off the picture: Lowest, Low, Bass, Middle, Treble, High, Very High,
+   Highest C): on a line that lights named keys only, one at a time, the newest carries its whole name in the badge, at
+   13 px or more at any zoom, kept inside the screen at the edges. A line that lights letters (C D E F G A B C) or all
+   eight Cs at once keeps the reader's own letter badges.
+4. **Examples on a phone** (under 520 px): cut to their keys and the names under them (`popcam`, by file name or by
+   'part:line', also `[[second, part], ...]`, and a fifth entry for an outline that is not a plain box); the rest of the
+   example is masked; the caption carries the words. The picture and its lit keys sit in one wrapper, so the keys stay
+   on their keys while it slides. Wider screens show the whole example as before.
+5. **Between two parts** the picture stays until the new part's first line, and the keys of the part before go dark.
+6. **Before Play** a short picture goes up and the big Play button sits under it, not on it (the still on the page is
+   placed by the same sum). A phone on its side: the screen is narrower so that picture and words fit (it comes to the
+   top at Play), and the button stays on the picture (no room).
+7. "Pause and try." on a touch screen says "Need more time? Press ❚❚." (it used to hide the whole hint).
+8. The drill on a phone: the card's side padding is 8 px so the two octaves get the width (keys 20.8 px, before 19).
+
+## Read & listen (both copies), one mark
+
+Part 5 "The two ends", "After B comes one more key": the reader lit the B of the LEFT keyboard (the bottom of the
+piano); the line is about the top. The rectangle is now the right keyboard's B (0.7838, 0.4679, 0.0668, 0.3698), in
+`books/read/index.html` and `index-preview.html`; `check_read.py` run after it.
+
+## Measured (cloud Chromium; real sound, a real phone, Safari and her iPad NOT checked)
+
+- Open page `p2.html` on a 390 x 844 phone: the Play button is 1,344 px down (1.59 screens), 30 requests at opening.
+  Sample: Play on the first screen at 320, 390, 768, 1280, 844 x 390 and 568 x 320; the still is where the first
+  picture comes (2 px or less) and the height does not change.
+- `t7.js p2 9` and `p2 3`: every line shows its picture with its lit keys and badges on the screen, phone and
+  computer; caption 90 / 71 px and player 422 / 545 px never change; 9 right gives "You know this one." + Next, 3 right
+  "Get 8 to move on." + "The octave" + Go again; no errors.
+- `rr.js p2` at real speed, phone and computer, 121 s: 7 camera moves on the picture (never inside a sentence except
+  the one move to the first lit key), 0 lit keys cut, 0 badges cut, 0 blank frames on the same picture (1-2 frames of
+  the fade when an example gives way to the keyboard), every name shown as it is said or played.
+- Chapter 1 again: `t5.js` 46 of 46; `rr.js p1` phone, 187 s: same pictures in the same order as on 23 Dec.
+
+## The fresh reviewer (24 Dec, had not seen the work; chapter 2 watched at real speed, phone and laptop)
+
+Done: names too small (1, 3 above); two lines said over the wrong view (2); the wrong B (the mark, above); examples
+unreadable on a phone (4); names cut at the edge (1); white blink at each camera change (2); a 39-px shuffle between
+parts 3 and 4 (1); the keys of the part before still lit (5); the Play button on Middle C (6); a phone on its side (6);
+the pause hint (7); "no previous lesson" (a link in the foot).
+
+Not mine to change, said to her and on the board:
+- **The drill does not test this chapter.** `note-names` level 3 asks for key letters on two unmarked octaves (chapter 1's
+  skill); nothing asks for Middle C, a named C or an octave, and "Get 8 to move on" gates chapter 3 on it. The drills have
+  no such level (levels: name the key, find the key, two octaves, next letter, skip a letter). Until there is one the page
+  says what the drill is ("find and name the keys, now across two octaves").
+- Two octaves on a phone: keys about 21 px wide (Dollhouse: the drill's own layout).
+- The talk says "the first full C is Lowest C" where the Handbook example says "first full group of two"; the page's
+  first line says "your home", the talk "your home base" (both are the open page's and the recording's own words).
+- From 23 Dec: chapter 1's Example 1 is put right in the reader by the other Library window (0667f06, 24 Dec: it plays
+  and lights G then E, as the picture marks) and Example 4 by the nightly run (36d3be6); the phone's cut of both
+  examples holds those keys. Still as it was: chapter 1 part 3, "Going left, the letters run backwards": the keys light
+  on the lettered keyboard while the screen shows the walk-left picture (set by hand on 23 Dec, so they are off the
+  screen).

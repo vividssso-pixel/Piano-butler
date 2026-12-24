@@ -1,4 +1,5 @@
-/* Lesson screen: SAMPLE for chapter 1 (Library, 23 Dec 2026). Held: used only by learn/p1-player-preview.html.
+/* Lesson screen: SAMPLE (Library, 23-24 Dec 2026). Held: used only by learn/p1-player-preview.html and
+   learn/p2-player-preview.html.
    One file, two jobs.
    1. On a Learn chapter page (pageSide): Read & listen sits at the top as one small screen; the drill is fetched before
       the learner reaches it; the drill's result is shown on the page (8 of 10 or more: Next; under 8: parts to hear again).
@@ -21,27 +22,18 @@
     var c0 = CH[ci];
     if (!sheet || !stage || !sub || !side || !reader || !c0 || !c0.clips) { tell({ pb: 'scr-ready', ok: false }); return; }
 
-    /* The pictures of a chapter, cut from the Handbook's own page (the print PDF) at 2400 px a page, so they stay sharp
-       when they fill the screen. b = [x, y, w, h] as parts of the page. Set by hand for chapter 1; a chapter without a
-       list falls back to the page itself. */
-    var FIG = {
-      P1: [
-        { p: 22, b: [0.221, 0.2752, 0.5451, 0.1434], src: 'P1-a.webp' },   // 0: two black keys: C D E / three black keys: F G A B
-        { p: 22, b: [0.2368, 0.5632, 0.5263, 0.0939], src: 'P1-b.webp' },  // 1: the pattern all the way along: C and F
-        { p: 22, b: [0.1981, 0.7976, 0.6076, 0.1237], src: 'P1-c.webp' },  // 2: the seven letters, round and round
-        { p: 23, b: [0.1672, 0.2322, 0.6672, 0.2011], src: 'P1-d.webp' }   // 3: walk left: A G F E D C B A
-      ]
-    };
-    /* Set by hand: a line whose words are about another picture than the one the rules below would pick.
-       'part:line' (both counted from 0) -> [from this second of the part, picture]. */
-    var PIC = {
-      P1: {
-        '2:4': [[24.46, 3]],            // "Practise saying them backwards...": the walk-left keyboard
-        '2:5': [[0, 1], [36.52, 3]]     // the two traps: "find the nearest group", then "the backwards letters"
-      }
-    };
-    var figs = (FIG[c0.k] || []).map(function (f, i) { return { p: f.p, b: f.b, src: f.src, i: i }; });
-    var pic = PIC[c0.k] || {};
+    /* The pictures of a chapter come from its page (PB_LESSON.figs): cut from the Handbook's own page (the print PDF) at
+       2400 px a page, so they stay sharp when they fill the screen. b = [x, y, w, h] as parts of the page, set by hand.
+       A chapter without a list falls back to the page itself.
+       PB_LESSON.pic, also set by hand: a line whose words are about another picture than the one the rules below would
+       pick. 'part:line' (both counted from 0) -> [from this second of the part, picture].
+       A wide picture may also carry snap (where a close view may end, so that no name is cut) and names (the name of
+       a key by the middle of its place: 'Bass C'). PB_LESSON.popcam: on a phone, the part of an example to show,
+       by the example's file name or by 'part:line'. All of it set by hand, from the page itself. */
+    var figs = (cfg.figs || []).map(function (f, i) { return { p: f.p, b: f.b, src: f.src, snap: f.snap || null, names: f.names || null, i: i }; });
+    var pic = cfg.pic || {}, popcam = cfg.popcam || {};
+    var calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var touch = false; try { touch = matchMedia('(hover: none)').matches; } catch (e) {}
 
     var css = [
       'html.scr,html.scr body{background:#fff}html.scr body{padding:0}',
@@ -51,18 +43,23 @@
       'html.scr .sheet{display:block;aspect-ratio:2/1;border-radius:0;box-shadow:none;background:#fff;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}',
       'html.scr .stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1000/1416;transform-origin:0 0;transition:none}',
       'html.scr .stage.scin{animation:scin .28s ease}@keyframes scin{from{opacity:0}to{opacity:1}}',
+      'html.scr .sheet::before,html.scr .sheet::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}',   // a picture that goes on past the screen's edge fades out there
+      'html.scr .sheet::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}html.scr .sheet::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}',
+      'html.scr.scr-zl .sheet::before,html.scr.scr-zr .sheet::after{opacity:1}',
       'html.scr #img{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden}html.scr.scr-raw #img{visibility:visible}',
       'html.scr .scf{position:absolute;display:none;max-width:none}',
       'html.scr .mkhi,html.scr .hl{display:none}html.scr.scr-raw .mkhi,html.scr.scr-raw .hl{display:block}',
-      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1))}',
+      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1));transition:font-size .7s ease-in-out}',
+      'html.scr #scrname{display:none;z-index:3;white-space:nowrap;padding:0 .62em;transform:translate(calc(-50% + var(--dx,0px)),-118%);animation:none!important}html.scr.scr-named #scrname{display:block}',
+      'html.scr.scr-named #ov2 .mkbadge:not(#scrname){display:none!important}',
       'html.scr #lens:not(:empty){background:transparent}',
-      'html.scr #lens .popl{position:absolute!important;left:0!important;top:0!important;bottom:auto!important;transform:none!important;width:100%!important;height:100%;max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;display:flex!important;align-items:center;justify-content:center;background:#fff;animation:none!important;opacity:1;transition:opacity .25s ease;pointer-events:none}',
+      'html.scr #lens .popl{position:absolute!important;left:0!important;top:0!important;bottom:auto!important;transform:none!important;width:100%!important;height:100%;max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;display:block!important;overflow:hidden;background:#fff;animation:none!important;opacity:1;transition:opacity .25s ease;pointer-events:none}',
       'html.scr #lens .popl.wait{opacity:0}',
-      'html.scr #lens .popl img{display:block;border-radius:0;max-width:none;max-height:none!important;margin:0!important;flex:none}',
+      'html.scr #lens .popw{position:absolute;left:0;top:0;transform-origin:0 0}html.scr #lens .popw.mv{transition:transform .6s ease-in-out,clip-path .6s ease-in-out}',
+      'html.scr #lens .popl img{display:block;position:static;width:100%!important;height:100%!important;border-radius:0;max-width:none;max-height:none!important;margin:0!important}',
       'html.scr .sub{display:block!important;position:relative;bottom:auto;z-index:auto;box-shadow:none;margin:8px 0 0;border:0;border-radius:0;background:transparent;padding:0 14px;font-size:16px;line-height:1.4;height:5.6em;min-height:0;overflow:hidden;color:#26296b;scroll-behavior:smooth}',
       'html.scr .sub b{margin-right:7px}html.scr .sub b:empty{display:none}html.scr .sub mark{margin:0 -2px}',
       '@media (min-width:560px){html.scr .sub{font-size:17px;height:4.2em}}',
-      '@media (hover:none){html.scr .phint{display:none}}',
       '#scrprog{display:flex;gap:3px;padding:0 14px;margin-top:10px}',
       '#scrprog i{display:block;height:4px;border-radius:2px;background:#e3e1ee;overflow:hidden;min-width:6px}',
       '#scrprog b{display:block;height:100%;width:0;background:#e4572e}#scrprog i.done b{width:100%!important}',
@@ -84,11 +81,11 @@
       'html.scr.scr-parts .side{display:block}',
       'html.scr .side>*:not(.clips){display:none!important}',
       'html.scr .clip{min-height:48px;font-size:15px;color:#26296b;cursor:pointer}',
-      '#scrgo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:#e4572e;color:#fff;box-shadow:0 6px 20px rgba(38,41,107,.28);display:none;align-items:center;justify-content:center;z-index:6;cursor:pointer;padding:0 0 0 6px}',
+      '#scrgo{position:absolute;left:50%;top:var(--goy,50%);transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:#e4572e;color:#fff;box-shadow:0 6px 20px rgba(38,41,107,.28);display:none;align-items:center;justify-content:center;z-index:6;cursor:pointer;padding:0 0 0 6px}',
       'html.scr-idle #scrgo{display:flex}',
       '#scrbar button:focus-visible,#scrgo:focus-visible,html.scr .clip:focus-visible{outline:3px solid #26296b;outline-offset:2px}',
-      '@media (max-width:340px){#scrbar{padding:8px 8px 10px}#scrbar .mid{gap:6px}#scrbar button{min-width:44px;padding:0 6px}#scrbar #sbPlay{min-width:64px}#scrbar #sbPage,#scrbar #sbRate{min-width:48px}html.scr .sub,#scrprog{padding-left:10px;padding-right:10px}}',
-      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl{transition:none}html.scr .sub{scroll-behavior:auto}}'
+      '@media (max-width:340px){#scrgo{width:60px;height:60px}#scrbar{padding:8px 8px 10px}#scrbar .mid{gap:6px}#scrbar button{min-width:44px;padding:0 6px}#scrbar #sbPlay{min-width:64px}#scrbar #sbPage,#scrbar #sbRate{min-width:48px}html.scr .sub,#scrprog{padding-left:10px;padding-right:10px}}',
+      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl,html.scr #lens .popw.mv,html.scr .mkbadge{transition:none}html.scr .sub{scroll-behavior:auto}}'
     ].join('\n');
     var st = D.createElement('style'); st.id = 'scr-css'; st.textContent = css; D.head.appendChild(st);
     html.classList.add('scr'); html.setAttribute('data-theme', 'light');
@@ -157,56 +154,150 @@
     }
 
     /* the camera: the picture fills the screen */
-    var SW = 0, SH = 0, LH = 22, curKey = '';
+    var SW = 0, SH = 0, LH = 22, curKey = '', curSig = '', cam = null, camS = 1, camX = 0, prevFi = -1, glideUntil = 0;
     function measure() { SW = sheet.clientWidth; SH = sheet.clientHeight; LH = parseFloat(getComputedStyle(sub).lineHeight) || 22; }
-    function camera(b, px, py) {
+    function scaleOf(b, px, py, cap) { return Math.min(1 / (b[2] + 2 * px), (0.5 * (1 - 2 * py)) / (b[3] * 1.416), cap); }   // the stage is 2 : 1, the page 1 : 1.416
+    function camera(b, px, py, cap, dy) {
       if (!SW) measure(); if (!SW) return;
-      var pw = SW, ph = SW * 1.416, w = (b[2] + 2 * px) * pw, h = b[3] * ph + 2 * py * SH;
-      var S = Math.min(SW / w, SH / h, 2.4);
-      var v = 'translate(' + (SW / 2 - S * (b[0] + b[2] / 2) * pw).toFixed(1) + 'px,' + (SH / 2 - S * (b[1] + b[3] / 2) * ph).toFixed(1) + 'px) scale(' + S.toFixed(4) + ')';
+      var pw = SW, ph = SW * 1.416, S = scaleOf(b, px, py, cap);
+      var v = 'translate(' + (SW / 2 - S * (b[0] + b[2] / 2) * pw).toFixed(1) + 'px,' + (SH / 2 + (dy || 0) * SH - S * (b[1] + b[3] / 2) * ph).toFixed(1) + 'px) scale(' + S.toFixed(4) + ')';
       if (stage.style.transform !== v) { stage.style.transform = v; stage.style.setProperty('--s', S.toFixed(3)); }
-      if (stage.style.transition !== 'none') stage.style.transition = 'none';
+      var tr = !calm && performance.now() < glideUntil ? 'transform .7s ease-in-out' : 'none';
+      if (stage.style.transition !== tr) stage.style.transition = tr;
+      cam = b; camS = S; camX = SW / 2 - S * (b[0] + b[2] / 2) * pw;
     }
+    var lastScene = null;
     function show(sc) {
-      var i;
-      if (sc.f) { for (i = 0; i < fimg.length; i++) fimg[i].style.display = i === sc.f.i ? 'block' : 'none'; html.classList.remove('scr-raw'); camera(sc.f.b, 0.03, 0.05); }
-      else {
-        for (i = 0; i < fimg.length; i++) fimg[i].style.display = 'none'; html.classList.add('scr-raw');
-        var c = sc.ln && sc.ln.cue, rg = c && (REG[c.p] || {})[c.r];
-        camera(rg ? [rg.b[0], rg.b[1], rg.b[2], Math.min(rg.b[3], 0.3)] : [0.05, 0.06, 0.9, 0.3], 0.01, 0);
+      var i, bx = null, zoomed = false, sig; lastScene = sc;
+      if (sc.f) { bx = sc.box || sc.f.b; zoomed = bx !== sc.f.b && (bx[2] < sc.f.b[2] - 0.004 || bx[3] < sc.f.b[3] - 0.004); }
+      sig = sc.key + (bx ? ':' + bx[0].toFixed(3) + ':' + bx[2].toFixed(3) + ':' + (sc.dy || 0) : '');
+      if (sig !== curSig) {   // the same picture, another part of it: the camera glides. Another picture: it fades in.
+        if (sc.f && prevFi === sc.f.i && curKey !== 'lens') glideUntil = performance.now() + 800;
+        else { glideUntil = 0; stage.classList.remove('scin'); void stage.offsetWidth; stage.classList.add('scin'); }
+        curSig = sig; curKey = sc.key; prevFi = sc.f ? sc.f.i : -1;
       }
-      if (sc.key !== curKey) { curKey = sc.key; stage.classList.remove('scin'); void stage.offsetWidth; stage.classList.add('scin'); }
+      if (sc.f) {
+        for (i = 0; i < fimg.length; i++) fimg[i].style.display = i === sc.f.i ? 'block' : 'none'; html.classList.remove('scr-raw');
+        if (zoomed) camera(bx, 0.01, 0.05, 3.2, sc.dy); else camera(bx, 0.03, 0.05, 2.4, sc.dy);
+        html.classList.toggle('scr-zl', bx[0] > sc.f.b[0] + 0.004); html.classList.toggle('scr-zr', bx[0] + bx[2] < sc.f.b[0] + sc.f.b[2] - 0.004);
+      } else {
+        for (i = 0; i < fimg.length; i++) fimg[i].style.display = 'none'; html.classList.add('scr-raw'); html.classList.remove('scr-zl'); html.classList.remove('scr-zr');
+        var c = sc.ln && sc.ln.cue, rg = c && (REG[c.p] || {})[c.r];
+        camera(rg ? [rg.b[0], rg.b[1], rg.b[2], Math.min(rg.b[3], 0.3)] : [0.05, 0.06, 0.9, 0.3], 0.01, 0, 2.4, 0);
+      }
+    }
+
+    /* A wide picture with small names (88 keys across a phone): once a line lights its first key the camera goes to
+       the part the line lights, the names under it included, and stays for the whole line. Its edges land on the
+       picture's snap points (set by hand: midway between two names), so no name is cut; when the part is narrow the
+       tops of the keys are left out so that the names are big. A picture that is big enough is shown whole. */
+    var zooms = {};
+    function marksOn(f, ln) { return (ln && ln.mk || []).filter(function (m) { if (m.pop || m.k === 'hi' || m.p !== f.p) return false; var u = boxOf([m]), cy = u[1] + u[3] / 2; return cy >= f.b[1] - 0.03 && cy <= f.b[1] + f.b[3] + 0.03; }); }
+    function firstT(ms) { return Math.min.apply(null, ms.map(function (m) { return m.t; })); }
+    function zoomBox(f, ln, t) {
+      var ms = marksOn(f, ln);
+      if (!ms.length) return null;
+      if (1 / (f.b[2] + 0.06) >= 1.3) return f.b;
+      if (t !== undefined && t < firstT(ms) - 0.7) return null;   // nothing lit yet: the camera stays where it is, and arrives as the first key lights
+      var u = boxOf(ms), L = f.b[0], R = f.b[0] + f.b[2], x0 = u[0], x1 = u[0] + u[2], MINW = 0.3, c = (x0 + x1) / 2, z = null;
+      (zooms[f.i] || []).forEach(function (q) { if (x0 >= q[0] - 0.002 && x1 <= q[0] + q[2] + 0.002 && (!z || q[2] < z[2])) z = q; });
+      if (z) return z;   // a close view used before still holds these keys: the same view again
+      if (f.snap && f.snap.length) {
+        var sn = [L].concat(f.snap, [R]).sort(function (a, b) { return a - b; }), i0 = 0, i1 = sn.length - 1, i;
+        for (i = 0; i < sn.length; i++) if (sn[i] <= x0 - 0.004) i0 = i;
+        for (i = sn.length - 1; i >= 0; i--) if (sn[i] >= x1 + 0.004) i1 = i;
+        while (sn[i1] - sn[i0] < MINW && (i0 > 0 || i1 < sn.length - 1)) { if (i0 > 0 && (i1 >= sn.length - 1 || c - sn[i0 - 1] <= sn[i1 + 1] - c)) i0--; else i1++; }
+        x0 = sn[i0]; x1 = sn[i1];
+      } else {
+        x0 = Math.max(L, x0 - 0.05); x1 = Math.min(R, x1 + 0.05);
+        if (x1 - x0 < MINW) { x0 = c - MINW / 2; x1 = c + MINW / 2; if (x0 < L) { x1 += L - x0; x0 = L; } if (x1 > R) { x0 -= x1 - R; x1 = R; } x0 = Math.max(L, x0); }
+      }
+      if (x1 - x0 > f.b[2] * 0.85) return f.b;
+      var Sw = Math.min(1 / (x1 - x0 + 0.02), 3.2), hb = Math.min(f.b[3], 0.45 / (Sw * 1.416));
+      z = [+x0.toFixed(4), +(f.b[1] + f.b[3] - hb).toFixed(4), +(x1 - x0).toFixed(4), +hb.toFixed(4)]; (zooms[f.i] = zooms[f.i] || []).push(z); return z;
+    }
+    function boxFor(f, k, li, t) {
+      var ln = k.l[li], nx = k.l[li + 1], b, ms, lit, u;
+      if (nx && !nx.lens && (ms = marksOn(f, nx)).length && firstT(ms) - nx.t0 < 0.7 && t >= firstT(ms) - 0.7) {
+        b = zoomBox(f, nx);   // the next line lights a key as it begins: the camera is there in time, when the keys lit now stay in view
+        lit = marksOn(f, ln).filter(function (m) { return t >= m.t && t < m.e; }); u = lit.length ? boxOf(lit) : null;
+        if (b && (!u || (u[0] >= b[0] - 0.002 && u[0] + u[2] <= b[0] + b[2] + 0.002))) return b;
+      }
+      b = zoomBox(f, ln, t);
+      if (b) return b;
+      if (lastScene && lastScene.f === f && lastScene.box && curKey === 'f' + f.i) return lastScene.box;   // no keys of its own yet: the camera stays
+      return f.b;
+    }
+
+    /* the names of keys: on a line that lights named keys only, one at a time, the newest carries its whole name */
+    var nameEl = D.createElement('div'); nameEl.id = 'scrname'; nameEl.className = 'mkbadge now'; nameEl.setAttribute('aria-hidden', 'true');
+    var cv = null, nameW = {};
+    function textW(s, px) { var k = s + '|' + px; if (nameW[k]) return nameW[k]; try { cv = cv || D.createElement('canvas').getContext('2d'); cv.font = "800 " + px + "px 'Atkinson Hyperlegible',Arial,sans-serif"; nameW[k] = cv.measureText(s).width; } catch (e) { nameW[k] = s.length * px * 0.6; } return nameW[k]; }
+    function nameOf(f, m) { if (!f.names || m.r.length !== 1) return null; var cx = m.r[0][0] + m.r[0][2] / 2, i; for (i = 0; i < f.names.length; i++) if (Math.abs(f.names[i][0] - cx) < 0.004) return f.names[i][1]; return null; }
+    function noName() { html.classList.remove('scr-named'); }
+    function nameNow(f, ln, t) {
+      if (!f || !f.names || !ln) return noName();
+      var ks = (ln.mk || []).filter(function (m) { return !m.pop && m.k === 'key' && m.p === f.p; }), on = null, i;
+      if (!ks.length) return noName();
+      for (i = 0; i < ks.length; i++) { if (!nameOf(f, ks[i])) return noName(); if (t >= ks[i].t && t < ks[i].e && (!on || ks[i].t >= on.t)) on = ks[i]; }
+      if (!on) return noName();
+      var o2 = D.getElementById('ov2'); if (!o2) return noName(); if (nameEl.parentNode !== o2) o2.appendChild(nameEl);
+      var r = on.r[0], tx = nameOf(f, on), px = Math.max(13, Math.min(18, 0.024 * innerWidth));
+      var half = (textW(tx, px) + 1.24 * px) / 2 + 3, xs = camX + camS * (r[0] + r[2] / 2) * SW, dx = xs - half < 4 ? 4 - (xs - half) : (xs + half > SW - 4 ? SW - 4 - (xs + half) : 0);
+      if (nameEl.textContent !== tx) nameEl.textContent = tx;
+      nameEl.style.left = ((r[0] + r[2] / 2) * 100).toFixed(3) + '%'; nameEl.style.top = ((r[1] + r[3]) * 100).toFixed(3) + '%'; nameEl.style.setProperty('--dx', (dx / camS).toFixed(2) + 'px');
+      html.classList.add('scr-named');
     }
 
     /* before Play, and after the end: the first picture, the Butler's one line, a big Play button */
-    var lastLine = null, lastTarget = -1;
+    var lastLine = null, lastTarget = -1, lastClipShown = -1, leadClip = -1;
     function idle() {
       if (playing >= 0) return;
-      sub.innerHTML = cfg.hook ? '<b>Butler</b>' + esc(cfg.hook) : ''; sub.scrollTop = 0; lastLine = null; lastTarget = -1;
+      sub.innerHTML = cfg.hook ? '<b>Butler</b>' + esc(cfg.hook) : ''; sub.scrollTop = 0; lastLine = null; lastTarget = -1; lastClipShown = -1; noName();
       var k = CH[ci].clips[0], f = figFor(k, 0, k.l[0] ? k.l[0].t0 : 0, -1, true);
-      show(f ? { key: 'f' + f.i, f: f } : { key: 'raw', ln: k.l[0] });
+      if (!f) { html.style.setProperty('--goy', '50%'); show({ key: 'raw', ln: k.l[0] }); return; }
+      var bx = zoomBox(f, k.l[0], k.l[0] ? k.l[0].t0 : 0) || f.b, short = false, low; try { short = parent.innerHeight <= 480 && parent.innerWidth > parent.innerHeight; } catch (e) {}
+      low = !short && scaleOf(bx, 0.03, 0.05, 2.4) * bx[3] * 1.416 / 0.5 <= 0.5;   // the picture fills half the screen's height or less: it goes up, the Play button under it (not on a phone on its side: no room)
+      html.style.setProperty('--goy', low ? '76%' : '50%');
+      show({ key: 'f' + f.i, f: f, box: bx, dy: low ? -0.18 : 0 });
     }
 
     /* an example fills the screen. One picture element for the whole chapter: the answer takes the question's place
        without a blink, and the picture before it stays up until the example has arrived. */
-    var lens0 = drawLens, keep = [], pre = false;
+    var lens0 = drawLens, keep = [], pre = false, popBox = null;
     drawLens = function (L, t) {
       if (!L || L.k !== 'pop') return lens0(L, t);
       if (lensEl.dataset.k === L.src) return;
-      var box = lensEl.querySelector('.popl'), im = box && box.querySelector('img');
+      var box = lensEl.querySelector('.popl'), wrap = box && box.querySelector('.popw'), im = wrap && wrap.querySelector('img');
       if (!im) {
-        lensEl.innerHTML = '<div class="lens popl wait"><img alt="Worked example"></div>'; box = lensEl.firstChild; im = box.firstChild;
-        im.onload = function () { sizePop(); box.classList.remove('wait'); };
+        lensEl.innerHTML = '<div class="lens popl wait"><div class="popw"><img alt="Worked example"><div class="mkpop"></div></div></div>'; box = lensEl.firstChild; wrap = box.firstChild; im = wrap.firstChild;
+        im.onload = function () { im.dataset.ok = lensEl.dataset.k; placePop(true); box.classList.remove('wait'); };
         im.onerror = function () { if (!im.dataset.r) { im.dataset.r = 1; var s = im.src; setTimeout(function () { im.src = s + (s.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 700); } };
       }
       lensEl.dataset.k = L.src; lensEl.dataset.t = ''; im.src = L.src;
     };
-    sizePop = function () {
-      var box = lensEl.querySelector('.popl'), im = box && box.querySelector('img'); if (!im || !im.naturalWidth) return;
-      measure(); var ar = im.naturalWidth / im.naturalHeight, w = Math.min(SW, SH * ar);
+    /* The example and its lit keys sit in one wrapper, shown whole. On a phone the wrapper is moved and enlarged so that
+       the part named for this line (popcam) fills the screen: the keys with their names; the caption carries the words. */
+    function popCut(clipNo, li, L, t) {   // 'part:line' -> a part of the picture, or [[from this second, part], ...]; else by the picture's file name
+      var v = popcam[clipNo + ':' + li], i, r = null;
+      if (v && typeof v[0] !== 'number') { for (i = 0; i < v.length; i++) if (t >= v[i][0]) r = v[i][1]; return r; }
+      return v || popcam[String(L.src || '').replace(/^.*\//, '').replace(/\.\w+(\?.*)?$/, '')] || null;
+    }
+    function placePop(now) {
+      var box = lensEl.querySelector('.popl'), wrap = box && box.querySelector('.popw'), im = wrap && wrap.querySelector('img'); if (!im || !im.naturalWidth || im.dataset.ok !== lensEl.dataset.k) return;   // not before its own picture has come
+      measure(); if (!SW) return;
+      var nw = im.naturalWidth, nh = im.naturalHeight, s0 = Math.min(SW / nw, SH / nh), w0 = nw * s0, h0 = nh * s0;
+      var c = (SW < 520 && popBox) || [0, 0, 1, 1], k = Math.min(SW / (c[2] * w0), SH / (c[3] * h0));
+      if (now) wrap.classList.remove('mv');
       box.style.width = ''; box.style.left = ''; box.style.top = ''; box.style.bottom = ''; box.style.maxWidth = '';
-      im.style.setProperty('width', w.toFixed(1) + 'px', 'important'); im.style.setProperty('height', (w / ar).toFixed(1) + 'px', 'important');
-    };
+      wrap.style.width = w0.toFixed(1) + 'px'; wrap.style.height = h0.toFixed(1) + 'px';
+      wrap.style.transform = 'translate(' + (SW / 2 - (c[0] + c[2] / 2) * w0 * k).toFixed(1) + 'px,' + (SH / 2 - (c[1] + c[3] / 2) * h0 * k).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+      wrap.style.clipPath = c[4] ? 'polygon(' + c[4].map(function (q) { return (q[0] * 100).toFixed(2) + '% ' + (q[1] * 100).toFixed(2) + '%'; }).join(',') + ')'   // nothing of the rest of the example shows round the part (a fifth entry: the outline, when the part is not a plain box)
+        : 'inset(' + (c[1] * 100).toFixed(2) + '% ' + ((1 - c[0] - c[2]) * 100).toFixed(2) + '% ' + ((1 - c[1] - c[3]) * 100).toFixed(2) + '% ' + (c[0] * 100).toFixed(2) + '%)';
+      wrap.style.setProperty('--s', k.toFixed(3));
+      if (!wrap.classList.contains('mv')) setTimeout(function () { wrap.classList.add('mv'); }, 80);   // a later move slides; the first placing, and a turn of the phone, do not
+    }
+    sizePop = function () { placePop(true); };
     function preload() {   // every example of the chapter, once, when Play is first pressed
       if (pre) return; pre = true; var seen = {};
       CH[ci].clips.forEach(function (k) { k.l.forEach(function (x) { if (x.lens && x.lens.k === 'pop' && !seen[x.lens.src]) { seen[x.lens.src] = 1; var im = new Image(); im.src = x.lens.src; keep.push(im); } }); });
@@ -226,8 +317,20 @@
       if (li < 0) { cur = false; for (i = 0; i < L.length; i++) if (t < L[i].t0) { li = i; break; } if (li < 0) li = L.length - 1; }
       var ln = L[li], d = audio.duration || k.s || 1;
       if (segs[playing]) segs[playing].firstChild.style.width = Math.min(100, t / d * 100).toFixed(1) + '%';
-      if (ln.lens && follow) { if (cur) curKey = 'lens'; }
-      else { var f = figFor(k, li, t, playing, false); show(f ? { key: 'f' + f.i, f: f } : { key: 'raw', ln: ln }); }
+      if (!cur && li === 0 && curSig && lastClipShown !== playing) {   // the lead-in of a part: the picture stays until its first line; the keys of the part before go dark
+        if (leadClip !== playing) { leadClip = playing; noName(); try { if (curKey !== 'lens') clearMarks(); } catch (e) {} }
+        if (ln.lens && follow) { var p0 = popCut(playing, 0, ln.lens, ln.t0); if (p0 !== popBox) { popBox = p0; placePop(true); } }   // an example that is already coming up: its own part from the start
+      }
+      else if (ln.lens && follow) {
+        noName();
+        if (cur) { curKey = 'lens'; curSig = 'lens'; prevFi = -1; lastClipShown = playing; var pc = popCut(playing, li, ln.lens, t); if (pc !== popBox) { popBox = pc; placePop(); } }
+      }
+      else {
+        lastClipShown = playing; var f = figFor(k, li, t, playing, false);
+        show(f ? { key: 'f' + f.i, f: f, box: boxFor(f, k, li, t) } : { key: 'raw', ln: ln });
+        if (cur) nameNow(f, ln, t); else noName();
+      }
+      if (touch) { var ph = sub.querySelector('.phint'); if (ph && ph.textContent !== 'Need more time? Press \u275A\u275A.') ph.textContent = 'Need more time? Press \u275A\u275A.'; }
       var end = atEnd(); if (bNext.disabled !== end) bNext.disabled = end;
       if (!cur && lastLine === null) return;   // the lead-in: the opening line stays
       // a long caption: keep the words being said inside the box
@@ -245,7 +348,7 @@
     var wasOn = false, lastPart = -2, solo = null;
     function sync() {
       var c = CH[ci], on = playing >= 0, run = on && !audio.paused, n = c.clips.length, m = mins(c), i;
-      if (on && !wasOn) preload();
+      if (on && !wasOn) { preload(); if (lastScene && lastScene.f && lastScene.dy) show({ key: lastScene.key, f: lastScene.f, box: lastScene.box, dy: 0 }); }
       wasOn = on;
       html.classList.toggle('scr-idle', !on);
       bPlay.innerHTML = run ? IC.pause : IC.play; bPlay.setAttribute('aria-label', run ? 'Pause' : 'Play');
@@ -268,7 +371,7 @@
     var tick0 = tick, side0 = drawSide, clear0 = clearFollow, page0 = showPage;
     tick = function () { tick0(); try { after(); } catch (e) {} };
     drawSide = function () { side0(); try { sync(); } catch (e) {} };
-    clearFollow = function () { clear0(); try { idle(); } catch (e) {} };
+    clearFollow = function () { clear0(); try { leadClip = -1; idle(); } catch (e) {} };
     showPage = function () { page0(); sheet.removeAttribute('href'); sheet.removeAttribute('target'); sheet.removeAttribute('title'); };
     sheet.removeAttribute('href'); sheet.removeAttribute('target'); sheet.removeAttribute('title');
     sheet.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); solo = null; togglePlay(); }, true);
@@ -287,9 +390,11 @@
       pause: function () { if (playing >= 0 && !audio.paused) audio.pause(); },
       toggle: function () { solo = null; togglePlay(); },
       focus: function (id) { var b = D.getElementById(id); if (b) b.focus(); },
-      state: function () { return { playing: playing, paused: audio.paused, key: curKey, t: audio.currentTime }; }
+      pop: function () { return popBox; },
+      name: function () { return html.classList.contains('scr-named') ? nameEl.textContent : ''; },
+      state: function () { return { playing: playing, paused: audio.paused, key: curKey, t: audio.currentTime, cam: cam }; }
     };
-    try { new ResizeObserver(function () { measure(); if (playing < 0) idle(); else { try { after(); } catch (e) {} } sizePop(); size(); }).observe(sheet); new ResizeObserver(size).observe(reader); new ResizeObserver(size).observe(side); } catch (e) {}
+    try { new ResizeObserver(function () { measure(); if (playing < 0) idle(); else { try { after(); } catch (e) {} } placePop(true); size(); }).observe(sheet); new ResizeObserver(size).observe(reader); new ResizeObserver(size).observe(side); } catch (e) {}
     if (!figs.length) CH[ci].pages.forEach(function (n) { var im = new Image(); im.src = 'pages/p' + String(n).padStart(3, '0') + '.webp?v=1130'; keep.push(im); });   // only when the page itself is the picture
     measure(); drawSide();
     tell({ pb: 'scr-ready', ok: true }); lastH = 0; size();
@@ -312,7 +417,7 @@
       if (injected) return; var w, d;
       try { w = f.contentWindow; d = w.document; } catch (e) { return; }
       if (!d || d.readyState === 'loading' || !d.getElementById('stage') || !d.getElementById('side') || !d.getElementById('side').firstChild) return;
-      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base };
+      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {} };
       var s = d.createElement('script'); s.src = SELF; d.body.appendChild(s);
     }
     f.addEventListener('load', inject); inject();
@@ -324,7 +429,10 @@
       if (d.pb === 'scr-ready') { mode = d.ok ? 'scr' : 'classic'; seen(); }
       if (d.pb === 'scr-h' && mode === 'scr') { if (Math.abs(d.h - f.offsetHeight) > 1) f.style.height = d.h + 'px'; }
       if (d.pb === 'read-h' && mode === 'classic') { f.style.height = Math.max(500, d.h + 2) + 'px'; }
-      if (d.pb === 'read-play') ev('chapter_play');
+      if (d.pb === 'read-play') {
+        ev('chapter_play');
+        if (innerHeight <= 480 && innerWidth > innerHeight) { var rp = f.getBoundingClientRect(); if (Math.abs(rp.top - 4) > 6) scrollTo({ top: Math.max(0, rp.top + scrollY - 4), behavior: calm ? 'auto' : 'smooth' }); }   // a phone on its side: the picture and the words fit when the screen starts at the top
+      }
       if (d.pb === 'scr-at' && d.i === d.n - 1) loadDrill();   // the last part has begun: fetch the questions now
       if (d.pb === 'scr-top') { var r = f.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.4) scrollTo({ top: Math.max(0, r.top + scrollY - 12), behavior: calm ? 'auto' : 'smooth' }); }
       if (d.pb === 'scr-part-end' && back) { back = false; if (res && !res.hidden) bring(res, 'center'); }
@@ -398,7 +506,7 @@
         var s = doc.createElement('style'); s.id = 'pb-tap';
         s.textContent = '.pb-main .card button{min-height:48px}' +
           '.pb-main .card div[style*="repeat(7"]{max-width:420px;margin:26px auto 0!important}' +   // the answer row stands apart from the keys: shorter, centred
-          '@media (max-width:420px){.pb-main .card div[style*="repeat(7"]{grid-template-columns:repeat(4,1fr)!important}}';
+          '@media (max-width:420px){.pb-main .card div[style*="repeat(7"]{grid-template-columns:repeat(4,1fr)!important}.pb-main .card{padding:18px 8px!important}}';   // and the keys get the card's full width
         (doc.head || doc.body).appendChild(s);
       }
       var cards = [].slice.call(doc.querySelectorAll('.pb-main .card'));
