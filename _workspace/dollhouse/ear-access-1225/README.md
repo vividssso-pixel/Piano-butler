@@ -54,3 +54,8 @@ Source md5 after p55: a8e6701ca61f; drills.app.js 891fa58c7ca6. tests/house4.js 
 EarStage puts the question in the middle of the screen (measured once a question; the room is given back when the answers need it);
 EarPic is one small drawing a skill on the Next card; the exam grades are two rows on a phone. tests/ans.js (Next is on the screen
 after an answer at 390x664, 320x568, 1280x800), tests/pics.js (the nine drawings). tests/t50.js needs about 110 s at 320.
+
+## p58: one thing to look at (25 Dec, her 23:19 "단순하게 눈이 한곳을 바라볼 수 있도록", "맞춰줘")
+Beat 1 is one round pad: My turn, count-in, tapping (green or red ring) and the result are all in it; "Listen first" is a quiet link under
+it. The first button of the Grade 5-8 pads is the dark one, and the line that repeated it is gone (ear pages only). tests/drum2.js taps a
+whole turn; the pad never moves while it is used. Source md5 8147e129b489; drills.app.js ba800b8ad9e5.
