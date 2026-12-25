@@ -385,10 +385,17 @@ do not match. `fonts/signs.ttf` holds the signs. Whole books now: Handbook 18d83
 32 learn/print files, 5 of the 7 free chapters, 4 Read & listen pictures (`?v=1225`) and six marks of Road signs.
 As they were: `Claude outputs/_books-1225x/before/`. Review 15 solved every exercise: no wrong answer.
 
+## 25 Dec 2026, night, second pass (her 18:55 "다음")
+`books_1225y.py <hb> <wb> <out>` after hb_1225x / fix_1225x: Handbook pp. 11, 30, 31, 42, 44, 49, 52, 60, 61, 143, 145 and Workbook pp. 31,
+34, 44, 59; `records/fix-1225y.json`. The time signature's numbers speak of COUNTS (6/8 has six counts and two beats). Whole books now:
+Handbook 899088e7…, Workbook 598a4631…. 32 live PDFs, 8 level books, 11 Read & listen pictures (`?v=1226`), four marks of Time
+signatures. As they were: `Claude outputs/_books-1225y/before/`. Review 16, 0 blockers, all five points worked in.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
-beginner prelim grade1 grade2`, the selftest, `check_levelbook.py`; send the PDFs back to `5 Level books/`. After ANY
+beginner prelim grade1 grade2`, the selftest, `check_levelbook.py`; send the PDFs back to `5 Level books/`. The swap's output folder must be NEW each time (on 25 Dec an old one put yesterday's copy of one chapter back; found by comparing every
+shelf file's pages with the whole books, put right the same minute). After ANY
 fix to a whole book: move `scan/done.txt` and `scan/hits.jsonl` aside, `find_copies.py` (Mac) → the live files into
 `scan/live.json` (shelf `1 Handbook`, `2 Workbook`, `Print - January`; no `.bak`) and a copy of each as it was →
 swap (cloud) → `learn-print-recut-1209.py --go` (Mac; a second dry run must find 0) → `recut_free_chapters.py --go`
