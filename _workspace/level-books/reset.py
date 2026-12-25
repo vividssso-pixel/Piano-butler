@@ -24,7 +24,8 @@ def inv(m):
 
 def objects(page):
     page.clean_contents(); src = page.read_contents(); H = page.rect.height; assert b' ID ' not in src or b'BI ' not in src
-    O, st, ctm, args, start = [], [], (1, 0, 0, 1, 0, 0), [], None; pts, tm, lm, cur, bt, clip = [], None, None, None, None, False
+    low = [0]; O, st, ctm, args, start = [], [], (1, 0, 0, 1, 0, 0), [], None; pts, tm, lm, cur, bt, clip = [], None, None, None, None, False
+    def since(): v = low[0]; low[0] = len(st); return v                # the lowest q depth since the last object: which clips are over
     P = lambda x, y, m: (x*m[0]+y*m[2]+m[4], H-(x*m[1]+y*m[3]+m[5]))
     for t in TOK.finditer(src):
         w = t.group(0)
@@ -34,7 +35,7 @@ def objects(page):
             continue
         a, s0 = args, t.start() if start is None else start; args, start = [], None
         if w == b'q': st.append(ctm)
-        elif w == b'Q': ctm = st.pop()
+        elif w == b'Q': ctm = st.pop(); low[0] = min(low[0], len(st))
         elif w == b'cm': ctm = mul(tuple(a[-6:]), ctm)
         elif w in PATH:
             if cur is None: cur = s0
@@ -43,15 +44,15 @@ def objects(page):
             else: pts += [P(a[i], a[i+1], ctm) for i in range(0, len(a)-1, 2)]
         elif w in (b'W', b'W*'): clip = True
         elif w in PAINT or w == b'n':
-            if pts: O.append(dict(kind='clip' if clip else 'path', op=w.decode(), a=cur, b=t.end(), ctm=ctm, box=(min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), n=len(pts)))
+            if pts: O.append(dict(d=len(st), low=since(), kind='clip' if clip else 'path', op=w.decode(), a=cur, b=t.end(), ctm=ctm, box=(min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), n=len(pts)))
             pts, cur, clip = [], None, False
         elif w == b'BT': bt, tm, pts = t.start(), (1, 0, 0, 1, 0, 0), []
         elif w == b'Tm': tm = tuple(a[-6:]); pts.append(P(tm[4], tm[5], ctm))
         elif w in (b'Td', b'TD') and bt is not None: tm = mul((1, 0, 0, 1, a[-2], a[-1]), tm); pts.append(P(tm[4], tm[5], ctm))
         elif w == b'ET':
-            O.append(dict(kind='text', op='T', a=bt, b=t.end(), ctm=ctm, box=(min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), n=len(pts))); pts, bt = [], None
+            O.append(dict(d=len(st), low=since(), kind='text', op='T', a=bt, b=t.end(), ctm=ctm, box=(min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), n=len(pts))); pts, bt = [], None
         elif w == b'Do':
-            q = [P(x, y, ctm) for x in (0, 1) for y in (0, 1)]; O.append(dict(kind='do', op='Do', a=s0, b=t.end(), ctm=ctm, box=(min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)), n=4))
+            q = [P(x, y, ctm) for x in (0, 1) for y in (0, 1)]; O.append(dict(d=len(st), low=since(), kind='do', op='Do', a=s0, b=t.end(), ctm=ctm, box=(min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)), n=4))
     assert not st; return src, O
 
 

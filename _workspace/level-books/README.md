@@ -412,6 +412,13 @@ Workbook pp. 30, 33, 43, 48, 58, 86 have the same music 1.3 to 1.8 times as big;
 Records: fix-1225big, swap-1225big-report, review-19-findings. 20 live PDFs, 8 level books. When the live list is made, take only paths
 that START with the shelf folders: an old archive holds folders of the same name.
 
+## 25 Dec 2026, night: only what is needed (her 20:38 and 20:42 "1,2ok")
+`trim_1225.py <hb> <wb> <out>` after bigger_1225: 33 exercises that repeated another go (CUT, by the old number); at most four a page
+(the Reviews and p. 95 apart: p. 95 has four), one tick-a-circle, one Secret word; the rest numbered again; answers pages set again.
+Pp. 38, 39, 47 have bigger music. **Answers to change from now on: `answers_1225t.json`** (git-ignored). Whole Workbook now 820b1bcc...
+Left out on purpose though it was the only practice: con brio and scherzando (p. 64), playing a mordent (p. 68). The books as they were:
+`Claude outputs/_books-1225t/before/`. 53 live PDFs, 8 level books. Review 20.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
