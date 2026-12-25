@@ -393,6 +393,12 @@ signatures. As they were: `Claude outputs/_books-1225y/before/`. Review 16, 0 bl
 
 Then `say_1225z.py` (her 19:23, "원이앤다"): Handbook p. 44 says how the three counts are said, "one ee and a". Whole Handbook now effda72c….
 
+## 25 Dec 2026, night: asked before taught (her 19:32 "다음")
+`early_1225.py <hb> <wb> <out>` after say_1225z: Workbook pp. 10, 11, 29-33, 37, 43, 62, 63, 115, 131 (answers pp. 42, 56), Handbook p. 64;
+`records/fix-1225e.json`. Whole books now: Handbook 21ec97aa…, Workbook 23868d78…. Review 17: 0 blockers, seven should-fixes worked in.
+**New: `put_in.py`** puts a pack from the cloud into every live copy on the Mac, keeps what was there, refuses a file the scan did not name
+and compares all 192 shelf files with the whole books at the end. Use it instead of a copy script written by hand.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
