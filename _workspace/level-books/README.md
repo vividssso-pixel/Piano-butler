@@ -419,6 +419,11 @@ Pp. 38, 39, 47 have bigger music. **Answers to change from now on: `answers_1225
 Left out on purpose though it was the only practice: con brio and scherzando (p. 64), playing a mordent (p. 68). The books as they were:
 `Claude outputs/_books-1225t/before/`. 53 live PDFs, 8 level books. Review 20.
 
+## 25 Dec 2026, night: the last small music (her 21:25)
+`bigger2_1225.py <hb> <wb> <out>` after trim_1225: Workbook pp. 44, 45, 49, 54, 59 (notes 1.3 to 1.5 times as big; p. 54's score box clear
+of the foot line). Whole Workbook now 62442e73... Answers unchanged (`answers_1225t.json`). 11 live PDFs, 8 level books. Checked by the
+builder only (a change of size, no words). P. 47 stays small: its bars are too full to grow without touching.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
