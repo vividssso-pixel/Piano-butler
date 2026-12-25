@@ -506,3 +506,9 @@ Nothing else changed: no reader data, no engine, no recording. The lesson pages 
 pictures made for her carry English labels from now on.
 Checked: t7 p1, p2, p4 with 9 right: 20 OK each; t5 (chapter 1, its part numbers brought up to date) 46 OK; c7 8 of 8; rr on
 a phone, all three: 0 white frames, 0 errors. Looked at by the builder only.
+
+## 26 Dec 2026: chapter 2 has its own drill (her 24 Dec 23:57 and 25 Dec 18:07 yes)
+- `learn/p2.html` (open) and the held sample now use `note-names` level 6, "The five Cs" (Dollhouse e2444dc; seen live 26 Dec before the change). Before: level 3, the letters again.
+- `lesson-screen.js`: the letter order and the row for the seven answers are out of `tidy`; the drill has its own since 6a39acc (t6.js, chapter 1: "the button under the lit key" still scores 0 of 10 at four sizes). STAMP 1226a.
+- Test: ten right answers at 1280, 768, 390 and 320 on both pages: 10 / 10, 0 errors, nothing cut, "Next: The staff and the clefs" at the end of the sample. t7.js's drill part for p2 looks for letter buttons and no longer fits chapter 2.
+- Not checked: a real phone, Safari, real sound.
