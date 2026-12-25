@@ -144,6 +144,8 @@ def answers(doc):
             old = [r for r in runs(p) if top < r[0] < 800]; D = [d for d in p.get_drawings() if d['type'] == 'f' and d['rect'].height < 1.2 and d['rect'].width > 50 and top + 1 < d['rect'].y0 < 780]
             p.add_redact_annot(fitz.Rect(40, top + 1, 556, 789)); p.apply_redactions(images=0, graphics=0, text=0)
             for d in D: take_out(p, [d['rect']], pad=2.0)
+            Q = [d for d in p.get_drawings() if d['type'] == 'f' and 11 < d['rect'].width < 13 and 11 < d['rect'].height < 13 and top < d['rect'].y0 < 789]        # the discs of an earlier setting
+            for d in Q: take_out(p, [d['rect']], pad=0.6)
             left = [r[3] for r in runs(p) if top < r[0] < 789]; assert not left, left
             p.wrap_contents(); tops.append(top); log(ap, f'{len([r for r in old if r[1] < 60 and r[3].startswith("p.")])} rows of answers', 'the rows set again by exercise number', [42, top + 0.6, 553.5, 789])
         total = sum(need.values()); half = total / len(pages); k = 0; y = tops[0]; used = 0

@@ -607,6 +607,7 @@ def how(B, out, who):
              [('Learn, then Use.', 'B'), (' The Learn page checks the idea; the Use page puts it to work, often with something to play. Some rooms have only a Learn page.', 'R')],
              [('The first one is done.', 'B'), (' In many exercises the first answer is filled in red, so you can see what to do.', 'R')],
              [('Stars', 'B'), (' show how hard an exercise is: the more gold stars, the harder.', 'R')],
+            [('Secret word.', 'B'), (' In each line circle the letter under TRUE or FALSE, then read down. If a word appears, every line is right.', 'R')],
              [('Remember the story?', 'B'), (' A question about the little story on the pages you read: often the handwritten line that Clara or another character says.', 'R')]]
     if re.search(r'\bT\s?R\s?A\s?P\b', lesson_words):                 # (the stamp's letters are spaced out)
         items.append([('TRAP', 'B'), (' shows a mistake that is easy to make, then how to avoid it.', 'R')]
