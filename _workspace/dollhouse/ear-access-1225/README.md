@@ -64,3 +64,9 @@ whole turn; the pad never moves while it is used. Source md5 8147e129b489; drill
 `python3 p59.py drills.src.html tools/precompile.js`. The ear pages load /lib/pb-header.css (precompile.js adds the link) and use the same
 header markup as every other page: they were the only pages still on the header of before 23 Dec. If the ?v= of that stylesheet changes, change
 it in tools/precompile.js too. Grades 7-8 memory steps: button, then music and clock, then boxes and keys, then the result. tests/mem.js.
+
+## p60, p61: plain questions, and the ear map (26 Dec, her 01:19 and 01:23, testing on the iPad)
+p60: every question says what you hear, then what to do ("The first note is 1. What number is the second?"). tests/words.js prints every
+question before and after listening. p61: the ear check's result is a picture of the ear: what kind of ear, a map of nine skills that grows
+with practice, two things to practise next with the reason, all nine folded. The check is nine answers, so the page claims only right or not
+yet; the old one said "Dig in here" of a skill whose answer was right. tests/map.js (five results), tests/grow.js (the map after practice).
