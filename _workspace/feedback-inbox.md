@@ -24,6 +24,16 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
 
+### Learn lesson screen, chapter 5 (Pitch 5): found by a fresh reviewer, NOT changed (Library room window, 25 Dec)
+Details: `_workspace/learn-screen-1223/README.md`, "chapter 5".
+- [ ] *Her call.* The open `learn/p5.html` is titled "Read notes fast, by steps and skips"; the audio teaches no skip. Rec.: "Read any note from one you know" (as on the sample), and the drill at level 6 (next line), when chapter 5 opens in its new form.
+- [ ] (Dollhouse) `whole-staff` level 5, on the open `learn/p5.html`: the pool leaves out every C, treble G, bass F, the bass bottom line G and the treble top line F; C is a button that is never right. Rec.: levels 2 and 3 mixed (the nine lines and spaces of each clef). The sample uses level 6.
+- [ ] (Dollhouse) `whole-staff`, a wrong answer: "it was B (B2)". Octave numbers are never explained to this child. Rec.: "it was B".
+- [ ] (Library window 2) `pops/P5-2` and `P5-2-q`: two red notes in the treble for "a red note on line four"; the treble has no letters even in the answer; the bass staff is drawn smaller. Rec.: only D red, G B ? then G B D, one size.
+- [ ] (Library window 2) `pops/P5-5-q`: "Find Treble C and Bass C" gives the answer to its own two question marks. Rec.: "Two spaces, one letter" (the part's title in the reader too).
+- [ ] (Library window 2, Handbook p. 28) The letters under the notes sit about a quarter of a space to the left, in another typeface. Rec.: each centred under its note.
+- [ ] (Reader, Library) Pitch 5, Mary: "Read the notes aloud, then play" and the tune starts at once. With the next recording: a pause.
+
 ### Learn lesson screen, chapter 4 (Pitch 4): found by a fresh reviewer and the builder, NOT changed (Library room window, 25 Dec)
 Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
 - [x] **Done 25 Dec (her 18:07 "쉽게").** "rung" is out of Read & listen: the three lines are voiced again. Pitch 4, last line: "every step up is the next white key"; Pitch 6: "Then short lines appear, one at a time" and "Each short line is a ledger line"; the ladder drawing says "a line appears only where the note needs one"; `learn/p6.html`'s description follows.

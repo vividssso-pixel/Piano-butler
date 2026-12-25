@@ -16,7 +16,7 @@ root = '.'
 for a in sys.argv[1:]:
     if a.startswith('--root='): root = a[7:]
 CHAP = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))
-STAMP = '1225d'
+STAMP = '1225e'
 
 CSS = r'''
 @font-face{font-family:PF;src:url(pf.woff2) format('woff2');font-weight:700}
@@ -84,8 +84,23 @@ def poster_css(fb, box):
     top = (0.25 + S * (fb[1] - cy) * 1.416) / 0.5 * 100 - (18 if low else 0)
     return 'left:%.3f%%;top:%.3f%%;width:%.3f%%' % (left, top, S * fb[2] * 100)
 
+def only_parts(c):
+    """A chapter that plays only some of the reader's parts ("parts", counted from 1: her 25 Dec 20:38, keep only what is
+    needed): the settings keep the reader's own part numbers, the page gets them renumbered. Nothing is deleted."""
+    if not c.get('parts'): return c, ''
+    new = {n - 1: i for i, n in enumerate(c['parts'])}; c = dict(c)
+    for k in ('pic', 'cam', 'popcam', 'popwide'):
+        out = {}
+        for key, v in (c.get(k) or {}).items():
+            m = re.match(r'(\d+):(\d+)$', key)
+            if not m: out[key] = v
+            elif int(m.group(1)) in new: out['%d:%s' % (new[int(m.group(1))], m.group(2))] = v
+        c[k] = out
+    c['again'] = [[new[n - 1] + 1, t] for n, t in c['again']]
+    return c, '&amp;clips=' + ','.join(map(str, c['parts']))
+
 def build(name):
-    c = CHAP[name]
+    c, clips = only_parts(CHAP[name])
     src = io.open(os.path.join(root, c['src']), encoding='utf8').read()
     def grab(a, b, start=0):
         i = src.index(a, start); j = src.index(b, i); return src[i:j + len(b)]
@@ -98,6 +113,8 @@ def build(name):
     mini_css = css1[1][css1[1].index('.hd{'):css1[1].index('.prt{')]
     prt_css = css1[1][css1[1].index('.prt{'):]
     drill = re.search(r'<iframe id="dr" src="([^"]+)"', src).group(1)
+    if c.get('drill'): drill = '../' + c['drill'] if drill.startswith('../') else c['drill']
+    if c.get('h1'): hd = re.sub(r'(<h1[^>]*>).*?(</h1>)', lambda m: m.group(1) + H.escape(c['h1']) + m.group(2), hd, flags=re.S)
     plain = H.unescape(re.sub(r'</?b>', '', src))
     assert c['hook_from'] in plain, name + ": the Butler's line must be the open page's own words"
     assert all(w in c['hook_from'] for w in re.findall(r"[A-Za-z']+", c['hook'])), name + ': the short line may only leave words out'
@@ -120,7 +137,7 @@ def build(name):
 </head><body>
 {header}
 <main>{hd}
-<section id="listen"><div class="scrbox"><div class="ph" aria-hidden="true"><img src="scr/{c['key']}-{pf['n']}.webp" alt="" style="{poster_css(pf['b'], c['poster'].get('box'))}"></div><iframe id="rl" class="player" src="../books/read/index-preview.html?embed=1#{c['key']}" title="{H.escape(c['screen_title'])}"></iframe></div></section>
+<section id="listen"><div class="scrbox"><div class="ph" aria-hidden="true"><img src="scr/{c['key']}-{pf['n']}.webp" alt="" style="{poster_css(pf['b'], c['poster'].get('box'))}"></div><iframe id="rl" class="player" src="../books/read/index-preview.html?embed=1{clips}#{c['key']}" title="{H.escape(c['screen_title'])}"></iframe></div></section>
 <section id="idea"><div class="lab"><h2>The idea</h2></div><div class="cb def"><p>{H.escape(c['idea'])}</p></div></section>
 <section id="drill"><div class="lab"><h2>Drill</h2></div><div class="nb"><p>{H.escape(c.get('drill_line') or 'Ten quick questions. Right here, no new page.')}</p><p class="wait" id="drwait">Getting the questions…</p><iframe id="dr" class="drill off" title="{H.escape(c['drill_title'])}" data-src="{drill.replace('&amp;', '&').replace('&', '&amp;')}"></iframe><div class="res" id="drres" hidden></div></div></section>
 <section id="print"><div class="lab"><h2>Print it</h2></div>{prt}{note}</section>

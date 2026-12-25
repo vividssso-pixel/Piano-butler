@@ -466,3 +466,34 @@ as the book: the old sentences rendered again match the old recordings (correlat
 second is the old file's own MP3 frames, moved by whole frames (Pitch 6: +0.168 s after the first line, +0.528 s after
 the second), and the captions, phrases and lights moved with it. A speech recogniser hears the new words. Not heard by
 a person yet. The old files: `Claude outputs/_rung-1225/before/`.
+
+# 25 Dec 2026, evening: chapter 5 (Pitch 5, Reading the notes), and fewer parts
+
+Her words: 19:59 "다음"; 20:38 "꼭 필요한것만 남기고 필요없는건 과감히 버리는 일도 중요한 것 같아". HELD like the others:
+`learn/p5-player-preview.html`, `learn/scr/P5-a.webp`, `P5-b.webp`. Stamp 1225e (all five pages rebuilt).
+
+- **Five parts of seven** (`parts` in chapters.json, new; `build_sample.py` renumbers the settings and gives the reader
+  its own `?clips=`): 2 min 32 s, before 3 min 15 s. Out: Example 1 (a line note with its sentence) and Example 4 (Treble C
+  and Bass C); why is in `parts_why`. They stay in Read & listen; nothing is deleted. The reader covers what is outside
+  a slice with "later": hidden on the lesson screen (`#veil`), and t7.js now fails if such a cover is seen.
+- **The page's h1** (sample only, `h1`): "Read any note from one you know". The open page says "Read notes fast, by steps
+  and skips"; no skip is taught in the audio.
+- **Drill** (sample only, `drill`): whole-staff level 6, every line and space in both clefs. The open page's level 5 never
+  asks a C, treble G, bass F, the bass clef's bottom line G or the treble's top line F (a reviewer's 90 questions and
+  the code), so it never asks the trap of this chapter.
+- **Lights** (`p5_marks.py`, both copies of the reader, 32 lines of this chapter; its head lists all). Two were wrong:
+  "Bass: G, for Great" lit a treble note, and "Treble C" lit Bass C.
+- Pictures, cameras, phone cuts and their reasons: chapters.json "p5".
+
+## A fresh reviewer (18 points, on the seven-part version)
+
+Done: the title; the frame over Middle C's letter; badges over the clefs and the time signature; "walk to the one you want"
+now walks; rings no wider than the space between two notes; no letters at "line one, space one"; the unanswered half
+of Example 3 off the laptop too; the drill. Four points were about the two parts now left out. Six are others' (inbox).
+The version after the review was looked at by the builder only.
+
+## Checks (cloud Chromium)
+
+t7 p5 with 9 and with 3 right: 20 OK each (six sizes); t7 p4 9: 20 OK; t5 (chapter 1): 46 OK; rr phone: 0 white frames, 0
+errors; gl part 2: 7 moves, all glide; px, two example changes: 0 wrong frames. NOT run again after the stamp change:
+chapters 2 and 3 (one line of CSS differs). NOT checked: real sound, a real phone or iPad, Safari.

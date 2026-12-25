@@ -40,6 +40,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
      const bd=[...document.querySelectorAll('.mkbadge')].filter(e=>getComputedStyle(e).display!=='none');
      return {key:st.key,cam:st.cam&&st.cam.map(v=>+v.toFixed(3)),pg:pg.length,pgIn:pg.filter(inS).length,pop:pop.length,popIn:pop.filter(inS).length,popImg:im?cover(im):null,wait:!!document.querySelector('#lens .popl.wait'),badge:bd.map(e=>e.textContent.trim()).join(','),bdOut:bd.filter(e=>!inS(e)).length,name:pbScr.name(),subH:document.getElementById('sub').offsetHeight}});
     subH.add(r.subH);frameH.add(await p.evaluate(()=>document.getElementById('rl').offsetHeight));
+    if(await F(p).evaluate(()=>[...document.querySelectorAll('#veil .vl')].some(e=>e.getClientRects().length>0))){bad++;rows.push(L.i+1+':'+L.j+' a "later" cover lies over the picture  <-- BAD');}
     const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&(r.pop===r.popIn||r.popIn>0&&!!(PC[L.i+':'+L.j]))&&(!r.bdOut||!!PC[L.i+':'+L.j]));const figOk=L.lens||(/^f\d/.test(r.key)&&(hand[L.i+':'+L.j]?(r.pg===0||r.pgIn>=Math.min(3,r.pg))&&(!r.bdOut||typeof hand[L.i+':'+L.j][0][1]==='string'):(r.pg===r.pgIn&&!r.bdOut)));   // a camera set by hand may leave some of many lit keys outside, never all of them
     if(!(lensOk&&figOk))bad++;
     if(tag==='m')rows.push(`${L.i+1}:${L.j} ${t.toFixed(1)}s ${L.who.padEnd(5)} ${r.key}${r.cam&&!L.lens?' x'+r.cam[0]+'+'+r.cam[2]:''} lit ${L.lens?r.popIn+'/'+r.pop+' on the example':r.pgIn+'/'+r.pg}${r.badge?' ['+r.badge+']':''}${lensOk&&figOk?'':'  <-- BAD'} | ${L.tx}`);
@@ -56,6 +57,10 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
     const cb=[...card.querySelectorAll('button.choice-btn')];
     // "treble or bass?": the clef is a letter of the music font in the picture
     if(cb.length===2&&cb.every(x=>/clef/i.test(x.textContent))){const g=[...card.querySelectorAll('svg text')].map(t=>t.textContent).join('');const bass=g.indexOf('\u{1D122}')>=0,treble=g.indexOf('\u{1D11E}')>=0;if(bass===treble)return 'noclef:'+JSON.stringify(g);const want=(bass===good)?/bass/i:/treble/i;cb.find(x=>want.test(x.textContent)).click();return 'choice';}
+    // "name this note": the note's place between the staff's five lines, and the clef (a letter of the music font)
+    if(cb.length===7&&/Name this note/i.test(card.innerText)){const sv=card.querySelector('svg'),ly=[...sv.querySelectorAll('line')].filter(l=>Math.abs(l.getBBox().height)<0.6&&l.getBBox().width>100).map(l=>+l.getAttribute('y1')).sort((a,b)=>a-b),el=[...sv.querySelectorAll('ellipse')][0],bass=/\u{1D122}/u.test(sv.textContent);
+     if(ly.length!==5||!el)return 'nostaff:'+ly.length;const cy=el.getAttribute('cy')?+el.getAttribute('cy'):0,m=el.getCTM(),sm=sv.querySelector('line').getCTM(),y=(cy*m.d+el.getAttribute('cx')*m.b+m.f-sm.f)/sm.d;const st=Math.round((ly[4]-y)/((ly[4]-ly[0])/8)),want=L[(((bass?4:2)+st)%7+7)%7],i=L.indexOf(want);
+     cb.find(x=>x.textContent.trim()===(good?want:L[(i+3)%7])).click();return 'choice';}
     const keys=[...card.querySelector('svg').querySelectorAll('rect')].filter(r=>+r.getAttribute('height')>100);
     if(cb.length){const i=keys.findIndex(r=>r.getAttribute('stroke')==='#e4572e');const want=good?L[i%7]:L[(i+3)%7];cb.find(x=>x.textContent.trim()===want).click();return 'choice';}
     // "tap this exact note": the note's step number (data-d, C0 = 0) on a keyboard of 21 white keys from C3
