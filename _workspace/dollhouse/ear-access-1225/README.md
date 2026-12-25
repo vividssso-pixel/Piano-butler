@@ -35,3 +35,11 @@ Tests: flow.js (a round), all.js (all 59 steps), grade.js (a student, grades, mo
 ## p52: the reward on a second step (her 25 Dec 20:31 "응 좋은 생각이야")
 - Sing it back, step 1 (`EarRewardTune`): the four notes heard, a step higher, the four notes again, then E D C with C, G7, C. Test: rt.js.
 - Only these two steps have a reward, on purpose.
+
+## p53 and p54: the mock exam on the one page, and only what is needed (her 25 Dec 20:36 and 20:38)
+- p53: the mock exam has the same page (a dot a test, Next at the foot, the examiner's words behind the ⓘ). Its end: ✓ / ✗ per
+  test and one big button to practise the first one missed. Music, playing twice and marking unchanged. The house keeps its look.
+- p54, taken out: the home's three numbers; the nine skill rows and bars (one row, All skills, opens them on their own page);
+  the grade page's ready box; "Five questions a step"; the explanation after a right answer; "This step is done."
+  No step, game or exam was removed. Home: Next (with the ear check until it is done), the exam grade, three rows.
+- Tests: mock.js sits a whole mock exam (nine grades passed); t50.js, all.js, grade.js, rt.js as before.

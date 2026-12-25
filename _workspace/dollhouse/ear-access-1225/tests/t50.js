@@ -13,17 +13,19 @@ const pw = require('playwright'); const { mk } = require('../lad.js'); const W =
     ['stored link offline', '/ear-training/', { rpc: 'offline', ls: { pb_link_token_v1: TK, pb_link_name_v1: 'Test' } }, 'student'], ['dead link', '/ear-training/#k=' + TK, { rpc: 'dead' }, 'visitor'],
     ['teacher', '/ear-training/', { ls: { 'sb-x-auth-token': '{"user":{"email":"t@x.y"}}' } }, 'teacher'], ['teacher as visitor', '/ear-training/?visitor=1', { ls: { 'sb-x-auth-token': '{"user":{"email":"t@x.y"}}' } }, 'visitor']]) {
     const o = await open(url, opt); const w = await who(o.p); ok(w === want, name + ' is ' + w); if (name === 'dead link') ok(await o.p.$('[data-ear-badlink]'), 'dead link line');
-    await o.p.click('[data-ear-skill-card="rhythm"]'); await o.p.waitForTimeout(400); const n = await o.p.$$eval('[data-shut="1"]', x => x.length), t = await o.p.$$eval('[data-step]', x => x.length);
+    await o.p.click('[data-ear-skills]'); await o.p.waitForTimeout(250); await o.p.click('[data-ear-skill-card="rhythm"]'); await o.p.waitForTimeout(400); const n = await o.p.$$eval('[data-shut="1"]', x => x.length), t = await o.p.$$eval('[data-step]', x => x.length);
     ok(want === 'visitor' ? n === t - 1 : n === 0, name + ' locks ' + n + '/' + t); console.log(name, w, 'locked', n + '/' + t); await fin(o, name); await o.ctx.close(); }
   // the visitor, all the way
   const o = await open('/ear-training/'), { p } = o; await p.screenshot({ path: `ea/home-${W}.png`, fullPage: true });
+  await p.click('[data-ear-skills]'); await p.waitForTimeout(250); await p.screenshot({ path: `ea/skills-${W}.png` });
   const skills = await p.$$eval('[data-ear-skill-card]', x => x.map(e => e.getAttribute('data-ear-skill-card')));
   for (const id of skills) { await p.click(`[data-ear-skill-card="${id}"]`); await p.waitForTimeout(350); const st = await p.$$('[data-step]');
     ok((await p.$$('[data-ear-soon]')).length === 0, id + ' opens with a soon card'); await st[0].click(); await p.waitForTimeout(700); ok(await p.$('[data-step-open]') && !(await p.$('[data-step]')), id + ' step 1 not on its own page'); await p.click('[data-ep-back]'); await p.waitForTimeout(200);
     for (let k = 1; k < st.length; k++) { await (await p.$$('[data-step]'))[k].click(); await p.waitForTimeout(120); ok(await p.$('[data-ear-soon]') && !(await p.$('[data-step-open]')), id + ' step ' + (k + 1) + ' is open'); }
     if (id === skills[0]) await p.screenshot({ path: `ea/skill-${W}.png` });
     if (id === 'rhythm') ok(!(await p.$('[data-rr]')), 'Rhythm reading still on the skill page');
-    await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250); }
+    await p.click('[data-skill-back]'); await p.waitForTimeout(250); }
+  await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250);
   await p.click('[data-ear-read]'); await p.waitForTimeout(400); { for (const [lv, free] of [[1, 1], [2, 1], [3, 0], [8, 0]]) { await p.click(`[data-rr-level="${lv}"]`); await p.waitForTimeout(200); const cur = await p.getAttribute('[data-rr]', 'data-rr'); ok(free ? cur == lv : cur == 2, 'rhythm level ' + lv + ' -> ' + cur); } await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: `ea/rhythm-${W}.png` }); } await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250);
   await p.click('[data-ear-play]'); await p.waitForTimeout(500); ok(!(await p.$('[data-ear-soon]')), 'Ode locked'); await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250);
   const gs = await p.$$eval('[data-ear-grade]', x => x.map(e => e.getAttribute('data-ear-grade'))); let nTests = 0, freeSeen = 0;
@@ -38,5 +40,5 @@ const pw = require('playwright'); const { mk } = require('../lad.js'); const W =
   await p.waitForTimeout(500); ok(await p.$('[data-ear-result]'), 'no ear check result'); await p.screenshot({ path: `ea/result-${W}.png`, fullPage: true });
   console.log('ear_open', await ga(p, 'ear_open'), 'locked', (await ga(p, 'ear_locked')).length, (await ga(p, 'ear_locked')).slice(0, 3), 'check', await ga(p, 'ear_check_done')); await fin(o, 'visitor'); await o.ctx.close();
   // every free step done: the home says so
-  { const rec = {}; const o2 = await open('/ear-training/'); const free = []; for (const id of skills) { await o2.p.click(`[data-ear-skill-card="${id}"]`); await o2.p.waitForTimeout(250); free.push(await o2.p.getAttribute('[data-step]', 'data-step')); await o2.p.click('button:has-text("← Ear training")'); await o2.p.waitForTimeout(150); } await o2.ctx.close(); console.log('free:', free.join(' ')); }
+  { const rec = {}; const o2 = await open('/ear-training/'); await o2.p.click('[data-ear-skills]'); await o2.p.waitForTimeout(250); const free = []; for (const id of skills) { await o2.p.click(`[data-ear-skill-card="${id}"]`); await o2.p.waitForTimeout(250); free.push(await o2.p.getAttribute('[data-step]', 'data-step')); await o2.p.click('[data-skill-back]'); await o2.p.waitForTimeout(150); } await o2.ctx.close(); console.log('free:', free.join(' ')); }
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); await b.close(); })();
