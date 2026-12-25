@@ -266,3 +266,139 @@ reader's next pass:
 - Names on the lit keys of an example (they say "C"; the printed names are about 4 px on a phone): the name badge works
   on the chapter's own picture only.
 - A phone on its side before Play: the Butler's line is below the fold. The lit colour is the reader's amber.
+
+---
+
+# 25 Dec 2026: chapter 3 (Pitch 3, The staff and the clefs) with the lesson screen, a third sample
+
+Her 25 Dec 09:51 "다음". `learn/p3-player-preview.html` (HELD: noindex, not linked, not in the sitemap),
+`learn/scr/P3-a.webp` (the two clefs), `P3-b.webp` (five lines, four spaces), `P3-c.webp` (the grand staff);
+`learn/lesson-screen.js` with two additions; `learn/p1-` and `p2-player-preview.html` rebuilt on the same engine.
+Chapter 3's pictures are diagrams with parts that are said one after another, not a keyboard, so this chapter is
+the first where the picture and the camera are set by hand for every line (`pic`, `cam` in chapters.json).
+
+## What is new in `lesson-screen.js`
+
+1. **A camera box set by hand is shown exactly** (`cam`: `[x, y, w, h]` of the page; `'whole'` = the whole picture).
+   The screen is 2 : 1 at every size (measured at six), so a box with h = w / 2.832 fills it and nothing beside it
+   peeps in. Before, a box got the usual margins and the neighbouring part of the picture showed at the edge
+   (the end of a staff, the tip of the other magnifying glass). No soft edge on a hand-set view.
+2. **Words printed inside a picture light as they are said** (`labels: true` in chapters.json; chapter 3 only):
+   the reader's own text highlights that lie inside the picture on the screen are shown ("line 1", "space 1",
+   "Treble clef = G clef / curls round line 2: G", "Bass clef = F clef / its dots hug line 4: F"). All other text
+   highlights stay off, as before (the caption has the words). Chapters 1 and 2 do not set it and look as they did.
+3. The first screen before Play shows the first line's own picture also when that picture is set by hand.
+
+## The chapter, line by line (chapters.json "p3"; times are the recordings' own)
+
+| Part | Words | On the screen |
+|---|---|---|
+| 1 The staff | (before Clara speaks, 0 to 3.4 s) | the five lines, whole |
+| | Clara's ladder; "That ladder has a name."; "Music is written on a staff: five lines" | the lines' half (line 5 to line 1) |
+| | "and four spaces, counted from the bottom. Higher on the staff ..." | the spaces' half with the count-up arrow (13.1 s) |
+| | "The clef at the start is the key to the code. It names one line ..." | the treble row: her staff, its G line, her magnifying glass |
+| 2 Their Majesties | the Queen; the piano's G | the treble row; G lights with its letter |
+| | the King; the piano's F | the bass row; F lights with its letter |
+| | "So remember: the treble clef curls round G;" | the treble glass with its two printed labels, lit |
+| | "the bass clef's two dots hug F." | the bass glass with its labels, lit (23.2 s) |
+| | Clara: "A Queen for the high notes and a King for the low ones." | the whole picture |
+| 3 Five lines and the grand staff | "line one is the lowest line," | the lines' half, "line 1" lit |
+| | "space one the lowest space." | the spaces' half, "space 1" lit (3.7 s) |
+| | "Piano music joins two staves with a brace: the treble staff on top ..." | the grand staff; a frame round the treble staff with its Middle C |
+| | "and the bass staff below ..." | a frame round the bass staff with its Middle C (13.2 s) |
+| | "Middle C sits between them ..."; the Queen and the King | both Middle Cs lit (to 30.6 s) |
+| | "One trap ... Check the clef on every line." | a frame round each clef (34.35 s) |
+| 4 Example: which staff? | "Here is a key on the piano ..." | phone: the whole keyboard; wider: the whole example |
+| | "Find Middle C first ..." to the answer | phone: eight keys, E to E, with the question mark and Middle C (3.4 s); the answer's word "bass" on the key can be read |
+| 5 Try it: Twinkle | | phone: the staff with its letters; wider: the whole card |
+
+Camera changes on the pictures in the 138 s: 10 (phone and laptop the same; chapter 2 has 6 in 124 s): seven
+0.7-s glides on the same picture, three cross-fades to another picture.
+
+## Read & listen (both copies), Pitch 3: `p3_marks.py`
+
+The lights of this chapter were partly wrong and the grand staff had none; both the reader and the screen read the
+same data, so it is put right in the data (`books/read/index.html` and `index-preview.html`, nine lines of the
+chapter; the script is safe to run again; then `python3 _workspace/book-v3/check_read.py`). The open chapter page
+`learn/p3.html` embeds the reader, so these show there after a push:
+
+1. A note light sat on blank paper beside the treble magnifying glass (the Queen's line). Out.
+2. The Queen's line lit the King's half of REMEMBER; the King's line lit the two TREBLE labels. Each now lights
+   their own half and their own labels; the Queen's second label lights whole ("curls round line 2: G"). The King's
+   "the F clef" lit "clef = F"; now "F clef". His F note had two lights one after the other and dipped between
+   them (18.2 s); now one light.
+3. The Butler's "the treble clef curls round G; the bass clef's two dots hug F." lit halves cut one word out
+   ("G;" went with the bass half). Now word for word, each with its clef's two labels.
+4. "line one is the lowest line, space one the lowest space.": the labels "line 1", then "space 1" light; the
+   sentence under the picture is lit whole (it had only "lowest line, space").
+5. The four lines about the grand staff kept page 25 up; the words and the picture are on page 26. They now turn
+   to page 26 ("The grand staff"): the paragraph's three phrases light word for word; a frame goes round the
+   treble staff, then the bass staff; both Middle Cs light at "Middle C sits between them" and stay through the
+   Queen's and the King's three lines.
+6. The trap: a frame round each clef at "Check the clef on every line."; its first half lights the page's whole
+   phrase ("Reading bass-clef notes as if they were treble:"; the data began at "notes").
+
+Text boxes are the words' own boxes in the PDF (`pdftotext -bbox learn/print/hb-p3.pdf`); picture boxes are ink
+boxes measured on the page picture; times inside a phrase are read off the sound (`words.py`: the pauses, and what
+a speech recogniser hears from each moment on).
+
+The labels beside the magnifying glasses are text in the PDF too, so their boxes are the words' own as well.
+
+## A fresh reviewer (25 Dec; report kept in the cloud workspace, `rv4/findings.md`; its points and what was done)
+
+Watched at real speed from the real Play button on 390x844 and 1280x800 (a still every 0.5 s, and filmed at 25
+frames a second), spot checks at 320x568 and 844x390, word times against the sound.
+
+| # | Found | Done |
+|---|---|---|
+| 1 | Two camera moves jumped in one frame instead of gliding (the treble row to the bass row, 2:9.92; the treble glass to the bass glass, 2:23.2): a view's signature held x and width only, and these two change y alone | the whole box is in the signature; `gl.js` now checks every move of a part (42 steps in 683 ms each; with the old line it reports the two as 1 step in 0 ms) |
+| 2 | The two Middle C lights went out and came back at each change of speaker (three times in six seconds); the King's F dipped at 18.2 s | on the screen a note light no longer fades in (`#ov2 .mknote`), so a light that the next line lights again does not blink: `nl.js`, 810 painted frames from 16.9 to 30.4 s, both lights up in every one. The King's two overlapping F marks are one. **In the plain reader the three blinks stay** (each line draws its own mark with a 0.25-s fade-in): the reader's code, not changed |
+| 3 | One frame of the wrong picture when example 2 follows example 1 (Twinkle in example 1's cut on a phone, stretched on a laptop) | another example: the one that leaves stays up, fading, and the new one is not drawn before its own picture has come and been placed (`px.js` samples what each frame paints: 0 such frames in chapters 1 to 3; with the old code it finds the frame). The question and its answer (`-q`) are one example and swap as before |
+| 4 | The phone cut of example 1 cut off the top C key | measured on the picture (outline x 93-960): the whole keyboard, then eight keys from 3.4 s |
+| 5 | "the F clef" lit "clef = F"; the trap's first half began at "notes" | both word for word from the PDF |
+| 6 | The line that joins the two staves hangs out of the treble row and into the bass row; the F's letter is 7 px from the top at 390 and touches it at 320 | NOT changed: the line is part of the drawing, and the bass row cannot start higher (the treble glass's handle ends at 0.502) |
+| 7 | Print too small on a phone when a picture is whole | part 1: the lines' half from Clara's first word (labels 8.5 px whole, 12 to 18 px close); example 1: eight keys (letters 6 px whole, 12 px close). Left small: the whole two-clefs picture under Clara's last line (3.4 s; its labels were just read large) |
+| 8 | "five lines" had 0.35 s on the lines' half | the lines' half is up from 3.4 s to 13.1 s |
+| 9 | Amber over the coral label lines is hard to read | the printed-label highlight is lighter on the screen (62%) |
+| 10 | The pause hint is faint (3.3 to 1) | `#5d6096` on the screen (5.6 to 1) |
+| 11 | "The same key": two lit notes, and the page's caption saying so is outside the picture | tried a letter badge "Middle C" on both notes: on a phone it covers part of the treble clef. NOT done; the Butler and the Queen say it |
+| 12 | `c7.js p3` prints two lines that are chapter 2's own; no chapter 3 section here; the engine's header | this section; the header. `c7.js` stays chapter 2's |
+
+Checked and found right by the reviewer: every line shows the picture its words are about, no blank frame in
+either film, every light against the sound (table in the report), the caption's height, the first screen at four
+sizes, the controls, the end, the drill and both result panels, the plain reader's eight changes on phone and
+laptop, the live `learn/p3.html`, the music facts against pages 25-26, chapters 1 and 2 at 8 and 9 phone moments.
+
+## Checks after the fixes (cloud Chromium; `site/` is the Mac's files of 25 Dec with this change)
+
+- `t7.js p3 9` and `p3 3`: all OK (20 lines each) at 320, 390, 768, 1280, 844x390, 568x320.
+- `rr.js p3`, phone and laptop, 138 s at real speed: 0 frames fading in over white, 0 lit things cut, 0 errors.
+- `gl.js p3 1|2|3`: 8 moves on one picture, all glide. `px.js`: 0 wrong frames between examples (p1 4-5, 5-6, 6-7;
+  p2 5-6; p3 4-5; phone, and p1/p3 on the laptop). `nl.js`: no dip in the Middle C lights or the King's F.
+- Chapters 1 and 2 on the same engine: `t5.js` 46 of 46, `t7.js p2 9` all OK, `c7.js` all OK.
+- The plain reader, phone and laptop, at 12 moments of the changed lines: the page turns to 26 at 6.72 s; every
+  light on its own words, label, staff, note or clef.
+- NOT checked: real sound through speakers, a real phone or iPad, Safari. The reviewer's list of what it could
+  not check is in its report (60 frames a second, the drill's piano sounds, reduced motion, slow network).
+
+## Tests added (cloud paths inside, as the others)
+
+`sx.js` (stills at given moments), `rd.js` (stills of the plain reader), `ar.js` (the screen's shape at six
+sizes), `gl.js` (does every camera move glide), `px.js` (one example after another), `nl.js` (lights that must
+stay lit), `sheet.py` (contact sheets), `words.py` (what a speech recogniser hears from each moment on; needs
+sherpa-onnx and whisper base.en, cloud only).
+
+## Left for others (written into `_workspace/feedback-inbox.md` and on the board)
+
+- Reader (Library): a light that the next line lights again blinks in the plain reader; the reader's text
+  highlights are word-run matches and can be short by a few words (Pitch 3, part 1: "Higher on the staff ..."
+  lights from "staff"; "The clef at the start ..." without "The"; "it names one line ..." without "it" and "from
+  it"): `p3_marks.py` shows how to take the words' boxes from the PDF. Example 1's answer picture comes up at
+  15.16 s; "the bass staff" is said at 16.7 s. The plain reader on a phone says "or the space bar". The page turns
+  back from 26 to 25 as part 4 begins (the examples are cued to page 25).
+- Library window 2 (Handbook and its pop-up pictures): picture a (the two clefs) has black staves and clefs,
+  everything else is navy; example 1's question picture shows solving steps 2 and 3 during "Pause and think".
+- Dollhouse (the drill, `whole-staff` level 1, live on `learn/p3.html` today): the clef is a music-font character
+  (`"Noto Music", "Apple Symbols", "Segoe UI Symbol", serif`), an empty box on a device with none of them; a wrong
+  answer says "Not quite: ..." (the books' rule: say plainly that it is wrong); the feedback names notes before
+  they are taught.

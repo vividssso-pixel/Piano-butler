@@ -16,7 +16,7 @@ root = '.'
 for a in sys.argv[1:]:
     if a.startswith('--root='): root = a[7:]
 CHAP = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))
-STAMP = '1224e'
+STAMP = '1225a'
 
 CSS = r'''
 @font-face{font-family:PF;src:url(pf.woff2) format('woff2');font-weight:700}
@@ -108,6 +108,7 @@ def build(name):
     assert not c.get('prev') or c['prev'][0] in src
     cfg = {'key': c['key'], 'hook': c['hook'], 'pass': c['pass'], 'next': {'href': c['next'][0], 'title': c['next'][1]},
            'again': [{'n': n, 't': t} for n, t in c['again']], 'figs': figs, 'pic': c.get('pic') or {}, 'popcam': c.get('popcam') or {}, 'cam': c.get('cam') or {}}
+    if c.get('labels'): cfg['labels'] = True
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD sample of the lesson screen ({name}; 23-24 Dec 2026); built by _workspace/learn-screen-1223/build_sample.py; not linked, not in the sitemap --><link rel="canonical" href="https://thepianobutler.com/learn/{name}.html"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <script>/* the screen is drawn by lesson-screen.js; if that file does not arrive, the reader shows as it always did */document.documentElement.classList.add('scr-wait');setTimeout(function(){{var r=document.documentElement,f=document.getElementById('rl');if(!r.classList.contains('scr-wait'))return;r.classList.remove('scr-wait');if(!window.pbLessonScreen&&f){{f.style.height='900px';addEventListener('message',function(e){{var d=e.data||{{}};if(d.pb==='read-h'&&e.source===f.contentWindow)f.style.height=Math.max(500,d.h+2)+'px'}})}}}},6000);</script>
