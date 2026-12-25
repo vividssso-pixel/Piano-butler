@@ -24,6 +24,14 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
 
+### Learn lesson screen, chapter 4 (Pitch 4): found by a fresh reviewer and the builder, NOT changed (Library room window, 25 Dec)
+Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
+- [ ] *Her call.* "rung" is said and captioned three times in Read & listen (her 11 Oct 22:22: a hard word): Pitch 4, last line "every rung is the next white key"; Pitch 6 "Ledger lines", two lines. Rec.: voice them again with "step" / "line".
+- [ ] (Reader, Library) Pitch 4, example 3: "I play the third white key up from Middle C", but no key sounds until 18.7 s, and "third up from" can be read as F (the card counts Middle C as 1). Rec. with the next recording: "Middle C is 1. Find key 3."
+- [ ] (Library window 2) `books/read/pops/P4-1-q.webp`: the question prints its answer ("F" under the note; step 1 "is F"). Hidden on the lesson screen only. The card also has no keyboard, though it is called "From the page to the key".
+- [ ] (Library window 2) Handbook p. 27: "Only Middle C sits between the two staves." B below it and D above it stand between the staves too, and the picture shows them. Rec.: "Middle C sits on its own short line between the two staves."
+- [ ] (Dollhouse: `whole-staff` level 7, on the open `learn/p4.html` today) On a 390 phone its 21 white keys are about 13 px wide each, for "Tap this exact note", and Middle C is not marked: a mis-tap counts as wrong. Rec.: fewer keys on a narrow screen, or bigger keys that slide, and a mark on Middle C.
+
 ### Workbook, first batch of "what a child cannot do alone", 25 Dec (Library window 2; `records/review-14-findings.md`)
 - [ ] (Handbook p. 27, waits for the Library room window's Pitch 4 work) "Only Middle C sits between the two staves" is not true of its own picture. Rec.: "Middle C has a short line of its own between the two staves."
 - [ ] Workbook p. 48: count boxes 4 mm wide (Grade 5). p. 56: the row for p. 45 has an empty line at its foot. p. 45 ex. 3: the lower 4 sits almost on the engine's foot.

@@ -416,3 +416,45 @@ sherpa-onnx and whisper base.en, cloud only).
   (`"Noto Music", "Apple Symbols", "Segoe UI Symbol", serif`), an empty box on a device with none of them; a wrong
   answer says "Not quite: ..." (the books' rule: say plainly that it is wrong); the feedback names notes before
   they are taught.
+
+---
+
+# 25 Dec 2026: chapter 4 (Pitch 4, The staff and the keyboard) with the lesson screen, a fourth sample
+
+Her 25 Dec 16:36 "다음". `learn/p4-player-preview.html` (HELD: noindex, not linked, not in the sitemap),
+`learn/scr/P4-a.webp` (two octaves on the grand staff over their keys). The four pages are on one engine (stamp 1225b).
+
+- **The screen.** One picture for part 1. Usual view: both staves, the keys and "Middle C". The camera goes closer to
+  the bass staff and its keys for the scale's first notes and for Clara's "one step, line to space" (D and E). Boxes,
+  phone cuts and their reasons: chapters.json "p4".
+- **An example's line can be said over a chapter picture** (new: `pic` for a line that has an example). Example 1's
+  answer ("the three black keys just below Middle C, and F is the first key") had no keyboard on its card: now page
+  27's picture with F and its key. The Butler's last line ("a ladder beside the keyboard") was said over Frere
+  Jacques: now page 27's picture.
+- **The question no longer shows its answer** (new: `popwide`, a cut of an example on a wide screen too, only for the
+  lines a chapter names). Example 1's question picture prints "F" under the note it asks for, and step 1 says "is F".
+  The screen shows the staff without letters. The plain reader still shows the card as it was (a pop-up picture).
+- Letters on lit keys were drawn too large for a tenth of a second when an example gave way to a page picture (their
+  size eased over): they ease only during a glide now (`.scglide`).
+- **Lights against the words** (`p4_marks.py`, both copies of the reader, 15 lines of this chapter; its head lists all).
+- **Drill**: `whole-staff` level 7, "Tap this exact note on the keyboard" (the open page's own drill).
+
+## A fresh reviewer (17 points)
+
+Done: top C's letter cut off, A's letter clipped (one roomier view, the close view leaves earlier); no key in example
+1's answer; its question did not say which note (ringed now); example 3's answer went back to "?"; last line's picture;
+keys of Bass C and Treble C; the five counted keys one by one; "Play Middle C" lights it. t7.js now tests the letters
+on hand-set cameras too.
+Left: "rung" in the last line (voice and caption; her rule of 11 Oct; also Pitch 6 twice): needs a new recording, her
+call. 3.4-20.8 s has no light (the opening sentence). Phone, example 3: the keys leave at 4.2 s for the staff, which
+holds the same question (Middle C, D, ?). Mirror notes: small staves on a phone. C's letter covers part of B and D.
+Not this round: "I play the third white key up from Middle C" (nothing sounds until 18.7 s; "third up from" can be
+read as F); Handbook p. 27 "Only Middle C sits between the two staves" (B and D stand there too, and the picture shows
+it); the drill's white keys are about 13 px wide on a 390 phone and Middle C is not marked.
+
+## Checks (cloud Chromium)
+
+t7 p4 with 9 and with 3 right all OK (six sizes); rr phone and laptop 0 white frames, 0 errors; gl every move glides;
+px 0 wrong frames in four example changes; the plain reader at 20 moments on a phone. On the same engine: t5 46 of 46,
+c7 8 of 8, t7 p2 and p3 all OK. The changes made after the reviewer were looked at by the builder only. NOT checked:
+real sound, a real phone or iPad, Safari, the plain reader on a laptop.
