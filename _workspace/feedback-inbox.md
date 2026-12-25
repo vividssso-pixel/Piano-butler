@@ -44,12 +44,10 @@ Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
 - [x] (25 Dec, fix_1225x.py / hb_1225x.py) (Library window 2) Handbook p. 27: "Only Middle C sits between the two staves." B below it and D above it stand between the staves too, and the picture shows them. Rec.: "Middle C sits on its own short line between the two staves."
 - [x] (Dollhouse: `whole-staff` level 7, on the open `learn/p4.html` today) On a 390 phone its 21 white keys are about 13 px wide each, for "Tap this exact note", and Middle C is not marked: a mis-tap counts as wrong. Rec.: fewer keys on a narrow screen, or bigger keys that slide, and a mark on Middle C. **(Dollhouse, 25 Dec night: `_workspace/dollhouse/note-reading-1225/`) DONE: two octaves and one more C, Middle C marked, 21 px a key at 390 (was about 15 in the drill itself).**
 
-### The Handbook, 25 Dec night (Library window 2; her 22:30 "간결, 꼭 필요한 것 남기기, 효율적 중복 없이 재밌게", yes 22:31; `records/review-22-findings.md`)
-Done: a repeated box out on pp. 14, 22, 32, 81, 116, 123; the King's or the Queen's Workbook line on 20 chapters that had no voice.
-- [ ] Next recording: the 20 new lines have no voice in Read & listen (pp. 24, 32, 42, 44, 53, 56, 60, 62, 65, 67, 70, 89, 94, 104, 111, 113, 115, 122, 133, 136).
-- [ ] No line yet on pp. 40, 48, 54, 73, 100, 139: their Workbook lines puzzle a child who has not heard the story ("Cook is cross", "tidy stable"), mislead ("Halt!", "Quick!") or do not fit the page. New ones are hers to say.
-- [ ] For the Library room window: 25 Handbook page pictures changed (`?v=1229`); learn/lesson-screen.js still asks for `?v=1130`.
-- [ ] Handbook p. 17 names THE RULE as part of every chapter; only some have one now. Rec.: "in some chapters".
+### The Handbook, 25 Dec night: tried and undone (her 22:54 "킹 말이 이해가 안되는데 그 전게 오히려 유용한 듯")
+Six THE RULE / TRAP boxes had gone out and 20 one-line jokes from the Workbook had come in; all of it is back as it was (commit after 74a7f5d).
+What it teaches: a box that says the idea in full (which keys, exactly) is not a repeat; a one-liner that does not carry the point is not fun.
+- [ ] Her call: the same one-liners stand at the head of the Workbook's Learn pages ("Small steps. I said SMALL."). Do they say anything to a child there?
 
 ### Keep only what is needed, 25 Dec 20:38 (her: "꼭 필요한것만 남기고 필요없는건 과감히 버리는 일도 중요한 것 같아")
 For every room. In the books: an exercise that repeats its page's own idea, or that nothing can check, goes; an empty place is not filled. Files are moved or deleted only with her yes.
