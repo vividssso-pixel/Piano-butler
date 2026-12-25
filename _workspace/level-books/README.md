@@ -329,6 +329,14 @@ Her words: "근육이 있어보여 어깨에 ㅎㅎ 어깨뽕좀 빼줘 그리�
 - One fresh reader (`records/review-13-findings.md`). Into the whole Handbook, three part and chapter PDFs, the Beginner
   January bundle, the Beginner level book, the reader's pictures p009, p010, p018, p019, p020.
 
+### 25 Dec 2026, 17:11: the Workbook, first batch of "what a child cannot do alone" (her "다음")
+`fix_1225w.py <workbook.pdf> <out dir>` (88 changes on 50 pages; its head lists them; `records/fix-1225w.json`): "Not sure?"
+names the Handbook page(s) on 30 pages; bigger boxes and lines (pp. 17, 34, 46, 62, 66); clearer or untaught words (pp. 6, 12,
+13, 32, 45, 50, 53, 73-75, 77, 85, 132); the scan on p. 134 mixed; a keyboard on pp. 23-24; the answers rows follow.
+One fresh reader (review 14). Into 64 live files, the four level books (one new line in `byhand.json`), 42 `learn/print`
+files and 4 of the 7 public chapters. The files as they were: `Claude outputs/_books-1225w/before/`.
+The order of the scripts from the books of 24 Dec: `fix_1225.py`, `levels_1225.py` (Handbook), `fix_1225w.py` (Workbook).
+
 ## When the house's room order changes (asked of the Dollhouse on 24 Dec; her yes 23 Dec 23:11 and 24 Dec 18:31)
 **IN THE HOUSE since 25 Dec 00:35 (the Dollhouse's f148d06, `house_order_1224.py --go` as it was). On the Mac `extract_house.py` reported exactly the eight differences below; `house.json` here is the new order; the four level books on the shelf are built in it (see the section above). Step 2 below is done too (25 Dec evening, `levels_1225.py`).** As written on 24 Dec: Five moves in `HB_GRADE_FLOORS`, one line of
 drills.src.html, with the four floors' sentences (English and Korean): `house_order_1224.py` (dry run by default;
