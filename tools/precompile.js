@@ -66,6 +66,7 @@ if (path.basename(outp) === 'drills.html' && !process.env.PRECOMPILE_NO_EAR) {
     e = e.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, '$1' + desc);
     e = e.replace(/(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*/g, '$1' + title);
     e = e.replace('https://thepianobutler.com/drills.html', url);
+    e = one(e, '<meta name="robots" content="' + robots + '">', '<meta name="robots" content="' + robots + '">\n  <link rel="stylesheet" href="/lib/pb-header.css?v=1223b">');   // the site's one header (p59)
     e = one(e, '<script id="app-js"', '<script>window.PB_EAR = ' + JSON.stringify(ear) + ';</script>\n<script id="app-js"');
     if (!e.includes('<meta name="robots" content="' + robots + '">')) throw new Error('ear page robots line');
     const d = path.join(path.dirname(outp), dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), e);

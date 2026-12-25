@@ -59,3 +59,8 @@ after an answer at 390x664, 320x568, 1280x800), tests/pics.js (the nine drawings
 Beat 1 is one round pad: My turn, count-in, tapping (green or red ring) and the result are all in it; "Listen first" is a quiet link under
 it. The first button of the Grade 5-8 pads is the dark one, and the line that repeated it is gone (ear pages only). tests/drum2.js taps a
 whole turn; the pad never moves while it is used. Source md5 8147e129b489; drills.app.js ba800b8ad9e5.
+
+## p59: the site's own header, and "Remember the phrase" one thing at a time (26 Dec, her 00:11 "1,2 응")
+`python3 p59.py drills.src.html tools/precompile.js`. The ear pages load /lib/pb-header.css (precompile.js adds the link) and use the same
+header markup as every other page: they were the only pages still on the header of before 23 Dec. If the ?v= of that stylesheet changes, change
+it in tools/precompile.js too. Grades 7-8 memory steps: button, then music and clock, then boxes and keys, then the result. tests/mem.js.
