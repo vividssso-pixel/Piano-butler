@@ -49,3 +49,8 @@ Tests: flow.js (a round), all.js (all 59 steps), grade.js (a student, grades, mo
 own test), listen-4:34 (joined to 33, which says first which part to sing), and from the ladders only ear-prep:5 and listen-write:3
 (still drills in their own chapters). Grade 4's tests now take their steps from the skills, like every other grade.
 Source md5 after p55: a8e6701ca61f; drills.app.js 891fa58c7ca6. tests/house4.js opens the house's Grade 4 room.
+
+## p57: three design points (25 Dec, her 23:04 and 23:05; on top of note-reading-1225/p56.py)
+EarStage puts the question in the middle of the screen (measured once a question; the room is given back when the answers need it);
+EarPic is one small drawing a skill on the Next card; the exam grades are two rows on a phone. tests/ans.js (Next is on the screen
+after an answer at 390x664, 320x568, 1280x800), tests/pics.js (the nine drawings). tests/t50.js needs about 110 s at 320.
