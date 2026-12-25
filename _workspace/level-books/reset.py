@@ -69,6 +69,23 @@ def place(page, src, O, f):
     page.clean_contents()                                  # the rounding a later redaction would do is done here
 
 
+def flatten(page):
+    """A page whose body is one form (the pages drawn smaller in one piece): the form's own content set into the page, its fonts and
+    states under new names, so that objects() sees every thing in it. The page looks the same."""
+    doc = page.parent; page.clean_contents(); src = page.read_contents(); X = [x for x in page.get_xobjects() if x[2] == 0]
+    for xref, name, *_ in X:
+        body = doc.xref_stream(xref); keys = {}
+        for kind in ('ExtGState', 'Font', 'XObject', 'Pattern', 'Shading', 'ColorSpace'):
+            t, v = doc.xref_get_key(xref, 'Resources/' + kind)
+            if t == 'null': continue
+            if t == 'xref': v = doc.xref_object(int(v.split()[0]))
+            for k, r in re.findall(r'/([^\s/<>\[\]]+)\s+(\d+ 0 R)', v): keys[k] = 'z' + name + k; doc.xref_set_key(page.xref, 'Resources/%s/%s' % (kind, keys[k]), r)
+        b = [float(v) for v in re.findall(r'[-\d.]+', doc.xref_get_key(xref, 'BBox')[1])]; t, m = doc.xref_get_key(xref, 'Matrix'); m = '' if t == 'null' else m.strip('[] ') + ' cm '
+        body = TOK.sub(lambda t: b'/' + keys[t.group(0)[1:].decode('latin1')].encode() if t.group(0)[:1] == b'/' and t.group(0)[1:].decode('latin1') in keys else t.group(0), body)
+        new = ('q %s%g %g %g %g re W n ' % (m, b[0], b[1], b[2] - b[0], b[3] - b[1])).encode() + body + b' Q'; k = re.compile(rb'/' + name.encode() + rb'\s+Do'); assert len(k.findall(src)) == 1, name; i = k.search(src); src = src[:i.start()] + new + src[i.end():]
+    doc.update_stream(page.get_contents()[0], src); return doc.reload_page(page)
+
+
 def strip(O, ks, axis, X, new_axis, g, dx=5.0, end=0.0, gap=3.7):
     """A rhythm line with its symbols grown by g about their own middles. X = (old x0, old x1, new x0, new x1) sets the places again;
     notes stand dx further right (room after a bar line), the last bar line end further. Returns {object number: transform}."""

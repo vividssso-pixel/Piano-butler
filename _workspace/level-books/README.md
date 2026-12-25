@@ -424,6 +424,12 @@ Left out on purpose though it was the only practice: con brio and scherzando (p.
 of the foot line). Whole Workbook now 62442e73... Answers unchanged (`answers_1225t.json`). 11 live PDFs, 8 level books. Checked by the
 builder only (a change of size, no words). P. 47 stays small: its bars are too full to grow without touching.
 
+## 25 Dec 2026, night: the Handbook, nothing twice, a line for a laugh (her 22:31)
+`hbtrim_1225.py <hb> <wb> <out>` after bigger2_1225 (`reset.flatten()` opens pages whose body is one form): six repeated boxes out, 20
+lines in, full pages tightened in their own empty places. It writes `moves.json`; **`rl_moves.py records/moves-1225h.json --go` moves
+every light and named part of Read & listen with the page** (use it for any later move; run it once only). Whole Handbook now
+3535e119..., Workbook unchanged (62442e73...). 43 live PDFs, 8 level books, 25 reader pictures (`?v=1229`), 55 learn/print files. Review 22.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
