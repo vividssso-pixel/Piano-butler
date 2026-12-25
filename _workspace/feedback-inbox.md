@@ -24,6 +24,12 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
 
+### The book's new person in the app and in Read & listen (Dollhouse room window, 25 Dec; `_workspace/dollhouse/posture-figure-1225/README.md`)
+The fresh reviewer was stopped before it wrote a report: the final build has been checked by its builder only.
+- [ ] Warm-up 1 (rag doll) still has its first drawing and its "Flop forward" words: waits for the final page (her 25 Dec 16:36: sit tall, only the arm turns from the shoulder). The app's `ARM_EXERCISES` text, `wuRagdoll`, `PB_ART.ragdoll` and `make_read.py` change together then.
+- [ ] *Her call.* The good hand is now the book's: knuckles clearly higher than the wrist. The app's sentence still says the wrist is "nearly as high as the knuckles". Rec.: reword it to the book's.
+- [ ] *Her call.* Still in the first pen: the puppet on a string, the mirror game and the thumb from the front (teacher's older Lesson Book); the walking sister and the running brother in other chapters; the teacher's older steps (Front arms, Hand side, Arm alignment, Fix the pianist). Rec.: after her look at these.
+
 ### Learn lesson screen, chapter 3 (Pitch 3): found by a fresh reviewer on the sample and by the builder, NOT changed (Library room window, 25 Dec, the commit "chapter 3 (Pitch 3) with the lesson screen")
 For the reader's next pass, Library window 2 and the Dollhouse. Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 3".
 - [ ] (Reader, Library) A light that the next line lights again blinks in the plain reader: each line draws its own mark with a 0.25-s fade-in. Pitch 3 part 3: the two Middle Cs at 22.76, 26.51 and 28.32 s; the Queen's G at 9.0 s and the King's F at 19.54 s the same. On the lesson screen it is steady. Rec.: in `drawMarks`, keep the element when the next line lights the same kind of mark on the same boxes (not a note played again inside one line: those re-strike on purpose).
