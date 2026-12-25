@@ -167,7 +167,7 @@ def hb19(doc):
     note('hb', 19, 'warm-up 1: a small jointed figure leaning forward', 'a person on the stool, flopped forward from the hips: the back one arc over the thighs, the head and both arms hanging, each hand ending in white (clear of the shin, the other hand, the shoes and the floor), two short curved shake marks in front of the hands', [union(w1, b)])
     c = F.Canvas(scale=0.48, ox=297.6, oy=339.0); j = F.wings_seated(c, stroke=0.85); F.bird(c, (60.0, j['top'] - 12.0), s=2.4, stroke=1.0); b = c.bounds(); c.draw(page, writer)
     assert b[0] > 262.0 and b[2] < 336.0 and b[1] > 269.0, b
-    note('hb', 19, 'warm-up 2: a small jointed figure with its hands on its hips, a bird above', 'a person on the stool, from the front, the elbows floated out clear of the body, the hands resting on the thighs, a curved arrow outside each elbow (out, then back), the bird kept', [union(w2, b)])
+    note('hb', 19, 'warm-up 2: a small jointed figure with its hands on its hips, a bird above', 'a person on the stool, from the front, the elbows floated out clear of the body, each hand resting on its knee, a curved arrow outside each elbow (out, then back), the bird kept', [union(w2, b)])
     # 3 arm glide
     c = F.Canvas(scale=0.9); j = F.arm_glide(c, stroke=0.85)
     c.ox, c.oy = 462.0, 329.0 - 0.9 * 9.2; b = c.bounds(); assert b[1] > 269.0 and b[0] > 389.0, b; c.draw(page, writer)       # the keyboard centred a little left of the column's middle, the label beside the elbow
