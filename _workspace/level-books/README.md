@@ -376,6 +376,15 @@ When the Dollhouse has written its line on the board:
 4. A fresh reader for whatever no reader has seen by then (the new pp. 9-10 at least).
 5. Feedback inbox: tick the three order lines; plan doc and board.
 
+## 25 Dec 2026, night: one clear answer to every question (her 18:08)
+Input: the whole books of the evening. `fix_1225x.py <wb> <out>` (46 Workbook pages), then `hb_1225x.py <hb> <out>` (pp. 27, 57, 59, 85);
+one record, `records/fix-1225x.json`. **The answers live in `answers_1225.json`** (page → [exercise, answers]): to change an answer, change it
+there and set the pages again; never patch a row. It is the whole answer key of a book to be sold: on the Mac only, ignored by git. An exercise's number stands on a coral disc, the worked first answer is listed too.
+A new "Complete it" goes into `OPEN` (page, old title, words to choose from, sentences); the script refuses one whose answers and blanks
+do not match. `fonts/signs.ttf` holds the signs. Whole books now: Handbook 18d83a7d…, Workbook c59ca0eb…. 62 live PDFs, 8 level books,
+32 learn/print files, 5 of the 7 free chapters, 4 Read & listen pictures (`?v=1225`) and six marks of Road signs.
+As they were: `Claude outputs/_books-1225x/before/`. Review 15 solved every exercise: no wrong answer.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>

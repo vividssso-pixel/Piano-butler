@@ -717,8 +717,8 @@ def answers(B, out):
         lines_due.append(y); y += 0.75                                 # the answer pages' own hairline, drawn by flush()
         B.answer_rows.append((p, B.wbmap[p], ap))
     # the Workbook's note under its answers speaks to the child ("with your teacher"); this copy is the teacher's
-    if y + 34 > 782: new_page()
-    para(pg, 43.5, y + 15.0, [('Tasks to play, to tick day by day, to plan, to explain in the child’s own words, or to find in the child’s own music have no single answer: check them with the child, at the piano or in the music.', 'R')], 552.0, 10.125, 15.0, GREY)
+    if y + 34 > 792: new_page()
+    para(pg, 43.5, y + 15.0, [('The number on a coral disc is the exercise. Tasks to play, to tick day by day, to plan, or to find in the child’s own music have no single answer: check them with the child, at the piano or in the music.', 'R')], 552.0, 10.125, 15.0, GREY)
     flush()
     return pages
 
