@@ -31,3 +31,7 @@ Closing: `--close`, commit, push. Checked in cloud Chromium at 320, 390, 1280. N
 - The phone's Back button goes one page back (one history entry).
 - GA4: `ear_round {step, right}`.
 Tests: flow.js (a round), all.js (all 59 steps), grade.js (a student, grades, mock exam, Back), rw.js (the reward's ten rhythms), t50.js.
+
+## p52: the reward on a second step (her 25 Dec 20:31 "응 좋은 생각이야")
+- Sing it back, step 1 (`EarRewardTune`): the four notes heard, a step higher, the four notes again, then E D C with C, G7, C. Test: rt.js.
+- Only these two steps have a reward, on purpose.
