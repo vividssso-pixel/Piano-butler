@@ -70,3 +70,8 @@ p60: every question says what you hear, then what to do ("The first note is 1. W
 question before and after listening. p61: the ear check's result is a picture of the ear: what kind of ear, a map of nine skills that grows
 with practice, two things to practise next with the reason, all nine folded. The check is nine answers, so the page claims only right or not
 yet; the old one said "Dig in here" of a skill whose answer was right. tests/map.js (five results), tests/grow.js (the map after practice).
+
+## p62: Rhythm reading on the shared page, and "Question 2 of 5" everywhere (26 Dec, her 01:39)
+Two rows of circles (eight levels, five rhythms) are one row of five dots with the count in words; the levels are a list behind Back; the result
+page is the steps' own. The phone's Back goes to the levels, then home (grade.js and t50.js in the cloud were changed to match). The saved levels
+(pb_rhythm_read_v1) carry on. tests/rr.js taps a whole round; tests/cnt.js reads the count and checks that the pad stays still.
