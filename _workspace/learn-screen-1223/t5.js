@@ -27,9 +27,9 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
  await fl.locator('#sbParts').focus();await p.keyboard.press('Space');await p.waitForTimeout(200);
  ok('2 Space on the parts button opens the list',await F(p).evaluate(()=>document.documentElement.classList.contains('scr-parts')&&playing<0));
  // 4 a part from the list: list shut, screen in view
- await p.evaluate(()=>scrollTo(0,500));await fl.locator('.clip').nth(6).click();await p.waitForTimeout(1500);
+ await p.evaluate(()=>scrollTo(0,500));await fl.locator('.clip').nth(4).click();await p.waitForTimeout(1500);
  const g4=await p.evaluate(()=>{const f=document.getElementById('rl'),r=f.getBoundingClientRect();return {top:Math.round(r.top),shut:!f.contentWindow.document.documentElement.classList.contains('scr-parts'),st:f.contentWindow.pbScr.state()}});
- ok('4 part 7 from the list: list shut, screen at the top, playing',g4.shut&&g4.top>=0&&g4.top<140&&g4.st.playing===6,g4);
+ ok('4 the last part from the list: list shut, screen at the top, playing',g4.shut&&g4.top>=0&&g4.top<140&&g4.st.playing===4,g4);
  // 16 the last part has begun: the drill is being fetched
  ok('16 the drill is fetched when the last part begins',await p.evaluate(()=>!!document.getElementById('dr').getAttribute('src')));
  // 18 next on a part's last line goes on; back at a first line goes back; next greyed at the very end
@@ -37,7 +37,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
  ok('18 next on the last line of part 2 starts part 3',await F(p).evaluate(()=>playing===2));
  await F(p).evaluate(()=>{audio.currentTime=0.1});await p.waitForTimeout(200);await fl.locator('#sbPrev').click();await p.waitForTimeout(600);
  ok('18 back on the first line of part 3 goes to part 2',await F(p).evaluate(()=>playing===1));
- await F(p).evaluate(()=>{play(6);});await p.waitForTimeout(400);await F(p).evaluate(()=>{audio.currentTime=31.5});await p.waitForTimeout(500);
+ await F(p).evaluate(()=>{play(4);});await p.waitForTimeout(400);await F(p).evaluate(()=>{audio.currentTime=31.5});await p.waitForTimeout(500);
  ok('18 next is greyed on the very last line',await F(p).evaluate(()=>document.getElementById('sbNext').disabled));
  // 1 arrows while playing step by line, same chapter
  await F(p).evaluate(()=>{play(2);});await p.waitForTimeout(400);await F(p).evaluate(()=>{audio.currentTime=1.0});await fl.locator('#sbPlay').focus();await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);
@@ -46,9 +46,9 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
  const at=async t=>{await F(p).evaluate(t=>{audio.currentTime=t},t);await p.waitForTimeout(500);return F(p).evaluate(()=>pbScr.state().key)};
  const k7=[await at(21.0),await at(26.0),await at(33.0),await at(38.0)];ok('7 part 3: letters, walk left, the pattern, walk left',k7.join()==='f2,f3,f1,f3',k7);
  // 13 question to answer: the same picture element
- await F(p).evaluate(()=>{play(3);});await p.waitForTimeout(500);await F(p).evaluate(()=>{audio.currentTime=3});await p.waitForTimeout(500);await F(p).evaluate(()=>{document.querySelector('#lens .popl').__same=1});await F(p).evaluate(()=>{audio.currentTime=10});await p.waitForTimeout(600);
- ok('13 the answer takes the question\'s place in the same element',await F(p).evaluate(()=>{const x=document.querySelector('#lens .popl');return x.__same===1&&/P1-1\.webp/.test(x.querySelector('img').src)&&!x.classList.contains('wait')&&!x.title}));
- ok('8 every example fetched after the first Play',p._req.filter(x=>/pops\/P1-/.test(x[0])).length>=7,p._req.filter(x=>/pops\/P1-/.test(x[0])).length);
+ await F(p).evaluate(()=>{play(3);});await p.waitForTimeout(500);await F(p).evaluate(()=>{audio.currentTime=3});await p.waitForTimeout(500);await F(p).evaluate(()=>{document.querySelector('#lens .popl').__same=1});await F(p).evaluate(()=>{audio.currentTime=14});await p.waitForTimeout(600);
+ ok('13 the answer takes the question\'s place in the same element',await F(p).evaluate(()=>{const x=document.querySelector('#lens .popl');return x.__same===1&&/P1-3\.webp/.test(x.querySelector('img').src)&&!x.classList.contains('wait')&&!x.title}));
+ ok('8 every example fetched after the first Play',p._req.filter(x=>/pops\/P1-/.test(x[0])).length>=3,p._req.filter(x=>/pops\/P1-/.test(x[0])).length);
  // 20 the book page pauses the talk, keeps Tab, gives focus back
  await fl.locator('#sbPage').click();await p.waitForTimeout(500);await p.keyboard.press('Tab');await p.keyboard.press('Tab');
  const g20=await p.evaluate(()=>({on:document.getElementById('pgov').classList.contains('on'),paused:document.getElementById('rl').contentWindow.pbScr.state().paused,focus:document.activeElement.className}));
