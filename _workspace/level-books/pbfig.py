@@ -382,7 +382,12 @@ def hand_top(c, right=True, origin=(0.0, 0.0), stroke=1.05, numbers=True, num_r=
     # round the knuckle without a step, a slight swell along the palm, narrowing to the wrist, and on down the arm.
     ulnar = spline([(4.27, 9.46), (4.03, 8.6), (4.02, 7.5), (4.06, 6.3), (4.06, 5.1), (3.98, 3.8), (3.8, 2.5), (3.55, 1.2), (3.33, 0.0), (3.2, -1.3), (3.15, -2.8), (3.17, -6.0), (3.2, -10.0)])
     # the thumb side: up the arm, out round the ball of the thumb to the thumb's own outer edge
-    radial = spline([(-3.2, -10.0), (-3.17, -6.0), (-3.15, -2.8), (-3.2, -1.4), (-3.44, -0.2), (-3.84, 0.85), (-4.32, 1.75), (-5.0, 2.85)])
+    # the thumb side: straight up the arm, then one round turn onto the thumb's own outer edge (an arc that touches both
+    # lines, so no corner where they meet: review 11), and on along that edge, a hair inside it
+    tdir = ang(th[0], th[1]) - math.degrees(math.asin((thr[0] - thr[1]) / dist(th[0], th[1]))); t0 = pol(th[0], thr[0], tdir + 90); ax = -3.2      # the thumb's outer edge (the line that touches its first two joints) and where it leaves the root
+    ti = (ax, t0[1] + (ax - t0[0]) * math.tan(math.radians(tdir)))                          # where that edge's line meets the arm's
+    turn = tdir - 90.0; d_ = 1.9; R_ = d_ / math.tan(math.radians(turn / 2)); cc = (ax - R_, ti[1] - d_)
+    radial = [(ax, -10.0)] + [pol(cc, R_, a_ * turn / 12.0) for a_ in range(13)] + [pol(pol(ti, d_ + k_, tdir), 0.03, tdir - 90) for k_ in (0.7, 1.5)]
     inner = unary_union([disc(p_, r_) for p_, r_ in (((3.05, 4.4), 0.9), ((3.15, 8.6), 0.84), ((1.25, 9.8), 0.95), ((-0.85, 10.2), 1.0), ((-2.95, 9.55), 0.98), ((-3.3, 8.2), 0.65), ((-3.45, 3.3), 1.45), ((0.0, 0.0), 2.6))]).convex_hull
     base = unary_union([inner, Polygon(ulnar + radial + [(-2.7, 2.9), (-0.85, 9.0), (3.15, 8.6)]).buffer(0)])
     web = smooth(unary_union([thumb, base, fingers[2]]), 0.9, 0.0).intersection(box(-7.9, 4.4, -3.2, 9.6))      # the skin between thumb and finger 2: one round hollow
@@ -625,7 +630,7 @@ def ragdoll_seated(c, stroke=0.8, seat_h=50.0, shake=True, head=1.1):
         return smooth(unary_union([arm, disc(S_, 6.0)]), 2.0, 0.6).intersection(keep)
     # behind: the far leg, the stool, the far arm (it swings a little further forward than the near one)
     c.shape(shoe_flat(A2), fill=NAVY, stroke=NAVY, width=stroke * 0.6); c.shape(leg(K2, A2, False), width=stroke)
-    bench(c, -31.0, 9.0, seat_h, stroke)
+    bench(c, -33.0, 7.0, seat_h, stroke)
     S1 = (S[0] + 3.5, S[1] - 1.0)
     S2 = (S1[0] + 1.5, S1[1] - 0.3); E2, W2, H2, far, farh = arm_at(S2, -72, -71)
     c.shape(smooth(unary_union([far, farh]), 1.4, 0.6), width=stroke); c.shape(sleeve(far, S2, W2, -71), width=stroke, hatch=HATCH_SLEEVE)
@@ -644,8 +649,9 @@ def ragdoll_seated(c, stroke=0.8, seat_h=50.0, shake=True, head=1.1):
 
 def wings_seated(c, stroke=0.8, seat_h=50.0, arrows=True, head=1.1):
     """Warm-up 2, on the stool, seen from the front (her 25 Dec 10:20): the elbows floated out like wings, clear of
-    the body, the hands resting on the thighs (reviews 9 and 10: hanging hands ended at the stool's corners and read
-    as holding it; lifting the elbows to clear them made the movement too big). The stool is wider than the player, so both ends of the seat show; the knees
+    the body, each hand resting on its knee (reviews 9 to 11: hanging hands ended at the stool's
+    corners and read as holding it; lifting the elbows to clear them made the movement too big; hands at the top of
+    the thighs read as arms akimbo). The stool is wider than the player, so both ends of the seat show; the knees
     come towards you, the shins hang down to feet flat on the floor. Origin: the floor between the feet."""
     hip_y = seat_h + 9.0; sh_y = hip_y + BODY['torso'] - 2.0
     # the stool: the seat's long side, a leg at each end
@@ -670,10 +676,9 @@ def wings_seated(c, stroke=0.8, seat_h=50.0, arrows=True, head=1.1):
     hair = affinity.scale(hair, head, head, origin=Cc)
     c.shape(face, width=stroke); c.shape(hair, fill=NAVY, stroke=NAVY, width=stroke * 0.6)
     out = {}
-    for sx in (-1, 1):                                                  # the elbows out like wings, each hand resting on its thigh
-        S = (sx * 16.4, sh_y - 1.5); E = pol(S, BODY['upper_arm'] - 4.0, -90 + sx * 52)
-        T = (sx * 12.6, seat_h + 15.6); n = ang(E, T); d = dist(E, T)
-        Wr = pol(E, d - 5.6, n); Hd = pol(E, d + 1.2, n)
+    for sx in (-1, 1):                                                  # the elbows out like wings, each hand resting on its knee
+        S = (sx * 16.4, sh_y - 1.5); E = pol(S, BODY['upper_arm'] - 4.0, -90 + sx * 34)
+        Wr = (sx * 12.3, seat_h + 13.2); Hd = (sx * 10.9, seat_h + 5.6); n = ang(E, Wr)                # the hand lies over the knee, fingers down
         arm = smooth(unary_union([cap(S, E, 5.2, 4.3), cap(E, Wr, 4.3, 3.0)]), 2.2, 1.2); hand = cap(Wr, Hd, 3.0, 2.6)
         c.shape(smooth(unary_union([arm, hand]), 1.4, 0.6), width=stroke)
         cu = pol(Wr, 3.2, n + 180)

@@ -261,9 +261,10 @@ three pictures and only the forearm differs; (4) the list's numbers 1 to 5 on th
   hanging a little apart; each hand ends in white (about 1 mm from the shin and from the other hand, 2.5 mm above
   the shoes and the floor); the shake marks are two short curved ticks (`shake_ticks`), no longer a zigzag. Elbow
   wings: from the front, the stool wider than the player so the seat shows on both sides, the knees towards the
-  reader, the elbows out as far as in the standing picture, **each hand resting on its thigh** (hanging hands ended at
-  the stool's corners and read as holding it; lifting the elbows to clear them made the movement too big: reviews 9
-  and 10). Where the hands are is not in the page's words: said to her in the report.
+  reader, the elbows out, **each hand resting on its knee** (the fourth try: hanging hands ended at the stool's
+  corners and read as holding it; lifting the elbows to clear them made the movement too big; hands at the top of
+  the thighs read as arms akimbo: reviews 9, 10 and 11). Where the hands are is not in the page's words: said to her
+  in the report.
 - **Example 2** (`posture_scene(feet='floor')`): the feet are flat on the floor in A, B and C. The high stool stands
   about 2 mm further back on the page, so that the thigh rests on its front corner and does not pass through the seat
   (`posture_scene` moves a stool back only when the thigh drops more than 12 cm from hip to knee; A, B and the p. 18
@@ -279,14 +280,19 @@ three pictures and only the forearm differs; (4) the list's numbers 1 to 5 on th
   hands of Elbow wings ended at the stool's corners; the rag doll's hand was drawn into the shoe; picture C's thigh
   passed through the seat; the digits on p. 19 were 6.9 pt). Review 10 (those fixes): 0 blockers, 1 SHOULD FIX,
   worked in (the rag doll's hands still touched the shin and each other: posed again, the clearances measured). Its
-  smaller points: Elbow wings' lifted elbows (now the hands rest on the thighs), C's stool (left, see above), the
-  hands long for their width (the cuff moved up). Review 11 reads what changed after review 10 (the rag doll, Elbow
-  wings, the cuff): not back when this was
-  committed; its findings go into `records/review-11-findings.md` and the feedback inbox with the next commit.
+  smaller points: Elbow wings' lifted elbows (the hands went to the thighs), C's stool (left, see above), the
+  hands long for their width (the cuff moved up). Review 11 (what changed after review 10): 0 blockers; the rag
+  doll's five faults cured; the hands' "no dent" request met on all four hands (one soft bend where the little finger
+  meets the palm, then to the cuff with no step, notch or hollow); 1 SHOULD FIX, worked in (Elbow wings read as arms
+  akimbo: the hands are on the knees now) and two of its three minor points (the rag doll's stool 1 mm clear of the
+  heel; the thumb-side line of the hands is one round turn from the arm onto the thumb's own edge, no nick where two
+  lines met). Not changed: the digits on p. 19, measured by that reader at 7.3 pt on the picture, are set at 8.0 pt.
+  **What changed after review 11 was looked at by the builder only.**
 - **Into every copy.** Only Handbook pp. 18, 19, 20 and 127 changed; the Workbook is the file of adf8027 (0da47a48…),
-  not touched. The seven Handbook files of that morning's `scan/live.json`: the whole Handbook (now d9fe7746…), four
-  part and chapter PDFs, the Beginner January bundle (student and teacher): `records/swap-1225b-report.json`, RESULT
-  ALL OK. `check_fix.py new4 … new8`: only the noted boxes differ from the books of 24 Dec. `learn/print/hb-l1.pdf`
+  not touched. The seven Handbook files of that morning's `scan/live.json`: the whole Handbook (now 108188ed…), four
+  part and chapter PDFs, the Beginner January bundle (student and teacher), in two goes the same afternoon
+  (`records/swap-1225b-report.json`, then `swap-1225c-report.json` after review 11: pp. 19 and 127 once more), each
+  RESULT ALL OK. `check_fix.py` on the final build: only the noted boxes differ from the books of 24 Dec. `learn/print/hb-l1.pdf`
   cut again; the reader's pictures p018, p019, p020, p127 drawn again whole (`rl_whole.py`: each picture that was
   there agreed with the morning's page, mean difference 0.6 to 0.8 of 255); `check_read.py`: no problems. The Beginner
   level book rebuilt (its pp. 5, 6, 7 and 30; self-test 33 body pages, 0 pixels outside the written places; checker
