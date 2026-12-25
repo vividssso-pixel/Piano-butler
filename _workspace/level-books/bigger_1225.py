@@ -21,8 +21,8 @@ def down(d): return (1.0, 0, 0, 0, d)
 
 def frames(p, B):
     sh = p.new_shape()
-    for b in B: sh.draw_rect(fitz.Rect(b))
-    sh.finish(color=LINE, width=0.75); sh.commit()
+    for b in B: sh.draw_rect(fitz.Rect(b)); sh.finish(color=LINE, width=0.75)
+    sh.commit()
 
 
 def setpage(p, special, steps):
