@@ -47,7 +47,8 @@ Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
 ### The Handbook, 25 Dec night: tried and undone (her 22:54 "킹 말이 이해가 안되는데 그 전게 오히려 유용한 듯")
 Six THE RULE / TRAP boxes had gone out and 20 one-line jokes from the Workbook had come in; all of it is back as it was (commit after 74a7f5d).
 What it teaches: a box that says the idea in full (which keys, exactly) is not a repeat; a one-liner that does not carry the point is not fun.
-- [ ] Her call: the same one-liners stand at the head of the Workbook's Learn pages ("Small steps. I said SMALL."). Do they say anything to a child there?
+- [x] The Workbook's King and Queen lines (her 22:58 "농담도 교육적으로 도움에 되면 남기고 아닌건 가려야지 너가"): 42 stay, 30 out, the chess piece stays (`lines_1225.py`, which gives the reason for each).
+- [ ] Handbook p. 2 says the King and the Queen wait "in every room with something to say"; in 30 rooms they now only wait. Small.
 
 ### Keep only what is needed, 25 Dec 20:38 (her: "꼭 필요한것만 남기고 필요없는건 과감히 버리는 일도 중요한 것 같아")
 For every room. In the books: an exercise that repeats its page's own idea, or that nothing can check, goes; an empty place is not filled. Files are moved or deleted only with her yes.

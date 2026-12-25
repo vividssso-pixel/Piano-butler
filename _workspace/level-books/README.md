@@ -432,6 +432,11 @@ lines in, full pages tightened in their own empty places. It writes `moves.json`
 every light and named part of Read & listen with the page** (use it for any later move; run it once only). Whole Handbook now
 3535e119..., Workbook unchanged (62442e73...). 43 live PDFs, 8 level books, 25 reader pictures (`?v=1229`), 55 learn/print files. Review 22.
 
+## 25 Dec 2026, night: only the lines that teach (her 22:58)
+`lines_1225.py <hb> <wb> <out>` (Handbook 21ec97aa..., Workbook 62442e73...): 30 of the 72 King and Queen lines on the Workbook's Learn pages
+out, 42 stay. **The test for any joke in the books: does the line alone bring back what the page teaches?** Whole Workbook now 47446a4f...
+Answers unchanged (`answers_1225t.json`). 46 live PDFs, 8 level books. Checked by the builder only.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
