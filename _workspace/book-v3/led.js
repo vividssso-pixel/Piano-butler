@@ -9,7 +9,7 @@ function drawLedLadder() {
   let g = ledStaff();
   steps.forEach(([n, x, y, rungs], i) => { const t = 0.4 + i * 0.9;
     g += `<g opacity="0">${ledOp(D, [[0, 0], [t, 0], [t + .3, 1], [D, 1]])}` + rungs.map(ry => `<line x1="${x - 16}" x2="${x + 16}" y1="${ry}" y2="${ry}" stroke="${ACC}" stroke-width="2.6"/>`).join('') + ledNote(x, y, i === steps.length - 1 ? ACC : null) + `<text x="${x}" y="${y > 110 ? 210 : 60}" text-anchor="middle" font-size="17" font-weight="700" fill="${rungs.length ? ACC : '#26296b'}" ${F}>${n}</text></g>`; });
-  g += `<g opacity="0">${ledOp(D, [[0, 0], [4.6, 0], [5, 1], [D, 1]])}<text x="290" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="${ACC}" ${F}>a rung appears only where the note needs one</text></g>`;
+  g += `<g opacity="0">${ledOp(D, [[0, 0], [4.6, 0], [5, 1], [D, 1]])}<text x="290" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="${ACC}" ${F}>a line appears only where the note needs one</text></g>`;
   lensShell(key, '♪ The magic ladder', `<svg viewBox="0 0 580 230" role="img" aria-label="A note climbs above the staff; ledger lines appear one at a time, only as far as the note goes">${g}</svg>`);
 }
 function drawLedLid() {

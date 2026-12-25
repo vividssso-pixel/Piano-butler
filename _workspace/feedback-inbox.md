@@ -26,7 +26,9 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 
 ### Learn lesson screen, chapter 4 (Pitch 4): found by a fresh reviewer and the builder, NOT changed (Library room window, 25 Dec)
 Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
-- [ ] *Her call.* "rung" is said and captioned three times in Read & listen (her 11 Oct 22:22: a hard word): Pitch 4, last line "every rung is the next white key"; Pitch 6 "Ledger lines", two lines. Rec.: voice them again with "step" / "line".
+- [x] **Done 25 Dec (her 18:07 "쉽게").** "rung" is out of Read & listen: the three lines are voiced again. Pitch 4, last line: "every step up is the next white key"; Pitch 6: "Then short lines appear, one at a time" and "Each short line is a ledger line"; the ladder drawing says "a line appears only where the note needs one"; `learn/p6.html`'s description follows.
+- [ ] **(Library window 2)** The same word on paper: Handbook p. 31 "the rungs appear one by one ... Those rungs are the ledger lines" (B30 below; `learn/print/hb-p6.pdf` too). Her 25 Dec 18:07 answer was about the recordings: "easy". Rec.: "short lines appear one by one ... Those short lines are the ledger lines", as the voice now says.
+- [ ] **(Dollhouse)** `drills.src.html`, a drawing task: "Draw one note on every rung, all the way to the top line". Rec.: "on every line and space".
 - [ ] (Reader, Library) Pitch 4, example 3: "I play the third white key up from Middle C", but no key sounds until 18.7 s, and "third up from" can be read as F (the card counts Middle C as 1). Rec. with the next recording: "Middle C is 1. Find key 3."
 - [ ] (Library window 2) `books/read/pops/P4-1-q.webp`: the question prints its answer ("F" under the note; step 1 "is F"). Hidden on the lesson screen only. The card also has no keyboard, though it is called "From the page to the key".
 - [ ] (Library window 2) Handbook p. 27: "Only Middle C sits between the two staves." B below it and D above it stand between the staves too, and the picture shows them. Rec.: "Middle C sits on its own short line between the two staves."
