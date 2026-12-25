@@ -647,6 +647,40 @@ def ragdoll_seated(c, stroke=0.8, seat_h=50.0, shake=True, head=1.1):
     return dict(hand=Hd, hand2=H2, H=H, S=S, C=C, K=K, A=A, A2=A2)
 
 
+def armswing_seated(c, stroke=0.85, seat_h=50.0, solid=-90, ghosts=(-41, -127)):
+    """Warm-up 1 (her 25 Dec 16:36: "이거 그냥 앉아있는 상태에서 허리랑 고개 숙이지 않고 ㅎㅎ 팔의 회전축만 느끼도록"; 16:37:
+    forward and back, not a full circle): the player sits tall on the stool, back and head upright; the arm hangs
+    straight and swings from the shoulder. The coral dot is the axis, the dashed arms are the two ends of the swing.
+    Origin: the floor under the hips. Replaces ragdoll_seated, which stays in the file, unused."""
+    B=BODY; H=(0.0,seat_h+B['hip_up'])
+    j=person_seated(c,H,seat_h,(30,80),lean=1.0,stroke=stroke)
+    bench(c,-27,13,seat_h,stroke)
+    up=89.0; S=j['S']; Tl=B['torso']
+    def Qs(u,v): return pol(pol(H,u,up),v,up-90)
+    shirt=smooth(Polygon([Qs(1,-9.3),Qs(Tl-5,-9.3),Qs(Tl+2.6,-5.2),Qs(Tl+2.6,4.6),Qs(Tl-5,9.2),Qs(Tl*.56,10.4),Qs(9,9.3),Qs(1,9.2)]),0,4.4)
+    N1=pol(S,10.6,up); C=pol(pol(N1,9.3,up),1.5,up-90)
+    head,hair=head_shapes(C,0.0)
+    P=pol(S,2.0,-90)
+    def arm(a):
+        E=pol(P,B['upper_arm'],a); W=pol(E,B['forearm'],a+3); D=pol(W,8,a+3)
+        return E,W,D,smooth(unary_union([cap(P,E,5.4,4.4),cap(E,W,4.4,3.0),cap(W,D,3.0,2.5)]),1.6,.8)
+    for a in ghosts:
+        g=arm(a)[3]
+        c.shape(g,stroke=WHITE,width=stroke*1.6)                       # drawn before the body, so the back and the shoulder stay whole
+        c.line(list(g.exterior.coords),stroke=NAVY,width=stroke*.8,dashes='[2 1.6] 0',opacity=.7)
+    c.shape(cap(pol(S,1,up),N1,4.7,4.2),width=stroke); c.shape(shirt,width=stroke,hatch=HATCH)
+    c.shape(head,width=stroke); c.shape(hair,fill=NAVY,stroke=NAVY,width=stroke*.6)
+    g,sh=j['leg'](j['K'],j['A'],True); c.shape(sh,fill=NAVY,stroke=NAVY,width=stroke*.6); c.shape(g,width=stroke)
+    E,W,D,g=arm(solid); c.shape(g,width=stroke)
+    q=pol(W,3.2,solid+183); n=solid+3
+    keep=Polygon([pol(q,30,n+90),pol(q,30,n-90),pol(pol(q,90,n+180),30,n-90),pol(pol(q,90,n+180),30,n+90)])
+    c.shape(smooth(unary_union([g,disc(P,6.2)]),2,.6).intersection(keep),width=stroke,hatch=HATCH_SLEEVE)
+    c.shape(disc(P,3.7),fill=CORAL,stroke=WHITE,width=stroke*1.0)
+    c.line([pol(P,75.5,a) for a in range(-124,-43,3)],stroke=WHITE,width=stroke*5.0,cap=0)      # the arrow in the clear: the stool and the legs break around it
+    arc_arrow(c,P,75.5,-127,-41,width=stroke*1.35,head=7.0,both=True)
+    return j
+
+
 def wings_seated(c, stroke=0.8, seat_h=50.0, arrows=True, head=1.1):
     """Warm-up 2, on the stool, seen from the front (her 25 Dec 10:20): the elbows floated out like wings, clear of
     the body, each hand resting on its knee (reviews 9 to 11: hanging hands ended at the stool's

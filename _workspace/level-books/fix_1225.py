@@ -7,7 +7,8 @@ Her 24 Dec 23:05, after her first look at a level book: "자세랑 손가락 번
 Posture and hand shape (Handbook pp. 18-20, Workbook p. 5) and the two hands of Piano finger numbers and fingering
 (Handbook pp. 19, 127) were a jointed mannequin at a blank box and two mitten hands. They are drawn again as plain line
 drawings (pbfig.py): a person at an upright piano, hands as a child traces a hand, the playing hand from the side.
-Only the drawings and the small labels that belong to them change; no sentence, heading, table or answer is touched,
+Only the drawings and the small labels that belong to them change; no sentence, heading, table or answer is touched
+(but for the three lines of warm-up 1, on her 25 Dec 16:36),
 and every picture shows what the old one showed, in the same place and the same order.
 
   Handbook p. 18   the player at the piano (key level); the round hand on a key; the hand resting on a soft ball
@@ -162,9 +163,14 @@ def hb19(doc):
     take_out(page, [w1, w2, w3, w4a, w4b, w5, w6], pad=[9.0, 9.0, 9.0, 6.0, 6.0, 9.0, 9.0])
     # 1 rag doll and 2 elbow wings: the same person at the same size, on the player's stool (her 25 Dec 10:20), on the
     # page's own two floor lines (y 339.3)
-    c = F.Canvas(scale=0.48, ox=113.6, oy=339.0); j = F.ragdoll_seated(c, stroke=0.85); b = c.bounds(); c.draw(page, writer)
-    assert b[0] > 95.0 and b[2] < 160.0 and b[1] > 269.0, b
-    note('hb', 19, 'warm-up 1: a small jointed figure leaning forward', 'a person on the stool, flopped forward from the hips: the back one arc over the thighs, the head and both arms hanging, each hand ending in white (clear of the shin, the other hand, the shoes and the floor), two short curved shake marks in front of the hands', [union(w1, b)])
+    c = F.Canvas(scale=0.48, ox=121.0, oy=339.0); j = F.armswing_seated(c, stroke=0.85); b = c.bounds(); c.draw(page, writer)
+    assert b[0] > 90.0 and b[2] < 160.0 and b[1] > 269.0, b
+    note('hb', 19, 'warm-up 1: a small jointed figure leaning forward', 'a person sitting tall on the stool, back and head upright, the arm hanging straight: a coral dot on the shoulder (the axis), the arm dashed forward and back, a two-headed arrow (her 25 Dec 16:36)', [union(w1, b)])
+    # its words follow (her 16:37 yes to the draft); the name "Rag doll" stays
+    old3 = ['Flop forward, arms hanging heavy.', 'Shake them loose. Float the hands', 'up onto the keys.']; new3 = ['Sit tall, arms hanging heavy.', 'Swing them from the shoulders.', 'Float the hands up onto the keys.']
+    R3 = [43.0, 363.6, 200.0, 402.4]; text_out(page, [R3], ' '.join(old3)); ink = (0x5a / 255, 0x5d / 255, 0x8f / 255)
+    for y, t in zip((372.75, 386.25, 399.75), new3): T.write(page, 43.5, y, t, 'R', 10.125, ink)
+    note('hb', 19, 'warm-up 1: "' + ' '.join(old3) + '"', '"' + ' '.join(new3) + '"', [R3])
     c = F.Canvas(scale=0.48, ox=297.6, oy=339.0); j = F.wings_seated(c, stroke=0.85); F.bird(c, (60.0, j['top'] - 12.0), s=2.4, stroke=1.0); b = c.bounds(); c.draw(page, writer)
     assert b[0] > 262.0 and b[2] < 336.0 and b[1] > 269.0, b
     note('hb', 19, 'warm-up 2: a small jointed figure with its hands on its hips, a bird above', 'a person on the stool, from the front, the elbows floated out clear of the body, each hand resting on its knee, a curved arrow outside each elbow (out, then back), the bird kept', [union(w2, b)])
