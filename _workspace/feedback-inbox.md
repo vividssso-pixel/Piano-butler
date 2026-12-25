@@ -37,7 +37,7 @@ Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
 ### One clear answer to every question, 25 Dec night (Library window 2; her 18:08 "최대한 딱떨어지게 질문이든 답이든 그리고 쉽게 이해할 수 있게끔"; `records/review-15-findings.md`)
 Done: all ten answers pages set again by exercise number; 13 open tasks have one answer; the reviewer's blocker and 14 of its 15 should-fixes. Settles the older call "a model answer for each Say it / Explain it, or none". Left:
 - [ ] Read & listen, Time signatures: the voice says "how many beats ... which note gets one beat"; the page now says "counts ... one count" (true of 6/8 too). With the next recording.
-- [ ] *Her words.* How "e" and "a" are said in "1 e + a": the Handbook (pp. 42, 44) now says only that + is said "and".
+- [x] (25 Dec 19:23, her "원이앤다": "one ee and a"; now on Handbook p. 44, say_1225z.py) *Her words.* How "e" and "a" are said in "1 e + a": the Handbook (pp. 42, 44) now says only that + is said "and".
 - [x] (25 Dec, books_1225y.py) (Library window 2, next) Handbook p. 31 "the rungs appear one by one ... Those rungs are the ledger lines": "short lines", as the voice now says.
 - [x] (25 Dec, books_1225y.py) Handbook p. 61 and Workbook p. 59: the slur is drawn on two notes of the same height, which by the book's own rule is a tie (Workbook p. 59 now says "two different notes"). Redraw the second note higher on both pages.
 - [ ] *Her call (taste).* Handbook p. 85, left picture: C, E, G on five lines with no clef, C on line 2. Rec.: three lines only.
