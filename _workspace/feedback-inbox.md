@@ -34,6 +34,9 @@ Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
 - [x] (25 Dec, fix_1225x.py / hb_1225x.py) (Library window 2) Handbook p. 27: "Only Middle C sits between the two staves." B below it and D above it stand between the staves too, and the picture shows them. Rec.: "Middle C sits on its own short line between the two staves."
 - [ ] (Dollhouse: `whole-staff` level 7, on the open `learn/p4.html` today) On a 390 phone its 21 white keys are about 13 px wide each, for "Tap this exact note", and Middle C is not marked: a mis-tap counts as wrong. Rec.: fewer keys on a narrow screen, or bigger keys that slide, and a mark on Middle C.
 
+### Keep only what is needed, 25 Dec 20:38 (her: "꼭 필요한것만 남기고 필요없는건 과감히 버리는 일도 중요한 것 같아")
+For every room. In the books: an exercise that repeats its page's own idea, or that nothing can check, goes; an empty place is not filled. Files are moved or deleted only with her yes.
+
 ### The Secret word, 25 Dec night (Library window 2; her 20:01 "심플하면서 재미요소 잃지 않게 단순한 구조로 ... 올릴 수 있을 정도의 퀄리티까지"; `records/review-18-findings.md`)
 Done: 57 True-or-false blocks of the Workbook are one small self-checking game with one shape. The eight Reviews keep T and F.
 - [ ] Handbook p. 70 REMEMBER says of every ornament "the main note still lands on time"; a turn (p. 72) starts on the note above, on the beat, so its main note comes after. Rec.: say it of the trill and the mordents only. (A music fact: check against her sources.)

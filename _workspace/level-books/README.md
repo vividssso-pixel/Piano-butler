@@ -405,6 +405,13 @@ every page; the letters beside the right ones never spell another common word. I
 `answers_1225s.json` (ignored by git): **the answers to change from now on**. `fix_1225x.answers()` can set the answers pages again as often
 as needed. Whole Workbook now ae15846d…, Handbook unchanged (21ec97aa…). 76 live PDFs, 8 level books. Review 18.
 
+## 25 Dec 2026, night: music big enough (her 20:01)
+`bigger_1225.py <hb> <wb> <out>` after secret_1225, with `reset.py` (moves and scales what a page paints; words and notes untouched):
+Workbook pp. 30, 33, 43, 48, 58, 86 have the same music 1.3 to 1.8 times as big; p. 61 draws its four curves instead of describing them
+(answers row on p. 72 follows). **Answers to change from now on: `answers_1225b.json`** (git-ignored). Whole Workbook now 44c16978...
+Records: fix-1225big, swap-1225big-report, review-19-findings. 20 live PDFs, 8 level books. When the live list is made, take only paths
+that START with the shelf folders: an old archive holds folders of the same name.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
