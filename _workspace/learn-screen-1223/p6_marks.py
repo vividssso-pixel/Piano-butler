@@ -121,6 +121,10 @@ for p in ('books/read/index.html', 'books/read/index-preview.html'):
             if old == new: continue
             assert s.count(old) == 1, (p, cb['t'], lb['t0'], s.count(old))
             s = s.replace(old, new); n += 1
+    two = next(c for c in ch['clips'] if c['t'] == 'Middle C, two ways')      # the part opens on the page its first line shows
+    if two['p'] != 31:
+        old = '"f": "%s", "s": %s, "p": 30' % (two['f'], two['s']); assert s.count(old) == 1, old
+        s = s.replace(old, old[:-2] + '31'); two['p'] = 31; n += 1
     if not n: print('already done:', p); continue
     CH2, _ = json.JSONDecoder().raw_decode(s[j:])      # the file still reads, and only this chapter changed
     assert [c for c in CH2 if c.get('k') != 'P6'] == [c for c in CH if c.get('k') != 'P6'] and next(c for c in CH2 if c.get('k') == 'P6') == ch
