@@ -34,6 +34,11 @@ Details: `_workspace/learn-screen-1223/README.md`, "25 Dec 2026: chapter 4".
 - [x] (25 Dec, fix_1225x.py / hb_1225x.py) (Library window 2) Handbook p. 27: "Only Middle C sits between the two staves." B below it and D above it stand between the staves too, and the picture shows them. Rec.: "Middle C sits on its own short line between the two staves."
 - [ ] (Dollhouse: `whole-staff` level 7, on the open `learn/p4.html` today) On a 390 phone its 21 white keys are about 13 px wide each, for "Tap this exact note", and Middle C is not marked: a mis-tap counts as wrong. Rec.: fewer keys on a narrow screen, or bigger keys that slide, and a mark on Middle C.
 
+### The Secret word, 25 Dec night (Library window 2; her 20:01 "심플하면서 재미요소 잃지 않게 단순한 구조로 ... 올릴 수 있을 정도의 퀄리티까지"; `records/review-18-findings.md`)
+Done: 57 True-or-false blocks of the Workbook are one small self-checking game with one shape. The eight Reviews keep T and F.
+- [ ] Handbook p. 70 REMEMBER says of every ornament "the main note still lands on time"; a turn (p. 72) starts on the note above, on the beat, so its main note comes after. Rec.: say it of the trill and the mordents only. (A music fact: check against her sources.)
+- [ ] The Workbook's p. 4: the new line stands close above "Contents".
+
 ### One clear answer to every question, 25 Dec night (Library window 2; her 18:08 "최대한 딱떨어지게 질문이든 답이든 그리고 쉽게 이해할 수 있게끔"; `records/review-15-findings.md`)
 Done: all ten answers pages set again by exercise number; 13 open tasks have one answer; the reviewer's blocker and 14 of its 15 should-fixes. Settles the older call "a model answer for each Say it / Explain it, or none". Left:
 - [ ] (review 17, small) Single-line time signatures (Workbook pp. 29, 30, 33, 37, 43): the two digits run into each other. Workbook p. 63 ex. 2: Middle C's ledger line shows on the left of the head only. pp. 32, 33 ex. 1: the staff ends in one thick line. p. 29: ex. 4's boxes stand 1 mm above the story panel. Handbook p. 64: a sliver between the coral band and the Andante mark.

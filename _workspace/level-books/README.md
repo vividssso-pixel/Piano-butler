@@ -399,6 +399,12 @@ Then `say_1225z.py` (her 19:23, "원이앤다"): Handbook p. 44 says how the thr
 **New: `put_in.py`** puts a pack from the cloud into every live copy on the Mac, keeps what was there, refuses a file the scan did not name
 and compares all 192 shelf files with the whole books at the end. Use it instead of a copy script written by hand.
 
+## 25 Dec 2026, night: the Secret word (her 20:01)
+`secret_1225.py <hb> <wb> <out>` after early_1225 (needs `pip install wordfreq`): 57 True-or-false blocks become one game, the same shape on
+every page; the letters beside the right ones never spell another common word. It writes `answers.json`, kept on the Mac as
+`answers_1225s.json` (ignored by git): **the answers to change from now on**. `fix_1225x.answers()` can set the answers pages again as often
+as needed. Whole Workbook now ae15846d…, Handbook unchanged (21ec97aa…). 76 live PDFs, 8 level books. Review 18.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
