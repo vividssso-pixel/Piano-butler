@@ -1,5 +1,5 @@
 /* Lesson screen: SAMPLE (Library, 23-25 Dec 2026). Held: used only by learn/p1-player-preview.html,
-   learn/p2-player-preview.html and learn/p3-player-preview.html.
+   learn/p2-, learn/p3- and learn/p4-player-preview.html.
    One file, two jobs.
    1. On a Learn chapter page (pageSide): Read & listen sits at the top as one small screen; the drill is fetched before
       the learner reaches it; the drill's result is shown on the page (8 of 10 or more: Next; under 8: parts to hear again).
@@ -36,7 +36,7 @@
        reader's text highlights that lie inside the picture on the screen; all others stay off, as the caption has
        them). All of it set by hand, from the page itself. */
     var figs = (cfg.figs || []).map(function (f, i) { return { p: f.p, b: f.b, src: f.src, snap: f.snap || null, names: f.names || null, i: i }; });
-    var pic = cfg.pic || {}, popcam = cfg.popcam || {}, camset = cfg.cam || {}, labelsOn = !!cfg.labels;
+    var pic = cfg.pic || {}, popcam = cfg.popcam || {}, popwide = cfg.popwide || {}, camset = cfg.cam || {}, labelsOn = !!cfg.labels;
     var calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     var touch = false; try { touch = matchMedia('(hover: none)').matches; } catch (e) {}
 
@@ -55,7 +55,7 @@
       'html.scr .scf{position:absolute;display:none;max-width:none}',
       'html.scr .mkhi,html.scr .hl{display:none}html.scr.scr-raw .mkhi,html.scr.scr-raw .hl,html.scr .mkhi.infig{display:block;opacity:.62}',
       'html.scr #ov2 .mknote{animation:none!important}html.scr .sub .phint{color:#5d6096}html.scr .hintgone .hmask{position:absolute;background:#fff}',   // a note that stays lit from one line to the next does not blink; the pause hint: 5.6 to 1 on white
-      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1));transition:font-size .7s ease-in-out;animation:none!important}',   // a letter said for a fifth of a second is there at once
+      'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1));animation:none!important}html.scr .stage.scglide .mkbadge{transition:font-size .7s ease-in-out}',   // a letter said for a fifth of a second is there at once
       'html.scr #scrname{display:none;z-index:3;white-space:nowrap;padding:0 .62em;transform:translate(calc(-50% + var(--dx,0px)),-118%);animation:none!important}html.scr.scr-named #scrname{display:block}',
       'html.scr.scr-named #ov2 .mkbadge:not(#scrname){display:none!important}',
       'html.scr #lens:not(:empty){background:transparent}',
@@ -92,7 +92,7 @@
       'html.scr-idle #scrgo{display:flex}html.scr-short #scrgo{width:60px;height:60px}',
       '#scrbar button:focus-visible,#scrgo:focus-visible,html.scr .clip:focus-visible{outline:3px solid #26296b;outline-offset:2px}',
       '@media (max-width:340px){#scrgo{width:60px;height:60px}#scrbar{padding:8px 8px 10px}#scrbar .mid{gap:6px}#scrbar button{min-width:44px;padding:0 6px}#scrbar #sbPlay{min-width:64px}#scrbar #sbPage,#scrbar #sbRate{min-width:48px}html.scr .sub,#scrprog{padding-left:10px;padding-right:10px}}',
-      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl,html.scr .mkbadge{transition:none}html.scr #lens .popw.scnew,html.scr #lens .popw.scgone,html.scr .sheet .scghost{animation:none!important}html.scr .sub{scroll-behavior:auto}}'
+      '@media (prefers-reduced-motion:reduce){html.scr .stage.scin{animation:none!important}html.scr #lens .popl,html.scr .stage.scglide .mkbadge{transition:none}html.scr #lens .popw.scnew,html.scr #lens .popw.scgone,html.scr .sheet .scghost{animation:none!important}html.scr .sub{scroll-behavior:auto}}'
     ].join('\n');
     var st = D.createElement('style'); st.id = 'scr-css'; st.textContent = css; D.head.appendChild(st);
     html.classList.add('scr'); html.setAttribute('data-theme', 'light');
@@ -170,7 +170,7 @@
       var v = 'translate(' + (SW / 2 - S * (b[0] + b[2] / 2) * pw).toFixed(1) + 'px,' + (SH / 2 + (dy || 0) * SH - S * (b[1] + b[3] / 2) * ph).toFixed(1) + 'px) scale(' + S.toFixed(4) + ')';
       if (stage.style.transform !== v) { stage.style.transform = v; stage.style.setProperty('--s', S.toFixed(3)); }
       var tr = !calm && performance.now() < glideUntil ? 'transform .7s ease-in-out' : 'none';
-      if (stage.style.transition !== tr) stage.style.transition = tr;
+      if (stage.style.transition !== tr) { stage.style.transition = tr; stage.classList.toggle('scglide', tr !== 'none'); }   // the letters keep their size while the picture glides; on another picture they are the right size at once
       cam = b; camS = S; camX = SW / 2 - S * (b[0] + b[2] / 2) * pw;
     }
     function ghostFig() {   // the picture that leaves stays under the one that comes, and fades as it comes
@@ -291,7 +291,9 @@
        without a blink, and the picture before it stays up until the example has arrived. */
     var lens0 = drawLens, keep = [], pre = false, popBox = null;
     var going = 0;
+    function toPage(clipNo, li) { return !!pic[clipNo + ':' + li]; }   // a line of an example that is said over one of the chapter's own pictures instead (named by hand in pic)
     drawLens = function (L, t) {
+      if (L && playing >= 0) { var Ls = CH[ci].clips[playing].l, q; for (q = 0; q < Ls.length; q++) if (Ls[q].lens === L && t >= Ls[q].t0 && t < Ls[q].t1) { if (toPage(playing, q)) L = null; break; } }
       var box0 = lensEl.querySelector('.popl');
       if (!L || L.k !== 'pop') {
         if (!L && box0 && !calm) {   // the example fades away over the picture that follows it
@@ -321,9 +323,9 @@
     /* The example and its lit keys sit in one wrapper, shown whole. On a phone the wrapper is moved and enlarged so that
        the part named for this line (popcam) fills the screen: the keys with their names; the caption carries the words. */
     function popCut(clipNo, li, L, t) {   // 'part:line' -> a part of the picture, or [[from this second, part], ...]; else by the picture's file name
-      var v = popcam[clipNo + ':' + li], i, r = null;
+      var set = SW < 520 ? popcam : popwide, v = set[clipNo + ':' + li], i, r = null;   // popwide: the same for a wider screen, only where a chapter names it (a question picture that prints its own answer)
       if (v && typeof v[0] !== 'number') { for (i = 0; i < v.length; i++) if (t >= v[i][0]) r = v[i][1]; return r; }
-      return v || popcam[String(L.src || '').replace(/^.*\//, '').replace(/\.\w+(\?.*)?$/, '')] || null;
+      return v || set[String(L.src || '').replace(/^.*\//, '').replace(/\.\w+(\?.*)?$/, '')] || null;
     }
     function placePop(fade) {
       var box = lensEl.querySelector('.popl'), wrap = box && box.querySelector('.popw'), im = wrap && wrap.querySelector('img'); if (!im || !im.naturalWidth || im.dataset.ok !== lensEl.dataset.k) return;   // not before its own picture has come
@@ -334,7 +336,7 @@
         wrap.classList.remove('scnew'); void wrap.offsetWidth; wrap.classList.add('scnew');
       }
       var nw = im.naturalWidth, nh = im.naturalHeight, s0 = Math.min(SW / nw, SH / nh), w0 = nw * s0, h0 = nh * s0;
-      var c = (SW < 520 && popBox) || [0, 0, 1, 1], k = Math.min(SW / (c[2] * w0), SH / (c[3] * h0));
+      var c = popBox || [0, 0, 1, 1], k = Math.min(SW / (c[2] * w0), SH / (c[3] * h0));
       box.style.width = ''; box.style.left = ''; box.style.top = ''; box.style.bottom = ''; box.style.maxWidth = '';
       wrap.style.width = w0.toFixed(1) + 'px'; wrap.style.height = h0.toFixed(1) + 'px';
       wrap.style.transform = 'translate(' + (SW / 2 - (c[0] + c[2] / 2) * w0 * k).toFixed(1) + 'px,' + (SH / 2 - (c[1] + c[3] / 2) * h0 * k).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
@@ -384,7 +386,7 @@
         if (leadClip !== playing) { leadClip = playing; noName(); try { clearMarks(); } catch (e) {} }
         if (ln.lens && follow) { var p0 = popCut(playing, 0, ln.lens, ln.t0); if (!sameCut(p0, popBox)) { popBox = p0; if (lensEl.dataset.k === ln.lens.src) placePop(); } }   // the part of the coming example: placed when its own picture is up, never on the one before
       }
-      else if (ln.lens && follow) {
+      else if (ln.lens && follow && !toPage(playing, li)) {
         noName();
         if (cur) { curKey = 'lens'; curSig = 'lens'; prevFi = -1; lastClipShown = playing; var pc = popCut(playing, li, ln.lens, t); if (!sameCut(pc, popBox)) { popBox = pc; placePop('fade'); } }
       }
@@ -483,7 +485,7 @@
       if (injected) return; var w, d;
       try { w = f.contentWindow; d = w.document; } catch (e) { return; }
       if (!d || d.readyState === 'loading' || !d.getElementById('stage') || !d.getElementById('side') || !d.getElementById('side').firstChild) return;
-      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {}, cam: cfg.cam || {}, labels: !!cfg.labels };
+      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {}, popwide: cfg.popwide || {}, cam: cfg.cam || {}, labels: !!cfg.labels };
       var s = d.createElement('script'); s.src = SELF; d.body.appendChild(s);
     }
     f.addEventListener('load', inject); inject();

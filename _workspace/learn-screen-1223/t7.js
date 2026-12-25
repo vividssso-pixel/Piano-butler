@@ -25,6 +25,8 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
   const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',w,h,{mobile:w<700,dpr:w<700?2:1,wait:3500});
   const plan=await F(p).evaluate(()=>CH[ci].clips.map((k,i)=>k.l.map((l,j)=>({i,j,t0:l.t0,t1:l.t1,who:l.who,lens:!!l.lens,tx:(l.text||'').slice(0,38),ts:[...new Set((l.mk||[]).filter(m=>m.k!=='hi').map(m=>+(m.t+0.2).toFixed(2)))].slice(0,3)}))).flat());
   const hand=await p.evaluate(()=>(window.PB_LESSON&&PB_LESSON.cam)||{});   // lines whose camera is set by hand: some of the lit keys may be outside the view on purpose
+  const PG=await p.evaluate(()=>(window.PB_LESSON&&PB_LESSON.pic)||{});for(const L of plan)if(PG[L.i+':'+L.j])L.lens=false;   // an example's line said over a chapter picture
+  const PC=await p.evaluate(()=>(window.PB_LESSON&&PB_LESSON.popcam)||{});   // the same for an example's part named for this line
   let bad=0,rows=[],subH=new Set(),frameH=new Set();
   for(const L of plan){const times=L.ts.length?L.ts.filter(t=>t<L.t1):[L.t0+Math.min(1.2,(L.t1-L.t0)/2)];
    for(const t of times){
@@ -38,7 +40,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
      const bd=[...document.querySelectorAll('.mkbadge')].filter(e=>getComputedStyle(e).display!=='none');
      return {key:st.key,cam:st.cam&&st.cam.map(v=>+v.toFixed(3)),pg:pg.length,pgIn:pg.filter(inS).length,pop:pop.length,popIn:pop.filter(inS).length,popImg:im?cover(im):null,wait:!!document.querySelector('#lens .popl.wait'),badge:bd.map(e=>e.textContent.trim()).join(','),bdOut:bd.filter(e=>!inS(e)).length,name:pbScr.name(),subH:document.getElementById('sub').offsetHeight}});
     subH.add(r.subH);frameH.add(await p.evaluate(()=>document.getElementById('rl').offsetHeight));
-    const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&r.pop===r.popIn&&!r.bdOut);const figOk=L.lens||(/^f\d/.test(r.key)&&(hand[L.i+':'+L.j]?(r.pg===0||r.pgIn>=Math.min(3,r.pg)):(r.pg===r.pgIn&&!r.bdOut)));   // a camera set by hand may leave some of many lit keys outside, never all of them
+    const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&(r.pop===r.popIn||r.popIn>0&&!!(PC[L.i+':'+L.j]))&&(!r.bdOut||!!PC[L.i+':'+L.j]));const figOk=L.lens||(/^f\d/.test(r.key)&&(hand[L.i+':'+L.j]?(r.pg===0||r.pgIn>=Math.min(3,r.pg))&&(!r.bdOut||typeof hand[L.i+':'+L.j][0][1]==='string'):(r.pg===r.pgIn&&!r.bdOut)));   // a camera set by hand may leave some of many lit keys outside, never all of them
     if(!(lensOk&&figOk))bad++;
     if(tag==='m')rows.push(`${L.i+1}:${L.j} ${t.toFixed(1)}s ${L.who.padEnd(5)} ${r.key}${r.cam&&!L.lens?' x'+r.cam[0]+'+'+r.cam[2]:''} lit ${L.lens?r.popIn+'/'+r.pop+' on the example':r.pgIn+'/'+r.pg}${r.badge?' ['+r.badge+']':''}${lensOk&&figOk?'':'  <-- BAD'} | ${L.tx}`);
    }}
@@ -56,6 +58,8 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
     if(cb.length===2&&cb.every(x=>/clef/i.test(x.textContent))){const g=[...card.querySelectorAll('svg text')].map(t=>t.textContent).join('');const bass=g.indexOf('\u{1D122}')>=0,treble=g.indexOf('\u{1D11E}')>=0;if(bass===treble)return 'noclef:'+JSON.stringify(g);const want=(bass===good)?/bass/i:/treble/i;cb.find(x=>want.test(x.textContent)).click();return 'choice';}
     const keys=[...card.querySelector('svg').querySelectorAll('rect')].filter(r=>+r.getAttribute('height')>100);
     if(cb.length){const i=keys.findIndex(r=>r.getAttribute('stroke')==='#e4572e');const want=good?L[i%7]:L[(i+3)%7];cb.find(x=>x.textContent.trim()===want).click();return 'choice';}
+    // "tap this exact note": the note's step number (data-d, C0 = 0) on a keyboard of 21 white keys from C3
+    const nd=card.querySelector('svg ellipse[data-d]');if(nd&&/exact note/i.test(card.innerText)){const wk=[...card.querySelectorAll('svg g[data-key] rect')].filter(r=>+r.getAttribute('height')>100);const i=+nd.getAttribute('data-d')-21,k=wk[good?i:(i+2)%wk.length];if(!k)return 'nokey:'+i+' of '+wk.length;const r=k.getBoundingClientRect();return {x:r.left+r.width/2,y:r.bottom-8};}
     const m=card.innerText.match(/\n\s*([A-G])\s*(\n|$)/);if(!m)return 'noletter:'+card.innerText.slice(0,60);const idx=L.indexOf(m[1]);const k=keys[good?idx:(idx+3)%7];const r=k.getBoundingClientRect();
     return {x:r.left+r.width/2,y:r.bottom-12};},good);
    if(did&&did.x!==undefined){const fr=await p.evaluate(()=>{const r=document.getElementById('dr').getBoundingClientRect();return [r.left,r.top]});await p.evaluate(y=>{const r=document.getElementById('dr').getBoundingClientRect();if(r.top+y>innerHeight-40||r.top+y<60)scrollBy(0,r.top+y-innerHeight/2)},did.y);const fr2=await p.evaluate(()=>{const r=document.getElementById('dr').getBoundingClientRect();return [r.left,r.top]});await p.mouse.click(fr2[0]+did.x,fr2[1]+did.y);}
