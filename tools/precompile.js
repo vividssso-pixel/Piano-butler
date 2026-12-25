@@ -56,17 +56,20 @@ fs.writeFileSync(outp, out);
 // site root, and noindex, nofollow: HELD (not in the sitemap, no link from the site) until she decides how they open.
 if (path.basename(outp) === 'drills.html' && !process.env.PRECOMPILE_NO_EAR) {
   const one = (str, a, b) => { if (str.split(a).length !== 2) throw new Error('ear page: expected exactly one ' + a); return str.replace(a, b); };
+  // opened and closed by _workspace/dollhouse/ear-access-1225/open.py; the flag keeps every later build as she left it
+  let earOpen = false; try { earOpen = JSON.parse(fs.readFileSync(path.join(__dirname, 'ear-open.json'), 'utf8')).open === true; } catch (e) {}
   const earPage = (dir, ear, title, desc, url) => {
+    const robots = earOpen && dir === 'ear-training' ? 'index, follow' : 'noindex, nofollow';
     let e = one(out, '<head>', '<head>\n  <base href="/">');
     e = e.replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>');
-    e = e.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, nofollow">');
+    e = e.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="' + robots + '">');
     e = e.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, '$1' + desc);
     e = e.replace(/(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*/g, '$1' + title);
     e = e.replace('https://thepianobutler.com/drills.html', url);
     e = one(e, '<script id="app-js"', '<script>window.PB_EAR = ' + JSON.stringify(ear) + ';</script>\n<script id="app-js"');
-    if (!/noindex, nofollow/.test(e)) throw new Error('ear page not held');
+    if (!e.includes('<meta name="robots" content="' + robots + '">')) throw new Error('ear page robots line');
     const d = path.join(path.dirname(outp), dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), e);
-    console.log('precompile: ' + path.join(dir, 'index.html') + ' (ear training, held)');
+    console.log('precompile: ' + path.join(dir, 'index.html') + ' (ear training, ' + (robots === 'index, follow' ? 'OPEN' : 'held') + ')');
   };
   earPage('ear-training', {}, 'Ear training | Piano Butler', 'Practise the listening tests of every grade, out loud.', 'https://thepianobutler.com/ear-training/');
   earPage('ear-training/grade-4', { grade: 'Grade 4' }, 'Grade 4 ear training | Piano Butler', 'The Grade 4 listening tests, step by step.', 'https://thepianobutler.com/ear-training/grade-4/');
