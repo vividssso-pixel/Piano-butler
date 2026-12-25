@@ -512,3 +512,19 @@ a phone, all three: 0 white frames, 0 errors. Looked at by the builder only.
 - `lesson-screen.js` keeps the letter order and the two rows in `tidy`: taken out in d8fee89, put back the same night, because `whole-staff` level 6 (chapter 5) has no layout of its own (seven buttons in a row: 37 px wide at 390, 27 px at 320). STAMP 1226b.
 - Test: ten right answers at 1280, 768, 390 and 320 on both pages: 10 / 10, 0 errors, nothing cut, "Next: The staff and the clefs" at the end of the sample. t7.js's drill part for p2 looks for letter buttons and no longer fits chapter 2.
 - Not checked: a real phone, Safari, real sound.
+
+# 26 Dec 2026, night: chapter 6 (Pitch 6, Ledger lines), her 02:34 "다음. 그림만 설명하는게 더 깔끔하긴해"
+HELD like the others: `learn/p6-player-preview.html`, `learn/scr/P6-a` to `P6-f.webp`. Settings and reasons: chapters.json "p6".
+- **Five parts of seven**, 2 min 23 s: out are Example 2 (a low note, part 4 again) and 8va ("Extra, going further"). They stay in Read & listen.
+- **Lights** (`p6_marks.py`, both copies of the reader): part 1 had no note lit at all; the A on the first ledger line was never lit;
+  "Middle C, step up: C, D, E" lit the LOW C, D, E. The two Middle C lines now turn to page 31, where Middle C stands in both staves.
+- **Example 1** is asked over page 30's own five notes, the C red and no letters; the letters come with the answer (`red` and `blank` in
+  make_figs.py). The example's card has notes of about 9 px on a phone and prints F, G, A, B under them.
+- A word's time in words.py's list is when it STOPS being the first word heard, less about 0.1 s, not when it first shows: the first
+  version of these lights was up to 0.6 s early for that reason (a fresh reviewer found it).
+- `st6.js`: stills of any chapter at given moments.
+- A fresh reviewer (82 stills at each size): no wrong statement or note name; its points worked in, except: G, F and B of "step down from G"
+  and "B sits on top" are not in the bass picture; the "far end" trap is shown on notes with one line. After its fixes: looked at by the builder only.
+- Checks: t7 p6 18 OK (its drill part cannot read ledger notes: played with another script, 10 / 10 at 1280, 390, 320, "Next: Tones and
+  semitones"); rr at real speed, phone and laptop: 0 errors, 0 white frames; the ordinary reader looked at in 14 stills; check_read.py no problems.
+  NOT checked: real sound, a real phone or iPad, Safari.

@@ -22,5 +22,12 @@ os.makedirs(out, exist_ok=True)
 for f in c['figs']:
     im = pages[f['pg'] - 1]; W, H = im.size; x, y, w, h = f['b']
     crop = im.crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
+    if f.get('red'):      # one notehead in the example's red (its box in parts of the page): the voice says 'a red note'
+        import numpy as np
+        a = np.array(im); rx, ry, rw, rh = f['red']; q = a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)].astype(float)
+        k = np.clip((255 - q[..., :1]) / (255 - 0x26), 0, 1); q[:] = 255 - k * (255 - np.array([0xe4, 0x57, 0x2e]))
+        a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)] = q.round().astype('uint8')
+        if f.get('blank'): rx, ry, rw, rh = f['blank']; a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)] = 255      # the letters, while the question is asked
+        crop = Image.fromarray(a).crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
     path = os.path.join(out, '%s-%s.webp' % (c['key'], f['n'])); crop.save(path, 'WEBP', quality=88, method=6)
     print(path, crop.size, os.path.getsize(path) // 1024, 'KB')

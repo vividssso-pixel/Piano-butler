@@ -28,6 +28,12 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
 
+### Learn lesson screen, chapter 6 (Pitch 6): found on the way, NOT changed (Library room window, 26 Dec)
+- [ ] (Library window 2, Handbook p. 31) The two trap pictures' treble clefs are cut flat at the top.
+- [ ] (Library window 2, Handbook p. 30, the bass picture) Two notes are both labelled "C", Low C and Middle C; the words start from G, F and end at B on top, and none of the three is drawn. Rec.: "Middle C" printed at the second C; G, F and B in grey as in the treble picture above it.
+- [ ] (Library window 2) `pops/P6-1`: the answer card still prints "?" under the red note (P6-2's answer prints C).
+- [ ] (Dollhouse) `ledger-lines` level 3, the drill of Learn chapter 6: thirty questions asked treble low A, high C, high D and bass low C, low B, high E, never a note on the first ledger line (Middle C, treble A, bass E), which is what the chapter teaches; levels 1 and 2 ask one clef each. Rec.: a level with both clefs, first and second lines. The feedback says "ladder 2" where the lesson says "ledger line".
+
 ### Learn lesson screen, chapter 5 (Pitch 5): found by a fresh reviewer, NOT changed (Library room window, 25 Dec)
 Details: `_workspace/learn-screen-1223/README.md`, "chapter 5".
 - [ ] *Her call.* The open `learn/p5.html` is titled "Read notes fast, by steps and skips"; the audio teaches no skip. Rec.: "Read any note from one you know" (as on the sample), and the drill at level 6 (next line), when chapter 5 opens in its new form.
