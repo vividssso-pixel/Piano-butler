@@ -1,253 +1,175 @@
-# What can be thrown away (25 Dec 2026, her 20:42 "1,2ok": the list first, then the deleting)
+# What can be thrown away (25 Dec 2026)
 
-Nothing is deleted yet.
+Second version, 25 Dec 21:30, after her "확실히 필요없는 것들이지?": every file was opened and compared by content with git and with every file outside the list. Nothing is deleted yet.
 
-## 1. Night work folders: 107, 1741 MB
-Copies made while the nightly runs worked, 10 to 22 Dec. Their results are in the project and in git; no note or script names them.
+## 1. Night work folders: 74, 708 MB
+13 hold nothing of their own. The other 61 hold only pictures of screens and pages taken while checking, checksum lists and Python caches that are nowhere else.
 
-- _nightly-1210 (35 MB)
-- _nightly-1211 (3 MB)
-- _nightly-1211-footer.tgz (0 MB)
-- _nightly-1211-tech.tgz (3 MB)
-- _nightly-1211b (4 MB)
-- _nightly-1211b-in.tgz (3 MB)
-- _nightly-1211c (5 MB)
-- _nightly-1211c-diary-d22.tgz (1 MB)
-- _nightly-1211c-diary.tgz (1 MB)
-- _nightly-1211d (4 MB)
-- _nightly-1211d.tgz (3 MB)
-- _nightly-1211e (1 MB)
-- _nightly-1211e.tgz (0 MB)
-- _nightly-1211f-chart.tgz (0 MB)
-- _nightly-1211g (1 MB)
-- _nightly-1212 (3 MB)
-- _nightly-1212b (0 MB)
-- _nightly-1212c (1 MB)
-- _nightly-1212d (4 MB)
-- _nightly-1212e (2 MB)
-- _nightly-1212f (4 MB)
-- _nightly-1212g (2 MB)
-- _nightly-1212h (3 MB)
-- _nightly-1212k (12 MB)
-- _nightly-1212p (6 MB)
-- _nightly-1213a (6 MB)
-- _nightly-1213b (4 MB)
-- _nightly-1213c (4 MB)
-- _nightly-1213e (9 MB)
-- _nightly-1213g (1 MB)
-- _nightly-1213i (5 MB)
-- _nightly-1213k (12 MB)
-- _nightly-1213m (3 MB)
-- _nightly-1213n (10 MB)
-- _nightly-1214mp (41 MB)
-- _nightly-1214ps (3 MB)
-- _nightly-1214pv (10 MB)
-- _nightly-1214r (15 MB)
-- _nightly-1214s (2 MB)
-- _nightly-1214sf (4 MB)
-- _nightly-1214t (13 MB)
-- _nightly-1214u (11 MB)
-- _nightly-1214v (9 MB)
-- _nightly-1214w (4 MB)
-- _nightly-1214x (9 MB)
-- _nightly-1215-chars (12 MB)
-- _nightly-1215b (77 MB)
-- _nightly-1215b1 (8 MB)
-- _nightly-1215o (10 MB)
-- _nightly-1215p (18 MB)
-- _nightly-1215pa (12 MB)
-- _nightly-1215q (16 MB)
-- _nightly-1215s (19 MB)
-- _nightly-1215s6 (10 MB)
-- _nightly-1215sc (28 MB)
-- _nightly-1215sf (5 MB)
-- _nightly-1215sh (25 MB)
-- _nightly-1215t (2 MB)
-- _nightly-1215v (33 MB)
-- _nightly-1215x (0 MB)
-- _nightly-1215y (12 MB)
-- _nightly-1215z (66 MB)
-- _nightly-1215zz (0 MB)
-- _nightly-1216b (1 MB)
-- _nightly-1216c (21 MB)
-- _nightly-1216cdl (88 MB)
-- _nightly-1216f (11 MB)
-- _nightly-1216g (28 MB)
-- _nightly-1216m (18 MB)
-- _nightly-1216q (22 MB)
-- _nightly-1218c (69 MB)
-- _nightly-1218h (4 MB)
-- _nightly-1218i (14 MB)
-- _nightly-1219-harmony (3 MB)
-- _nightly-1219-royal (3 MB)
-- _nightly-1219b (2 MB)
-- _nightly-1219h (41 MB)
-- _nightly-1219i (1 MB)
-- _nightly-1219inbox (0 MB)
-- _nightly-1219m (20 MB)
-- _nightly-1219p (36 MB)
-- _nightly-1219q (28 MB)
-- _nightly-1219r (63 MB)
-- _nightly-1219s (113 MB)
-- _nightly-1219t (67 MB)
-- _nightly-1219u (5 MB)
-- _nightly-1219v (16 MB)
-- _nightly-1219w (39 MB)
-- _nightly-1219x (51 MB)
-- _nightly-1220b (78 MB)
-- _nightly-1221-countplace (1 MB)
-- _nightly-1221a (8 MB)
-- _nightly-1221c (36 MB)
-- _nightly-1221d (44 MB)
-- _nightly-1221e (11 MB)
-- _nightly-1221f (10 MB)
-- _nightly-1221g (28 MB)
-- _nightly-1221h (35 MB)
-- _nightly-1221i (1 MB)
-- _nightly-1221p (48 MB)
-- _nightly-1221s (5 MB)
-- _nightly-1221sc (2 MB)
-- _nightly-1221t (0 MB)
-- _nightly-1221u (0 MB)
-- _nightly-1221v (17 MB)
-- _nightly-1221w (0 MB)
-- _nightly-1222a (19 MB)
+- Claude outputs/_nightly-1211-footer.tgz
+- Claude outputs/_nightly-1211c-diary-d22.tgz
+- Claude outputs/_nightly-1211d.tgz
+- Claude outputs/_nightly-1211e.tgz
+- Claude outputs/_nightly-1211f-chart.tgz
+- Claude outputs/_nightly-1212
+- Claude outputs/_nightly-1213m
+- Claude outputs/_nightly-1214s
+- Claude outputs/_nightly-1215x
+- Claude outputs/_nightly-1221-countplace
+- Claude outputs/_nightly-1221t
+- Claude outputs/_nightly-1221u
+- Claude outputs/_nightly-1221v
+- Claude outputs/_nightly-1211
+- Claude outputs/_nightly-1211-tech.tgz
+- Claude outputs/_nightly-1211b
+- Claude outputs/_nightly-1211b-in.tgz
+- Claude outputs/_nightly-1211c
+- Claude outputs/_nightly-1211d
+- Claude outputs/_nightly-1211e
+- Claude outputs/_nightly-1211g
+- Claude outputs/_nightly-1212b
+- Claude outputs/_nightly-1212d
+- Claude outputs/_nightly-1212e
+- Claude outputs/_nightly-1212f
+- Claude outputs/_nightly-1212h
+- Claude outputs/_nightly-1212k
+- Claude outputs/_nightly-1213b
+- Claude outputs/_nightly-1213c
+- Claude outputs/_nightly-1213e
+- Claude outputs/_nightly-1213g
+- Claude outputs/_nightly-1213i
+- Claude outputs/_nightly-1213k
+- Claude outputs/_nightly-1213n
+- Claude outputs/_nightly-1214ps
+- Claude outputs/_nightly-1214pv
+- Claude outputs/_nightly-1214r
+- Claude outputs/_nightly-1214sf
+- Claude outputs/_nightly-1214u
+- Claude outputs/_nightly-1215-chars
+- Claude outputs/_nightly-1215b
+- Claude outputs/_nightly-1215b1
+- Claude outputs/_nightly-1215o
+- Claude outputs/_nightly-1215p
+- Claude outputs/_nightly-1215q
+- Claude outputs/_nightly-1215s
+- Claude outputs/_nightly-1215s6
+- Claude outputs/_nightly-1215sc
+- Claude outputs/_nightly-1215sh
+- Claude outputs/_nightly-1215t
+- Claude outputs/_nightly-1215y
+- Claude outputs/_nightly-1215zz
+- Claude outputs/_nightly-1216b
+- Claude outputs/_nightly-1216f
+- Claude outputs/_nightly-1216g
+- Claude outputs/_nightly-1216m
+- Claude outputs/_nightly-1218h
+- Claude outputs/_nightly-1218i
+- Claude outputs/_nightly-1219-harmony
+- Claude outputs/_nightly-1219i
+- Claude outputs/_nightly-1219inbox
+- Claude outputs/_nightly-1219m
+- Claude outputs/_nightly-1219q
+- Claude outputs/_nightly-1219u
+- Claude outputs/_nightly-1219v
+- Claude outputs/_nightly-1219w
+- Claude outputs/_nightly-1221e
+- Claude outputs/_nightly-1221f
+- Claude outputs/_nightly-1221g
+- Claude outputs/_nightly-1221h
+- Claude outputs/_nightly-1221i
+- Claude outputs/_nightly-1221s
+- Claude outputs/_nightly-1221sc
+- Claude outputs/_nightly-1222a
 
-## 2. Transfer packs in _workspace/level-books/scan/: 53, 1063 MB
-What went between the Mac and the cloud, already put in place.
+## 2. Transfer packs: 34, 662 MB
+Every PDF in them is also on the shelf or in a _books backup; the split parts belong to these packs.
 
-- k-1225d.tgz (1 MB)
-- k-1225f.tgz (0 MB)
-- k-1225x.tgz (15 MB)
-- k-1225y.tgz (16 MB)
-- k-1225z.tgz (10 MB)
-- lb.aa (24 MB)
-- lb.ab (24 MB)
-- lb.ac (6 MB)
-- le.aa (24 MB)
-- le.ab (7 MB)
-- live-1225b.tgz (54 MB)
-- live-1225e.tgz (31 MB)
-- live-1225s.tgz (39 MB)
-- live-1225t.tgz (39 MB)
-- live-1225w.tgz (29 MB)
-- live-1225x.tgz (35 MB)
-- live-1225y.tgz (33 MB)
-- live-1225z.tgz (8 MB)
-- ls.aa (24 MB)
-- ls.ab (15 MB)
-- lt.aa (24 MB)
-- lt.ab (15 MB)
-- lx.aa (24 MB)
-- lx.ab (11 MB)
-- ly.aa (24 MB)
-- ly.ab (9 MB)
-- p1225b.aa (24 MB)
-- p1225b.ab (20 MB)
-- p1225b.tgz (44 MB)
-- p1225e.aa (24 MB)
-- p1225e.ab (23 MB)
-- p1225e.tgz (47 MB)
-- p1225s.aa (24 MB)
-- p1225s.ab (24 MB)
-- p1225s.ac (9 MB)
-- p1225s.tgz (57 MB)
-- p1225t.aa (24 MB)
-- p1225t.ab (24 MB)
-- p1225t.ac (6 MB)
-- p1225t.tgz (54 MB)
-- pages-1224b.tgz (0 MB)
-- pages-1224c.tgz (0 MB)
-- pages-1225.tgz (0 MB)
-- pages-1225b.tgz (0 MB)
-- pages-1225c.tgz (0 MB)
-- pops-1225.tgz (0 MB)
-- w22.aa (21 MB)
-- w22.ab (21 MB)
-- w22.ac (2 MB)
-- w23.aa (24 MB)
-- w23.ab (16 MB)
-- w24.aa (24 MB)
-- w24.ab (11 MB)
+- _workspace/level-books/scan/k-1225d.tgz
+- _workspace/level-books/scan/k-1225f.tgz
+- _workspace/level-books/scan/k-1225x.tgz
+- _workspace/level-books/scan/k-1225y.tgz
+- _workspace/level-books/scan/k-1225z.tgz
+- _workspace/level-books/scan/le.aa
+- _workspace/level-books/scan/le.ab
+- _workspace/level-books/scan/live-1225e.tgz
+- _workspace/level-books/scan/live-1225s.tgz
+- _workspace/level-books/scan/live-1225t.tgz
+- _workspace/level-books/scan/ls.aa
+- _workspace/level-books/scan/ls.ab
+- _workspace/level-books/scan/lt.aa
+- _workspace/level-books/scan/lt.ab
+- _workspace/level-books/scan/p1225b.aa
+- _workspace/level-books/scan/p1225b.ab
+- _workspace/level-books/scan/p1225b.tgz
+- _workspace/level-books/scan/p1225e.aa
+- _workspace/level-books/scan/p1225e.ab
+- _workspace/level-books/scan/p1225e.tgz
+- _workspace/level-books/scan/p1225s.aa
+- _workspace/level-books/scan/p1225s.ab
+- _workspace/level-books/scan/p1225s.ac
+- _workspace/level-books/scan/p1225s.tgz
+- _workspace/level-books/scan/p1225t.aa
+- _workspace/level-books/scan/p1225t.ab
+- _workspace/level-books/scan/p1225t.ac
+- _workspace/level-books/scan/p1225t.tgz
+- _workspace/level-books/scan/pages-1224b.tgz
+- _workspace/level-books/scan/pages-1224c.tgz
+- _workspace/level-books/scan/pages-1225.tgz
+- _workspace/level-books/scan/pages-1225b.tgz
+- _workspace/level-books/scan/pages-1225c.tgz
+- _workspace/level-books/scan/pops-1225.tgz
 
-## Stays: 79, 1643 MB
+## Taken off the first list: 33 folders, 1034 MB, and 19 packs, 400 MB
+They hold a script, page, recording, note or book version found nowhere else (_nightly-1216cdl, -1219h and -1221p above all: piece analysis), or were not proved.
 
-- _books-1223 (28 MB): recent, or not a night folder
-- _books-1224 (25 MB): recent, or not a night folder
-- _books-1225 (16 MB): recent, or not a night folder
-- _books-1225b (53 MB): recent, or not a night folder
-- _books-1225e (55 MB): recent, or not a night folder
-- _books-1225s (64 MB): recent, or not a night folder
-- _books-1225t (66 MB): recent, or not a night folder
-- _books-1225w (44 MB): recent, or not a night folder
-- _books-1225x (53 MB): recent, or not a night folder
-- _books-1225y (54 MB): recent, or not a night folder
-- _books-1225z (11 MB): recent, or not a night folder
-- _collab-1222 (0 MB): recent, or not a night folder
-- _collab78-1222 (1 MB): recent, or not a night folder
-- _dh-1223 (17 MB): recent, or not a night folder
-- _diary-sheets-1211.tgz (4 MB): recent, or not a night folder
-- _dir-1219 (0 MB): recent, or not a night folder
-- _director-check (0 MB): recent, or not a night folder
-- _duets-1222 (1 MB): recent, or not a night folder
-- _gap-1223 (4 MB): recent, or not a night folder
-- _header-1223 (74 MB): recent, or not a night folder
-- _lesson-screen-1223 (1 MB): recent, or not a night folder
-- _lesson-screen-1224 (0 MB): recent, or not a night folder
-- _lesson-screen-1225 (1 MB): recent, or not a night folder
-- _library-1221 (65 MB): recent, or not a night folder
-- _metronome-1221 (77 MB): recent, or not a night folder
-- _nightly-1211f (17 MB): named in a note or script
-- _nightly-1211h (1 MB): named in a note or script
-- _nightly-1211i (31 MB): named in a note or script
-- _nightly-1212a (11 MB): named in a note or script
-- _nightly-1212i (3 MB): named in a note or script
-- _nightly-1212j (5 MB): named in a note or script
-- _nightly-1212l (15 MB): named in a note or script
-- _nightly-1212m (2 MB): named in a note or script
-- _nightly-1212n (0 MB): named in a note or script
-- _nightly-1212o (72 MB): named in a note or script
-- _nightly-1212q (22 MB): named in a note or script
-- _nightly-1212r (3 MB): named in a note or script
-- _nightly-1212s (0 MB): named in a note or script
-- _nightly-1213d (8 MB): named in a note or script
-- _nightly-1213f (54 MB): named in a note or script
-- _nightly-1213h (1 MB): named in a note or script
-- _nightly-1213j (9 MB): named in a note or script
-- _nightly-1213l (7 MB): named in a note or script
-- _nightly-1213o (15 MB): named in a note or script
-- _nightly-1213p (6 MB): named in a note or script
-- _nightly-1214a (14 MB): named in a note or script
-- _nightly-1214m (4 MB): named in a note or script
-- _nightly-1214q (16 MB): named in a note or script
-- _nightly-1215a (18 MB): named in a note or script
-- _nightly-1215r (5 MB): named in a note or script
-- _nightly-1215u (4 MB): named in a note or script
-- _nightly-1215w (15 MB): named in a note or script
-- _nightly-1216a (17 MB): named in a note or script
-- _nightly-1216d (29 MB): named in a note or script
-- _nightly-1216e (2 MB): named in a note or script
-- _nightly-1216hw (212 MB): named in a note or script
-- _nightly-1216n (6 MB): named in a note or script
-- _nightly-1216p (24 MB): named in a note or script
-- _nightly-1217s (18 MB): named in a note or script
-- _nightly-1218f (14 MB): named in a note or script
-- _nightly-1219a (51 MB): named in a note or script
-- _nightly-1219k (0 MB): named in a note or script
-- _nightly-1220a (10 MB): named in a note or script
-- _nightly-1221b (27 MB): named in a note or script
-- _nightly-1221n (18 MB): named in a note or script
-- _nightly-1221q (31 MB): named in a note or script
-- _nightly-1222 (10 MB): named in a note or script
-- _nightly-1223 (7 MB): recent, or not a night folder
-- _nightly-1224 (20 MB): named in a note or script
-- _nightly-1225 (7 MB): recent, or not a night folder
-- _no3b-in.tgz (3 MB): recent, or not a night folder
-- _no3b-out.tgz (3 MB): recent, or not a night folder
-- _payments-1221 (6 MB): recent, or not a night folder
-- _private-backup (0 MB): recent, or not a night folder
-- _rung-1225 (1 MB): recent, or not a night folder
-- _shelf-1221 (22 MB): recent, or not a night folder
-- _tr-1223-can-delete (1 MB): recent, or not a night folder
-- _transfer-done (1 MB): recent, or not a night folder
-- _tw-1221 (32 MB): named in a note or script
+- Claude outputs/_nightly-1210
+- Claude outputs/_nightly-1211c-diary.tgz
+- Claude outputs/_nightly-1212c
+- Claude outputs/_nightly-1212g
+- Claude outputs/_nightly-1212p
+- Claude outputs/_nightly-1213a
+- Claude outputs/_nightly-1214mp
+- Claude outputs/_nightly-1214t
+- Claude outputs/_nightly-1214v
+- Claude outputs/_nightly-1214w
+- Claude outputs/_nightly-1214x
+- Claude outputs/_nightly-1215pa
+- Claude outputs/_nightly-1215sf
+- Claude outputs/_nightly-1215v
+- Claude outputs/_nightly-1215z
+- Claude outputs/_nightly-1216c
+- Claude outputs/_nightly-1216cdl
+- Claude outputs/_nightly-1216q
+- Claude outputs/_nightly-1218c
+- Claude outputs/_nightly-1219-royal
+- Claude outputs/_nightly-1219b
+- Claude outputs/_nightly-1219h
+- Claude outputs/_nightly-1219p
+- Claude outputs/_nightly-1219r
+- Claude outputs/_nightly-1219s
+- Claude outputs/_nightly-1219t
+- Claude outputs/_nightly-1219x
+- Claude outputs/_nightly-1220b
+- Claude outputs/_nightly-1221a
+- Claude outputs/_nightly-1221c
+- Claude outputs/_nightly-1221d
+- Claude outputs/_nightly-1221p
+- Claude outputs/_nightly-1221w
+- _workspace/level-books/scan/lb.aa
+- _workspace/level-books/scan/lb.ab
+- _workspace/level-books/scan/lb.ac
+- _workspace/level-books/scan/live-1225b.tgz
+- _workspace/level-books/scan/live-1225w.tgz
+- _workspace/level-books/scan/live-1225x.tgz
+- _workspace/level-books/scan/live-1225y.tgz
+- _workspace/level-books/scan/live-1225z.tgz
+- _workspace/level-books/scan/lx.aa
+- _workspace/level-books/scan/lx.ab
+- _workspace/level-books/scan/ly.aa
+- _workspace/level-books/scan/ly.ab
+- _workspace/level-books/scan/w22.aa
+- _workspace/level-books/scan/w22.ab
+- _workspace/level-books/scan/w22.ac
+- _workspace/level-books/scan/w23.aa
+- _workspace/level-books/scan/w23.ab
+- _workspace/level-books/scan/w24.aa
+- _workspace/level-books/scan/w24.ab
