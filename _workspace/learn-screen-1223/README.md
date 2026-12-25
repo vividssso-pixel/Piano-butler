@@ -497,3 +497,12 @@ The version after the review was looked at by the builder only.
 t7 p5 with 9 and with 3 right: 20 OK each (six sizes); t7 p4 9: 20 OK; t5 (chapter 1): 46 OK; rr phone: 0 white frames, 0
 errors; gl part 2: 7 moves, all glide; px, two example changes: 0 wrong frames. NOT run again after the stamp change:
 chapters 2 and 3 (one line of CSS differs). NOT checked: real sound, a real phone or iPad, Safari.
+
+## The same for chapters 1, 2 and 4 (her 25 Dec 21:18 "어 근데 영어버젼만만들어줘", yes to the list put to her)
+
+`parts` in chapters.json; why each part went is in `parts_why`. Chapter 3 keeps all five of its parts.
+Chapter 1: 5 of 7 parts, 3:07 to 2:29. Chapter 2: 6 of 7, 2:01 to 1:36. Chapter 4: 4 of 5, 2:25 to 2:01.
+Nothing else changed: no reader data, no engine, no recording. The lesson pages are in English only, as they were;
+pictures made for her carry English labels from now on.
+Checked: t7 p1, p2, p4 with 9 right: 20 OK each; t5 (chapter 1, its part numbers brought up to date) 46 OK; c7 8 of 8; rr on
+a phone, all three: 0 white frames, 0 errors. Looked at by the builder only.
