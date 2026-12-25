@@ -28,30 +28,33 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
   let bad=0,rows=[],subH=new Set(),frameH=new Set();
   for(const L of plan){const times=L.ts.length?L.ts.filter(t=>t<L.t1):[L.t0+Math.min(1.2,(L.t1-L.t0)/2)];
    for(const t of times){
-    await F(p).evaluate(([i,t])=>{if(playing!==i){chain=true;play(i);}audio.currentTime=t;},[L.i,t]);await p.waitForTimeout(1000);
+    await F(p).evaluate(([i,t])=>{if(playing!==i){chain=true;play(i);}audio.currentTime=t;audio.playbackRate=0.07;},[L.i,t]);await p.waitForTimeout(1050);   // time nearly stands still while a glide ends, so a short line is still the line looked at
     const r=await F(p).evaluate(()=>{const s=document.getElementById('zoom').getBoundingClientRect(),st=pbScr.state();
      // a lit key counts as on the screen when all of its width and at least 55% of its height are (a close view leaves the tops of the keys out); a badge or an example must be whole
      const inS=e=>{const r=e.getBoundingClientRect();if(!r.width)return false;const whole=r.left>=s.left-2&&r.right<=s.right+2&&r.top>=s.top-2&&r.bottom<=s.bottom+2;if(whole)return true;if(!/mkkey|mkblk|mknt/.test(e.className))return false;const iy=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);return r.left>=s.left-2&&r.right<=s.right+2&&iy>=0.55*r.height};
      const cover=e=>{const r=e.getBoundingClientRect();const ix=Math.min(r.right,s.right)-Math.max(r.left,s.left),iy=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);return ix>0.5*s.width&&iy>0.25*s.height};
-     const pg=[...document.querySelectorAll('#ov2 .mkkey,#ov2 .mkblk,#ov2 .mknt')],pop=[...document.querySelectorAll('.mkpop .mkkey,.mkpop .mkblk,.mkpop .mknt')],im=document.querySelector('#lens .popl img');
+     const pg=[...document.querySelectorAll('#ov2 .mkkey,#ov2 .mkblk,#ov2 .mknote')],pop=[...document.querySelectorAll('.mkpop .mkkey,.mkpop .mkblk,.mkpop .mknote')],im=document.querySelector('#lens .popl img');
      
      const bd=[...document.querySelectorAll('.mkbadge')].filter(e=>getComputedStyle(e).display!=='none');
      return {key:st.key,cam:st.cam&&st.cam.map(v=>+v.toFixed(3)),pg:pg.length,pgIn:pg.filter(inS).length,pop:pop.length,popIn:pop.filter(inS).length,popImg:im?cover(im):null,wait:!!document.querySelector('#lens .popl.wait'),badge:bd.map(e=>e.textContent.trim()).join(','),bdOut:bd.filter(e=>!inS(e)).length,name:pbScr.name(),subH:document.getElementById('sub').offsetHeight}});
     subH.add(r.subH);frameH.add(await p.evaluate(()=>document.getElementById('rl').offsetHeight));
-    const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&r.pop===r.popIn&&!r.bdOut);const figOk=L.lens||(/^f\d/.test(r.key)&&(hand[L.i+':'+L.j]?r.pgIn>=3:(r.pg===r.pgIn&&!r.bdOut)));
+    const lensOk=!L.lens||(r.key==='lens'&&r.popImg===true&&!r.wait&&r.pop===r.popIn&&!r.bdOut);const figOk=L.lens||(/^f\d/.test(r.key)&&(hand[L.i+':'+L.j]?(r.pg===0||r.pgIn>=Math.min(3,r.pg)):(r.pg===r.pgIn&&!r.bdOut)));   // a camera set by hand may leave some of many lit keys outside, never all of them
     if(!(lensOk&&figOk))bad++;
     if(tag==='m')rows.push(`${L.i+1}:${L.j} ${t.toFixed(1)}s ${L.who.padEnd(5)} ${r.key}${r.cam&&!L.lens?' x'+r.cam[0]+'+'+r.cam[2]:''} lit ${L.lens?r.popIn+'/'+r.pop+' on the example':r.pgIn+'/'+r.pg}${r.badge?' ['+r.badge+']':''}${lensOk&&figOk?'':'  <-- BAD'} | ${L.tx}`);
    }}
   ok(`${tag}: every line shows its picture with the lit keys inside the screen`,bad===0,bad);ok(`${tag}: caption box and player keep one height`,subH.size===1&&frameH.size===1,[[...subH],[...frameH]]);
   if(tag==='m')console.log(rows.join('\n'));
   // 3. end -> drill -> result
-  await F(p).evaluate(()=>{const n=CH[ci].clips.length-1;chain=true;play(n);});await p.waitForTimeout(500);await F(p).evaluate(()=>{audio.currentTime=audio.duration-0.6});await p.waitForTimeout(7500);
+  await F(p).evaluate(()=>{audio.playbackRate=1;const n=CH[ci].clips.length-1;chain=true;play(n);audio.playbackRate=1;});await p.waitForTimeout(500);await F(p).evaluate(()=>{audio.currentTime=audio.duration-0.6});await p.waitForTimeout(7500);
   const dr=()=>p.frames().find(f=>/drills\.html/.test(f.url()));
   const kind=await dr().evaluate(()=>{const c=[...document.querySelectorAll('.pb-main .card')].find(c=>/Question\s*\d+/.test(c.textContent));return c?(c.querySelector('button.choice-btn')?'choice':'tap')+' | '+c.innerText.replace(/\n+/g,' | ').slice(0,90):'no card'});
   let done=0;
   for(let q=0;q<10;q++){const good=q<GOOD;
    const did=await dr().evaluate((good)=>{const card=[...document.querySelectorAll('.pb-main .card')].find(c=>/Question\s*\d+/.test(c.textContent));if(!card)return 'nocard';const L='CDEFGAB';
-    const keys=[...card.querySelector('svg').querySelectorAll('rect')].filter(r=>+r.getAttribute('height')>100);const cb=[...card.querySelectorAll('button.choice-btn')];
+    const cb=[...card.querySelectorAll('button.choice-btn')];
+    // "treble or bass?": the clef is a letter of the music font in the picture
+    if(cb.length===2&&cb.every(x=>/clef/i.test(x.textContent))){const g=[...card.querySelectorAll('svg text')].map(t=>t.textContent).join('');const bass=g.indexOf('\u{1D122}')>=0,treble=g.indexOf('\u{1D11E}')>=0;if(bass===treble)return 'noclef:'+JSON.stringify(g);const want=(bass===good)?/bass/i:/treble/i;cb.find(x=>want.test(x.textContent)).click();return 'choice';}
+    const keys=[...card.querySelector('svg').querySelectorAll('rect')].filter(r=>+r.getAttribute('height')>100);
     if(cb.length){const i=keys.findIndex(r=>r.getAttribute('stroke')==='#e4572e');const want=good?L[i%7]:L[(i+3)%7];cb.find(x=>x.textContent.trim()===want).click();return 'choice';}
     const m=card.innerText.match(/\n\s*([A-G])\s*(\n|$)/);if(!m)return 'noletter:'+card.innerText.slice(0,60);const idx=L.indexOf(m[1]);const k=keys[good?idx:(idx+3)%7];const r=k.getBoundingClientRect();
     return {x:r.left+r.width/2,y:r.bottom-12};},good);

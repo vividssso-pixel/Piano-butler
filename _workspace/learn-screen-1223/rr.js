@@ -12,7 +12,7 @@ const NAME=process.argv[2]||'p2',W=+(process.argv[3]||390),H=+(process.argv[4]||
  const log=[];let last={sig:'',name:'',pop:'',clip:-1},shots=0,t0=Date.now(),pend=[];
  const probe=()=>F().evaluate(()=>{const s=document.getElementById('zoom').getBoundingClientRect(),st=pbScr.state(),stg=document.getElementById('stage'),cs=getComputedStyle(stg);
    const vis=e=>{const r=e.getBoundingClientRect();if(!r.width)return null;const ix=Math.max(0,Math.min(r.right,s.right)-Math.max(r.left,s.left)),iy=Math.max(0,Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top));return [+(ix/r.width).toFixed(2),+(iy/r.height).toFixed(2),Math.round(r.left-s.left),Math.round(r.width)]};
-   const marks=[...document.querySelectorAll('#ov2 .mkkey,#ov2 .mkblk,#ov2 .mknt,.mkpop .mkkey,.mkpop .mkblk')].map(vis).filter(Boolean);
+   const marks=[...document.querySelectorAll('#ov2 .mkkey,#ov2 .mkblk,#ov2 .mknote,.mkpop .mkkey,.mkpop .mkblk')].map(vis).filter(Boolean);
    const badges=[...document.querySelectorAll('.mkbadge')].filter(e=>getComputedStyle(e).display!=='none').map(e=>{const v=vis(e);return v?[e.textContent.trim(),...v,Math.round(e.getBoundingClientRect().height)]:null}).filter(Boolean);
    const pw=document.querySelector('#lens .popw'),pl=document.querySelector('#lens .popl');const under=!!document.querySelector('.scghost')||(pl&&+getComputedStyle(pl).opacity>0.4);
    return {under,clip:st.playing,t:+st.t.toFixed(2),paused:st.paused,key:st.key,cam:st.cam&&st.cam.map(v=>+v.toFixed(3)),name:pbScr.name(),pop:JSON.stringify(pbScr.pop()),op:+cs.opacity,m:cs.transform,marks,badges,popr:pw?vis(pw):null,sub:document.getElementById('sub').textContent.slice(0,60),zl:document.documentElement.classList.contains('scr-zl'),zr:document.documentElement.classList.contains('scr-zr')}});
