@@ -445,8 +445,8 @@ Done: top C's letter cut off, A's letter clipped (one roomier view, the close vi
 1's answer; its question did not say which note (ringed now); example 3's answer went back to "?"; last line's picture;
 keys of Bass C and Treble C; the five counted keys one by one; "Play Middle C" lights it. t7.js now tests the letters
 on hand-set cameras too.
-Left: "rung" in the last line (voice and caption; her rule of 11 Oct; also Pitch 6 twice): needs a new recording, her
-call. 3.4-20.8 s has no light (the opening sentence). Phone, example 3: the keys leave at 4.2 s for the staff, which
+Left: "rung" in the last line (voice and caption; her rule of 11 Oct; also Pitch 6 twice): DONE 25 Dec evening
+("step up" in Pitch 4, "short line" in Pitch 6). 3.4-20.8 s has no light (the opening sentence). Phone, example 3: the keys leave at 4.2 s for the staff, which
 holds the same question (Middle C, D, ?). Mirror notes: small staves on a phone. C's letter covers part of B and D.
 Not this round: "I play the third white key up from Middle C" (nothing sounds until 18.7 s; "third up from" can be
 read as F); Handbook p. 27 "Only Middle C sits between the two staves" (B and D stand there too, and the picture shows
@@ -458,3 +458,11 @@ t7 p4 with 9 and with 3 right all OK (six sizes); rr phone and laptop 0 white fr
 px 0 wrong frames in four example changes; the plain reader at 20 moments on a phone. On the same engine: t5 46 of 46,
 c7 8 of 8, t7 p2 and p3 all OK. The changes made after the reviewer were looked at by the builder only. NOT checked:
 real sound, a real phone or iPad, Safari, the plain reader on a laptop.
+
+## 25 Dec 2026, evening: three lines voiced again (her 18:07 "쉽게")
+
+Pitch 4 `05-try-it-fr-re-jacques.mp3` (last line) and Pitch 6 `c01-ledger-lines.mp3` (two lines). Same engine and voice
+as the book: the old sentences rendered again match the old recordings (correlation 0.997 to 0.998). Every other
+second is the old file's own MP3 frames, moved by whole frames (Pitch 6: +0.168 s after the first line, +0.528 s after
+the second), and the captions, phrases and lights moved with it. A speech recogniser hears the new words. Not heard by
+a person yet. The old files: `Claude outputs/_rung-1225/before/`.
