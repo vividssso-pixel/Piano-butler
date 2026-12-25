@@ -425,6 +425,8 @@ of the foot line). Whole Workbook now 62442e73... Answers unchanged (`answers_12
 builder only (a change of size, no words). P. 47 stays small: its bars are too full to grow without touching.
 
 ## 25 Dec 2026, night: the Handbook, nothing twice, a line for a laugh (her 22:31)
+**UNDONE the same night (her 22:54): the live books are the ones before this step** (Handbook 21ec97aa..., Workbook 62442e73...), put back from
+`Claude outputs/_books-1225h/before/` and git. The scripts stay as tools; do not run hbtrim_1225.py again without her asking.
 `hbtrim_1225.py <hb> <wb> <out>` after bigger2_1225 (`reset.flatten()` opens pages whose body is one form): six repeated boxes out, 20
 lines in, full pages tightened in their own empty places. It writes `moves.json`; **`rl_moves.py records/moves-1225h.json --go` moves
 every light and named part of Read & listen with the page** (use it for any later move; run it once only). Whole Handbook now
