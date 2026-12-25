@@ -456,6 +456,10 @@ tracked). Whole Workbook now fc4021629b13... 37 live PDFs; the level books (Begi
 `hb121_1226.py` (Handbook 21ec97aa...): Handbook p. 121's four bars stand inside their frame, the key names clear of the stems. No note or word changed; elsewhere on the
 page the colours round by at most 2 of 255. Whole Handbook now a4d434ad... 3 live PDFs, `learn/print/hb-f5.pdf`, the Read & listen picture (no light stands on the music).
 
+**Run `glyphs.py` last on every finished book, level books too** (26 Dec): `reset.py`'s clean_contents wraps the drawn signs (Type 3 glyphs) in q ... Q, which the PDF rules do not
+allow (a glyph begins with d0 or d1); screens showed them, a printer or Acrobat might not. 185 PDFs put right in place (shelf, January bundles, level books, learn/print, the free
+chapters), every page the same words and the same picture. Whole Handbook now c42a279a..., whole Workbook 0d179875.... As they were: `Claude outputs/_books-1226g/before/`.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
