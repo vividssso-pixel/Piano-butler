@@ -51,6 +51,18 @@ def smooth(g, close=0.0, open_=0.0):
     return g
 
 
+def spline(pts, n=10):
+    """A smooth line through the points (Catmull-Rom), as a list of points."""
+    P = [pts[0]] + list(pts) + [pts[-1]]; out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(n):
+            t = k / n; t2 = t * t; t3 = t2 * t
+            out.append(tuple(0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    out.append(tuple(pts[-1]))
+    return out
+
+
 def rrect(x0, y0, x1, y1, r):
     r = min(r, (x1 - x0) / 2 - 1e-6, (y1 - y0) / 2 - 1e-6)
     return box(x0 + r, y0 + r, x1 - r, y1 - r).buffer(r, quad_segs=Q) if r > 0 else box(x0, y0, x1, y1)
@@ -303,7 +315,7 @@ def upright(c, xk, stroke=1.05, key_top=KEY_TOP, pedal=True):
     return xb
 
 
-def posture_scene(c, seat_h=50.0, stroke=1.05, hair='bob', key_line=True, key_from=None, floor=True, floor_x=None, far_leg=True):
+def posture_scene(c, seat_h=50.0, stroke=1.05, hair='bob', key_line=True, key_from=None, floor=True, floor_x=None, far_leg=True, feet=None, badges=None, badge_r=3.75, badge_size=8.0):
     """The whole picture: the key-level line, piano, bench, player and the floor. Origin: the floor under the hip."""
     xk = 50.0                                                            # front edge of the keys
     tip = (xk + 5.6, KEY_TOP + 1.15); hd = hand_side(tip)
@@ -312,45 +324,76 @@ def posture_scene(c, seat_h=50.0, stroke=1.05, hair='bob', key_line=True, key_fr
     if floor:
         fx = floor_x or (-34.0, xb + 6.0); c.line([(fx[0], -0.9), (fx[1], -0.9)], stroke=NAVY, width=stroke * 1.25, opacity=0.38, cap=1)
     upright(c, xk, stroke)
-    feet = 'floor' if seat_h <= 56 else 'hang'
+    feet = feet or ('floor' if seat_h <= 56 else 'hang')
     j = person_seated(c, hip, seat_h, hd['W'], hair=hair, stroke=stroke, hand=hd, feet=feet, far_leg=far_leg)
-    bench(c, -27.0, 13.0, seat_h, stroke)
+    # the stool: its front end 13 cm before the hip, unless the thigh slopes down so far that it would pass through the
+    # seat there (a high stool with the feet on the floor): then the stool stands back until the thigh only rests on its
+    # front corner, as it does on the stool of the right height (review 9)
+    x1 = 13.0; Hj, Kj = j['H'], j['K']
+    if Kj[1] < Hj[1] - 12.0:
+        t = (Hj[1] - Kj[1]) / (Kj[0] - Hj[0]); under = lambda x: Hj[1] - x * t - 7.4 * math.hypot(1.0, t)      # the thigh's underside at x
+        while x1 > 0.0 and under(x1) < seat_h - 1.9: x1 -= 0.25
+    bench(c, x1 - 40.0, x1, seat_h, stroke)
     person_upper(c, j)
     if key_line:
         x0 = key_from if key_from is not None else -62.0
         over = LineString([(x0, KEY_TOP), (xk - 1.9, KEY_TOP)]).intersection(j['hatched'].buffer(0.25))   # over cloth only: a limb's outline is never cut
         c.geomline(over, stroke=WHITE, width=stroke * 2.6, cap=0)
         c.line([(x0, KEY_TOP), (xk - 1.6, KEY_TOP)], stroke=CORAL, width=stroke * 1.0, dashes='[3 2.4] 0', cap=0)
-    return dict(j, xk=xk, xb=xb)
+    if badges:                                                          # the list's numbers, each in the clear beside what it names
+        E, Wr, H, A = j['E'], j['wrist'], j['H'], j['A']
+        back = pol(pol(H, BODY['torso'] * 0.60, 90 - j['lean']), 9.6 + badge_r + 2.4, 180 - j['lean'])
+        at = {1: (mid(E, Wr, 0.56)[0], max(E[1], Wr[1]) + 4.6 + badge_r + 2.6),         # above the forearm
+              2: E,                                                                     # on the elbow
+              3: (x1 - 14.8, seat_h - 6.0 - badge_r - 2.4),                              # under the seat's front half
+              4: (A[0] + 10.4, BODY['ankle'] + 4.0),                                     # just above the toes
+              5: back}                                                                  # behind the back
+        for n in badges:
+            c.shape(disc(at[n], badge_r), fill=CORAL, stroke=WHITE, width=stroke * 0.9)
+            c.text(at[n], str(n), size=badge_size, color=WHITE, font='B', align='M')
+        j['badges'] = at
+    return dict(j, xk=xk, xb=xb, bench=(x1 - 40.0, x1))
 
 
 # ---------------------------------------------------------------- the two hands from above (finger numbers)
 def hand_top(c, right=True, origin=(0.0, 0.0), stroke=1.05, numbers=True, num_r=1.02, cuff=True, nails=True, spread=1.0):
     """A hand seen from above, as you see your own on the keys: fingers away from you, the thumb towards the other
-    hand. Drawn as the right hand; the left is its mirror. Returns the fingertips (1..5) in drawing units."""
+    hand. Built as the right hand and mirrored for the left. Returns the fingertips (1..5) in drawing units.
+    The little-finger side runs from the fingertip to the sleeve in one line: no step at the knuckle, none at the
+    wrist (her 25 Dec 10:20)."""
     sx = 1.0 if right else -1.0
     ox, oy = origin
     def M(p): return (ox + sx * p[0], oy + p[1])
+    def Mg(g): return affinity.translate(affinity.scale(g, sx, 1.0, origin=(0, 0)), ox, oy)
     # knuckles (MCP), lengths, radii, directions (degrees from straight up, + = towards the little finger)
     F = {2: dict(m=(-2.95, 9.55), L=7.5, r0=0.98, r1=0.80, d=-13.0 * spread),
          3: dict(m=(-0.85, 10.2), L=8.5, r0=1.00, r1=0.82, d=-3.0 * spread),
          4: dict(m=(1.25, 9.8), L=7.9, r0=0.95, r1=0.78, d=8.0 * spread),
          5: dict(m=(3.15, 8.6), L=6.1, r0=0.84, r1=0.69, d=21.0 * spread)}
-    parts = []; tips = {}; nailsg = []
+    fingers = {}; tips = {}; nailsg = []
     for k, f in F.items():
         m = f['m']; a = 90 - f['d']; t = pol(m, f['L'], a)
-        parts.append(cap(M(pol(m, 0.6, a + 180)), M(t), f['r0'], f['r1'])); tips[k] = (M(t), a if right else 180 - a, f['r1'])
+        fingers[k] = cap(pol(m, 0.6, a + 180), t, f['r0'], f['r1']); tips[k] = (M(t), a if right else 180 - a, f['r1'])
         nailsg.append((M(pol(t, 0.62, a + 180)), f['r1'] * 0.60, a if right else 180 - a))
-    th = [(-2.7, 2.9), (-5.1, 5.4), (-6.85, 7.7), (-7.95, 9.75)]; thr = [1.9, 1.32, 1.08, 0.9]
-    parts.append(chain([M(p) for p in th], thr)); ta = ang(th[2], th[3]); tips[1] = (M(th[3]), ta if right else 180 - ta, thr[3])
+    th = [(-2.7, 2.9), (-5.15, 5.45), (-6.98, 7.9), (-8.25, 10.25)]; thr = [1.9, 1.28, 1.03, 0.87]
+    thumb = chain(th, thr); ta = ang(th[2], th[3]); tips[1] = (M(th[3]), ta if right else 180 - ta, thr[3])
     nailsg.append((M(pol(th[3], 0.62, ta + 180)), thr[3] * 0.60, ta if right else 180 - ta))
-    palm = unary_union([disc(M(p), r) for p, r in (((-2.55, 0.9), 1.2), ((2.55, 0.9), 1.2), ((3.75, 7.7), 1.0), ((-3.55, 8.3), 1.0), ((-2.95, 9.55), 0.98), ((-0.85, 10.2), 1.0), ((1.25, 9.8), 0.95), ((3.15, 8.6), 0.84), ((-3.55, 3.4), 1.5))]).convex_hull
-    wrist = cap(M((0.0, -6.0)), M((0.0, 1.0)), 2.95, 3.05)
-    g = smooth(unary_union(parts + [palm, wrist]), 0.3, 0.25)
-    g = g.intersection(box(ox - 40, oy - 3.9, ox + 40, oy + 40))
+    # the outline of the palm and the arm, drawn as two smooth lines. The little-finger side: down the finger's own edge,
+    # round the knuckle without a step, a slight swell along the palm, narrowing to the wrist, and on down the arm.
+    ulnar = spline([(4.27, 9.46), (4.03, 8.6), (4.02, 7.5), (4.06, 6.3), (4.06, 5.1), (3.98, 3.8), (3.8, 2.5), (3.55, 1.2), (3.33, 0.0), (3.2, -1.3), (3.15, -2.8), (3.17, -6.0), (3.2, -10.0)])
+    # the thumb side: up the arm, out round the ball of the thumb to the thumb's own outer edge
+    radial = spline([(-3.2, -10.0), (-3.17, -6.0), (-3.15, -2.8), (-3.2, -1.4), (-3.44, -0.2), (-3.84, 0.85), (-4.32, 1.75), (-5.0, 2.85)])
+    inner = unary_union([disc(p_, r_) for p_, r_ in (((3.05, 4.4), 0.9), ((3.15, 8.6), 0.84), ((1.25, 9.8), 0.95), ((-0.85, 10.2), 1.0), ((-2.95, 9.55), 0.98), ((-3.3, 8.2), 0.65), ((-3.45, 3.3), 1.45), ((0.0, 0.0), 2.6))]).convex_hull
+    base = unary_union([inner, Polygon(ulnar + radial + [(-2.7, 2.9), (-0.85, 9.0), (3.15, 8.6)]).buffer(0)])
+    web = smooth(unary_union([thumb, base, fingers[2]]), 0.9, 0.0).intersection(box(-7.9, 4.4, -3.2, 9.6))      # the skin between thumb and finger 2: one round hollow
+    a5 = 90 - F[5]['d']; m5 = F[5]['m']; q0 = pol(m5, 6.0, a5 + 180); q1 = pol(m5, 4.6, a5)
+    outer5 = Polygon([q0, q1, pol(q1, 6.0, a5 - 90), pol(q0, 6.0, a5 - 90)])                                # outside the little finger's own line
+    fil = smooth(unary_union([fingers[5], base]), 3.5, 0.0).intersection(outer5)                               # the finger's edge turns into the palm's in one curve
+    g = smooth(unary_union(list(fingers.values()) + [base, thumb, web, fil]), 0.3, 0.25)
+    g = Mg(g).intersection(box(ox - 40, oy - 3.8, ox + 40, oy + 40))
     c.shape(g, width=stroke)
     if cuff:
-        cf = g.intersection(box(ox - 40, oy - 3.9, ox + 40, oy - 1.7))
+        cf = g.intersection(box(ox - 40, oy - 3.8, ox + 40, oy - 1.5))
         c.shape(cf, width=stroke, hatch=HATCH_SLEEVE if right else dict(HATCH_SLEEVE, angle=45))
     if nails:
         for (p, r, a) in nailsg:
@@ -546,6 +589,100 @@ def person_front(c, stroke=0.8, arrows=True, head=1.1):
             a_el = ang(S, E); r = dist(S, E) + 14.0
             arc_arrow(c, S, r + 2.0, a_el - sx * 13, a_el + sx * 30, width=stroke * 1.35, head=7.5, both=True)
         out[sx] = dict(S=S, E=E, W=Wr)
+    out['top'] = Cc[1] + 14.0 * head
+    return out
+
+
+def shake_ticks(c, at, r0=5.0, step=4.2, n=2, facing=0.0, half=34.0, width=1.1):
+    """Movement marks beside a hand: n short arcs, one outside the other, centred on the hand, opening away from it."""
+    for i in range(n):
+        r = r0 + i * step
+        c.line([pol(at, r, facing + a_) for a_ in range(int(-half), int(half) + 1, 4)], stroke=CORAL, width=width, cap=1)
+
+
+def ragdoll_seated(c, stroke=0.8, seat_h=50.0, shake=True, head=1.1):
+    """Warm-up 1, on the stool (her 25 Dec 10:20): flopped forward from the hips like a rag doll: the back one arc
+    over the thighs, the head hanging in front of the knees, the feet a little back, both arms hanging heavy in front
+    of the shins. Each hand ends in white: clear of the shin, of the other hand, of the shoes and of the marks
+    (reviews 9 and 10: a hand that touches a shoe or a shin reads as a leg). Origin: the floor under the hips; the
+    stool is the player's own, a little further back."""
+    B = BODY
+    H = (0.0, seat_h + B['hip_up'])
+    A = (H[0] + 21.0, B['ankle']); K = two_link(H, A, B['thigh'], B['shin'], side=+1)        # the feet back under the knees
+    A2 = (H[0] + 15.0, B['ankle']); K2 = two_link(H, A2, B['thigh'], B['shin'], side=+1)
+    T1 = pol(H, 11.9, 68); T2 = pol(T1, 11.9, 46); T3 = pol(T2, 11.9, 22); S = pol(T3, 11.9, 0)     # the back: one arc
+    N1 = pol(S, 8.0, -20); C = pol(N1, 11.6 * head, -44)
+    def leg(K_, A_, pelvis):
+        parts = [cap(H, K_, 8.2, 6.2), cap(K_, A_, 5.9, 4.0)]
+        if pelvis: parts.append(ellipse((H[0] - 0.8, seat_h + 8.2), 9.9, 8.8, 0))
+        return smooth(unary_union(parts), 4.0, 1.2)
+    def arm_at(S_, a1, a2):
+        E = pol(S_, B['upper_arm'], a1); Wr = pol(E, B['forearm'], a2); Hd = pol(Wr, 8.0, a2)
+        return E, Wr, Hd, smooth(unary_union([cap(S_, E, 5.4, 4.4), cap(E, Wr, 4.4, 3.0)]), 2.2, 1.0), cap(Wr, Hd, 3.0, 2.5)
+    def sleeve(arm, S_, Wr, a2):
+        q = pol(Wr, 3.2, a2 + 180)
+        keep = Polygon([pol(q, 30, a2 + 90), pol(q, 30, a2 - 90), pol(pol(q, 90, a2 + 180), 30, a2 - 90), pol(pol(q, 90, a2 + 180), 30, a2 + 90)])
+        return smooth(unary_union([arm, disc(S_, 6.0)]), 2.0, 0.6).intersection(keep)
+    # behind: the far leg, the stool, the far arm (it swings a little further forward than the near one)
+    c.shape(shoe_flat(A2), fill=NAVY, stroke=NAVY, width=stroke * 0.6); c.shape(leg(K2, A2, False), width=stroke)
+    bench(c, -31.0, 9.0, seat_h, stroke)
+    S1 = (S[0] + 3.5, S[1] - 1.0)
+    S2 = (S1[0] + 1.5, S1[1] - 0.3); E2, W2, H2, far, farh = arm_at(S2, -72, -71)
+    c.shape(smooth(unary_union([far, farh]), 1.4, 0.6), width=stroke); c.shape(sleeve(far, S2, W2, -71), width=stroke, hatch=HATCH_SLEEVE)
+    c.shape(shoe_flat(A), fill=NAVY, stroke=NAVY, width=stroke * 0.6); c.shape(leg(K, A, True), width=stroke)
+    hd, hairg = head_shapes(C, -97, scale=head)                         # the face looks down at the floor
+    c.shape(cap(S, N1, 4.6, 4.2), width=stroke)
+    c.shape(hd, width=stroke); c.shape(hairg, fill=NAVY, stroke=NAVY, width=stroke * 0.6)
+    shirt = smooth(chain([pol(H, 4.0, 68), T1, T2, T3, pol(S, 1.0, 180)], [9.4, 10.2, 10.3, 9.8, 8.6]), 6.0, 2.0)
+    c.shape(shirt, width=stroke, hatch=HATCH)
+    E, Wr, Hd, arm, hand = arm_at(S1, -84, -83)
+    c.shape(smooth(unary_union([arm, hand]), 1.4, 0.6), width=stroke); c.shape(sleeve(arm, S1, Wr, -83), width=stroke, hatch=HATCH_SLEEVE)
+    if shake:                                                           # in front of the front hand, clear of it and of the floor
+        shake_ticks(c, (H2[0], H2[1] + 1.0), r0=10.0, step=5.2, n=2, facing=4.0, half=30.0, width=stroke * 1.45)
+    return dict(hand=Hd, hand2=H2, H=H, S=S, C=C, K=K, A=A, A2=A2)
+
+
+def wings_seated(c, stroke=0.8, seat_h=50.0, arrows=True, head=1.1):
+    """Warm-up 2, on the stool, seen from the front (her 25 Dec 10:20): the elbows floated out like wings, clear of
+    the body, the hands resting on the thighs (reviews 9 and 10: hanging hands ended at the stool's corners and read
+    as holding it; lifting the elbows to clear them made the movement too big). The stool is wider than the player, so both ends of the seat show; the knees
+    come towards you, the shins hang down to feet flat on the floor. Origin: the floor between the feet."""
+    hip_y = seat_h + 9.0; sh_y = hip_y + BODY['torso'] - 2.0
+    # the stool: the seat's long side, a leg at each end
+    for sx in (-1, 1):
+        x = sx * 26.5
+        c.shape(Polygon([(x - 2.0, seat_h - 5.5), (x + 2.0, seat_h - 5.5), (x + 1.3, 0), (x - 1.3, 0)]), width=stroke)
+    c.shape(rrect(-31.0, seat_h - 6.0, 31.0, seat_h, 2.2), width=stroke, hatch=dict(HATCH, angle=135))
+    for sx in (-1, 1):
+        c.shape(ellipse((sx * 10.4, 3.3), 6.2, 3.3, 0), fill=NAVY, stroke=NAVY, width=stroke * 0.6)
+    # the lap on the seat, and in front of it the two knees with their shins
+    lap = rrect(-17.0, seat_h - 0.4, 17.0, seat_h + 15.0, 6.5)
+    c.shape(lap, width=stroke)
+    shirt = smooth(Polygon([(-17.5, sh_y + 2.5), (17.5, sh_y + 2.5), (15.0, hip_y + 16), (15.6, hip_y + 3.0), (-15.6, hip_y + 3.0), (-15.0, hip_y + 16)]), 0.0, 4.2)
+    c.shape(cap((0, sh_y + 1), (0, sh_y + 9.5), 4.6, 4.3), width=stroke)
+    c.shape(shirt, width=stroke, hatch=HATCH)
+    for sx in (-1, 1):
+        knee = smooth(unary_union([rrect(sx * 10.2 - 7.2, seat_h - 2.6, sx * 10.2 + 7.2, seat_h + 12.6, 6.4), cap((sx * 10.3, seat_h + 2.0), (sx * 10.4, 9.0), 6.2, 4.1)]), 3.0, 1.0)
+        c.shape(knee, width=stroke)
+    Cc = (0.0, sh_y + 8.0 + 11.5 * head)
+    face = affinity.scale(ellipse(Cc, 10.4, 12.2), head, head, origin=Cc)
+    hair = smooth(ellipse((0, Cc[1] + 1.2), 12.0, 13.6).intersection(box(-40, Cc[1] - 9.5, 40, Cc[1] + 40)).difference(unary_union([ellipse((0, Cc[1] - 3.6), 7.9, 10.2), box(-6.6, Cc[1] - 30, 6.6, Cc[1] - 4)])), 0.6, 0.9)
+    hair = affinity.scale(hair, head, head, origin=Cc)
+    c.shape(face, width=stroke); c.shape(hair, fill=NAVY, stroke=NAVY, width=stroke * 0.6)
+    out = {}
+    for sx in (-1, 1):                                                  # the elbows out like wings, each hand resting on its thigh
+        S = (sx * 16.4, sh_y - 1.5); E = pol(S, BODY['upper_arm'] - 4.0, -90 + sx * 52)
+        T = (sx * 12.6, seat_h + 15.6); n = ang(E, T); d = dist(E, T)
+        Wr = pol(E, d - 5.6, n); Hd = pol(E, d + 1.2, n)
+        arm = smooth(unary_union([cap(S, E, 5.2, 4.3), cap(E, Wr, 4.3, 3.0)]), 2.2, 1.2); hand = cap(Wr, Hd, 3.0, 2.6)
+        c.shape(smooth(unary_union([arm, hand]), 1.4, 0.6), width=stroke)
+        cu = pol(Wr, 3.2, n + 180)
+        keep = Polygon([pol(pol(cu, 40, n + 90), 200, n + 180), pol(pol(cu, 40, n - 90), 200, n + 180), pol(cu, 40, n - 90), pol(cu, 40, n + 90)])
+        c.shape(smooth(unary_union([arm, disc(S, 5.9)]), 2.0, 0.6).intersection(keep), width=stroke, hatch=HATCH_SLEEVE if sx > 0 else dict(HATCH_SLEEVE, angle=45))
+        if arrows:                                                      # out like wings, then back: a curved arrow outside each elbow
+            a_el = ang(S, E); r = dist(S, E) + 16.0
+            arc_arrow(c, S, r, a_el - sx * 13, a_el + sx * 30, width=stroke * 1.35, head=7.5, both=True)
+        out[sx] = dict(S=S, E=E, W=Wr, hand=Hd)
     out['top'] = Cc[1] + 14.0 * head
     return out
 

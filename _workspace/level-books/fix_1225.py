@@ -86,12 +86,12 @@ def union(*boxes, d=3.5):
 LOW, RIGHT, HIGH = 41.0, 54.0, 64.0        # the stool's height in cm: the forearm uphill, level, downhill (the keys' top is 73.5)
 
 
-def scene(page, seat_h, s, right, floor_y, left, label_size, stroke):
+def scene(page, seat_h, s, right, floor_y, left, label_size, stroke, feet=None, badges=None):
     """The player at the piano: the piano's back at x = right, the floor at floor_y, the key-level line from x = left."""
     R = 50.0 + 58.0 + 1.8
     ox = right - s * R - stroke * 0.5; oy = floor_y - s * 0.9
     c = F.Canvas(scale=s, ox=ox, oy=oy)
-    F.posture_scene(c, seat_h=seat_h, stroke=stroke, key_from=(left - ox) / s, floor_x=((left - 2.5 - ox) / s, R + 1.5))
+    F.posture_scene(c, seat_h=seat_h, stroke=stroke, key_from=(left - ox) / s, floor_x=((left - 2.5 - ox) / s, R + 1.5), feet=feet, badges=badges, badge_r=4.8 / s, badge_size=8.0)
     c.draw(page, writer)
     key_y = oy - s * F.KEY_TOP
     T.write(page, left, key_y - label_size * 0.44, 'key level', 'B', label_size, CORAL)
@@ -120,8 +120,8 @@ def hb18(doc):
     text_out(page, [[52.0, 322.0, 99.5, 335.0]], 'key level')
     text_out(page, [[395.0, 560.0, 462.5, 587.2]], 'a soft ball under your palm')
     take_out(page, [fig, hnd, ball], pad=[16.0, 11.0, 11.0])
-    b = scene(page, seat_h=RIGHT, s=1.28, right=309.0, floor_y=418.9, left=53.3, label_size=10.4, stroke=1.2)
-    note('hb', 18, 'the player at the piano: a jointed mannequin at a blank box', 'a person at an upright piano: the back straight and leaning a little from the hips, the forearm level over the key-level line, the feet flat', [union(fig, b)])
+    b = scene(page, seat_h=RIGHT, s=1.28, right=309.0, floor_y=418.9, left=53.3, label_size=10.4, stroke=1.2, badges=(1, 2, 3, 4, 5))
+    note('hb', 18, 'the player at the piano: a jointed mannequin at a blank box', 'a person at an upright piano: the back straight and leaning a little from the hips, the forearm level over the key-level line, the feet flat; the list\'s five numbers on the picture (her 25 Dec 10:20): 1 above the forearm, 2 on the elbow, 3 under the stool, 4 above the toes, 5 behind the back', [union(fig, b)])
     c, j, b = hand(page, 'round', 5.2, [43.5, 500.0, 300.0, 600.5], ax=0.0, ay=1.0, stroke=1.15, show=17.0, name='round hand')
     note('hb', 18, 'the round hand: one jointed finger over a key', 'the hand from the side: knuckles up, the wrist level, the fingertips on the key', [union(hnd, b)])
     def table(c, j): c.items.insert(0, ('line', [(j['cut'][0] - 0.5, -0.12), (5.6, -0.12)], dict(stroke=NAVY, width=1.0, dashes=None, so=0.38, cap=1)))
@@ -132,9 +132,13 @@ def hb18(doc):
 
 
 # ---------------------------------------------------------------- Handbook pp. 19 and 127: the two hands
-def two_hands(page, box, s, label_gap, label_size, stroke=1.0, num_r=1.25, gap=12.6):
-    c = F.Canvas(scale=s)
-    F.finger_numbers(c, gap=gap, stroke=stroke, num_r=num_r)
+def two_hands(page, box, s, label_gap, label_size, stroke=1.0, num_r=1.25, gap=12.6, num_pt=None, num_size=None):
+    for _ in range(3):                                                  # as large as the box allows, never larger than s
+        c = F.Canvas(scale=s)
+        F.finger_numbers(c, gap=gap, stroke=stroke, num_r=(num_pt / s if num_pt else num_r), num_size=num_size)       # num_pt: the discs' radius in points, whatever the scale (review 9: no digit under 8 pt)
+        b0 = c.bounds(); h = b0[3] - b0[1]
+        if h <= box[3] - box[1]: break
+        s = s * (box[3] - box[1]) / h * 0.998
     b = fit(c, box, 0.5, 1.0, 'two hands')
     c.draw(page, writer)
     y = b[3] + label_gap
@@ -149,20 +153,21 @@ def hb19(doc):
     text_out(page, [[88.0, 134.0, 163.0, 177.0], [186.0, 134.0, 261.0, 177.0], [100.0, 198.5, 127.0, 209.5], [220.0, 198.5, 252.0, 209.5]], '3 4 2 5 1 3 4 2 5 1 left hand right hand')
     old = [[83.1, 132.4, 165.2, 194.2], [184.3, 132.4, 266.5, 194.2]]
     take_out(page, old)
-    b = two_hands(page, [62.0, 109.0, 326.0, 218.5], 4.0, 14.5, 12.5, stroke=1.05)
-    note('hb', 19, 'two mitten hands with the finger numbers; "left hand", "right hand" 7 pt', 'two hands as a child traces a hand, a number at each fingertip, the two thumbs apart; the two names 12.5 pt', [union(*old, b, [100, 198, 252, 210])])
+    b = two_hands(page, [62.0, 109.0, 326.0, 218.5], 4.0, 14.5, 12.5, stroke=1.05, num_pt=5.7, num_size=8.0)
+    note('hb', 19, 'two mitten hands with the finger numbers; "left hand", "right hand" 7 pt', 'two hands as a child traces a hand, a number at each fingertip (8 pt), the two thumbs apart, the little-finger side running into the wrist and the arm in one line (her 25 Dec 10:20); the two names 12.5 pt', [union(*old, b, [100, 198, 252, 210])])
     # ---- six warm-ups
     text_out(page, [[467.5, 305.2, 493.7, 312.2], [434.0, 334.8, 507.9, 341.4]], 'elbow leads elbow leads sitting back: room for the arm to travel sitting back: room for the arm to travel')
     w1, w2, w3 = [117.2, 292.4, 138.4, 338.7], [288.8, 279.9, 323.2, 338.8], [431.4, 274.0, 510.6, 335.4]
     w4a, w4b, w5, w6 = [77.0, 435.4, 147.6, 449.5], [82.3, 457.7, 169.7, 468.3], [234.9, 434.6, 353.1, 473.5], [423.0, 425.0, 515.5, 468.3]
     take_out(page, [w1, w2, w3, w4a, w4b, w5, w6], pad=[9.0, 9.0, 9.0, 6.0, 6.0, 9.0, 9.0])
-    # 1 rag doll and 2 elbow wings: the same person at the same size, standing on the page's own two floor lines (y 339.3)
-    c = F.Canvas(scale=0.385, ox=118.5, oy=339.0); j = F.person_ragdoll(c, stroke=0.85); b = c.bounds(); c.draw(page, writer)
+    # 1 rag doll and 2 elbow wings: the same person at the same size, on the player's stool (her 25 Dec 10:20), on the
+    # page's own two floor lines (y 339.3)
+    c = F.Canvas(scale=0.48, ox=113.6, oy=339.0); j = F.ragdoll_seated(c, stroke=0.85); b = c.bounds(); c.draw(page, writer)
     assert b[0] > 95.0 and b[2] < 160.0 and b[1] > 269.0, b
-    note('hb', 19, 'warm-up 1: a small jointed figure leaning forward', 'a person flopped forward from the hips: the back curved down, the head and both arms hanging, a shake mark beside each arm', [union(w1, b)])
-    c = F.Canvas(scale=0.385, ox=297.6, oy=339.0); j = F.person_front(c, stroke=0.85); F.bird(c, (54.0, j['top'] - 13.0), s=2.6, stroke=1.0); b = c.bounds(); c.draw(page, writer)
-    assert b[0] > 262.0 and b[2] < 334.0 and b[1] > 269.0, b
-    note('hb', 19, 'warm-up 2: a small jointed figure with its hands on its hips, a bird above', 'a person from the front, the elbows floated out clear of the body, a curved arrow outside each elbow (out, then back), the bird kept', [union(w2, b)])
+    note('hb', 19, 'warm-up 1: a small jointed figure leaning forward', 'a person on the stool, flopped forward from the hips: the back one arc over the thighs, the head and both arms hanging, each hand ending in white (clear of the shin, the other hand, the shoes and the floor), two short curved shake marks in front of the hands', [union(w1, b)])
+    c = F.Canvas(scale=0.48, ox=297.6, oy=339.0); j = F.wings_seated(c, stroke=0.85); F.bird(c, (60.0, j['top'] - 12.0), s=2.4, stroke=1.0); b = c.bounds(); c.draw(page, writer)
+    assert b[0] > 262.0 and b[2] < 336.0 and b[1] > 269.0, b
+    note('hb', 19, 'warm-up 2: a small jointed figure with its hands on its hips, a bird above', 'a person on the stool, from the front, the elbows floated out clear of the body, the hands resting on the thighs, a curved arrow outside each elbow (out, then back), the bird kept', [union(w2, b)])
     # 3 arm glide
     c = F.Canvas(scale=0.9); j = F.arm_glide(c, stroke=0.85)
     c.ox, c.oy = 462.0, 329.0 - 0.9 * 9.2; b = c.bounds(); assert b[1] > 269.0 and b[0] > 389.0, b; c.draw(page, writer)       # the keyboard centred a little left of the column's middle, the label beside the elbow
@@ -199,8 +204,8 @@ def hb20(doc):
     take_out(page, [A, B, C], pad=11.0)
     bs = []
     for seat, cx in ((LOW, 132.2), (RIGHT, 297.8), (HIGH, 463.2)):
-        bs.append(scene(page, seat_h=seat, s=0.76, right=cx + 71.0, floor_y=231.0, left=cx - 71.0, label_size=8.0, stroke=0.95))
-    note('hb', 20, 'Example 2: three jointed figures at a blank box (A stool too low, B right, C too high); "key level" 6 pt', 'the same three, drawn as one person at the piano: A the forearm uphill, B level, C downhill and the feet off the floor; "key level" 8 pt, its line drawn across the player', [union(A, B, C, *bs)])
+        bs.append(scene(page, seat_h=seat, s=0.76, right=cx + 71.0, floor_y=231.0, left=cx - 71.0, label_size=8.0, stroke=0.95, feet='floor'))      # the feet flat in all three: only the forearm differs (her 25 Dec 10:20)
+    note('hb', 20, 'Example 2: three jointed figures at a blank box (A stool too low, B right, C too high); "key level" 6 pt', 'the same three, drawn as one person at the piano: A the forearm uphill, B level, C downhill; the feet flat on the floor in all three, so only the forearm differs (her 25 Dec 10:20; the high stool stands a little further back, so the thigh rests on its front corner and does not pass through it); "key level" 8 pt, its line drawn across the player', [union(A, B, C, *bs)])
     old = [79.0, 523.6, 236.6, 562.2]
     take_out(page, [old], pad=9.0)
     def table(c, j): c.items.insert(0, ('line', [(j['cut'][0] - 2.0, -0.12), (7.5, -0.12)], dict(stroke=NAVY, width=1.0, dashes=None, so=0.38, cap=1)))
@@ -215,7 +220,7 @@ def hb127(doc):
     old = [[165.8, 350.2, 277.6, 434.4], [303.6, 350.2, 415.4, 434.4]]
     take_out(page, old)
     b = two_hands(page, [130.0, 320.0, 465.0, 459.0], 5.15, 16.0, 13.0, stroke=1.15)
-    note('hb', 127, 'two mitten hands with the finger numbers', 'two hands as a child traces a hand, a number at each fingertip, the two thumbs apart', [union(*old, b, [190, 440, 394, 455])])
+    note('hb', 127, 'two mitten hands with the finger numbers', 'two hands as a child traces a hand, a number at each fingertip, the two thumbs apart, the little-finger side running into the wrist and the arm in one line (her 25 Dec 10:20)', [union(*old, b, [190, 440, 394, 455])])
 
 
 # ---------------------------------------------------------------- Workbook p. 5

@@ -242,6 +242,59 @@ were only on Handbook pp. 18, 19, 20 and 127 and Workbook p. 5 (both books searc
   pixels outside the written places, 0 places that fail; checker 8 x ALL OK (78, 122, 76 and 61 page references; 16,
   25, 15 and 13 answer rows). `mutate.py` was not run again: builder and checker are as on 24 Dec evening.
 
+### 25 Dec 2026, the same day: her answer to the new pictures (10:20)
+Her words, with a screenshot of the morning's hands, Example 2 and the round hands: "1,2,3,4 추천대로 그리고 새끼손가락 팔이랑
+파인거 없이 잘 이어지도록 고쳐줘". The four calls as they were put to her at 10:05, each with its recommendation:
+(1) the app's and Read & listen's moving drawings follow the new look (the Dollhouse's job: asked on the board the
+same hour, with her yes); (2) warm-ups 1 and 2 seated on the stool; (3) in Example 2 the feet stay on the floor in all
+three pictures and only the forearm differs; (4) the list's numbers 1 to 5 on the p. 18 player.
+- **The hand from above** (`hand_top`, Handbook pp. 19 and 127). The palm was a hull with a narrower wrist set under
+  it: that step above the cuff, on both sides, was the dent she saw. The outline is now two smooth lines (`spline`):
+  the little-finger side runs down the finger's own edge, round the knuckle, along a slight swell and into the wrist
+  and the arm; the thumb side comes up the arm and round the ball of the thumb. The skin between thumb and finger 2
+  is one round hollow, the thumb a little longer and slimmer, and the hatched cuff sits just under the wrist.
+  `two_hands` fits the pair to its box and can set the discs and digits in points: on p. 19 the digits are 8 pt (were
+  6.9), on p. 127 9 pt.
+- **Warm-ups 1 and 2** (`ragdoll_seated`, `wings_seated`; the standing `person_ragdoll` and `person_front` stay in
+  the file, unused): both on the player's stool, at one scale (0.48 pt to the cm), on the page's own floor lines.
+  Rag doll: from the side, the back one arc over the thighs, the head hanging, the feet a little back, the two arms
+  hanging a little apart; each hand ends in white (about 1 mm from the shin and from the other hand, 2.5 mm above
+  the shoes and the floor); the shake marks are two short curved ticks (`shake_ticks`), no longer a zigzag. Elbow
+  wings: from the front, the stool wider than the player so the seat shows on both sides, the knees towards the
+  reader, the elbows out as far as in the standing picture, **each hand resting on its thigh** (hanging hands ended at
+  the stool's corners and read as holding it; lifting the elbows to clear them made the movement too big: reviews 9
+  and 10). Where the hands are is not in the page's words: said to her in the report.
+- **Example 2** (`posture_scene(feet='floor')`): the feet are flat on the floor in A, B and C. The high stool stands
+  about 2 mm further back on the page, so that the thigh rests on its front corner and does not pass through the seat
+  (`posture_scene` moves a stool back only when the thigh drops more than 12 cm from hip to knee; A, B and the p. 18
+  player are as they were). Left as it is: C's player therefore sits nearer the stool's front than A's and B's
+  (review 10, minor: true to life on a high stool; her call if all three should sit alike).
+- **p. 18** (`posture_scene(badges=…)`): coral discs with white 8 pt digits: 1 above the forearm, 2 on the elbow,
+  3 under the seat's front half, 4 above the toes, 5 behind the back. In Read & listen the cues of that part have
+  named these labels since the chapter was made (`lab: ["1"]` …) and found none; `rl_marks_1225b.py` (run after
+  `rl_marks_1225.py`) adds them to the part's label list, so the reader rings the number on the picture while its
+  line is read. It also moves the ten numbers and two names of p. 19's hands.
+- **Three fresh readers** (`records/review-9-findings.md`, `review-10-findings.md`, `review-11-findings.md`).
+  Review 9 (the first draft of these changes): all four requests met, 0 blockers, 4 SHOULD FIX, all worked in (the
+  hands of Elbow wings ended at the stool's corners; the rag doll's hand was drawn into the shoe; picture C's thigh
+  passed through the seat; the digits on p. 19 were 6.9 pt). Review 10 (those fixes): 0 blockers, 1 SHOULD FIX,
+  worked in (the rag doll's hands still touched the shin and each other: posed again, the clearances measured). Its
+  smaller points: Elbow wings' lifted elbows (now the hands rest on the thighs), C's stool (left, see above), the
+  hands long for their width (the cuff moved up). Review 11 reads what changed after review 10 (the rag doll, Elbow
+  wings, the cuff): not back when this was
+  committed; its findings go into `records/review-11-findings.md` and the feedback inbox with the next commit.
+- **Into every copy.** Only Handbook pp. 18, 19, 20 and 127 changed; the Workbook is the file of adf8027 (0da47a48…),
+  not touched. The seven Handbook files of that morning's `scan/live.json`: the whole Handbook (now d9fe7746…), four
+  part and chapter PDFs, the Beginner January bundle (student and teacher): `records/swap-1225b-report.json`, RESULT
+  ALL OK. `check_fix.py new4 … new8`: only the noted boxes differ from the books of 24 Dec. `learn/print/hb-l1.pdf`
+  cut again; the reader's pictures p018, p019, p020, p127 drawn again whole (`rl_whole.py`: each picture that was
+  there agreed with the morning's page, mean difference 0.6 to 0.8 of 255); `check_read.py`: no problems. The Beginner
+  level book rebuilt (its pp. 5, 6, 7 and 30; self-test 33 body pages, 0 pixels outside the written places; checker
+  ALL OK, 78 references, 16 answer rows). Prelim, Grade 1 and Grade 2 hold none of these pages: built again in the
+  cloud to be sure, no page differs from the shelf's, so the shelf's files stay. The morning's PDFs were not kept:
+  they can be built again from adf8027's kit.
+- Run it: `python3 fix_1225.py <the books of 24 Dec> <out dir>` as before (the script now draws these pictures).
+
 ## When the house's room order changes (asked of the Dollhouse on 24 Dec; her yes 23 Dec 23:11 and 24 Dec 18:31)
 **IN THE HOUSE since 25 Dec 00:35 (the Dollhouse's f148d06, `house_order_1224.py --go` as it was). On the Mac `extract_house.py` reported exactly the eight differences below; `house.json` here is the new order; the four level books on the shelf are built in it (see the section above). STILL OWED: step 2 below, the Handbook's own "The levels" pages (pp. 9-10), which keep the old order until they are set again; and the inbox's three order lines ticked.** As written on 24 Dec: Five moves in `HB_GRADE_FLOORS`, one line of
 drills.src.html, with the four floors' sentences (English and Korean): `house_order_1224.py` (dry run by default;
