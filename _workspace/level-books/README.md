@@ -439,8 +439,12 @@ Answers unchanged (`answers_1225t.json`). 46 live PDFs, 8 level books. Checked b
 
 `spread_1225.py <hb> <wb> <out>` (her 25 Dec 23:10 "위로 다 쏠리지 않게"; Workbook 47446a4f...): 77 Workbook pages use the page down to the foot:
 rows up to 13 pt taller, more space between exercises; no word, size, drawing or answer changed. 37 of 122 exercise pages had more than 50 mm empty at the
-foot, now 1 (p. 116: three short tasks, left airy; nothing added to fill it). **Run it last, after any cut.** Whole Workbook now da1b4634...
+foot, now 1 (p. 116: three short tasks, left airy; nothing added to fill it). **After any cut run it, then balance_1225.py.** Whole Workbook now da1b4634...
 Answers unchanged (`answers_1225t.json`). 82 live PDFs, 8 level books. The Handbook was measured too: no content page over 50 mm. Checked by the builder only.
+
+`balance_1225.py <hb> <wb> <out>` (her 25 Dec 23:25 "위아래 어디로 쏠림 없이"; Workbook da1b4634...): the ten pages that still had room over at the
+foot share it evenly between their exercises (30, 45, 52, 88, 90, 109, 116, 122, 124, 127); bigger notes on p. 40 ex. 3 and p. 47 ex. 1 and 2; p. 78's clock and
+its words bigger. No word, note or answer changed. Whole Workbook now 52120c0d... 27 live PDFs, 8 level books. Checked by the builder only.
 
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
