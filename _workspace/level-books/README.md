@@ -316,8 +316,21 @@ with new words, "1앞뒤로 맞아 한바퀴 돌리기까지 안해도 돼 2응 
   decoded sound is identical). Until the Dollhouse redraws `warm-ragdoll`, the two rag doll lines show the page, not
   the old flopping figure. Not heard by a person.
 
+### 25 Dec 2026, 17:01: no shoulder pads, no hatching on the body; "The levels" set again
+Her words: "근육이 있어보여 어깨에 ㅎㅎ 어깨뽕좀 빼줘 그리고 빗금으로 몸 안해도 돼 / 다음거".
+- **The people** (Handbook pp. 18, 19 warm-ups 1 to 3, 20 Example 2): sloping shoulders, slimmer arms, a plain white
+  body; the arm grows out of the shirt (`join_arm`: near the shoulder only the outline of both together is drawn) and
+  the sleeve ends in one line (`cuff`). The stool and the piano keep their hatching, and so do the cuffs of the close-up
+  hands (pp. 18, 19, 20, 127; Workbook p. 5): she spoke of the body.
+- **pp. 9-10 "The levels" in the house's order** (`levels_1225.py`, run AFTER `fix_1225.py` on its hb.pdf): p. 9 and
+  p. 10's left column taken out and set again from `house.json`; proved first on the old lists; the page read back says
+  exactly the list. p. 10's right column (Grades 5 to 8) is not touched: its Grade 6 sentence lacks the house's "and
+  cadences by ear" (one more line there would move the column).
+- One fresh reader (`records/review-13-findings.md`). Into the whole Handbook, three part and chapter PDFs, the Beginner
+  January bundle, the Beginner level book, the reader's pictures p009, p010, p018, p019, p020.
+
 ## When the house's room order changes (asked of the Dollhouse on 24 Dec; her yes 23 Dec 23:11 and 24 Dec 18:31)
-**IN THE HOUSE since 25 Dec 00:35 (the Dollhouse's f148d06, `house_order_1224.py --go` as it was). On the Mac `extract_house.py` reported exactly the eight differences below; `house.json` here is the new order; the four level books on the shelf are built in it (see the section above). STILL OWED: step 2 below, the Handbook's own "The levels" pages (pp. 9-10), which keep the old order until they are set again; and the inbox's three order lines ticked.** As written on 24 Dec: Five moves in `HB_GRADE_FLOORS`, one line of
+**IN THE HOUSE since 25 Dec 00:35 (the Dollhouse's f148d06, `house_order_1224.py --go` as it was). On the Mac `extract_house.py` reported exactly the eight differences below; `house.json` here is the new order; the four level books on the shelf are built in it (see the section above). Step 2 below is done too (25 Dec evening, `levels_1225.py`).** As written on 24 Dec: Five moves in `HB_GRADE_FLOORS`, one line of
 drills.src.html, with the four floors' sentences (English and Korean): `house_order_1224.py` (dry run by default;
 `--go` writes; it stops if the four floors are not as they were on 24 Dec; its head says why each move, read on the
 pages). Beginner: Piano finger numbers and fingering from 4th place to 9th, just after Bar lines (NOT to the very end,
