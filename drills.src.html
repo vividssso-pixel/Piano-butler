@@ -42903,18 +42903,14 @@ const L4_STEPS = [
   { n: 15, t: 'clap', kind: 'clap', exam: true, en: 'The exam: hear it twice, clap it back, say two or three', ko: '시험: 두 번 듣고, 따라 치고, 두 박? 세 박?', time: 60 },
   { n: 21, t: 'iv', kind: 'ikey', en: 'Sing the keynote back: which sound is it?', ko: '으뜸음을 따라 불러요: 어느 소리일까요?', time: 60 },
   { n: 22, t: 'iv', kind: 'icount', en: 'Sing up the scale to the note: which number?', ko: '음계를 올라가며 불러요: 몇 번째 음?', time: 60 },
-  { n: 23, t: 'iv', kind: 'iname', set: [2, 3], en: 'Name it: a 2nd or a 3rd', ko: '이름: 2도? 3도?', time: 60 },
-  { n: 24, t: 'iv', kind: 'iname', set: [2, 3, 4, 5], en: 'Add the 4th and the 5th', ko: '4도와 5도 더하기', time: 60 },
-  { n: 25, t: 'iv', kind: 'iname', set: [2, 3, 4, 5, 6, 7, 8], en: 'Add the 6th, the 7th and the octave', ko: '6도, 7도, 옥타브 더하기', time: 60 },
+  { n: 25, t: 'iv', kind: 'iname', set: [2, 3, 4, 5, 6, 7, 8], en: 'Sing up and name it: to the octave', ko: '올라가며 부르고 이름: 옥타브까지', time: 60 },
   { n: 26, t: 'iv', kind: 'iv', exam: true, en: 'The exam: any keynote, any interval, sing then name', ko: '시험: 어떤 으뜸음이든, 부르고 이름 말하기', time: 60 },
-  { n: 33, t: 'two', kind: 'd2', ask: 'hi', en: 'Two intervals: sing the higher part', ko: '음정 두 개: 윗줄 부르기', time: 60 },
-  { n: 34, t: 'two', kind: 'd2', ask: 'lo', en: 'Two intervals: sing the lower part', ko: '음정 두 개: 아랫줄 부르기', time: 60 },
+  { n: 33, t: 'two', kind: 'd2', ask: 'any', en: 'Two intervals: sing the part you are told', ko: '음정 두 개: 알려 준 줄 부르기', time: 60 },
   { n: 35, t: 'two', kind: 'two', exam: true, en: 'The exam: higher or lower, told after you hear it', ko: '시험: 들은 다음에 윗성부? 아랫성부?', time: 60 },
   { n: 41, t: 'mid', kind: 'tbroken', en: 'A major triad, one note at a time: the middle note', ko: '장3화음을 한 음씩: 가운데 음', time: 60 },
   { n: 42, t: 'mid', kind: 'tbm', en: 'A major triad together: the bottom, then the middle', ko: '장3화음을 함께: 맨 아래, 그다음 가운데', time: 60 },
   { n: 43, t: 'mid', kind: 'tq', set: Array.from({ length: 12 }, (_, r) => [r, 'min', 0]), en: 'A minor triad, root position: the middle', ko: '단3화음 기본형: 가운데 음', time: 60 },
   { n: 44, t: 'mid', kind: 'tq', set: Array.from({ length: 24 }, (_, j) => [j % 12, 'maj', 1 + Math.floor(j / 12)]), en: 'A major triad, inverted: the middle', ko: '장3화음 자리바꿈: 가운데 음', time: 60 },
-  { n: 45, t: 'mid', kind: 'tq', set: L4_TRIS, en: 'Major or minor, any position: the middle', ko: '장이나 단, 어떤 자리든: 가운데 음', time: 60 },
   { n: 46, t: 'mid', kind: 'mid', exam: true, en: 'The exam: played twice, hum the middle note', ko: '시험: 두 번 듣고 가운데 음', time: 60 },
 ];
 Object.assign(LEVEL_KO, Object.fromEntries(L4_STEPS.map(s => [s.en, s.ko])));
@@ -42945,7 +42941,7 @@ function genL4Step(lv, prev) {
   if (lv.kind === 'iname') { const { x, key } = fresh(() => ({ k: pick(L4_KEYS), n: pick(lv.set) })); return { ...base, k: x.k, n: x.n, answer: x.n, choices: lv.set, key }; }
   // her 21 Dec 19:25: no F-B (the tritone) in the one-interval steps
   if (lv.kind === 'd1') { const { x, key } = fresh(() => pick(L4_DYADS)); return { ...base, iv: x, ask: lv.ask, ...hpDyad(x, lv.ask), answer: 'ok', choices: [], key }; }
-  if (lv.kind === 'd2') { const { x, key } = fresh(() => pick(L4_TWO)); return { ...base, pr: x, ask: lv.ask, ...hpLines(x, lv.ask), answer: 'ok', choices: [], key }; }
+  if (lv.kind === 'd2') { const { x, key } = fresh(() => pick(L4_TWO)), ask = lv.ask === 'any' ? pick(['hi', 'lo']) : lv.ask; return { ...base, pr: x, ask, ...hpLines(x, ask), answer: 'ok', choices: [], key }; }
   if (lv.kind === 'tbroken' || lv.kind === 'tbm') { const { x, key } = fresh(() => [rnd(12), 'maj', 0]); return { ...base, tri: x, ...hpTri(x, lv.kind === 'tbm'), answer: 'ok', choices: [], key }; }
   const { x, key } = fresh(() => pick(lv.set)); return { ...base, tri: x, ...hpTri(x, false), answer: 'ok', choices: [], key };
 }
@@ -43434,18 +43430,18 @@ const EAR_SKILLS = [
     steps: [['listen-sing', 11, 'Prelim'], ['listen-3', 3, null, 'Grade 3'], ['listen-4', 51, null, 'Grade 4']] },
   { id: 'rhythm', en: 'Rhythm', ko: '리듬', line: ['Hear a rhythm, then clap it back.', '리듬을 듣고, 따라 쳐요.'],
     steps: [['ear-prep', 2], ['listen-sing', 12, 'Prelim'], ['listen-write', 4, 'Grade 1'], ['listen-23', 2, 'Grade 2'], ['listen-3', 4, 'Grade 3'], ['listen-4', 15, 'Grade 4'], ['listen-5', 4, 'Grade 5']] },
-  { id: 'updown', en: 'Higher or lower', ko: '높을까, 낮을까', line: ['Low or high, up or down, and which note it was.', '낮은지 높은지, 위인지 아래인지, 그리고 어느 음이었는지.'],
-    steps: [['ear-prep', 1], ['listen-sing', 1, 'Prelim'], ['ear-prep', 4, null, 'Prelim'], ['listen-4', 53, null, 'Grade 1'], ['ear-prep', 5, null, 'Grade 1']] },
+  { id: 'updown', en: 'Higher or lower', ko: '높을까, 낮을까', line: ['Low or high, up or down.', '낮은지 높은지, 위인지 아래인지.'],
+    steps: [['ear-prep', 1], ['listen-sing', 1, 'Prelim'], ['ear-prep', 4, null, 'Prelim'], ['listen-4', 53, null, 'Grade 1']] },
   { id: 'home', en: 'Home note and key', ko: '으뜸음과 조', line: ['Hear where the tune wants to end, and whether it is major or minor.', '선율이 끝나고 싶은 음, 그리고 장조인지 단조인지 들어요.'],
     steps: [['listen-write', 1, 'Grade 1'], ['listen-4', 54, null, 'Grade 2']] },
   { id: 'sing', en: 'Sing it back', ko: '듣고 따라 부르기', line: ['Hear a tune, keep it in your head, sing it.', '선율을 듣고, 기억하고, 불러요.'],
-    steps: [['ear-prep', 3], ['listen-sing', 13], ['listen-sing', 14, 'Prelim'], ['listen-write', 3], ['listen-write', 11, 'Grade 1'], ['listen-23', 3, 'Grade 2'], ['listen-3', 5, 'Grade 3'], ['listen-7', 3, 'Grade 7'], ['listen-8', 3, 'Grade 8']] },
+    steps: [['ear-prep', 3], ['listen-sing', 13], ['listen-sing', 14, 'Prelim'], ['listen-write', 11, 'Grade 1'], ['listen-23', 3, 'Grade 2'], ['listen-3', 5, 'Grade 3'], ['listen-7', 3, 'Grade 7'], ['listen-8', 3, 'Grade 8']] },
   { id: 'interval', en: 'Intervals', ko: '음정', line: ['From the keynote: sing up to the note, then name the gap.', '으뜸음에서: 그 음까지 불러 올라가고, 음정 이름을 말해요.'],
-    steps: [['listen-4', 21], ['listen-4', 22], ['listen-4', 23], ['listen-3', 2, 'Grade 3'], ['listen-4', 24], ['listen-4', 25], ['listen-4', 26, 'Grade 4'], ['listen-5', 1, 'Grade 5'], ['listen-6', 1, 'Grade 6']] },
+    steps: [['listen-4', 21], ['listen-4', 22], ['listen-3', 2, 'Grade 3'], ['listen-4', 25], ['listen-4', 26, 'Grade 4'], ['listen-5', 1, 'Grade 5'], ['listen-6', 1, 'Grade 6']] },
   { id: 'parts', en: 'Hear the parts', ko: '두 성부 듣기', line: ['Two notes or two lines at once: sing one of them.', '두 음이나 두 줄이 함께: 그중 하나를 불러요.'],
-    steps: [['listen-23', 1, 'Grade 2'], ['listen-3', 1, 'Grade 3'], ['listen-4', 33], ['listen-4', 34], ['listen-4', 35, 'Grade 4'], ['listen-5', 2, 'Grade 5'], ['listen-6', 3, 'Grade 6'], ['listen-7', 4, 'Grade 7'], ['listen-8', 4, 'Grade 8']] },
+    steps: [['listen-23', 1, 'Grade 2'], ['listen-3', 1, 'Grade 3'], ['listen-4', 33], ['listen-4', 35, 'Grade 4'], ['listen-5', 2, 'Grade 5'], ['listen-6', 3, 'Grade 6'], ['listen-7', 4, 'Grade 7'], ['listen-8', 4, 'Grade 8']] },
   { id: 'chords', en: 'Chords', ko: '화음', line: ['Hear the notes inside a chord, then its kind and position.', '화음 속 음을 듣고, 그다음 종류와 자리를 들어요.'],
-    steps: [['listen-4', 41], ['listen-4', 42], ['listen-4', 43], ['listen-4', 44], ['listen-4', 45], ['listen-4', 46, 'Grade 4'], ['listen-5', 3, 'Grade 5'], ['listen-6', 2, 'Grade 6'], ['listen-7', 1, 'Grade 7'], ['listen-8', 1, 'Grade 8']] },
+    steps: [['listen-4', 41], ['listen-4', 42], ['listen-4', 43], ['listen-4', 44], ['listen-4', 46, 'Grade 4'], ['listen-5', 3, 'Grade 5'], ['listen-6', 2, 'Grade 6'], ['listen-7', 1, 'Grade 7'], ['listen-8', 1, 'Grade 8']] },
   { id: 'cadence', en: 'Cadences', ko: '종지', line: ['Hear how a phrase ends.', '프레이즈가 어떻게 끝나는지 들어요.'],
     steps: [['listen-4', 55], ['listen-4', 56], ['listen-6', 4, 'Grade 6'], ['listen-7', 2, 'Grade 7'], ['listen-8', 2, 'Grade 8']] },
 ];
@@ -43836,8 +43832,8 @@ function earGradeTests(g) {
   const r = HB_ROOMS.find(x => x.ear && ROOM_GRADE[x.id] === g); if (!r) return [];
   return auralCfg(r).tests.map(x => { let d, n, path = null; if (EAR_TEST_STEP[x.id]) [d, n] = EAR_TEST_STEP[x.id]; else { d = x.game[0]; n = x.game[1]; }
     const lt = !EAR_TEST_STEP[x.id] && L4_LADDER_OF[g] && L4_LADDER_OF[g][n];
-    if (lt) path = L4_STEPS.filter(q => q.t === lt).map(q => earStep('listen-4', q.n, q.exam ? g : null));   // Grade 4: the ladder written for each test
-    else for (const sk of EAR_SKILLS) { const st = earSteps(sk), j = st.findIndex(q => q.d === d && q.n === n); if (j < 0) continue; let from = j, below = 0; while (from > 0 && !st[from - 1].g) from--;
+    if (lt) { d = 'listen-4'; n = L4_STEPS.find(q => q.t === lt && q.exam).n; }   // Grade 4's test is the last of its own steps
+    for (const sk of EAR_SKILLS) { const st = earSteps(sk), j = st.findIndex(q => q.d === d && q.n === n); if (j < 0) continue; let from = j, below = 0; while (from > 0 && !st[from - 1].g) from--;
       if (from > 0 && EAR_GRADES.indexOf(g) - EAR_GRADES.indexOf(st[from - 1].g) === 1) { from--; below = 1; }   // and the grade below's test of the same kind, as the first step
       const run = st.slice(from, j + 1), more = (EAR_PATH_MORE[d + ':' + n] || []).map(([a2, b2]) => earStep(a2, b2));
       path = run.slice(0, below).concat(more, run.slice(below)); break; }
