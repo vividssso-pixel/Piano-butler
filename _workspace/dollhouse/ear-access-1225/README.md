@@ -19,3 +19,15 @@ Files: `p50.py` (drills.src.html), `p50-precompile.py` (tools/precompile.js: ope
 
 Opening, on her word only: `python3 _workspace/dollhouse/ear-access-1225/open.py --open`, commit the four files, she pushes.
 Closing: `--close`, commit, push. Checked in cloud Chromium at 320, 390, 1280. Not checked: real sound, a real phone, Safari.
+
+## p51: one thing on the screen (25 Dec 2026, her 20:01 and the note she passed on at 20:03)
+- Start, a step in a list and a grade's test open the step on its own page: back, five dots, the question. No site header, no list.
+- Every step: one big Play, the answers after it, Next at the foot. The ear check uses the same page.
+- After five: the result. 4 or 5 right: one big Next, a quiet Go again. Under 4: Go again is the big one.
+- A visitor's Next goes to the next free step (step 2 is locked), so a pass never ends at a lock. The lock itself is p50's.
+- Rhythm reading has its own page, from its card on the home. The home starts with Next; the three numbers moved down.
+- The reward, on ONE step for her look (Rhythm, step 1): `EarRewardRhythm`, the rhythm just heard as a tune of our own over
+  C, G7, F, G, C, about 8 seconds; Next stops it. Another step gets one through `EAR_REWARD`.
+- The phone's Back button goes one page back (one history entry).
+- GA4: `ear_round {step, right}`.
+Tests: flow.js (a round), all.js (all 59 steps), grade.js (a student, grades, mock exam, Back), rw.js (the reward's ten rhythms), t50.js.
