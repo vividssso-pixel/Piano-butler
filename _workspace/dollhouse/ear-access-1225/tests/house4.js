@@ -1,0 +1,5 @@
+const pw=require('playwright');const {mk}=require('../lad.js');(async()=>{const b=await pw.chromium.launch();const {p,errs}=await mk(b,390);let bad=0;await p.goto('http://pb.test/ear-training/');await p.waitForTimeout(2500);
+// the house's Grade 4 room, mounted by itself
+const n=await p.evaluate(()=>{const r=HB_ROOMS.find(x=>x.ear&&ROOM_GRADE[x.id]==='Grade 4');const d=document.createElement('div');d.id='h4';document.body.innerHTML='';document.body.appendChild(d);window.PB_EAR=null;ReactDOM.createRoot(d).render(React.createElement(HbAuralRoom,{r}));return r.id});await p.waitForTimeout(600);
+const o=await p.$$('[data-aural-open]');for(const x of o){await x.click();await p.waitForTimeout(500);const t=await p.evaluate(()=>[...document.querySelectorAll('[data-aural-test]')].map(e=>e.innerText.length).join(','));if(await p.evaluate(()=>/undefined|NaN/.test(document.body.innerText)))bad++;await x.click();await p.waitForTimeout(150)}
+console.log(n,o.length,'ladders opened',errs.join('|'),bad||errs.length?'BAD':'ALL OK');await b.close()})()

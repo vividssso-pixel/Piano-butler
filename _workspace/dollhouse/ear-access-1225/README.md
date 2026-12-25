@@ -43,3 +43,9 @@ Tests: flow.js (a round), all.js (all 59 steps), grade.js (a student, grades, mo
   the grade page's ready box; "Five questions a step"; the explanation after a right answer; "This step is done."
   No step, game or exam was removed. Home: Next (with the ear check until it is done), the exam grade, three rows.
 - Tests: mock.js sits a whole mock exam (nine grades passed); t50.js, all.js, grade.js, rt.js as before.
+
+## p55: no step asks what another step already asks (25 Dec, her 21:20)
+59 steps to 53; the 34 exam tests and 9 mock exams all stay. Gone: listen-4:23, 24, 45 (same questions as a neighbour or the grade's
+own test), listen-4:34 (joined to 33, which says first which part to sing), and from the ladders only ear-prep:5 and listen-write:3
+(still drills in their own chapters). Grade 4's tests now take their steps from the skills, like every other grade.
+Source md5 after p55: a8e6701ca61f; drills.app.js 891fa58c7ca6. tests/house4.js opens the house's Grade 4 room.
