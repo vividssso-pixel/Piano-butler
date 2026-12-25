@@ -43,6 +43,7 @@
     var css = [
       'html.scr,html.scr body{background:#fff}html.scr body{padding:0}',
       'html.scr .top,html.scr .prac,html.scr .nextch,html.scr #mplay,html.scr .nav{display:none!important}',
+      'html.scr #veil{display:none!important}',   // a lesson that plays only some of the reader's parts (?clips=): no "later" covers over the picture
       'html.scr .desk{display:block;max-width:none;margin:0;padding:0}',
       'html.scr .reader{max-width:none;width:100%;position:relative}',
       'html.scr .sheet{display:block;aspect-ratio:2/1;border-radius:0;box-shadow:none;background:#fff;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}',
