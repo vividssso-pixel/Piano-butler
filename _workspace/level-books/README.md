@@ -301,6 +301,21 @@ three pictures and only the forearm differs; (4) the list's numbers 1 to 5 on th
   they can be built again from adf8027's kit.
 - Run it: `python3 fix_1225.py <the books of 24 Dec> <out dir>` as before (the script now draws these pictures).
 
+### 25 Dec 2026, evening: warm-up 1 sits tall (her 16:36 and 16:37)
+Her words on the seated rag doll: "이거 그냥 앉아있는 상태에서 허리랑 고개 숙이지 않고 ㅎㅎ 팔의 회전축만 느끼도록"; then, to a draft
+with new words, "1앞뒤로 맞아 한바퀴 돌리기까지 안해도 돼 2응 그대로" (2 = the name "Rag doll" stays).
+- Handbook p. 19 only. `armswing_seated` (pbfig.py): the player sits tall, back and head upright, the arm hanging
+  straight; a coral dot on the shoulder is the axis, two dashed arms and an arrow the swing forward and back.
+  `ragdoll_seated` stays in the file, unused. **Its three lines of words are new, the only sentence fix_1225.py
+  changes:** "Sit tall, arms hanging heavy. Swing them from the shoulders. Float the hands up onto the keys."
+- One fresh reader (`records/review-12-findings.md`); what changed after it was looked at by the builder only.
+- Into the whole Handbook (dd359e4b...), two part and chapter PDFs, the Beginner January bundle, the Beginner level book
+  (self-test, checker ALL OK), the reader's picture p019 (`records/swap-1225d-report.json`).
+- Read & listen (`ragdoll_1225.py`): the sentence voiced again and set into `audio/BP/04-finger-numbers.mp3` in the old
+  one's slot (the old sentence rendered the same way matches the old recording, correlation 0.998; outside the slot the
+  decoded sound is identical). Until the Dollhouse redraws `warm-ragdoll`, the two rag doll lines show the page, not
+  the old flopping figure. Not heard by a person.
+
 ## When the house's room order changes (asked of the Dollhouse on 24 Dec; her yes 23 Dec 23:11 and 24 Dec 18:31)
 **IN THE HOUSE since 25 Dec 00:35 (the Dollhouse's f148d06, `house_order_1224.py --go` as it was). On the Mac `extract_house.py` reported exactly the eight differences below; `house.json` here is the new order; the four level books on the shelf are built in it (see the section above). STILL OWED: step 2 below, the Handbook's own "The levels" pages (pp. 9-10), which keep the old order until they are set again; and the inbox's three order lines ticked.** As written on 24 Dec: Five moves in `HB_GRADE_FLOORS`, one line of
 drills.src.html, with the four floors' sentences (English and Korean): `house_order_1224.py` (dry run by default;
