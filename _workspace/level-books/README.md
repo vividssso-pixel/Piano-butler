@@ -446,6 +446,13 @@ Answers unchanged (`answers_1225t.json`). 82 live PDFs, 8 level books. The Handb
 foot share it evenly between their exercises (30, 45, 52, 88, 90, 109, 116, 122, 124, 127); bigger notes on p. 40 ex. 3 and p. 47 ex. 1 and 2; p. 78's clock and
 its words bigger. No word, note or answer changed. Whole Workbook now 52120c0d... 27 live PDFs, 8 level books. Checked by the builder only.
 
+## 26 Dec 2026: Grades 3 to 8 read closely (her 00:26 yes)
+`read_1226.py`, then `read2_1226.py` (Workbook 52120c0d...): 34 Workbook pages. P. 67's ornament signs are drawn, not described; nine exercises that asked again
+what the page or the facing page had just answered are out (pp. 68, 69, 78, 96, 103, 105, 123, 137, 140); questions with two fair answers have one (pp. 99, 100, 118, 141);
+p. 48's 3 + 3 + 2 stands in 8/8. One fresh reader (`records/review-23-findings.md`) worked every exercise: no wrong answer; what was changed after that reading
+was looked at by the builder only. Left as they are: p. 69 (practice of two hard words), p. 119 ex. 3 (two-note chords), p. 122 ex. 4. Answers: `answers_1226.json` (not
+tracked). Whole Workbook now fc4021629b13... 37 live PDFs; the level books (Beginner to Grade 2) hold none of these pages: built again, every page the same.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>

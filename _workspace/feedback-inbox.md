@@ -5,6 +5,10 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-26 · Library window 2, Grades 3 to 8 read closely
+- [ ] Handbook p. 121: the four-bar music runs out of its frame on the right and "C major" / "G major" touch the stems. Mine; the Read & listen picture and its lights follow.
+- [ ] Workbook p. 119 ex. 3: the right hand has two-note chords, Handbook p. 85 says three notes. Small.
+
 ## Audit checklist (for any reviewer)
 
 For every new picture (first, middle and last frame) and page: music facts (British names: semibreve, minim, crotchet, quaver;
