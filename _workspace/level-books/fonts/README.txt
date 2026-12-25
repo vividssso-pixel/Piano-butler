@@ -9,3 +9,5 @@ zero-r.ttf, zero-b.ttf Figtree Light / Bold: the books take the zero from here, 
 
 Checked 23 Dec 2026: text set with these files lands within 0.04 pt of the same text on the whole books' pages
 (running heads 0.16 em letter-spacing, coral labels 0.18 em, page numbers 0.08 em).
+signs.ttf              DejaVu Sans, eight signs only (sharp, flat, natural, tick, cross, arrow, crotchet, space): for the answers rows
+                       (fix_1225x.py). DejaVu's own free licence (Bitstream Vera), not the OFL.

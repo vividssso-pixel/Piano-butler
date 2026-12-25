@@ -126,6 +126,7 @@ this layout until the merge is done.
 - No music facts from memory unless flagged; check them against the syllabus and the books.
 - No new metaphors unless she asks. Hers: the small house and the big house (and their doors); the turtle low, the bird high, middle C the ground where they meet; the Queen (treble, G) and the King (bass, F); mirror twins; "the arm carries the hand"; best friend = semitone, a friend of a friend = tone; walk and run-ning = ta and ti-ti. Clara (and Clara, Dog, Exit...) only while learning the key names; otherwise middle C, counted as 1.
 - Fun first, the How to Blitz way: its approach, never its content.
+- One clear answer, easy words (her 2026-12-25 18:08 "최대한 딱떨어지게 질문이든 답이든 그리고 쉽게 이해할 수 있게끔이 목적"): every question has one definite answer, every answer can be checked at a glance (by exercise number, the worked one too); an open "explain" task becomes "complete it" with words to choose from.
 - Only what is needed, useful and fun, said concisely (her 2026-10-31 13:42): one activity per idea; a toy that repeats its step's own activity does not go in the step; no layer added everywhere at once (the in-a-row game was set aside).
 - Build with Claude's recommendations, ship to the Mac, then she looks. Update the board after each build and be critical.
 - A decided call reopens only on student evidence or exam need.
