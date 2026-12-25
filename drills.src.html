@@ -1105,7 +1105,7 @@ function DrillFeedback({ given, isGame, drill, q }) {
     <div style={{color:isGame?'#8fd3b9':'var(--good)',fontWeight:800,fontSize:isGame?11:17}}>{isGame ? 'NICE!' : t('Correct!', '정답!')}</div>
   ) : (
     <div style={{color:isGame?'#f08c70':'var(--bad)',fontWeight:800,fontSize:isGame?9:15,lineHeight:1.6,textWrap:'balance'}}>
-      {given.timedOut ? (isGame ? 'TIME UP! ' : t('Time’s up: ', '시간이 다 됐어요. ')) : (isGame ? 'MISS! ' : drill && /^(ear-prep|listen-)/.test(drill.id) ? t('Not right: ', '이번엔 아니에요. ') : t('Not quite: ', '아쉬워요. '))}
+      {given.timedOut ? (isGame ? 'TIME UP! ' : t('Time’s up: ', '시간이 다 됐어요. ')) : (isGame ? 'MISS! ' : t('Not right: ', '이번엔 아니에요. '))}
       {q && q.answer === 'ok' ? (isGame ? 'NOT FIRST TIME' : t('not all of it first time. Try the next one!', '한 번에 다 맞히지는 못했어요. 다음 문제도 해 봐요!'))   // her 21 Dec 18:06: was "it was done"
         : isGame ? 'IT WAS ' + drill.answerLabel(q).toUpperCase() : t('it was ' + drill.answerLabel(q), '정답: ' + drill.answerLabel(q))}
     </div>
@@ -10709,9 +10709,7 @@ const MUSIC_FONT = "'Noto Music','Apple Symbols','Segoe UI Symbol',serif";
 // clef: 'treble' | 'bass' | 'grand'. notes: [{ d, color, staff }]. labels: text under each note.
 // On the grand staff the bass staff is pushed down by GRAND_GAP so the two staves read as two.
 const GRAND_GAP = 20;
-// Clef glyphs come from whatever music font the device has, and fonts disagree on size and baseline,
-// so each clef's ink is measured (drawn on a canvas, pixels scanned) and scaled
-// (font set via style, not the fontFamily attribute: the page's * { font-family } rule beats SVG attributes) to a fixed box on the staff:
+// Each clef is fitted to a fixed box on the staff.
 // Phase 447 (her 2026-10-12 18:15: some clefs were off their G and F lines): the box comes from Noto Music's own
 // geometry (its staff glyph U+1D11A: lines at 12/256/500/744/988 units, a space of 244). Treble: the curl round the
 // second line (256), from 1.418 spaces over the top line to 1.680 under the bottom line. Bass: the F line between the
@@ -10723,43 +10721,16 @@ const CLEF_GLYPH = { treble: { ch: '𝄞', top: 38, topPad: 14.63, bottom: 30, b
 // Phase 448: where a clef's ink reaches, top and bottom (0.6 of a unit each side for the faint edge the ink scan trims),
 // so a staff's box can make room for it.
 function clefInkYs(clef, yOf, st) { const g = CLEF_GLYPH[clef]; return g ? [yOf(g.top, st) - g.topPad - 0.6, yOf(g.bottom, st) + g.bottomPad + 0.6] : []; }
+// p56: the outlines of Noto Music's own clefs (SIL Open Font License 1.1), 1000 units an em, y down; box = [left, top, right, bottom].
+const CLEF_SHAPE = {
+  treble: { box: [50, -1334, 661, 398], d: 'M314 -801Q300 -854 291 -906Q282 -958 282 -1012Q282 -1059 288 -1100Q295 -1142 307 -1177Q320 -1217 341 -1252Q362 -1288 386 -1311Q409 -1334 427 -1334Q451 -1334 493 -1249Q514 -1206 524 -1156Q534 -1106 534 -1049Q534 -978 515 -908Q496 -837 460 -775Q423 -713 372 -666L407 -498Q422 -500 432 -501Q442 -502 447 -502Q508 -502 556 -468Q604 -433 632 -377Q661 -321 661 -254Q661 -177 622 -116Q582 -54 503 -25Q508 -8 532 117Q538 147 541 164Q544 182 545 195Q546 208 546 225Q546 275 522 314Q497 354 456 376Q414 398 363 398Q311 398 271 378Q231 359 208 324Q185 290 185 245Q185 197 212 165Q238 133 287 133Q329 133 356 164Q382 194 382 236Q382 272 357 299Q332 326 292 326H282Q308 365 364 365Q433 365 472 320Q511 275 511 205Q511 188 507 160Q503 131 493 91Q483 51 478 25Q472 -1 470 -12Q436 -2 390 -2Q304 -2 222 -52Q142 -102 96 -184Q50 -266 50 -361Q50 -451 91 -530Q132 -609 192 -675Q253 -741 314 -801ZM341 -826Q364 -838 390 -870Q416 -903 440 -945Q464 -987 479 -1030Q494 -1072 494 -1106Q494 -1142 483 -1163Q472 -1184 445 -1184Q421 -1184 398 -1162Q376 -1140 358 -1104Q341 -1067 331 -1022Q321 -977 321 -930Q321 -898 328 -872Q334 -846 341 -826ZM495 -55Q593 -97 593 -227Q593 -270 571 -306Q549 -341 512 -362Q475 -383 429 -383ZM398 -379Q371 -373 347 -354Q323 -334 308 -306Q294 -279 294 -248Q294 -223 307 -196Q320 -170 339 -154Q352 -142 365 -136Q380 -129 380 -123Q380 -120 370 -117Q332 -126 302 -151Q271 -176 254 -212Q236 -247 236 -287Q236 -330 254 -370Q271 -410 302 -442Q334 -474 374 -490L345 -641Q229 -547 174 -456Q120 -366 120 -277Q120 -212 154 -156Q188 -100 247 -66Q306 -31 380 -31Q400 -31 420 -35Q441 -39 464 -45Z' },
+  bass: { box: [50, -900, 742, -101], d: 'M50 -123Q216 -231 288 -301Q336 -348 373 -408Q410 -469 432 -536Q453 -603 453 -669Q453 -728 435 -774Q417 -819 383 -845Q349 -871 302 -871Q284 -871 264 -867Q245 -863 224 -855Q181 -839 158 -814Q135 -788 135 -765Q135 -756 143 -752Q151 -748 158 -748Q168 -748 183 -752Q190 -754 196 -755Q203 -756 210 -756Q248 -756 272 -734Q296 -711 296 -674Q296 -638 266 -612Q236 -586 195 -586Q146 -586 111 -617Q76 -648 76 -697Q76 -756 109 -802Q142 -848 198 -874Q255 -900 324 -900Q400 -900 460 -867Q520 -834 556 -776Q591 -719 591 -646Q591 -551 538 -464Q511 -419 476 -379Q442 -339 389 -298Q336 -256 256 -208Q176 -160 57 -101ZM687 -809Q710 -809 726 -793Q742 -777 742 -754Q742 -731 726 -716Q710 -700 687 -700Q664 -700 648 -716Q632 -731 632 -754Q632 -777 648 -793Q664 -809 687 -809ZM687 -589Q710 -589 726 -573Q742 -557 742 -534Q742 -511 726 -496Q710 -480 687 -480Q664 -480 648 -496Q632 -511 632 -534Q632 -557 648 -573Q664 -589 687 -589Z' },
+  alto: { box: [50, -1012, 724, 10], d: 'M50 0V-1000H167V0ZM226 0V-1000H263V-510Q281 -519 301 -546Q321 -573 339 -608Q357 -644 370 -680Q383 -715 386 -742Q396 -673 427 -634Q458 -594 503 -594Q548 -594 570 -631Q593 -668 593 -775Q593 -818 590 -848Q588 -879 582 -898Q569 -942 541 -960Q513 -979 470 -979Q447 -979 434 -970Q421 -960 421 -951Q421 -944 428 -934Q435 -924 443 -914Q460 -894 460 -877Q460 -853 442 -834Q425 -814 392 -814Q362 -814 342 -836Q323 -857 323 -887Q323 -924 348 -952Q372 -980 412 -996Q451 -1012 497 -1012Q561 -1012 612 -982Q663 -952 694 -899Q724 -846 724 -777Q724 -734 714 -698Q705 -662 685 -633Q658 -595 616 -574Q574 -552 527 -552Q505 -552 482 -558Q458 -563 437 -574L390 -500L437 -426Q460 -435 484 -440Q508 -445 532 -445Q587 -445 630 -414Q674 -383 699 -332Q724 -281 724 -219Q724 -157 694 -104Q664 -52 613 -21Q562 10 497 10Q413 10 368 -24Q323 -57 323 -115Q323 -145 342 -166Q362 -188 392 -188Q425 -188 442 -168Q460 -149 460 -125Q460 -106 443 -88Q434 -78 428 -69Q421 -60 421 -52Q421 -40 434 -32Q447 -23 470 -23Q532 -23 564 -68Q595 -114 595 -219Q595 -311 574 -358Q553 -406 503 -406Q457 -406 427 -367Q397 -328 388 -260Q379 -309 360 -355Q341 -401 316 -437Q291 -473 263 -492V0Z' },
+};
 function ClefGlyph({ clef, yOf, st, ink }) {
-  const g = CLEF_GLYPH[clef];
-  const ref = useRef(null);
-  const [tf, setTf] = useState(null);
-  const yTop = yOf(g.top, st) - g.topPad, yBot = yOf(g.bottom, st) + g.bottomPad;
-  useEffect(() => {
-    let live = true;
-    const measure = () => {
-      try {
-                // Draw the glyph on a scratch canvas and scan its pixels: text metrics alone disagree
-        // between fonts, the pixels don't.
-        const cv = document.createElement('canvas'); cv.width = 160; cv.height = 160;
-        const c = cv.getContext('2d');
-        c.font = '40px ' + MUSIC_FONT; c.fillStyle = '#000'; c.fillText(g.ch, 40, 100);
-        const px = c.getImageData(0, 0, 160, 160).data;
-        let minX = 999, minY = 999, maxY = -1;
-        for (let yy = 0; yy < 160; yy++) for (let xx = 0; xx < 160; xx++) if (px[(yy * 160 + xx) * 4 + 3] > 60) {
-          if (yy < minY) minY = yy; if (yy > maxY) maxY = yy; if (xx < minX) minX = xx;
-        }
-        if (!live || maxY < 0) return;
-        const asc = 100 - minY, desc = maxY - 100, left = 40 - minX;
-        const k = (yBot - yTop) / (asc + desc);
-        setTf(`translate(${8 + left * k} ${yTop + asc * k}) scale(${k})`);
-      } catch (e) {}
-    };
-    measure();
-    // Re-measure once the music font has actually loaded (it may arrive after first paint).
-    try { document.fonts && document.fonts.load('40px "Noto Music"', g.ch).then(measure, () => {}); } catch (e) {}
-    try { document.fonts && document.fonts.ready.then(measure); } catch (e) {}
-    const t = setTimeout(measure, 1200), t2 = setTimeout(measure, 3500);
-    return () => { live = false; clearTimeout(t); clearTimeout(t2); };
-  }, [yTop, yBot]);
-  return (
-    <g transform={tf || ''} style={{visibility: tf ? 'visible' : 'hidden'}}>
-      <text ref={ref} x="0" y="0" fontSize="40" fill={ink} style={{fontFamily: MUSIC_FONT}}>{g.ch}</text>
-    </g>
-  );
+  const g = CLEF_GLYPH[clef], b = CLEF_SHAPE[clef];
+  const yTop = yOf(g.top, st) - g.topPad, k = (yOf(g.bottom, st) + g.bottomPad - yTop) / (b.box[3] - b.box[1]);
+  return <path data-clef={clef} transform={`translate(${8 - b.box[0] * k} ${yTop - b.box[1] * k}) scale(${k})`} d={b.d} fill={ink}/>;
 }
 function StaffView({ clef = 'grand', notes = [], ink = '#26296b', width = 300, labels, spread }) {
   const staves = clef === 'grand' ? ['treble', 'bass'] : [clef];
@@ -10776,10 +10747,11 @@ function StaffView({ clef = 'grand', notes = [], ink = '#26296b', width = 300, l
       {clef === 'grand' && <line x1="4" x2="4" y1={yOf(38, 'treble')} y2={yOf(18, 'bass')} stroke={ink} strokeWidth="1.6"/>}
       {staves.map(st => <ClefGlyph key={'c' + st} clef={st} st={st} yOf={yOf} ink={ink}/>)}
       {notes.map((n, i) => {
-        const x = noteX(i), st = staffOf(n), y = yOf(n.d, st);
+        const x = n.x || noteX(i), st = staffOf(n), y = yOf(n.d, st);
         const lw = ledgersFor(n.d, CLEFS[st].low, CLEFS[st].high);
         return (
           <g key={i}>
+            {n.tag && <text data-note-tag="" x={x - 16} y={y + 5} textAnchor="end" fontSize="15" fontWeight="900" fill={ink} stroke={ink === '#f6f6fb' ? 'none' : '#fff'} strokeWidth="4" paintOrder="stroke">{n.tag}</text>}
             {lw.map(p => <line key={p} x1={x - 12} x2={x + 12} y1={yOf(p, st)} y2={yOf(p, st)} stroke={ink} strokeWidth="1.4"/>)}
             <ellipse cx={x} cy={y} rx="6.9" ry="4.95" fill={n.color || ink} data-d={n.d}/>
             <ellipse cx={x} cy={y} rx="2.9" ry="2.3" transform={`rotate(-38 ${x} ${y})`} fill={ink === '#f6f6fb' ? '#26296b' : '#fff'}/>
@@ -11370,7 +11342,7 @@ const WHOLE_STAFF_LEVELS = [   // Phase 419 (her B6): one idea per level; every 
   { n: 2, label: 'Treble clef: every line and space', short: ['Treble names', '높은음자리 이름'],   kind: 'name', range: [29, 39], clef: 'treble', time: 7 },
   { n: 3, label: 'Bass clef: every line and space', short: ['Bass names', '낮은음자리 이름'],     kind: 'name', range: [17, 27], clef: 'bass', time: 7 },
   { n: 4, label: 'The five landmarks', short: ['Landmarks', '기준 음'],                  kind: 'name', pools: { treble: [28, 32, 35], bass: [21, 24, 28] }, clef: 'mixed', time: 6 },
-  { n: 5, label: 'Landmark hop: a step or a skip away', short: ['From a landmark', '기준 음에서'], kind: 'name', pools: { treble: [29, 30, 31, 33, 34, 36, 37], bass: [19, 20, 22, 23, 25, 26, 27] }, clef: 'mixed', time: 7 },
+  { n: 5, label: 'Landmark hop: a step or a skip away', short: ['From a landmark', '기준 음에서'], kind: 'name', near: true, pools: { treble: [29, 30, 31, 33, 34, 36, 37], bass: [19, 20, 22, 23, 25, 26, 27] }, clef: 'mixed', time: 7 },
   { n: 6, label: 'Both clefs, fast', short: ['Both clefs', '두 음자리표'],                    kind: 'name', pools: { treble: WS_RANGE(28, 39), bass: WS_RANGE(17, 28) }, clef: 'mixed', time: 5 },
   { n: 7, label: 'Find it on the keys (exact octave)', short: ['On the keys', '건반에서'],  kind: 'key', range: [21, 39], clef: 'grand', time: 10 },
 ];
@@ -11405,8 +11377,27 @@ function genStaffQuestion(lv, prev) {
     if (!prev || prev.d !== d) break;
   }
   const staff = lv.clef === 'grand' ? (d > 28 ? 'treble' : d < 28 ? 'bass' : (Math.random() < 0.5 ? 'treble' : 'bass')) : clef;
+  const near = lv.near ? STAFF_NEAR[clef].reduce((a, b) => Math.abs(b - d) < Math.abs(a - d) ? b : a) : null;
   if (lv.kind === 'crown') return { kind: 'crown', key: 'cr' + clef + d + uid, d, clef, staff, answer: clef, uid };   // Phase 419: whose land?
-  return { kind: lv.kind, key: clef + d, d, clef, staff, answer: lv.kind === 'key' ? dToKey(d) : dName(d), uid };
+  return { kind: lv.kind, key: clef + d, d, clef, staff, near, answer: lv.kind === 'key' ? dToKey(d) : dName(d), uid };
+}
+const STAFF_NEAR = { treble: [28, 32, 35], bass: [21, 24, 28] };   // p56: the five landmarks (LANDMARKS), by clef
+// Where a key is, from the Cs the child knows: no octave numbers.
+function dWhere(d) {
+  const n = withSolfa(dName(d));
+  return d === 28 ? t('Middle C', '가운데 도') : d === 35 ? t('Treble C', '높은음자리표 도') : d === 21 ? t('Bass C', '낮은음자리표 도')
+    : d > 35 ? t(n + ' above Treble C', '높은음자리표 도 위의 ' + n) : d > 28 ? t(n + ' above Middle C', '가운데 도 위의 ' + n)
+    : d > 21 ? t(n + ' below Middle C', '가운데 도 아래의 ' + n) : t(n + ' below Bass C', '낮은음자리표 도 아래의 ' + n);
+}
+// Two octaves and one more C, with Middle C marked on every one: C2-C4, C3-C5 or C4-C6, whichever holds the note
+// (beyond those, Treble C or Bass C is the marked one).
+function StaffKeys({ q, marks, onTap, labels, pixel }) {
+  const k = dToKey(q.d), base = k < -12 ? -24 : k < 0 ? -12 : k > 36 ? 24 : k > 24 ? 12 : k < 12 ? 0 : (q.uid || 0) < 0.5 ? 0 : 12;
+  const named = base === 24 ? 24 : base === -24 ? 0 : 12, nm = named === 24 ? t('Treble C', '높은음자리표 도') : named === 0 ? t('Bass C', '낮은음자리표 도') : t('Middle C', '가운데 도'), mc = (named - base) / 12 * 7 * 36 + 18;
+  const m = {}; Object.entries(marks || {}).forEach(([i, v]) => { m[i - base] = v; });
+  const ink = pixel ? '#f6f6fb' : '#26296b', end = mc < 60 ? 'start' : mc > 480 ? 'end' : 'middle';
+  return <div data-staff-keys={base}><TapKeyboard octaves={2} extraC marks={m} pixel={pixel} top={34} onTap={onTap ? (i) => onTap(i + base) : null}
+    overlay={<g aria-hidden="true"><text x={end === 'start' ? 0 : end === 'end' ? 540 : mc} y={-15} textAnchor={end} fontSize="18" fontWeight="800" fill={ink}>{nm}</text><path d={'M' + (mc - 6) + ' -9 h12 l-6 7 z'} fill={ink}/>{labels && Object.keys(m).map(i => { const d = keyToD(+i + 36); return d === null || i < 0 || i > 24 ? null : <text key={i} data-key-letter="" x={(d - 42) * 36 + 18} y={122} textAnchor="middle" fontSize="24" fontWeight="900" fill={m[i] === 'good' ? '#1f6b52' : '#a92c12'}>{dName(d)}</text>; })}</g>}/></div>;
 }
 function StaffQuestion({ q, level, given, locked, onAnswer, pixel }) {
   const done = !!given;
@@ -11418,23 +11409,23 @@ function StaffQuestion({ q, level, given, locked, onAnswer, pixel }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [q, locked, onAnswer]);
-  const prompt = q.kind === 'key' ? [t('Tap this exact note on the keyboard', '건반에서 정확히 이 음을 눌러보세요'), t('FIND IT ON THE KEYS', '건반에서 찾아보세요')] : [t('Name this note', '이 음의 이름은?'), t('NAME THIS NOTE', '이 음의 이름은?')];
+  const prompt = q.near ? [t('Start at ' + dName(q.near) + '. Name the dark note.', dName(q.near) + '에서 시작해요. 진한 음의 이름은?'), t('START AT ' + dName(q.near) + '. NAME THE BRIGHT NOTE', dName(q.near) + '에서 시작. 밝은 음은?')] : q.kind === 'key' ? [t('Tap this exact note on the keyboard', '건반에서 정확히 이 음을 눌러보세요'), t('FIND IT ON THE KEYS', '건반에서 찾아보세요')] : [t('Name this note', '이 음의 이름은?'), t('NAME THIS NOTE', '이 음의 이름은?')];
   const marks = {};
   if (q.kind === 'key' && done) { marks[q.answer] = 'good'; if (!given.ok && given.ans !== null && given.ans !== undefined) marks[given.ans] = 'bad'; }
   return (
     <div>
       <p style={pixel ? {fontSize:11.5,textAlign:'center',margin:'0 0 8px'} : {fontSize:15,fontWeight:700,textAlign:'center',margin:'0 0 8px',color:'var(--muted)'}}>{pixel ? prompt[1] : prompt[0]}</p>
       <div style={{background:pixel ? 'transparent' : '#fff',borderRadius:8,margin:'0 0 12px'}}>
-        <StaffView clef={q.clef === 'mixed' ? 'grand' : q.clef} ink={ink} notes={[{ d: q.d, staff: q.staff, color: done ? (given.ok ? '#2e8a6e' : '#c8361b') : ink }]}/>
+        <StaffView clef={q.clef === 'mixed' ? 'grand' : q.clef} ink={ink} notes={(q.near ? [{ d: q.near, staff: q.staff, color: pixel ? '#8f91b3' : '#b4b6d3', x: 128, tag: dName(q.near) }] : []).concat([{ d: q.d, staff: q.staff, x: q.near ? 168 : undefined, color: done ? (given.ok ? '#2e8a6e' : '#c8361b') : ink }])}/>
       </div>
       {q.kind === 'name' ? (
         <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:6}}>
           {STAFF_LETTERS.map(l => <button key={l} disabled={locked} onClick={() => onAnswer(l)} className={btnCls + (!done ? '' : l === q.answer ? ' good' : given.ans === l ? ' bad' : '')}><NoteName n={l}/></button>)}
         </div>
       ) : (
-        <TapKeyboard octaves={3} labels={done ? 'white' : null} marks={marks} pixel={pixel} onTap={locked ? null : (i) => onAnswer(i)}/>
+        <StaffKeys q={q} labels={done ? 'white' : null} marks={marks} pixel={pixel} onTap={locked ? null : (i) => onAnswer(i)}/>
       )}
-      {done && q.kind === 'name' && <div style={{marginTop:10}}><TapKeyboard octaves={3} labels="white" pixel={pixel} marks={dToKey(q.d) >= 0 && dToKey(q.d) < 36 ? { [dToKey(q.d)]: 'good' } : {}}/></div>}
+      {done && q.kind === 'name' && <div style={{marginTop:10}}><StaffKeys q={q} labels="white" pixel={pixel} marks={{ [dToKey(q.d)]: 'good' }}/></div>}
     </div>
   );
 }
@@ -11445,14 +11436,14 @@ const STAFF_DRILL = {
   answerLabel: (q) => q.kind === 'ls' ? (q.answer === 'line' ? t('a line note', '줄 음표') : t('a space note', '칸 음표'))
     : q.kind === 'ss' ? SF_SS_LABELS()[q.answer]
     : q.kind === 'write' ? withSolfa(q.answer)
-    : withSolfa(dName(q.d)) + ' (' + dLabel(q.d) + (q.d === 28 ? t(', middle C', ', 가운데 도') : '') + ')',
+    : q.kind === 'key' || q.d === 28 ? dWhere(q.d) : withSolfa(dName(q.d)),
   Question: (props) => props.q.kind === 'ls' ? <SfLsQuestion {...props}/> : props.q.kind === 'ss' ? <SfSsQuestion {...props}/> : props.q.kind === 'write' ? <SfWriteQuestion {...props}/> : <StaffQuestion {...props}/>,
   Learn: StaffLearn,
 };
 const WHOLE_STAFF_DRILL = {
   id: 'whole-staff', label: 'Line and Space Names', levels: WHOLE_STAFF_LEVELS, generate: genStaffQuestion,
   check: STAFF_DRILL.check,
-  answerLabel: (q) => q.kind === 'crown' ? (q.answer === 'treble' ? t('Treble clef', '높은음자리표') : t('Bass clef', '낮은음자리표')) + ': ' + withSolfa(dName(q.d)) : STAFF_DRILL.answerLabel(q),
+  answerLabel: (q) => q.kind === 'crown' ? (q.answer === 'treble' ? t('the treble clef', '높은음자리표') : t('the bass clef', '낮은음자리표')) : STAFF_DRILL.answerLabel(q),
   Question: (props) => props.q.kind === 'crown' ? <WsCrownQuestion {...props}/> : <StaffQuestion {...props}/>,
   Learn: WholeStaffLearn,
 };
@@ -11522,7 +11513,7 @@ function genLedgerQuestion(lv, prev) {
 const LEDGER_DRILL = {
   id: 'ledger-lines', label: 'Ledger Lines', levels: LEDGER_LEVELS, generate: genLedgerQuestion,
   check: (q, ans) => ans !== null && ans !== undefined && ans === q.answer,
-  answerLabel: (q) => withSolfa(dName(q.d)) + ' (' + dLabel(q.d) + ', ' + llPlace(q.clef, q.d) + (LL_C[q.d] ? ', ' + LL_C[q.d]() : '')
+  answerLabel: (q) => withSolfa(dName(q.d)) + ' (' + llPlace(q.clef, q.d) + (LL_C[q.d] ? ', ' + LL_C[q.d]() : '')
     + (q.d >= 26 && q.d <= 30 ? ' = ' + llPlace(q.clef === 'treble' ? 'bass' : 'treble', q.d) : '') + ')',
   Question: StaffQuestion, Learn: LedgerLearn,
 };
@@ -29556,7 +29547,7 @@ function StaffWorkbook({ startNo = 1 }) {
     <Part kind="home" title="Which is higher? On your own">
       <BkGrid cols={3} gap="10px 12px">{W.s4.slice(3).map((it, i) => <HigherCell key={i} it={it} n={i + 1}/>)}</BkGrid>
     </Part>
-    <Part kind="play" title="Climb the note ladder" how="Line, space, line, space: each step up is the next letter. Draw one note on every rung, all the way to the top line, and write its name. Then draw yourself waving at the top!">
+    <Part kind="play" title="Climb the note ladder" how="Line, space, line, space: each step up is the next letter. Draw one note on every line and space, all the way to the top line, and write its name. Then draw yourself waving at the top!">
       <BigStaff gap={22} h0={46} h1={52}>{(yOf, x0) => {
         const xs = Array.from({ length: 9 }, (_, i) => 110 + i * 54);
         return <g>
@@ -55429,7 +55420,7 @@ function WsCrownQuestion({ q, given, locked, onAnswer, pixel }) {
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
         {[['treble', t('Treble clef', '높은음자리표')], ['bass', t('Bass clef', '낮은음자리표')]].map(([v, lbl]) => <button key={v} disabled={locked} onClick={() => onAnswer(v)} className={btnCls + (!done ? '' : v === q.answer ? ' good' : given.ans === v ? ' bad' : '')}>{lbl}</button>)}
       </div>
-      {done && <div style={{textAlign:'center',fontSize:13,fontWeight:700,marginTop:8,color:'var(--muted)'}}>{q.clef === 'treble' ? t('The Queen\'s curl: the treble clef. This note is ', '여왕의 소용돌이: 높은음자리표. 이 음은 ') : t('The King\'s two dots: the bass clef. This note is ', '왕의 두 점: 낮은음자리표. 이 음은 ')}<b>{withSolfa(dName(q.d))}</b>.</div>}
+      {done && <div style={{textAlign:'center',fontSize:13,fontWeight:700,marginTop:8,color:'var(--muted)'}}>{q.clef === 'treble' ? t('The Queen\'s curl: the treble clef.', '여왕의 소용돌이: 높은음자리표.') : t('The King\'s two dots: the bass clef.', '왕의 두 점: 낮은음자리표.')}</div>}
     </div>
   );
 }
