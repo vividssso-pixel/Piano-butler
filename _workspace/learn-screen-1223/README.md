@@ -509,6 +509,6 @@ a phone, all three: 0 white frames, 0 errors. Looked at by the builder only.
 
 ## 26 Dec 2026: chapter 2 has its own drill (her 24 Dec 23:57 and 25 Dec 18:07 yes)
 - `learn/p2.html` (open) and the held sample now use `note-names` level 6, "The five Cs" (Dollhouse e2444dc; seen live 26 Dec before the change). Before: level 3, the letters again.
-- `lesson-screen.js`: the letter order and the row for the seven answers are out of `tidy`; the drill has its own since 6a39acc (t6.js, chapter 1: "the button under the lit key" still scores 0 of 10 at four sizes). STAMP 1226a.
+- `lesson-screen.js` keeps the letter order and the two rows in `tidy`: taken out in d8fee89, put back the same night, because `whole-staff` level 6 (chapter 5) has no layout of its own (seven buttons in a row: 37 px wide at 390, 27 px at 320). STAMP 1226b.
 - Test: ten right answers at 1280, 768, 390 and 320 on both pages: 10 / 10, 0 errors, nothing cut, "Next: The staff and the clefs" at the end of the sample. t7.js's drill part for p2 looks for letter buttons and no longer fits chapter 2.
 - Not checked: a real phone, Safari, real sound.
