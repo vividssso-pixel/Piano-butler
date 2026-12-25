@@ -453,6 +453,9 @@ p. 48's 3 + 3 + 2 stands in 8/8. One fresh reader (`records/review-23-findings.m
 was looked at by the builder only. Left as they are: p. 69 (practice of two hard words), p. 119 ex. 3 (two-note chords), p. 122 ex. 4. Answers: `answers_1226.json` (not
 tracked). Whole Workbook now fc4021629b13... 37 live PDFs; the level books (Beginner to Grade 2) hold none of these pages: built again, every page the same.
 
+`hb121_1226.py` (Handbook 21ec97aa...): Handbook p. 121's four bars stand inside their frame, the key names clear of the stems. No note or word changed; elsewhere on the
+page the colours round by at most 2 of 255. Whole Handbook now a4d434ad... 3 live PDFs, `learn/print/hb-f5.pdf`, the Read & listen picture (no light stands on the music).
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
