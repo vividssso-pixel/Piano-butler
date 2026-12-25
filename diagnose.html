@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light only">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 6 L16 16 L3 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M29 6 L16 16 L29 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23e4572e'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Piano Diagnosis — Piano Butler</title>
+  <meta name="description" content="Find out where your piano skills stand. 8 quick questions reveal your strengths, weak spots, and the pieces that will help most." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://thepianobutler.com/diagnose.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js" crossorigin="anonymous"></script>
+  <!-- No Tailwind — all styles are inline or in <style> block -->
+
+  <!-- Data files -->
+  <script src="Prelim/data_prelim.js"></script>
+  <script src="Prelim/data_prelim_leisure.js"></script>
+  <script src="G1/data_g1.js"></script>
+  <script src="G2/data_g2.js"></script>
+  <script src="G3/data_g3.js"></script>
+  <script src="G4/data_g4.js"></script>
+  <script src="G5/data_g5_1.js"></script>
+  <script src="ABRSM/Initial/data_abrsm_initial.js"></script>
+  <script src="ABRSM/G1/data_abrsm_g1.js"></script>
+  <script src="ABRSM/G2/data_abrsm_g2.js"></script>
+  <script src="ABRSM/G3/data_abrsm_g3.js"></script>
+  <script src="ABRSM/G4/data_abrsm_g4.js"></script>
+  <script src="Trinity/Initial/data_trinity_initial.js"></script>
+  <script src="Trinity/G1/data_trinity_g1.js"></script>
+  <script src="Trinity/G2/data_trinity_g2.js"></script>
+  <script src="Trinity/G3/data_trinity_g3.js"></script>
+  <script src="Trinity/G4/data_trinity_g4.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #26296b;
+      margin: 0;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+    li { list-style: none; }
+    .card {
+      background: #fff;
+      border: 1px solid #cfcfe2;
+      border-radius: 14px;
+    }
+    .btn-primary {
+      background: #fff;
+      color: #26296b;
+      border: 2px solid #26296b;
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: #26296b; color: #fff; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-ghost {
+      background: none;
+      border: 1px solid #cfcfe2;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6d6f9c;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover { border-color: #26296b; color: #26296b; }
+    .progress-bar {
+      height: 3px;
+      background: #cfcfe2;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #26296b;
+      border-radius: 2px;
+      transition: width 0.35s ease;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid #cfcfe2;
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #3a3530;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .option-btn:hover { border-color: #26296b; background: #fbe3da; }
+    .option-btn.selected { border-color: #26296b; background: #fbe3da; color: #e4572e; }
+    .score-bar-track {
+      height: 8px;
+      background: #eeeef6;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+    .piece-card {
+      background: #fff;
+      border: 1px solid #cfcfe2;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+  </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-D232EW4QWF');
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style id="pb-staff-theme">h1, h2, h3, .hero-title, .pb-serif { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.005em; }</style>
+<link rel="stylesheet" href="/lib/pb-header.css?v=1223b">
+</head>
+<body>
+
+<!-- Nav -->
+<header class="pbh"><div class="pbh-in"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a class="on" href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav></div></header>
+
+<div id="root"></div>
+
+<script id="app-jsx" type="text/jsx-raw">
+const { useState, useMemo } = React;
+
+// --- Corpus ---
+function buildCorpus() {
+  var sources = [
+    { data: typeof DATA_PRELIM !== 'undefined' ? DATA_PRELIM : [], grade: 'Prelim', gradeKey: 'Prelim', syllabus: 'AMEB' },
+    { data: typeof DATA_G1 !== 'undefined' ? DATA_G1 : [], grade: 'Grade 1', gradeKey: 'G1', syllabus: 'AMEB' },
+    { data: typeof DATA_G2 !== 'undefined' ? DATA_G2 : [], grade: 'Grade 2', gradeKey: 'G2', syllabus: 'AMEB' },
+    { data: typeof DATA_G3 !== 'undefined' ? DATA_G3 : [], grade: 'Grade 3', gradeKey: 'G3', syllabus: 'AMEB' },
+    { data: typeof DATA_G4 !== 'undefined' ? DATA_G4 : [], grade: 'Grade 4', gradeKey: 'G4', syllabus: 'AMEB' },
+    { data: typeof DATA_G5 !== 'undefined' ? DATA_G5 : [], grade: 'Grade 5', gradeKey: 'G5', syllabus: 'AMEB' },
+    { data: typeof DATA_ABRSM_INITIAL !== 'undefined' ? DATA_ABRSM_INITIAL : [], grade: 'Initial', gradeKey: 'Initial', syllabus: 'ABRSM' },
+    { data: typeof DATA_ABRSM_G1 !== 'undefined' ? DATA_ABRSM_G1 : [], grade: 'Grade 1', gradeKey: 'AbG1', syllabus: 'ABRSM' },
+    { data: typeof DATA_ABRSM_G2 !== 'undefined' ? DATA_ABRSM_G2 : [], grade: 'Grade 2', gradeKey: 'AbG2', syllabus: 'ABRSM' },
+    { data: typeof DATA_ABRSM_G3 !== 'undefined' ? DATA_ABRSM_G3 : [], grade: 'Grade 3', gradeKey: 'AbG3', syllabus: 'ABRSM' },
+    { data: typeof DATA_ABRSM_G4 !== 'undefined' ? DATA_ABRSM_G4 : [], grade: 'Grade 4', gradeKey: 'AbG4', syllabus: 'ABRSM' },
+    { data: typeof DATA_TRINITY_INITIAL !== 'undefined' ? DATA_TRINITY_INITIAL : [], grade: 'Initial', gradeKey: 'TInitial', syllabus: 'Trinity' },
+    { data: typeof DATA_TRINITY_G1 !== 'undefined' ? DATA_TRINITY_G1 : [], grade: 'Grade 1', gradeKey: 'TG1', syllabus: 'Trinity' },
+    { data: typeof DATA_TRINITY_G2 !== 'undefined' ? DATA_TRINITY_G2 : [], grade: 'Grade 2', gradeKey: 'TG2', syllabus: 'Trinity' },
+    { data: typeof DATA_TRINITY_G3 !== 'undefined' ? DATA_TRINITY_G3 : [], grade: 'Grade 3', gradeKey: 'TG3', syllabus: 'Trinity' },
+    { data: typeof DATA_TRINITY_G4 !== 'undefined' ? DATA_TRINITY_G4 : [], grade: 'Grade 4', gradeKey: 'TG4', syllabus: 'Trinity' },
+  ];
+  var all = [];
+  sources.forEach(function(src) {
+    src.data.forEach(function(p) {
+      all.push(Object.assign({}, p, { _grade: src.grade, _gradeKey: src.gradeKey, _syllabus: src.syllabus }));
+    });
+  });
+  return all;
+}
+
+var CORPUS = buildCorpus();
+
+// --- Domains & Questions ---
+var DOMAINS = [
+  {
+    id: 'technique',
+    label: 'Technique',
+    icon: <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><rect x="2.5" y="5.5" width="19" height="13" rx="2" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M8.8 5.5v13M15.2 5.5v13" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><rect x="6.6" y="5.5" width="3.4" height="7" rx="0.6" fill="#26296b"/><rect x="13.9" y="5.5" width="3.4" height="7" rx="0.6" fill="#26296b"/><circle cx="12" cy="15.8" r="1.4" fill="#e4572e"/></svg>,
+    color: '#26296b',
+    bgColor: '#fbe3da',
+    desc: 'How your fingers, hands, and body work together at the piano',
+    focusTags: ['Finger independence', 'Articulation', 'Scale technique', 'Dynamic control', 'Pedalling', 'Hand coordination', 'Legato', 'Evenness'],
+    questions: [
+      {
+        q: 'When you play a scale hands together, how even and in-tempo is it?',
+        options: [
+          'Smooth and even — hands always together',
+          'Mostly together, small slips sometimes',
+          'Hands drift apart, quite uneven',
+          'Very uneven — one hand much stronger'
+        ],
+        scores: [3, 2, 1, 0]
+      },
+      {
+        q: 'Can you control soft (piano) and loud (forte) within the same piece?',
+        options: [
+          'Yes — I shape phrases with dynamics naturally',
+          'I try but it often sounds too uniform',
+          'I mainly play at one volume level',
+          'I rarely think about dynamics while playing'
+        ],
+        scores: [3, 2, 1, 0]
+      }
+    ]
+  },
+  {
+    id: 'ear',
+    label: 'Ear Training',
+    icon: <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><path d="M8.5 18.5c.6 1.8 2.6 2.4 4 1.5 1.3-.8 1.4-2.3 2.8-3.4 1.6-1.2 3.2-2.9 3.2-5.8a6.5 6.5 0 0 0-13 0" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M9.2 10.8a3 3 0 0 1 6 0c0 1.7-1.4 2.2-2.1 3.2" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M3 13.5c.8.6.8 1.9 0 2.5M1.2 12c1.8 1.4 1.8 4.1 0 5.5" fill="none" stroke="#e4572e" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    color: '#7c9fd4',
+    bgColor: '#eef4fb',
+    desc: 'Your ability to hear, recognise, and internalise music',
+    focusTags: ['Melodic memory', 'Harmonic awareness', 'Rhythmic accuracy', 'Melodic shaping', 'Aural sensitivity', 'Phrasing'],
+    questions: [
+      {
+        q: 'After hearing a short melody (4-8 notes), can you sing or hum it back?',
+        options: [
+          'Yes — I can usually get it on first hearing',
+          'I get the shape right but miss exact notes',
+          'I need several hearings to get it',
+          'I find this quite difficult'
+        ],
+        scores: [3, 2, 1, 0]
+      },
+      {
+        q: 'Do you notice when you play a wrong note while practising?',
+        options: [
+          'Always — I stop immediately when I hear one',
+          'Usually — I catch most wrong notes',
+          'Sometimes — I miss some errors',
+          'Rarely — I often do not hear mistakes'
+        ],
+        scores: [3, 2, 1, 0]
+      }
+    ]
+  },
+  {
+    id: 'theory',
+    label: 'Music Theory',
+    icon: <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><path d="M12 6.5C9.5 5 6 4.8 3 5.8v12.7c3-1 6.5-.8 9 .7 2.5-1.5 6-1.7 9-.7V5.8c-3-1-6.5-.8-9 .7zM12 6.5v12.7" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><ellipse cx="16.5" cy="14" rx="2.08" ry="1.52" transform="rotate(-20 16.5 14)" fill="#e4572e"/><rect x="17.94" y="7.60" width="0.88" height="6.40" fill="#e4572e"/></svg>,
+    color: '#84c484',
+    bgColor: '#f0faf0',
+    desc: 'Understanding keys, rhythms, structure, and notation',
+    focusTags: ['Baroque style', 'Classical form', 'Keyboard clarity', 'Harmonic awareness', 'Formal structure', 'Rhythmic accuracy'],
+    questions: [
+      {
+        q: 'Looking at a piece of music, can you identify the key signature and time signature quickly?',
+        options: [
+          'Yes — I use them immediately to guide my playing',
+          'I know them but do not always apply them',
+          'I can identify them slowly with effort',
+          'I often overlook or misread them'
+        ],
+        scores: [3, 2, 1, 0]
+      },
+      {
+        q: 'Can you identify phrases and sections in music you are learning?',
+        options: [
+          'Yes — I map the structure before I start learning',
+          'I notice obvious sections but miss subtler ones',
+          'I follow note-by-note without thinking about structure',
+          'I find it hard to see patterns in the score'
+        ],
+        scores: [3, 2, 1, 0]
+      }
+    ]
+  },
+  {
+    id: 'sightreading',
+    label: 'Sight-Reading',
+    icon: <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><rect x="2" y="6" width="20" height="1.3" fill="#26296b"/><rect x="2" y="9.5" width="20" height="1.3" fill="#26296b"/><rect x="2" y="13" width="20" height="1.3" fill="#26296b"/><rect x="2" y="16.5" width="20" height="1.3" fill="#26296b"/><ellipse cx="12" cy="13.6" rx="2.60" ry="1.90" transform="rotate(-20 12 13.6)" fill="#e4572e"/><rect x="13.80" y="5.60" width="1.10" height="8.00" fill="#e4572e"/></svg>,
+    color: '#c084d4',
+    bgColor: '#f8f0fd',
+    desc: 'Playing unfamiliar music at the piano for the first time',
+    focusTags: ['Rhythmic accuracy', 'Pulse steadiness', 'Score reading', 'Sight-reading fluency', 'Note reading', 'Pulse maintenance'],
+    questions: [
+      {
+        q: 'When sight-reading a new piece, how well do you keep a steady pulse?',
+        options: [
+          'I keep going — pulse stays steady even through mistakes',
+          'I mostly keep going but slow down on hard bits',
+          'I stop and restart when I hit difficulties',
+          'I struggle to maintain any consistent pulse'
+        ],
+        scores: [3, 2, 1, 0]
+      },
+      {
+        q: 'How far ahead do you look when sight-reading?',
+        options: [
+          'A bar or more ahead — I rarely get surprised',
+          'A few notes ahead — mostly keeps up',
+          'I read note-by-note as I play',
+          'I have to stop and figure out notes before playing'
+        ],
+        scores: [3, 2, 1, 0]
+      }
+    ]
+  }
+];
+
+var ALL_QUESTIONS = [];
+DOMAINS.forEach(function(d, di) {
+  d.questions.forEach(function(q, qi) {
+    ALL_QUESTIONS.push(Object.assign({}, q, { domainIdx: di, domain: d }));
+  });
+});
+
+// --- Tips per domain ---
+var DOMAIN_TIPS = {
+  technique: {
+    title: 'Build finger independence and control',
+    tips: [
+      'Practise scales slowly with a metronome — start at 60 bpm, increase by 4 each week',
+      'Isolate tricky passages and master each hand alone before combining',
+      'Use dynamic exercises: play the same passage pp, mp, mf, ff in sequence'
+    ],
+    nextStep: 'Pick a short etude or study piece — Czerny Op.299, Burgmuller Op.100, or Bartok Mikrokosmos'
+  },
+  ear: {
+    title: 'Sharpen your inner ear',
+    tips: [
+      'Sing along as you play — match your voice to the melody line',
+      'After practising, close the piano and try to hear a section in your head',
+      'Listen to recordings of pieces you are learning, then notice what you missed'
+    ],
+    nextStep: 'Choose a piece with a clear, singable melody — Baroque and Classical pieces work especially well'
+  },
+  theory: {
+    title: 'Connect theory to the keyboard',
+    tips: [
+      'Before learning a piece, name the key, circle the time signature, and mark phrase ends in pencil',
+      'Play all major/minor scales in the key of your current piece',
+      'Label the form (A, B, A1...) with pencil before you start practising'
+    ],
+    nextStep: 'Learn a Baroque or Classical piece — structured forms make theory visible and memorable'
+  },
+  sightreading: {
+    title: 'Read music, not individual notes',
+    tips: [
+      'Sight-read something new for 5 minutes every practice session — do not fix errors, just keep going',
+      'Scan a full bar before playing — identify the rhythm pattern first, then pitch',
+      'Tap the rhythm of a new piece before touching the keys'
+    ],
+    nextStep: 'Use AMEB or ABRSM sight-reading books one grade below your current level'
+  }
+};
+
+// --- Wikipedia links ---
+var COMPOSER_LINKS = {
+  'BACH, J.S.': 'https://en.wikipedia.org/wiki/Johann_Sebastian_Bach',
+  'BEETHOVEN, L.': 'https://en.wikipedia.org/wiki/Ludwig_van_Beethoven',
+  'CHOPIN, F.': 'https://en.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Chopin',
+  'MOZART, W.A.': 'https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart',
+  'SCHUBERT, F.': 'https://en.wikipedia.org/wiki/Franz_Schubert',
+  'SCHUMANN, R.': 'https://en.wikipedia.org/wiki/Robert_Schumann',
+  'BRAHMS, J.': 'https://en.wikipedia.org/wiki/Johannes_Brahms',
+  'HAYDN, J.': 'https://en.wikipedia.org/wiki/Joseph_Haydn',
+  'HANDEL, G.F.': 'https://en.wikipedia.org/wiki/George_Frideric_Handel',
+  'CLEMENTI, M.': 'https://en.wikipedia.org/wiki/Muzio_Clementi',
+  'CZERNY, C.': 'https://en.wikipedia.org/wiki/Carl_Czerny',
+  'BURGMULLER, F.': 'https://en.wikipedia.org/wiki/Friedrich_Burgm%C3%BCller',
+  'KABALEVSKY, D.': 'https://en.wikipedia.org/wiki/Dmitry_Kabalevsky',
+  'BARTOK, B.': 'https://en.wikipedia.org/wiki/B%C3%A9la_Bart%C3%B3k',
+  'GRIEG, E.': 'https://en.wikipedia.org/wiki/Edvard_Grieg',
+  'TCHAIKOVSKY, P.': 'https://en.wikipedia.org/wiki/Pyotr_Ilyich_Tchaikovsky',
+};
+
+function composerUrl(c) {
+  return COMPOSER_LINKS[c] || ('https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(c));
+}
+
+// --- Result computation ---
+function computeResult(answers) {
+  var domainScores = DOMAINS.map(function(d, di) {
+    var total = 0;
+    d.questions.forEach(function(q, qi) {
+      var key = di * 2 + qi;
+      if (answers[key] !== undefined) total += q.scores[answers[key]];
+    });
+    return { domain: d, score: total, max: 6, pct: Math.round((total / 6) * 100) };
+  });
+
+  var ranked = domainScores.slice().sort(function(a, b) { return a.score - b.score; });
+  var weakest = ranked.slice(0, 2);
+  var strongest = ranked[ranked.length - 1];
+
+  var totalScore = domainScores.reduce(function(s, d) { return s + d.score; }, 0);
+  var levelLabel, levelDesc;
+  if (totalScore >= 20) { levelLabel = 'Grade 4-5+'; levelDesc = 'Strong foundation — intermediate repertoire suits you well'; }
+  else if (totalScore >= 14) { levelLabel = 'Grade 2-4'; levelDesc = 'Solid basics with clear areas to develop'; }
+  else if (totalScore >= 8) { levelLabel = 'Grade 1-2'; levelDesc = 'Building your fundamentals — consistent practice will move you forward'; }
+  else { levelLabel = 'Preliminary'; levelDesc = 'Early stages — short, achievable pieces will build confidence fast'; }
+
+  // Pick 4 pieces targeting weak domains
+  var weakFocusTags = weakest.reduce(function(arr, w) { return arr.concat(w.domain.focusTags); }, []);
+  var candidates = CORPUS.filter(function(p) {
+    return ['Prelim','G1','AbG1','TInitial','TG1','G2','AbG2','TG2','G3','AbG3','TG3','G4','AbG4','TG4','G5'].indexOf(p._gradeKey) !== -1;
+  });
+
+  var scored = candidates.map(function(p) {
+    var focus = (p.focus || []).join(' ').toLowerCase();
+    var score = 0;
+    weakFocusTags.forEach(function(tag) {
+      if (focus.indexOf(tag.toLowerCase().substring(0, 6)) !== -1) score += 2;
+    });
+    score += Math.random() * 1.5;
+    return { p: p, score: score };
+  });
+  scored.sort(function(a, b) { return b.score - a.score; });
+
+  var pieces = [];
+  var usedEras = {};
+  var usedComposers = {};
+  var eraCount = 0;
+  scored.forEach(function(item) {
+    if (pieces.length >= 4) return;
+    if (usedComposers[item.p.c]) return;
+    if (eraCount >= 2 && usedEras[item.p.era]) return;
+    pieces.push(item.p);
+    if (!usedEras[item.p.era]) { usedEras[item.p.era] = true; eraCount++; }
+    usedComposers[item.p.c] = true;
+  });
+  if (pieces.length < 4) {
+    scored.forEach(function(item) {
+      if (pieces.length >= 4) return;
+      if (pieces.indexOf(item.p) === -1) pieces.push(item.p);
+    });
+  }
+
+  return { domainScores: domainScores, ranked: ranked, weakest: weakest, strongest: strongest, totalScore: totalScore, levelLabel: levelLabel, levelDesc: levelDesc, pieces: pieces };
+}
+
+// --- Components ---
+
+function RadarChart(props) {
+  var domainScores = props.domainScores;
+  var size = 220;
+  var cx = size / 2;
+  var cy = size / 2;
+  var maxR = 80;
+
+  // 4 axes: top, right, bottom, left (Technique, Ear, Theory, Sight-Reading)
+  var axes = [
+    { angle: -90 },  // Technique — top
+    { angle: 0 },    // Ear — right
+    { angle: 90 },   // Theory — bottom
+    { angle: 180 }   // Sight-Reading — left
+  ];
+
+  function polarToXY(angle, r) {
+    var rad = (angle * Math.PI) / 180;
+    return {
+      x: cx + r * Math.cos(rad),
+      y: cy + r * Math.sin(rad)
+    };
+  }
+
+  // Grid rings at 33%, 66%, 100%
+  var rings = [0.33, 0.66, 1.0];
+
+  function ringPoints(scale) {
+    return axes.map(function(a) {
+      var pt = polarToXY(a.angle, maxR * scale);
+      return pt.x + ',' + pt.y;
+    }).join(' ');
+  }
+
+  // Data polygon
+  var dataPoints = domainScores.map(function(ds, i) {
+    var r = (ds.pct / 100) * maxR;
+    var pt = polarToXY(axes[i].angle, r);
+    return pt.x + ',' + pt.y;
+  }).join(' ');
+
+  // Axis end points for lines and labels
+  var axisEnds = axes.map(function(a, i) {
+    var labelPt = polarToXY(a.angle, maxR + 22);
+    var ds = domainScores[i];
+    return { line: polarToXY(a.angle, maxR), label: labelPt, ds: ds };
+  });
+
+  return (
+    <svg width={size} height={size} style={{display:'block',margin:'0 auto',overflow:'visible'}}>
+      {/* Grid rings */}
+      {rings.map(function(scale, i) {
+        return (
+          <polygon key={i}
+            points={ringPoints(scale)}
+            fill="none"
+            stroke="#cfcfe2"
+            strokeWidth={i === 2 ? 1.5 : 1}
+          />
+        );
+      })}
+
+      {/* Axis lines */}
+      {axisEnds.map(function(a, i) {
+        return (
+          <line key={i}
+            x1={cx} y1={cy}
+            x2={a.line.x} y2={a.line.y}
+            stroke={a.ds.domain.color} strokeWidth="1" strokeOpacity="0.4"
+          />
+        );
+      })}
+
+      {/* Data polygon */}
+      <polygon
+        points={dataPoints}
+        fill="#26296b"
+        fillOpacity="0.25"
+        stroke="#26296b"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+
+      {/* Data dots */}
+      {domainScores.map(function(ds, i) {
+        var r = (ds.pct / 100) * maxR;
+        var pt = polarToXY(axes[i].angle, r);
+        return (
+          <circle key={i}
+            cx={pt.x} cy={pt.y} r="5"
+            fill={ds.domain.color}
+            stroke="#fff" strokeWidth="2"
+          />
+        );
+      })}
+
+      {/* Labels */}
+      {axisEnds.map(function(a, i) {
+        var lx = a.label.x;
+        var ly = a.label.y;
+        var anchor = lx < cx - 10 ? 'end' : lx > cx + 10 ? 'start' : 'middle';
+        return (
+          <text key={i}
+            x={lx} y={ly + 4}
+            textAnchor={anchor}
+            fontSize="11"
+            fontWeight="600"
+            fill={a.ds.domain.color}
+            fontFamily="Inter, sans-serif"
+          >
+            {a.ds.domain.icon} {a.ds.domain.label}
+          </text>
+        );
+      })}
+
+      {/* Center dot */}
+      <circle cx={cx} cy={cy} r="3" fill="#cfcfe2" />
+    </svg>
+  );
+}
+
+function ScoreBar(props) {
+  return (
+    <div className="score-bar-track" style={{width: '100%'}}>
+      <div className="score-bar-fill" style={{width: props.pct + '%', background: props.color}} />
+    </div>
+  );
+}
+
+function DomainResult(props) {
+  var ds = props.ds;
+  var band = ds.pct >= 67 ? 'Strong' : ds.pct >= 34 ? 'Developing' : 'Focus here';
+  var bandColor = ds.pct >= 67 ? '#4caf7d' : ds.pct >= 34 ? '#e0a030' : '#e05050';
+  return (
+    <div className="card" style={{padding: '16px 18px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <span style={{fontSize:20}}>{ds.domain.icon}</span>
+          <span style={{fontWeight:600,fontSize:15}}>{ds.domain.label}</span>
+        </div>
+        <span style={{fontSize:12,fontWeight:600,color:bandColor}}>{band}</span>
+      </div>
+      <ScoreBar pct={ds.pct} color={ds.domain.color} />
+      <div style={{display:'flex',justifyContent:'space-between',marginTop:6}}>
+        <span style={{fontSize:12,color:'#8a8cb0'}}>{ds.score}/{ds.max} points</span>
+        <span style={{fontSize:12,color:'#8a8cb0'}}>{ds.pct}%</span>
+      </div>
+    </div>
+  );
+}
+
+function TipCard(props) {
+  var tip = DOMAIN_TIPS[props.domainId];
+  if (!tip) return null;
+  return (
+    <div style={{background:'#fbe3da',border:'1px solid #cfcfe2',borderRadius:10,padding:'14px 16px'}}>
+      <div style={{fontWeight:600,fontSize:14,color:'#e4572e',marginBottom:8}}>{tip.title}</div>
+      <ul style={{margin:0,paddingLeft:18,fontSize:13,color:'#5a524a',lineHeight:1.7,listStyle:'disc'}}>
+        {tip.tips.map(function(t,i){ return <li key={i} style={{listStyle:'disc'}}>{t}</li>; })}
+      </ul>
+      <div style={{marginTop:10,fontSize:13,color:'#8a6a54',fontStyle:'italic'}}>
+        Next step: {tip.nextStep}
+      </div>
+    </div>
+  );
+}
+
+function PieceCard(props) {
+  var p = props.p;
+  var composer = p.c || '';
+  var title = p.t || '';
+  var surname = composer.split(',')[0].trim();
+  var ytUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(surname + ' ' + title + ' piano');
+  var sheetUrl = 'https://www.google.com/search?q=' + encodeURIComponent(surname + ' ' + title + ' sheet music');
+  var searchUrl = 'index.html?q=' + encodeURIComponent(surname + ' ' + title);
+  return (
+    <div className="piece-card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8}}>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontWeight:600,fontSize:14,color:'#26296b',marginBottom:2}}>{title}</div>
+          <a href={composerUrl(composer)} target="_blank" rel="noopener noreferrer"
+             style={{fontSize:13,color:'#26296b',fontWeight:500,textDecoration:'none'}}>
+            {composer}
+          </a>
+        </div>
+        <div style={{display:'flex',gap:4,flexShrink:0,flexWrap:'wrap',justifyContent:'flex-end'}}>
+          {p.era && (
+            <span style={{fontSize:11,background:'#eeeef6',color:'#8a6a54',borderRadius:6,padding:'2px 8px',fontWeight:500}}>
+              {p.era}
+            </span>
+          )}
+          {p._syllabus && (
+            <span style={{fontSize:11,background:'#eef0f8',color:'#5060a0',borderRadius:6,padding:'2px 8px',fontWeight:500}}>
+              {p._syllabus}
+            </span>
+          )}
+        </div>
+      </div>
+      {p.focus && p.focus.length > 0 && (
+        <div style={{display:'flex',flexWrap:'wrap',gap:4,marginTop:8}}>
+          {p.focus.map(function(f,i){
+            return <span key={i} style={{fontSize:11,background:'#ffffff',color:'#6d6f9c',borderRadius:5,padding:'2px 7px'}}>{f}</span>;
+          })}
+        </div>
+      )}
+      <div style={{display:'flex',gap:8,marginTop:10,flexWrap:'wrap'}}>
+        <a href={ytUrl} target="_blank" rel="noopener noreferrer"
+           style={{fontSize:12,color:'#26296b',textDecoration:'none',padding:'5px 12px',border:'1px solid #cfcfe2',borderRadius:7,fontWeight:500}}>
+          Listen
+        </a>
+        <a href={sheetUrl} target="_blank" rel="noopener noreferrer"
+           style={{fontSize:12,color:'#6d6f9c',textDecoration:'none',padding:'5px 12px',border:'1px solid #cfcfe2',borderRadius:7,fontWeight:500}}>
+          Score
+        </a>
+        <a href={searchUrl} target="_blank" rel="noopener noreferrer"
+           style={{fontSize:12,color:'#6d6f9c',textDecoration:'none',padding:'5px 12px',border:'1px solid #cfcfe2',borderRadius:7,fontWeight:500}}>
+          Find in Piano Butler
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// --- App ---
+function App() {
+  var state = useState('landing');
+  var screen = state[0];
+  var setScreen = state[1];
+
+  var qState = useState(0);
+  var currentQ = qState[0];
+  var setCurrentQ = qState[1];
+
+  var answersState = useState({});
+  var answers = answersState[0];
+  var setAnswers = answersState[1];
+
+  var selState = useState(null);
+  var selected = selState[0];
+  var setSelected = selState[1];
+
+  var totalQ = ALL_QUESTIONS.length;
+
+  function handleStart() {
+    setAnswers({});
+    setCurrentQ(0);
+    setSelected(null);
+    setScreen('quiz');
+  }
+
+  function handleSelect(i) {
+    setSelected(i);
+  }
+
+  function handleNext() {
+    if (selected === null) return;
+    var newAnswers = Object.assign({}, answers);
+    newAnswers[currentQ] = selected;
+    setAnswers(newAnswers);
+    setSelected(null);
+    if (currentQ < totalQ - 1) {
+      setCurrentQ(currentQ + 1);
+    } else {
+      setScreen('results');
+    }
+  }
+
+  function handleBack() {
+    if (currentQ === 0) { setScreen('landing'); return; }
+    var prev = currentQ - 1;
+    setCurrentQ(prev);
+    setSelected(answers[prev] !== undefined ? answers[prev] : null);
+    var newAnswers = Object.assign({}, answers);
+    delete newAnswers[currentQ];
+    setAnswers(newAnswers);
+  }
+
+  var result = useMemo(function() {
+    if (screen !== 'results') return null;
+    return computeResult(answers);
+  }, [screen]);
+
+  // Landing
+  if (screen === 'landing') {
+    return (
+      <div style={{maxWidth:560,margin:'0 auto',padding:'48px 24px'}}>
+        <div style={{textAlign:'center',marginBottom:40}}>
+          <div style={{marginBottom:16}}><svg width="56px" height="56px" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'0',display:'inline-block',flexShrink:0}}><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M15.5 15.5l5.5 5.5" fill="none" stroke="#26296b" strokeWidth="2.4" strokeLinecap="round"/><ellipse cx="9.8" cy="12.5" rx="2.34" ry="1.71" transform="rotate(-20 9.8 12.5)" fill="#e4572e"/><rect x="11.42" y="5.30" width="0.99" height="7.20" fill="#e4572e"/></svg></div>
+          <h1 style={{fontSize:28,fontWeight:700,color:'#26296b',margin:'0 0 12px'}}>
+            Piano Skills Diagnosis
+          </h1>
+          <p style={{fontSize:16,color:'#6d6f9c',lineHeight:1.6,margin:0}}>
+            8 questions across Technique, Ear Training, Theory, and Sight-Reading.
+            Find out where you stand and what to work on next.
+          </p>
+        </div>
+
+        <div className="card" style={{padding:'24px',marginBottom:24}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:24}}>
+            {DOMAINS.map(function(d) {
+              return (
+                <div key={d.id} style={{background:d.bgColor,borderRadius:10,padding:'14px',border:'1px solid #cfcfe2'}}>
+                  <div style={{fontSize:22,marginBottom:4}}>{d.icon}</div>
+                  <div style={{fontWeight:600,fontSize:13,color:'#26296b',marginBottom:4}}>{d.label}</div>
+                  <div style={{fontSize:12,color:'#6d6f9c',lineHeight:1.4}}>{d.desc}</div>
+                </div>
+              );
+            })}
+          </div>
+          <button className="btn-primary" style={{width:'100%',padding:'14px',fontSize:16}} onClick={handleStart}>
+            Start diagnosis
+          </button>
+        </div>
+
+        <p style={{textAlign:'center',fontSize:13,color:'#8a8cb0'}}>
+          Takes about 2 minutes. No sign-in required.
+        </p>
+      </div>
+    );
+  }
+
+  // Quiz
+  if (screen === 'quiz') {
+    var qObj = ALL_QUESTIONS[currentQ];
+    var domain = qObj.domain;
+    var progressPct = Math.round((currentQ / totalQ) * 100);
+
+    return (
+      <div style={{maxWidth:560,margin:'0 auto',padding:'32px 24px'}}>
+        <div style={{marginBottom:28}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+            <div style={{display:'inline-flex',alignItems:'center',gap:6,background:domain.bgColor,borderRadius:20,padding:'4px 12px',border:'1px solid #cfcfe2'}}>
+              <span style={{fontSize:14}}>{domain.icon}</span>
+              <span style={{fontSize:12,fontWeight:600,color:domain.color}}>{domain.label}</span>
+            </div>
+            <span style={{fontSize:13,color:'#8a8cb0'}}>{currentQ + 1} / {totalQ}</span>
+          </div>
+          <div className="progress-bar">
+            <div className="progress-fill" style={{width:progressPct + '%'}} />
+          </div>
+        </div>
+
+        <div className="card" style={{padding:'28px 24px',marginBottom:20}}>
+          <h2 style={{fontSize:17,fontWeight:600,color:'#26296b',margin:'0 0 24px',lineHeight:1.5}}>
+            {qObj.q}
+          </h2>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {qObj.options.map(function(opt, i) {
+              return (
+                <button
+                  key={i}
+                  className={'option-btn' + (selected === i ? ' selected' : '')}
+                  onClick={function() { handleSelect(i); }}
+                >
+                  <span style={{
+                    width:24,height:24,borderRadius:'50%',
+                    border:'2px solid ' + (selected === i ? '#26296b' : '#cfcfe2'),
+                    background: selected === i ? '#26296b' : 'transparent',
+                    flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'
+                  }}>
+                    {selected === i ? <span style={{color:'#fff',fontSize:12,fontWeight:700}}>+</span> : null}
+                  </span>
+                  <span>{opt}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <button className="btn-ghost" onClick={handleBack}>Back</button>
+          <button
+            className="btn-primary"
+            onClick={handleNext}
+            disabled={selected === null}
+            style={{opacity: selected === null ? 0.5 : 1, cursor: selected === null ? 'not-allowed' : 'pointer'}}
+          >
+            {currentQ < totalQ - 1 ? 'Next' : 'See my results'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Results
+  if (screen === 'results' && result) {
+    var domainScores = result.domainScores;
+    var weakest = result.weakest;
+    var strongest = result.strongest;
+    var levelLabel = result.levelLabel;
+    var levelDesc = result.levelDesc;
+    var pieces = result.pieces;
+
+    return (
+      <div style={{maxWidth:680,margin:'0 auto',padding:'32px 24px 60px'}}>
+        <div style={{textAlign:'center',marginBottom:28}}>
+          <div style={{display:'inline-block',background:'#fbe3da',border:'1px solid #cfcfe2',borderRadius:12,padding:'8px 20px',marginBottom:14}}>
+            <span style={{fontSize:13,fontWeight:600,color:'#e4572e'}}>Suggested level: {levelLabel}</span>
+          </div>
+          <h2 style={{fontSize:24,fontWeight:700,color:'#26296b',margin:'0 0 8px'}}>Your Results</h2>
+          <p style={{fontSize:15,color:'#6d6f9c',margin:0}}>{levelDesc}</p>
+        </div>
+
+        {/* Radar chart */}
+        <div className="card" style={{padding:'28px 16px 20px',marginBottom:28,textAlign:'center'}}>
+          <RadarChart domainScores={domainScores} />
+          <div style={{display:'flex',justifyContent:'center',gap:16,marginTop:16,flexWrap:'wrap'}}>
+            {domainScores.map(function(ds,i){
+              var band = ds.pct >= 67 ? 'Strong' : ds.pct >= 34 ? 'Developing' : 'Focus here';
+              return (
+                <div key={i} style={{display:'flex',alignItems:'center',gap:5}}>
+                  <span style={{width:10,height:10,borderRadius:'50%',background:ds.domain.color,display:'inline-block',flexShrink:0}}></span>
+                  <span style={{fontSize:12,color:'#6d6f9c'}}>{ds.domain.label} <strong style={{color:ds.domain.color}}>{band}</strong></span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:12,marginBottom:32}}>
+          {domainScores.map(function(ds, i) { return <DomainResult key={i} ds={ds} />; })}
+        </div>
+
+        <div style={{marginBottom:32}}>
+          <h3 style={{fontSize:17,fontWeight:700,color:'#26296b',margin:'0 0 12px'}}>What to focus on</h3>
+          <p style={{fontSize:14,color:'#6d6f9c',margin:'0 0 16px',lineHeight:1.6}}>
+            Your biggest gains will come from working on{' '}
+            <strong style={{color:'#e4572e'}}>{weakest[0].domain.label}</strong>
+            {weakest[1] ? <span> and <strong style={{color:'#e4572e'}}>{weakest[1].domain.label}</strong></span> : null}.
+          </p>
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            {weakest.map(function(w, i) { return <TipCard key={i} domainId={w.domain.id} />; })}
+          </div>
+        </div>
+
+        {pieces.length > 0 && (
+          <div style={{marginBottom:32}}>
+            <h3 style={{fontSize:17,fontWeight:700,color:'#26296b',margin:'0 0 6px'}}>
+              Pieces that address your weak areas
+            </h3>
+            <p style={{fontSize:13,color:'#8a8cb0',margin:'0 0 14px'}}>
+              Each piece targets {weakest.map(function(w){ return w.domain.label.toLowerCase(); }).join(' or ')} directly.
+            </p>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              {pieces.map(function(p, i) { return <PieceCard key={i} p={p} />; })}
+            </div>
+          </div>
+        )}
+
+        <div className="card" style={{padding:'16px 18px',marginBottom:32,background:'#f0faf0',borderColor:'#c4e0c4'}}>
+          <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
+            <span style={{fontSize:20}}>{strongest.domain.icon}</span>
+            <div>
+              <div style={{fontWeight:600,fontSize:14,color:'#2a6a2a',marginBottom:4}}>
+                Your strength: {strongest.domain.label}
+              </div>
+              <div style={{fontSize:13,color:'#4a7a4a',lineHeight:1.5}}>
+                This is a genuine asset. Choose pieces that showcase it while you develop the other areas.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <a href="recommend.html"
+             style={{display:'block',background:'#fff',color:'#26296b',textAlign:'center',padding:'14px',borderRadius:10,fontWeight:600,fontSize:15,textDecoration:'none',border:'2px solid #26296b',boxSizing:'border-box'}}>
+            Get a personalised piece recommendation
+          </a>
+          <a href="index.html"
+             style={{display:'block',background:'#fff',color:'#26296b',textAlign:'center',padding:'14px',borderRadius:10,fontWeight:600,fontSize:15,textDecoration:'none',border:'1px solid #cfcfe2'}}>
+            Browse all 4,500 pieces in the repertoire search
+          </a>
+          <button
+            onClick={handleStart}
+            style={{background:'none',border:'none',color:'#8a8cb0',fontSize:13,cursor:'pointer',padding:'8px 0'}}>
+            Retake the diagnosis
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(e) { return { error: e }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{padding:40,fontFamily:'monospace',color:'#c00',background:'#fff0f0',margin:20,borderRadius:8}}>
+          <strong>Error:</strong> {this.state.error.message}
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+var rootEl = document.getElementById('root');
+var appRoot = ReactDOM.createRoot(rootEl);
+appRoot.render(
+  React.createElement(ErrorBoundary, null, React.createElement(App, null))
+);
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function tryCompile() {
+    if (typeof Babel === 'undefined') { setTimeout(tryCompile, 50); return; }
+    var src = document.getElementById('app-jsx');
+    if (!src) return;
+    try {
+      var compiled = Babel.transform(src.textContent, { presets: ['react'] }).code;
+      var s = document.createElement('script');
+      s.textContent = compiled;
+      document.body.appendChild(s);
+    } catch(e) {
+      document.getElementById('root').innerHTML =
+        '<div style="padding:40px;color:#c00;font-family:monospace;background:#fff0f0;margin:20px;border-radius:8px">' +
+        '<strong>Compile error:</strong> ' + e.message + '</div>';
+    }
+  }
+  tryCompile();
+});
+</script>
+</body>
+</html>

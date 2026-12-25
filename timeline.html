@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light only">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 6 L16 16 L3 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M29 6 L16 16 L29 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23e4572e'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Exam &amp; Performance Timeline | Piano Butler</title>
+  <meta name="description" content="Enter your exam or performance date and pick what you need to prepare -- pieces, technical work, sight-reading, theory -- to get an instant month-by-month practice timeline.">
+  <meta property="og:title" content="Exam &amp; Performance Timeline | Piano Butler">
+  <meta property="og:description" content="Enter your exam or performance date and pick what you need to prepare to get an instant month-by-month practice timeline.">
+  <meta property="og:url" content="https://thepianobutler.com/timeline.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Exam &amp; Performance Timeline | Piano Butler">
+  <meta name="twitter:description" content="Enter your exam or performance date and pick what you need to prepare to get an instant month-by-month practice timeline.">
+  <meta name="robots" content="noindex, follow">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- AMEB Comprehensive -->
+  <script src="Prelim/data_prelim.js"></script>
+  <script src="G1/data_g1.js"></script>
+  <script src="G2/data_g2.js"></script>
+  <script src="G3/data_g3.js"></script>
+  <script src="G4/data_g4.js"></script>
+  <script src="G5/data_g5_1.js"></script>
+  <script src="G6/data_g6_comp.js"></script>
+  <script src="G7/data_g7.js"></script>
+  <script src="G8/data_g8.js"></script>
+  <!-- AMEB Leisure -->
+  <script src="Prelim/data_prelim_leisure.js"></script>
+  <script src="G1/data_g1_leisure.js"></script>
+  <script src="G2/data_g2_leisure.js"></script>
+  <script src="G3/data_g3_leisure.js"></script>
+  <script src="G4/data_g4_leisure.js"></script>
+  <script src="G5/data_g5_leisure.js"></script>
+  <script src="G6/data_g6_leisure.js"></script>
+  <script src="G7/data_g7_leisure.js"></script>
+  <script src="G8/data_g8_leisure.js"></script>
+  <!-- AMEB Diploma -->
+  <script src="CertP/data_certp.js"></script>
+  <script src="AMusA/data_amusa.js"></script>
+  <script src="LMusA/data_lmusa.js"></script>
+  <!-- AMEB Technical Work (Prelim-G8 only) -->
+  <script src="data_technical_ameb.js"></script>
+  <!-- Phase 61 (2026-07-22): this file originally only exposed AMEB syllabus data (Sohyun
+       teaches/has sat AMEB, not ABRSM/Trinity), so ABRSM/Trinity script tags were never added.
+       Phase 86 (2026-09-17): the UI itself no longer branches on syllabus at all -- grade/exam
+       board is now free text the user types in, and the plan is built from general practice
+       strategy (which of pieces/technical/sight-reading/theory they say they need), not from
+       syllabus-specific data. This keeps Reference Integrity intact by simply not making any
+       board-specific claims, for any board, rather than by restricting to AMEB only. The
+       AMEB_* data script tags below and the AMEB-specific helper functions/components further
+       down (getTechnicalWork, PieceInput, pickRepertoire, GRADE_OPTIONS) are now unused --
+       left in place rather than deleted, in case a syllabus-specific mode is wanted again.
+       Full multi-syllabus search remains on index.html. -->
+
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --surface: #ffffff;
+      --border:  #cfcfe2;
+      --text:    #26296b;
+      --muted:   #8a8cb0;
+      --accent:  #26296b;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+    body { background: var(--bg); margin: 0; color: var(--text); }
+
+    .opt-btn {
+      width: 100%; padding: 14px 18px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--accent); background: #fbe3da; }
+    .opt-btn.active { border-color: var(--accent); background: #fbe3da; }
+
+    .chip {
+      padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 500;
+      color: var(--muted); transition: all 0.15s; white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.active { background: #fff; border: 2px solid var(--accent); color: #26296b; font-weight: 700; }
+
+    .result-card {
+      background: var(--surface); border-radius: 16px; padding: 18px 18px 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+
+    .month-card {
+      background: var(--surface); border-radius: 14px; padding: 16px 18px;
+      border: 1px solid var(--border); margin-bottom: 10px; position: relative;
+    }
+    .month-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 14px 0 0 14px; }
+
+    .progress-bar { height: 3px; background: #cfcfe2; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp 0.22s ease both; }
+  </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-D232EW4QWF');
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style id="pb-staff-theme">h1, h2, h3, .hero-title, .pb-serif { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.005em; }</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script id="app-jsx" type="text/jsx-raw">
+const { useState, useCallback, useMemo, useEffect } = React;
+
+/* ── Corpus (same loader pattern as recommend.html) ── */
+function buildCorpus() {
+  const rows = [];
+  const push = (arr, syllabus, gradeKey, gradeLabel, type) => {
+    if (!arr) return;
+    arr.forEach(p => rows.push({ ...p, _syllabus: syllabus, _gradeKey: gradeKey, _grade: gradeLabel, _type: type || 'General' }));
+  };
+  // AMEB Comprehensive
+  push(typeof DATA_PRELIM !== 'undefined' ? DATA_PRELIM : null, 'AMEB', 'Prelim', 'Preliminary', 'General');
+  push(typeof DATA_G1 !== 'undefined' ? DATA_G1 : null, 'AMEB', 'G1', 'Grade 1', 'General');
+  push(typeof DATA_G2 !== 'undefined' ? DATA_G2 : null, 'AMEB', 'G2', 'Grade 2', 'General');
+  push(typeof DATA_G3 !== 'undefined' ? DATA_G3 : null, 'AMEB', 'G3', 'Grade 3', 'General');
+  push(typeof DATA_G4 !== 'undefined' ? DATA_G4 : null, 'AMEB', 'G4', 'Grade 4', 'General');
+  push(typeof DATA_G5 !== 'undefined' ? DATA_G5 : null, 'AMEB', 'G5', 'Grade 5', 'General');
+  push(typeof DATA_G6 !== 'undefined' ? DATA_G6 : null, 'AMEB', 'G6', 'Grade 6', 'General');
+  push(typeof DATA_G7 !== 'undefined' ? DATA_G7 : null, 'AMEB', 'G7', 'Grade 7', 'General');
+  push(typeof DATA_G8 !== 'undefined' ? DATA_G8 : null, 'AMEB', 'G8', 'Grade 8', 'General');
+  // AMEB Leisure
+  push(typeof DATA_PRELIM_LEISURE !== 'undefined' ? DATA_PRELIM_LEISURE : null, 'AMEB', 'Prelim', 'Preliminary', 'Leisure');
+  push(typeof DATA_G1_LEISURE !== 'undefined' ? DATA_G1_LEISURE : null, 'AMEB', 'G1', 'Grade 1', 'Leisure');
+  push(typeof DATA_G2_LEISURE !== 'undefined' ? DATA_G2_LEISURE : null, 'AMEB', 'G2', 'Grade 2', 'Leisure');
+  push(typeof DATA_G3_LEISURE !== 'undefined' ? DATA_G3_LEISURE : null, 'AMEB', 'G3', 'Grade 3', 'Leisure');
+  push(typeof DATA_G4_LEISURE !== 'undefined' ? DATA_G4_LEISURE : null, 'AMEB', 'G4', 'Grade 4', 'Leisure');
+  push(typeof DATA_G5_LEISURE !== 'undefined' ? DATA_G5_LEISURE : null, 'AMEB', 'G5', 'Grade 5', 'Leisure');
+  push(typeof DATA_G6_LEISURE !== 'undefined' ? DATA_G6_LEISURE : null, 'AMEB', 'G6', 'Grade 6', 'Leisure');
+  push(typeof DATA_G7_LEISURE !== 'undefined' ? DATA_G7_LEISURE : null, 'AMEB', 'G7', 'Grade 7', 'Leisure');
+  push(typeof DATA_G8_LEISURE !== 'undefined' ? DATA_G8_LEISURE : null, 'AMEB', 'G8', 'Grade 8', 'Leisure');
+  // AMEB Diploma
+  push(typeof DATA_CERTP !== 'undefined' ? DATA_CERTP : null, 'AMEB Diploma', 'CertP', 'CertP', 'Diploma');
+  push(typeof DATA_AMUSA !== 'undefined' ? DATA_AMUSA : null, 'AMEB Diploma', 'AMusA', 'AMusA', 'Diploma');
+  push(typeof DATA_LMUSA !== 'undefined' ? DATA_LMUSA : null, 'AMEB Diploma', 'LMusA', 'LMusA', 'Diploma');
+  return rows;
+}
+const CORPUS = buildCorpus();
+
+// timeline.html is AMEB-only (see head comment) — no syllabus picker, this is fixed.
+const SYLLABUS = 'AMEB';
+
+const GRADE_OPTIONS = [['Prelim','Preliminary'],['G1','Grade 1'],['G2','Grade 2'],['G3','Grade 3'],['G4','Grade 4'],['G5','Grade 5'],['G6','Grade 6'],['G7','Grade 7'],['G8','Grade 8'],['CertP','CertP'],['AMusA','AMusA'],['LMusA','LMusA']];
+
+/* ── Readiness quiz (4 short questions, scored 1-4) ── */
+const READINESS_QUESTIONS = [
+  { id:'pieces',     q:'Where are your exam pieces right now?',
+    options:[
+      { label:'Not chosen yet',                 score:1 },
+      { label:'Chosen, learning hands separately', score:2 },
+      { label:'Hands together, slow tempo',     score:3 },
+      { label:'Up to tempo, just need polishing', score:4 },
+    ] },
+  { id:'technical',  q:'How comfortable are you with this grade’s scales / technical work?',
+    options:[
+      { label:'Haven’t started',            score:1 },
+      { label:'Know some, shaky',                score:2 },
+      { label:'Mostly solid',                    score:3 },
+      { label:'Confident, just need speed/evenness', score:4 },
+    ] },
+  { id:'sightread',  q:'How is your sight-reading at this level?',
+    options:[
+      { label:'Needs a lot of work',             score:1 },
+      { label:'Okay with simple rhythms',        score:2 },
+      { label:'Generally fine',                  score:3 },
+      { label:'Strong — rarely an issue',        score:4 },
+    ] },
+  { id:'theory',     q:'How confident are you with the theory / General Knowledge requirements?',
+    options:[
+      { label:'Haven’t looked at it',        score:1 },
+      { label:'Know the basics',                 score:2 },
+      { label:'Comfortable with most of it',     score:3 },
+      { label:'Confident — just need review',    score:4 },
+    ] },
+];
+
+// Same shape/scoring as READINESS_QUESTIONS above (buildTimeline() only ever consumes
+// the summed score), reworded for the generic (non-AMEB) performance-countdown mode so
+// it doesn't reference AMEB-specific terms like "this grade" or "General Knowledge".
+const READINESS_QUESTIONS_GENERIC = [
+  { id:'pieces',     q:'Where are your performance pieces right now?',
+    options:[
+      { label:'Not chosen yet',                 score:1 },
+      { label:'Chosen, learning hands separately', score:2 },
+      { label:'Hands together, slow tempo',     score:3 },
+      { label:'Up to tempo, just need polishing', score:4 },
+    ] },
+  { id:'technical',  q:'How comfortable are you with the technical demands of your pieces?',
+    options:[
+      { label:'Haven’t started',            score:1 },
+      { label:'Know some, shaky',                score:2 },
+      { label:'Mostly solid',                    score:3 },
+      { label:'Confident, just need speed/evenness', score:4 },
+    ] },
+  { id:'sightread',  q:'How is your sight-reading at the moment?',
+    options:[
+      { label:'Needs a lot of work',             score:1 },
+      { label:'Okay with simple rhythms',        score:2 },
+      { label:'Generally fine',                  score:3 },
+      { label:'Strong — rarely an issue',        score:4 },
+    ] },
+  { id:'theory',     q:'How confident are you with general music knowledge (theory, context, terms)?',
+    options:[
+      { label:'Haven’t looked at it',        score:1 },
+      { label:'Know the basics',                 score:2 },
+      { label:'Comfortable with most of it',     score:3 },
+      { label:'Confident — just need review',    score:4 },
+    ] },
+];
+
+/* ── Phase + month-focus logic ── */
+const PHASE_META = {
+  foundation:    { name:'Foundation & Learning',   color:'#6366f1', bg:'#eef2ff', text:'#4338ca' },
+  technical:     { name:'Technical Foundation',    color:'#0891b2', bg:'#ecfeff', text:'#0e7490' },
+  musical:       { name:'Musical Shaping',         color:'#7c3aed', bg:'#f5f3ff', text:'#6d28d9' },
+  consolidation: { name:'Consolidation',           color:'#16a34a', bg:'#f0fdf4', text:'#15803d' },
+  polish:        { name:'Polish & Performance',    color:'#d97706', bg:'#f6f6fb', text:'#b45309' },
+  exam:          { name:'Exam Preparation',        color:'#dc2626', bg:'#fef2f2', text:'#b91c1c' },
+};
+
+// {grade}/{syllabus} substituted with the chosen grade/syllabus. Kept short and generic —
+// all the piece-specific and grade-specific detail now lives in the checklist/weekly builders
+// below, so it isn't duplicated between the lead sentence and the checklist underneath it.
+const MONTH_FOCUS = {
+  foundation:    ['Get every piece under your fingers, hands-separately, and start the technical habit early.',
+                   'Move to hands-together work and lock in a daily practice rhythm.',
+                   'Build tempo gradually while sight-reading becomes a daily habit.',
+                   'Consolidate what\'s been learned before moving into focused technical work.'],
+  technical:     ['The unglamorous month — {grade} scales, arpeggios and required exercises, built from scratch.',
+                   'Technical work moves toward exam tempo, one exercise at a time.',
+                   'Technical work reaches performance speed, fully secure.'],
+  musical:       ['Musical shaping begins — dynamics, articulation, phrasing on every piece.',
+                   'Deepen tone and voicing while sight-reading and theory become weekly fixtures.',
+                   'Lock in memory (if memorising) and rhythmic accuracy under pressure.'],
+  consolidation: ['Full run-throughs, recorded and reviewed honestly.',
+                  'Technical work brought to performance tempo, no hesitation.',
+                  'General Knowledge gaps drilled — composer, form, terms.',
+                  'The full {grade} programme, back to back, in exam order.'],
+  polish:        ['First mock exam — a real dress rehearsal, with honest feedback.',
+                  'Targeted fixes from the mock, piece by piece.',
+                  'Second mock under real conditions — the final check before the exam.'],
+  exam:          ['Maintenance only. Trust the preparation and rest well before {grade}.'],
+};
+const EXAM_ORDER = ['foundation','technical','musical','consolidation','polish','exam'];
+
+// Week-by-week rhythm within a phase — same 4 beats regardless of which month of the phase
+// it is (the month-to-month progression already comes from MONTH_FOCUS + the checklist below;
+// this layer answers "what does a single week inside this month actually look like").
+const WEEKLY_TEMPLATES = {
+  foundation: [
+    'Read through slowly, hands separately — accuracy over speed',
+    'Hands together at a slow, steady tempo — stop and fix, don\'t push through mistakes',
+    'Repeat the trickiest 2–3 bars in isolation, correctly 10 times in a row',
+    'Full run of everything so far — note what still needs work',
+  ],
+  technical: [
+    'Exercises hands-separately, slow — get the pattern right before speed',
+    'Exercises hands-together, still under tempo',
+    'Metronome up in small steps — only increase once it\'s clean',
+    'Full technical routine at this week\'s tempo, no stopping',
+  ],
+  musical: [
+    'Mark dynamics, articulation and phrasing directly on the score',
+    'Practise with exaggerated shape — small dynamics are easy to undercook',
+    'Record yourself and listen back critically, once per piece',
+    'Polish the details flagged this week — voicing, pedalling, tone',
+  ],
+  consolidation: [
+    'Run each piece start to finish, no stopping for mistakes',
+    'Technical work at full tempo, memory-secure',
+    'General Knowledge drill: composer, era, form and terms',
+    'Back-to-back run of the whole programme, in exam order',
+  ],
+  polish: [
+    'Mock run in exam order — note nerves, memory slips, stamina',
+    'Fix the specific issues from the mock, piece by piece',
+    'Performance detail pass — the last 5% of shaping and control',
+    'Second mock under real conditions — clothes, room, walking in cold',
+  ],
+  exam: [
+    'Light run-throughs only, performance tempo, no new fixes',
+    'Rest is part of preparation — don\'t cram right up to the exam',
+    'Pack music, check the exam venue and time, plan the morning',
+    'Trust the work — a calm, ready week beats a rushed one',
+  ],
+};
+
+// Real AMEB technical-work data for the chosen grade, if available (Prelim-G8 only —
+// not ABRSM/Trinity, not Diploma grades). Returns null otherwise so callers fall back
+// to generic wording.
+function getTechnicalWork(syllabus, gradeKey) {
+  if (syllabus !== 'AMEB') return null;
+  if (typeof DATA_TECHNICAL_AMEB === 'undefined') return null;
+  return DATA_TECHNICAL_AMEB[gradeKey] || null;
+}
+
+/* ── Per-piece helpers — used to make every phase (not just Technical) reference the
+   student's actual pieces, using the corpus's existing era/focus metadata. ── */
+// Separate, shorter copy from viva-voce.html's era content — that page explains eras for
+// General Knowledge exam answers; this is a practising cue, a different job entirely.
+const ERA_MUSICAL_TIPS = {
+  Baroque: 'even touch, light pedal — let the independent lines speak clearly',
+  Classical: 'clear phrasing in 2s and 4s, terraced dynamics, poised not rushed',
+  Romantic: 'singing tone, purposeful rubato, let the melody lead the pedal',
+  Modern: 'exact rhythm and dynamics as written — trust the markings on the page',
+  Contemporary: 'exact rhythm and dynamics as written — trust the markings on the page',
+};
+function pieceLabel(p) { return (p && p.t) ? p.t + (p.c ? ' — ' + p.c : '') : null; }
+function namedPieces(pieceObjs) { return (pieceObjs || []).filter(p => p && p.t).map(pieceLabel); }
+
+/* ── Checklist builders — one per phase. Each returns the 3-5 concrete things to do
+   this month, cycling through a "stage" array indexed the same way as MONTH_FOCUS[phase]
+   so lead sentence and checklist always describe the same month. Piece-aware when the
+   student supplied real pieces (uses their era/focus tags from the corpus); generic
+   fallback wording otherwise. ── */
+// focus = { pieces, technical, sightread, theory } — which of these the user said they
+// need to prepare (Phase 86). Each stage's bullets are filtered down to only the areas
+// they picked; if that empties a month's list, a general fallback line is shown instead
+// so the plan never renders with a blank checklist.
+function foundationChecklist(monthIdx, pieceObjs, grade, tech, focus) {
+  focus = focus || {pieces:true,technical:true,sightread:true,theory:true};
+  const names = namedPieces(pieceObjs);
+  const stages = [
+    [focus.pieces ? (names.length ? `Hands-separate read-through: ${names.join(', ')}` : `Choose and confirm your ${grade} repertoire`) : null,
+     focus.technical ? (tech ? `Skim the ${grade} Technical Work Checklist below so nothing's a surprise later` : `Get a sense of the technical demands ahead so nothing's a surprise later`) : null,
+     `Set a weekly practice schedule you can actually keep — see Week by week below`],
+    [focus.pieces ? (names.length ? `Hands-together, slow tempo: ${names.join(', ')}` : `Begin hands-together practice, slow tempo, on each piece`) : null,
+     focus.technical ? `Start a daily scale/arpeggio warm-up for ${grade}` : null,
+     focus.pieces ? `Flag tricky bars as you find them — don't fix them yet, just note them` : null],
+    [focus.pieces ? `Bring tempo up gradually, metronome on, no rushing` : null,
+     focus.sightread ? `Begin daily sight-reading practice at ${grade} level (5–10 min)` : null,
+     focus.pieces ? `Isolate and repeat last month's flagged bars` : null],
+    [focus.pieces ? `Full hands-together review of everything learned so far` : null,
+     focus.pieces ? `Mark the 2–3 trickiest bars per piece for focused work ahead` : null,
+     focus.technical ? `Check the scale/arpeggio warm-up — is it becoming automatic yet?` : null],
+  ];
+  const stage = stages[Math.min(monthIdx, stages.length-1)].filter(Boolean);
+  return stage.length ? stage : [`Keep working steadily toward your goal this month.`];
+}
+function technicalChecklist(monthIdx, tech, grade, focus) {
+  focus = focus || {pieces:true,technical:true,sightread:true,theory:true};
+  if (!focus.technical) {
+    return [`Not a focus area for you this time — use this month to consolidate repertoire and sight-reading instead.`];
+  }
+  if (!tech) {
+    return [`${grade} technical preparation — work through scales, arpeggios and technical exercises with your teacher's guidance.`];
+  }
+  const codes = tech.exercises.map(e => e.code).join(', ');
+  const hasExtras = tech.sections.length > 1;
+  const stages = [
+    [`Learn Technical Exercises ${codes} hands-separately`,
+     `Begin this grade's required scales — full list in the Technical Work Checklist below`],
+    [`Bring the required scales up to full tempo, hands together, metronome on`,
+     hasExtras ? `Also work through the other scale/arpeggio groups in the checklist below` : `Keep the tempo steady and even across the full range`,
+     `Exercises ${codes} should be memory-secure by month end`],
+    [`Full technical routine at exam speed — everything in the checklist below`,
+     `Exercises ${codes}, memorised, no hesitation`],
+  ];
+  return stages[Math.min(monthIdx, stages.length-1)];
+}
+function musicalChecklist(monthIdx, pieceObjs, grade, focus) {
+  focus = focus || {pieces:true,technical:true,sightread:true,theory:true};
+  const named = (pieceObjs || []).filter(p => p && p.t);
+  const habitParts = [];
+  if (focus.sightread) habitParts.push('Sight-reading');
+  if (focus.theory) habitParts.push('theory/general knowledge');
+  const habitLine = habitParts.length ? `${habitParts.join(' and ')} become${habitParts.length>1?'':'s'} a fixed weekly habit` : null;
+
+  if (monthIdx === 0) {
+    if (!focus.pieces) return [`Keep building steady, focused practice habits this month.`];
+    if (named.length) {
+      return named.slice(0,3).map(p => {
+        const tags = (p.focus||[]).slice(0,2).join(' and ').toLowerCase();
+        return tags ? `${pieceLabel(p)} — shape ${tags}` : `${pieceLabel(p)} — work on dynamics, articulation and phrasing`;
+      }).concat(['Stop playing through — start listening back after every run']);
+    }
+    return [`Dynamics, articulation and phrasing on every piece`, `Stop playing through — start listening back after every run`];
+  }
+  if (monthIdx === 1) {
+    const lines = [];
+    if (focus.pieces) {
+      if (named.length) {
+        const eraLines = named.slice(0,2)
+          .map(p => (p.era && ERA_MUSICAL_TIPS[p.era]) ? `${pieceLabel(p)} (${p.era}) — ${ERA_MUSICAL_TIPS[p.era]}` : null)
+          .filter(Boolean);
+        lines.push(...(eraLines.length ? eraLines : [`Voicing and tone across your pieces`]));
+      } else {
+        lines.push(`Voicing and tone across your pieces`);
+      }
+    }
+    if (habitLine) lines.push(habitLine);
+    return lines.length ? lines : [`Keep building steady, focused practice habits this month.`];
+  }
+  const lines = [];
+  if (focus.pieces) lines.push(`Memory check on every piece, if memorising`);
+  lines.push(`Rhythm accuracy under tempo pressure — record and compare to a metronome track`);
+  return lines;
+}
+function consolidationChecklist(monthIdx, pieceObjs, grade, tech, focus) {
+  focus = focus || {pieces:true,technical:true,sightread:true,theory:true};
+  const names = namedPieces(pieceObjs);
+  const techLine = tech ? `${tech.exercises.map(e=>e.code).join(', ')} and all required scales — secure, no hesitation` : `${grade} technical work at performance tempo`;
+  const stages = [
+    [focus.pieces ? (names.length ? `Full run-throughs of ${names.join(', ')}, recorded and self-reviewed` : `Full run-throughs of your programme, recorded and self-reviewed`) : `Review your overall preparation so far and note any weak spots`],
+    [focus.technical ? techLine : null],
+    [focus.theory ? `Theory/general knowledge: composer context, form, key terms — drill the actual gaps, not everything` : null],
+    [focus.pieces ? `Back-to-back repertoire run-through in performance order — note stamina and where focus slips` : null],
+  ];
+  const stage = stages[Math.min(monthIdx, stages.length-1)].filter(Boolean);
+  return stage.length ? stage : [`Keep consolidating what you've covered so far.`];
+}
+function polishChecklist(monthIdx, pieceObjs, grade, focus) {
+  focus = focus || {pieces:true,technical:true,sightread:true,theory:true};
+  const first = (pieceObjs || []).find(p => p && p.t);
+  const firstLabel = first ? pieceLabel(first) : 'your first piece';
+  const stages = [
+    [`Mock run-through #1 — full run in order for ${grade}`,
+     focus.pieces ? `Honest self (or teacher) feedback, especially on ${firstLabel}` : `Honest self (or teacher) feedback on how it's coming together`],
+    [`Address mock feedback directly, area by area`, `Performance detail — the last 5% between good and great`],
+    [`Mock run-through #2 under real conditions — room, clothes, walking in cold`, `Final refinements only — no new material`],
+  ];
+  return stages[Math.min(monthIdx, stages.length-1)];
+}
+function examChecklist(grade, focus) {
+  focus = focus || {pieces:true,technical:true,sightread:true,theory:true};
+  const lines = [`Light maintenance only — no new learning, no new fingerings`];
+  if (focus.pieces) lines.push(`Run each piece once a day at performance tempo`);
+  lines.push(`Trust the preparation — rest well before ${grade}`);
+  return lines;
+}
+
+// Dispatches to the right checklist builder and pairs it with this month's lead sentence
+// and this phase's weekly rhythm.
+function buildMonthContent(phase, monthIdx, pieceObjs, tech, grade, focus) {
+  const leadArr = MONTH_FOCUS[phase] || ['Continue focused practice.'];
+  const lead = leadArr[Math.min(monthIdx, leadArr.length-1)];
+  let checklist;
+  switch (phase) {
+    case 'foundation':    checklist = foundationChecklist(monthIdx, pieceObjs, grade, tech, focus); break;
+    case 'technical':     checklist = technicalChecklist(monthIdx, tech, grade, focus); break;
+    case 'musical':       checklist = musicalChecklist(monthIdx, pieceObjs, grade, focus); break;
+    case 'consolidation': checklist = consolidationChecklist(monthIdx, pieceObjs, grade, tech, focus); break;
+    case 'polish':        checklist = polishChecklist(monthIdx, pieceObjs, grade, focus); break;
+    case 'exam':          checklist = examChecklist(grade, focus); break;
+    default:               checklist = [];
+  }
+  const weekly = WEEKLY_TEMPLATES[phase] || WEEKLY_TEMPLATES.foundation;
+  return { lead, checklist, weekly };
+}
+
+function monthsBetween(startDate, endDate) {
+  const allMonths = [];
+  const cursor = new Date(startDate); cursor.setDate(1);
+  const endD = new Date(endDate); endD.setDate(1);
+  while (cursor <= endD) {
+    allMonths.push({ monthStr: cursor.toISOString().slice(0,7),
+      label: cursor.toLocaleDateString('en-AU',{month:'short',year:'numeric'}) });
+    cursor.setMonth(cursor.getMonth()+1);
+  }
+  return allMonths;
+}
+
+// Builds an explicit phase-per-month assignment based on how many months are actually
+// available, rather than fixed percentage cutoffs (which duplicate phase labels on
+// short timelines). Lower readiness compresses the early phases since less is "done"
+// already; the exam month is always the last month.
+function allocatePhases(total, readinessScore) {
+  const readinessRatio = (readinessScore - 4) / 12; // 0 (least ready) .. 1 (most ready)
+  const lowReadiness = readinessRatio < 0.4;
+
+  if (total <= 1) return ['exam'];
+  if (total === 2) return ['polish','exam'];
+  if (total === 3) return lowReadiness ? ['technical','consolidation','exam'] : ['consolidation','polish','exam'];
+  if (total === 4) return lowReadiness ? ['technical','musical','consolidation','exam'] : ['foundation','consolidation','polish','exam'];
+  if (total === 5) return lowReadiness
+    ? ['foundation','technical','musical','consolidation','exam']
+    : ['foundation','technical','consolidation','polish','exam'];
+  if (total === 6) return ['foundation','technical','musical','consolidation','polish','exam'];
+
+  // 7+ months: build proportionally, then guarantee every phase gets ≥1 month and exam is last.
+  const nonExam = total - 1;
+  const weights = lowReadiness
+    ? { foundation:0.22, technical:0.22, musical:0.18, consolidation:0.20, polish:0.18 }
+    : { foundation:0.16, technical:0.20, musical:0.18, consolidation:0.24, polish:0.22 };
+  const order = ['foundation','technical','musical','consolidation','polish'];
+  let counts = order.map(k => Math.max(1, Math.round(weights[k]*nonExam)));
+  let diff = nonExam - counts.reduce((a,b)=>a+b,0);
+  let idx = counts.length - 1;
+  while (diff !== 0) {
+    counts[idx] = Math.max(1, counts[idx] + (diff > 0 ? 1 : -1));
+    diff += diff > 0 ? -1 : 1;
+    idx = (idx - 1 + counts.length) % counts.length;
+  }
+  const seq = [];
+  order.forEach((k,i) => { for (let n=0;n<counts[i];n++) seq.push(k); });
+  seq.push('exam');
+  return seq;
+}
+
+function fillTemplate(str, vars) {
+  return str.replace(/\{(\w+)\}/g, (m,k) => (vars[k] !== undefined && vars[k] !== '') ? vars[k] : m);
+}
+
+function buildTimeline(examDate, readinessScore, gradeLabel, syllabus, userPieces, gradeKey, focus) {
+  const today = new Date(); today.setHours(12,0,0,0);
+  const end = new Date(examDate + 'T12:00:00');
+  if (isNaN(end.getTime()) || end <= today) return [];
+
+  const allMonths = monthsBetween(today, end);
+  const total = allMonths.length;
+  if (total === 0) return [];
+
+  const phaseSeq = allocatePhases(total, readinessScore);
+  const vars = { grade: gradeLabel || 'this grade', syllabus: syllabus || '' };
+  const pieceObjs = (userPieces || []).filter(p => p && p.t).slice(0,4);
+
+  const tech = getTechnicalWork(syllabus, gradeKey);
+
+  // Cycle of distinct suffixes appended once a phase's MONTH_FOCUS strings run out, so
+  // long timelines (beyond ~17 months) never show the exact same paragraph two months
+  // running — each repeat lap gets a different suffix before the cycle itself repeats.
+  const OVERFLOW_SUFFIXES = [
+    ' Keep going at this pace — steady repetition is what builds reliability here.',
+    ' Use this extra time to deepen accuracy rather than rushing ahead.',
+    ' Revisit anything that still feels uneven before moving on.',
+  ];
+
+  const phaseCounter = {};
+  return allMonths.map((m,i) => {
+    const phase = phaseSeq[i] || 'exam';
+    const count = phaseCounter[phase] = (phaseCounter[phase] || 0);
+    const content = buildMonthContent(phase, count, pieceObjs, tech, gradeLabel || 'this grade', focus);
+    const leadArr = MONTH_FOCUS[phase] || [''];
+    let lead = content.lead;
+    if (count >= leadArr.length) {
+      const lap = count - leadArr.length;
+      lead = lead + OVERFLOW_SUFFIXES[lap % OVERFLOW_SUFFIXES.length];
+    }
+    phaseCounter[phase]++;
+    return { ...m, phase, focus: fillTemplate(lead, vars), checklist: content.checklist, weekly: content.weekly };
+  });
+}
+
+function monthsUntil(dateStr) {
+  if (!dateStr) return null;
+  const now = new Date(); const end = new Date(dateStr + 'T12:00:00');
+  return Math.max((end.getFullYear()-now.getFullYear())*12 + (end.getMonth()-now.getMonth()), 0);
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const diff = Math.ceil((new Date(dateStr+'T12:00:00') - new Date()) / (1000*60*60*24));
+  return Math.max(diff, 0);
+}
+
+// Phase 88: local-only progress tracking, per Sohyun's decision -- no login/backend,
+// matching the "local-first" pattern already used elsewhere on the site (pb_lists_v1,
+// pb_interests_v2 on index.html). Persists the inputs needed to rebuild the exact same
+// plan via buildTimeline(), plus which checklist items are ticked off (keyed by month +
+// item index), so it survives reloads on this browser but never leaves the device.
+const TIMELINE_STORAGE_KEY = 'pb_timeline_v1';
+
+function saveTimelineState(state) {
+  try {
+    localStorage.setItem(TIMELINE_STORAGE_KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
+  } catch (e) { /* storage unavailable (private mode, quota, etc.) -- nothing to track, fail silently */ }
+}
+
+function loadTimelineState() {
+  try {
+    const raw = localStorage.getItem(TIMELINE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.examDate) return null;
+    return parsed;
+  } catch (e) { return null; }
+}
+
+function clearTimelineState() {
+  try { localStorage.removeItem(TIMELINE_STORAGE_KEY); } catch (e) { /* ignore */ }
+}
+
+// Builds a mailto: link with a plaintext copy of the plan, so a user can keep a portable
+// backup in their own inbox without any login/backend -- the local-storage tracking above
+// is what actually persists checked-off progress; this is just a reference snapshot from
+// the moment it was generated. Kept deliberately short (lead sentence + checklist per
+// month, no week-by-week detail) and capped, since mailto bodies can silently truncate in
+// some mail clients well before this length.
+const EMAIL_BODY_CHAR_LIMIT = 1800;
+
+function buildEmailHref(timeline, gradeLabel, examDate) {
+  if (!timeline || timeline.length === 0) return 'mailto:';
+  const lines = [];
+  lines.push(`Your practice timeline for: ${gradeLabel}`);
+  lines.push(`Exam/performance date: ${examDate}`);
+  lines.push('');
+  timeline.forEach(m => {
+    const phaseName = (PHASE_META[m.phase] || PHASE_META.foundation).name;
+    lines.push(`${m.label} -- ${phaseName}`);
+    lines.push(m.focus);
+    (m.checklist || []).forEach(item => lines.push(`- ${item}`));
+    lines.push('');
+  });
+  lines.push('Saved from thepianobutler.com/timeline.html -- open the tool again on this device to check items off.');
+  let body = lines.join('\n');
+  if (body.length > EMAIL_BODY_CHAR_LIMIT) {
+    body = body.slice(0, EMAIL_BODY_CHAR_LIMIT) + '\n\n...(truncated -- open the tool on your saved device for the full plan)';
+  }
+  const subject = `My Piano Butler practice timeline -- ${gradeLabel}`;
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/* ── Repertoire picks for the chosen grade (light-weight, deterministic-ish) ── */
+function pickRepertoire(syllabus, gradeKey) {
+  const pool = CORPUS.filter(p => p._syllabus === syllabus && p._gradeKey === gradeKey && p._type !== 'Leisure');
+  if (pool.length === 0) return [];
+  const byList = {};
+  pool.forEach(p => { const l = p.l || p.grp || 'Open'; (byList[l] = byList[l]||[]).push(p); });
+  const picks = [];
+  Object.keys(byList).sort().forEach(l => {
+    const arr = byList[l];
+    picks.push(arr[Math.floor(Math.random()*arr.length)]);
+  });
+  return picks.slice(0,4);
+}
+
+/* ── Piece search for the chosen syllabus + grade (used by PieceInput) ── */
+function searchGradePieces(syllabus, gradeKey, query) {
+  const pool = CORPUS.filter(p => p._syllabus === syllabus && p._gradeKey === gradeKey);
+  if (!query || query.trim().length < 1) return [];
+  const q = query.trim().toLowerCase();
+  return pool.filter(p => (p.t||'').toLowerCase().includes(q) || (p.c||'').toLowerCase().includes(q)).slice(0,8);
+}
+
+// Grouped browse list for the chosen grade — lets a student pick a piece by tapping
+// through the list instead of having to know/type the exact title. Excludes Leisure
+// (this tool is for exam preparation) and groups by List A/B/C/D so it's scannable.
+function browseGradePieces(syllabus, gradeKey) {
+  const pool = CORPUS.filter(p => p._syllabus === syllabus && p._gradeKey === gradeKey && p._type !== 'Leisure');
+  const byList = {};
+  pool.forEach(p => { const l = p.l || p.grp || 'Open'; (byList[l] = byList[l] || []).push(p); });
+  const order = ['A','B','C','D','Collab','Open'];
+  return order
+    .filter(k => byList[k] && byList[k].length)
+    .map(k => ({ list: k, pieces: byList[k].slice().sort((a,b) => (a.c||'').localeCompare(b.c||'')) }));
+}
+
+/* ── Components ── */
+function ReadinessQuiz({ onComplete, questions }) {
+  const qs = questions || READINESS_QUESTIONS;
+  const [answers, setAnswers] = useState({});
+  const allAnswered = qs.every(q => answers[q.id] !== undefined);
+  return (
+    <div className="fade-up">
+      <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>A few quick questions</h2>
+      <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>This helps shape how much time to allow for each phase.</p>
+      <div style={{display:'flex',flexDirection:'column',gap:18}}>
+        {qs.map(q => (
+          <div key={q.id}>
+            <div style={{fontSize:13,fontWeight:700,color:'#26296b',marginBottom:8}}>{q.q}</div>
+            <div style={{display:'flex',flexDirection:'column',gap:7}}>
+              {q.options.map(opt => (
+                <button key={opt.label}
+                  onClick={() => setAnswers(prev => ({...prev, [q.id]: opt.score}))}
+                  className={'opt-btn'+(answers[q.id]===opt.score?' active':'')}
+                  style={{padding:'10px 14px'}}>
+                  <span style={{fontSize:13,fontWeight:600,color:answers[q.id]===opt.score?'#26296b':'#26296b'}}>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{marginTop:22}}>
+        <button onClick={() => onComplete(Object.values(answers).reduce((a,b)=>a+b,0))} disabled={!allAnswered}
+          style={{width:'100%',padding:'13px',borderRadius:12,
+            background:allAnswered?'#26296b':'#cfcfe2', color:allAnswered?'#fff':'#8a8cb0',
+            border:'none',cursor:allAnswered?'pointer':'default',fontSize:14,fontWeight:800}}>
+          Build my timeline
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PieceInput({ syllabus, gradeKey, pieces, setPieces, onContinue, onSkip, onBack }) {
+  const [query, setQuery] = useState('');
+  const [activeSlot, setActiveSlot] = useState(0);
+  const suggestions = useMemo(() => searchGradePieces(syllabus, gradeKey, query), [syllabus, gradeKey, query]);
+  const browseGroups = useMemo(() => browseGradePieces(syllabus, gradeKey), [syllabus, gradeKey]);
+  const isSearching = query.trim().length > 0;
+
+  function choose(p) {
+    const next = pieces.slice();
+    next[activeSlot] = p;
+    setPieces(next);
+    setQuery('');
+    setActiveSlot(Math.min(activeSlot+1, 3));
+  }
+  function clearSlot(i) {
+    const next = pieces.slice();
+    next[i] = '';
+    setPieces(next);
+  }
+  const anyFilled = pieces.some(p => !!p);
+
+  return (
+    <div className="fade-up">
+      <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>What are you actually playing?</h2>
+      <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Optional, but it makes the monthly plan reference your real pieces instead of generic advice. Browse the list below and tap to pick — no need to type anything — or search if you know the title. Pick up to 4, or skip.</p>
+
+      <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:14}}>
+        {[0,1,2,3].map(i => (
+          <div key={i} style={{display:'flex',alignItems:'center',gap:8}}>
+            <span style={{fontSize:11,fontWeight:800,color:'#8a8cb0',width:16}}>{i+1}</span>
+            <button onClick={()=>setActiveSlot(i)}
+              className={'opt-btn'+(activeSlot===i?' active':'')} style={{padding:'10px 12px',flex:1}}>
+              <span style={{fontSize:12.5,fontWeight:pieces[i]?700:500,color:pieces[i]?'#26296b':'#8a8cb0'}}>
+                {pieces[i] ? (pieces[i].t + (pieces[i].c ? ' — ' + pieces[i].c : '')) : 'Tap to search & choose a piece'}
+              </span>
+            </button>
+            {pieces[i] && (
+              <button onClick={()=>clearSlot(i)} style={{background:'none',border:'none',color:'#8a8cb0',cursor:'pointer',fontSize:14,padding:4}}>✕</button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <input type="text" placeholder="Search composer or title, or just browse below…" value={query} onChange={e=>setQuery(e.target.value)}
+        style={{width:'100%',padding:'12px 14px',borderRadius:12,border:'1.5px solid #cfcfe2',fontSize:13,outline:'none'}} />
+
+      <div style={{marginTop:8,border:'1px solid #cfcfe2',borderRadius:12,overflow:'hidden',maxHeight:280,overflowY:'auto'}}>
+        {isSearching ? (
+          suggestions.length > 0 ? suggestions.map((p,i) => (
+            <button key={i} onClick={()=>choose(p)}
+              style={{display:'block',width:'100%',textAlign:'left',padding:'10px 13px',background:'#fff',border:'none',
+                borderBottom: i<suggestions.length-1 ? '1px solid #eeeef6':'none', cursor:'pointer'}}>
+              <div style={{fontSize:12.5,fontWeight:700,color:'#26296b'}}>{p.t}</div>
+              <div style={{fontSize:11,color:'#8a8cb0'}}>{p.c}{(p.l||p.grp) ? ' · List '+(p.l||p.grp) : ''}</div>
+            </button>
+          )) : (
+            <div style={{padding:'14px 13px',fontSize:12,color:'#8a8cb0'}}>No matches — try a different spelling, or clear the search to browse the full list.</div>
+          )
+        ) : (
+          browseGroups.length > 0 ? browseGroups.map(group => (
+            <div key={group.list}>
+              <div style={{position:'sticky',top:0,background:'#faf7f3',padding:'7px 13px',fontSize:10,fontWeight:800,color:'#8a8cb0',textTransform:'uppercase',letterSpacing:'0.04em',borderBottom:'1px solid #eeeef6'}}>
+                List {group.list}
+              </div>
+              {group.pieces.map((p,i) => (
+                <button key={i} onClick={()=>choose(p)}
+                  style={{display:'block',width:'100%',textAlign:'left',padding:'10px 13px',background:'#fff',border:'none',
+                    borderBottom:'1px solid #eeeef6',cursor:'pointer'}}>
+                  <div style={{fontSize:12.5,fontWeight:700,color:'#26296b'}}>{p.t}</div>
+                  <div style={{fontSize:11,color:'#8a8cb0'}}>{p.c}</div>
+                </button>
+              ))}
+            </div>
+          )) : (
+            <div style={{padding:'14px 13px',fontSize:12,color:'#8a8cb0'}}>No repertoire list found for this grade — search above instead.</div>
+          )
+        )}
+      </div>
+
+      <div style={{display:'flex',gap:10,marginTop:22}}>
+        <button onClick={onBack}
+          style={{padding:'12px 18px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+          Back
+        </button>
+        {anyFilled ? (
+          <button onClick={onContinue}
+            style={{flex:1,padding:'12px',borderRadius:12,background:'#fff',color:'#26296b',border:'2px solid #26296b',cursor:'pointer',fontSize:13,fontWeight:800}}>
+            Continue
+          </button>
+        ) : (
+          <button onClick={onSkip}
+            style={{flex:1,padding:'12px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+            Skip — use generic plan
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Free-text piece entry for the generic (non-AMEB) performance-countdown mode — there is
+// no CORPUS to search/browse for HSC/school-performance repertoire, so this just takes
+// up to 4 typed titles. Shares the pieces/setPieces state shape with the wizard (an array
+// of 4 slots), but each slot is a plain string here instead of a CORPUS piece object.
+function GenericPieceInput({ pieces, setPieces, onContinue, onSkip, onBack }) {
+  function setSlot(i, value) {
+    const next = pieces.slice();
+    next[i] = value;
+    setPieces(next);
+  }
+  const anyFilled = pieces.some(p => !!(p && p.trim && p.trim()));
+
+  return (
+    <div className="fade-up">
+      <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>What are you actually playing?</h2>
+      <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Optional, but it makes the monthly plan reference your real pieces instead of generic advice. Type up to 4 titles, or skip.</p>
+
+      <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:14}}>
+        {[0,1,2,3].map(i => (
+          <div key={i} style={{display:'flex',alignItems:'center',gap:8}}>
+            <span style={{fontSize:11,fontWeight:800,color:'#8a8cb0',width:16}}>{i+1}</span>
+            <input type="text" value={pieces[i] || ''} onChange={e=>setSlot(i, e.target.value)}
+              placeholder="e.g. Clair de Lune — Debussy"
+              style={{flex:1,padding:'10px 12px',borderRadius:10,border:'1.5px solid #cfcfe2',fontSize:12.5,outline:'none'}} />
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:'flex',gap:10,marginTop:22}}>
+        <button onClick={onBack}
+          style={{padding:'12px 18px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+          Back
+        </button>
+        {anyFilled ? (
+          <button onClick={onContinue}
+            style={{flex:1,padding:'12px',borderRadius:12,background:'#fff',color:'#26296b',border:'2px solid #26296b',cursor:'pointer',fontSize:13,fontWeight:800}}>
+            Continue
+          </button>
+        ) : (
+          <button onClick={onSkip}
+            style={{flex:1,padding:'12px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+            Skip — use generic plan
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MonthCard({ m, idx, isPast, isCurrent, checkedItems, onToggleItem }) {
+  const meta = PHASE_META[m.phase] || PHASE_META.foundation;
+  const [showWeekly, setShowWeekly] = useState(false);
+  return (
+    <div className="month-card" style={{opacity:isPast?0.55:1}}>
+      <div className="month-rail" style={{background:meta.color}} />
+      <div style={{paddingLeft:8}}>
+        <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',marginBottom:6}}>
+          <span style={{fontSize:13,fontWeight:800,color:'#26296b'}}>
+            {m.label}
+            {isCurrent && <span style={{marginLeft:8,fontSize:9,fontWeight:800,color:'#26296b',background:'#ffffff',padding:'2px 7px',borderRadius:6}}>THIS MONTH</span>}
+          </span>
+          <span style={{fontSize:9,fontWeight:800,padding:'3px 9px',borderRadius:7,background:meta.bg,color:meta.text}}>{meta.name}</span>
+        </div>
+        <p style={{fontSize:12.5,color:'#6d6f9c',margin:'0 0 10px',lineHeight:1.5}}>{m.focus}</p>
+
+        {m.checklist && m.checklist.length > 0 && (
+          <div style={{display:'flex',flexDirection:'column',gap:5,marginBottom:(m.weekly && m.weekly.length) ? 10 : 0}}>
+            {m.checklist.map((item,i) => {
+              const isChecked = !!(checkedItems && checkedItems[i]);
+              return (
+                <div key={i} onClick={()=>onToggleItem && onToggleItem(i)}
+                  style={{display:'flex',gap:7,alignItems:'flex-start',cursor:onToggleItem?'pointer':'default'}}>
+                  <span style={{color:isChecked?'#8f8579':meta.color,fontSize:13,fontWeight:900,lineHeight:'18px'}}>{isChecked?'☑':'☐'}</span>
+                  <span style={{fontSize:12,color:isChecked?'#8a8cb0':'#3d362f',lineHeight:1.5,textDecoration:isChecked?'line-through':'none'}}>{item}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {m.weekly && m.weekly.length > 0 && (
+          <div>
+            <button onClick={()=>setShowWeekly(v=>!v)}
+              style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:11,fontWeight:800,color:meta.text,display:'flex',alignItems:'center',gap:4}}>
+              <span>{showWeekly ? '▾' : '▸'}</span> Week by week
+            </button>
+            {showWeekly && (
+              <div style={{marginTop:8,background:meta.bg,borderRadius:10,padding:'10px 12px',display:'flex',flexDirection:'column',gap:6}}>
+                {m.weekly.map((w,i) => (
+                  <div key={i} style={{display:'flex',gap:8}}>
+                    <span style={{fontSize:10.5,fontWeight:800,color:meta.text,minWidth:46}}>Week {i+1}</span>
+                    <span style={{fontSize:11.5,color:'#6d6f9c',lineHeight:1.4}}>{w}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── App ── */
+// Screens: 0=grade, 1=exam date, 2=pieces, 3=quiz, 4=results
+// AMEB only — no syllabus picker (see head comment / GRADE_OPTIONS above).
+function App() {
+  // Phase 86: this used to branch between an AMEB-specific flow and a generic
+  // performance-countdown flow (mode: 'ameb' | 'generic'). Per Sohyun's decision, grade/
+  // syllabus selection is gone entirely -- the exam/performance name is now free text, and
+  // the plan is built purely from which of pieces/technical/sight-reading/theory the user
+  // says they need (`focus`, below). There is only one flow now.
+  const [screen, setScreen]     = useState(0);
+  const [performanceLabel, setPerformanceLabel] = useState('');
+  const [focus, setFocus] = useState({ pieces:false, technical:false, sightread:false, theory:false });
+  const [examDate, setExamDate] = useState('');
+  const [pieces, setPieces]     = useState(['','','','']);
+  const [timeline, setTimeline] = useState(null);
+  // Phase 88: local progress tracking -- checked[monthStr][itemIdx] = true/false.
+  // scaledScore is kept so a saved plan can be rebuilt exactly (buildTimeline needs it),
+  // not just displayed.
+  const [checked, setChecked] = useState({});
+  const [scaledScore, setScaledScore] = useState(null);
+
+  const today = new Date().toISOString().slice(0,10);
+  const anyFocus = Object.values(focus).some(Boolean);
+  const effectiveGradeLabel = performanceLabel.trim() || 'your performance';
+  const userPieces = pieces.filter(Boolean).map(t => ({ t }));
+  // READINESS_QUESTIONS_GENERIC ids (pieces/technical/sightread/theory) match the focus
+  // keys exactly, so this filters the quiz down to only what the user said they need.
+  const quizQuestions = READINESS_QUESTIONS_GENERIC.filter(q => focus[q.id]);
+  const todayMonthStr = today.slice(0,7);
+
+  // Restore a saved plan (if any) on first mount. A saved plan whose exam date has
+  // already passed is discarded rather than shown, since buildTimeline() can't produce
+  // a timeline for a past date anyway.
+  useEffect(() => {
+    const saved = loadTimelineState();
+    if (!saved) return;
+    const end = new Date(saved.examDate + 'T12:00:00');
+    if (isNaN(end.getTime()) || end <= new Date()) { clearTimelineState(); return; }
+    const restoredFocus = saved.focus || { pieces:false, technical:false, sightread:false, theory:false };
+    const restoredPieces = saved.pieces || ['','','',''];
+    const restoredLabel = saved.performanceLabel || '';
+    const restoredUserPieces = restoredPieces.filter(Boolean).map(t => ({ t }));
+    const restoredGradeLabel = restoredLabel.trim() || 'your performance';
+    const tl = buildTimeline(saved.examDate, saved.scaledScore, restoredGradeLabel, 'GENERIC', restoredUserPieces, null, restoredFocus);
+    if (!tl || tl.length === 0) { clearTimelineState(); return; }
+    setPerformanceLabel(restoredLabel);
+    setFocus(restoredFocus);
+    setExamDate(saved.examDate);
+    setPieces(restoredPieces);
+    setScaledScore(saved.scaledScore);
+    setChecked(saved.checked || {});
+    setTimeline(tl);
+    setScreen(4);
+  }, []);
+
+  function toggleChecklistItem(monthStr, itemIdx) {
+    setChecked(prev => {
+      const monthChecks = { ...(prev[monthStr] || {}) };
+      monthChecks[itemIdx] = !monthChecks[itemIdx];
+      const next = { ...prev, [monthStr]: monthChecks };
+      saveTimelineState({ performanceLabel, examDate, pieces, focus, scaledScore, checked: next });
+      return next;
+    });
+  }
+
+  function finishQuiz(rawScore, qCount) {
+    // Re-scale the raw sum (qCount questions, each scored 1-4) onto the same 4..16 range
+    // allocatePhases() expects, regardless of how many questions were actually asked.
+    const scaledScore = qCount > 0 ? 4 + ((rawScore - qCount) / (qCount * 3)) * 12 : 10;
+    const tl = buildTimeline(examDate, scaledScore, effectiveGradeLabel, 'GENERIC', userPieces, null, focus);
+    setTimeline(tl);
+    setChecked({});
+    setScaledScore(scaledScore);
+    saveTimelineState({ performanceLabel, examDate, pieces, focus, scaledScore, checked: {} });
+    setScreen(4);
+  }
+
+  function reset() {
+    setScreen(0); setPerformanceLabel('');
+    setFocus({ pieces:false, technical:false, sightread:false, theory:false });
+    setExamDate(''); setPieces(['','','','']); setTimeline(null);
+    setChecked({}); setScaledScore(null);
+    clearTimelineState();
+  }
+
+  const monthsLeft = examDate ? monthsUntil(examDate) : null;
+  const daysLeft = examDate ? daysUntil(examDate) : null;
+
+  return (
+    <div style={{minHeight:'100vh',background:'#ffffff'}}>
+      {/* Header */}
+      <div style={{background:'#fff',borderBottom:'1px solid #cfcfe2',padding:'16px 20px 18px'}}>
+        <a href="index.html" style={{color:'#8a8cb0',fontSize:12,textDecoration:'none',display:'block',marginBottom:6}}>
+          Back to Piano Butler
+        </a>
+        <h1 style={{color:'#26296b',fontSize:19,fontWeight:900,margin:'0 0 2px',letterSpacing:'-0.02em'}}>
+          Exam &amp; Performance Timeline
+        </h1>
+        <p style={{color:'#8a8cb0',fontSize:12,margin:'0 0 12px'}}>
+          {screen===0 ? 'Step 1 of 4 — what & when' :
+           screen===1 ? 'Step 2 of 4 — date' :
+           screen===2 ? 'Step 3 of 4 — your pieces' : screen===3 ? 'Step 4 of 4 — readiness' : 'Your timeline'}
+        </p>
+        {screen < 4 && (
+          <div className="progress-bar">
+            <div className="progress-fill" style={{width:(screen===0?'0%':screen===1?'25%':screen===2?'50%':'75%')}} />
+          </div>
+        )}
+      </div>
+
+      <div style={{maxWidth:600,margin:'0 auto',padding:'24px 16px 80px'}}>
+
+        {/* STEP 0: What are you preparing for, and what do you need to work on (Phase 86 —
+            replaces the old mode choice + AMEB grade dropdown + separate generic-name
+            screens with a single free-text label plus a focus-area checklist). */}
+        {screen===0 && (
+          <div className="fade-up">
+            <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>What are you preparing for?</h2>
+            <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Optional — used to personalise your plan. e.g. "Grade 4 piano exam", "School Concert".</p>
+            <input type="text" value={performanceLabel} onChange={e=>setPerformanceLabel(e.target.value)}
+              placeholder="e.g. Grade 4 piano exam"
+              style={{width:'100%',padding:'13px 14px',borderRadius:12,border:'1.5px solid #cfcfe2',fontSize:14,outline:'none'}} />
+
+            <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',margin:'26px 0 4px'}}>What do you need to prepare?</h2>
+            <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Pick everything that applies — your plan only covers these.</p>
+            <div style={{display:'flex',flexDirection:'column',gap:9}}>
+              {[
+                ['pieces','Repertoire / pieces'],
+                ['technical','Technical work (scales & arpeggios)'],
+                ['sightread','Sight-reading'],
+                ['theory','Theory / general knowledge'],
+              ].map(([key,label]) => (
+                <button key={key} onClick={()=>setFocus(prev => ({...prev, [key]: !prev[key]}))}
+                  className={'opt-btn'+(focus[key]?' active':'')} style={{padding:'13px 14px',textAlign:'left'}}>
+                  <span style={{fontSize:13.5,fontWeight:700,color:'#26296b'}}>{label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div style={{marginTop:22}}>
+              <button onClick={()=>setScreen(1)} disabled={!anyFocus}
+                style={{width:'100%',padding:'13px',borderRadius:12,
+                  background:anyFocus?'#26296b':'#cfcfe2', color:anyFocus?'#fff':'#8a8cb0',
+                  border:'none',cursor:anyFocus?'pointer':'default',fontSize:14,fontWeight:800}}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 1: Exam / performance date */}
+        {screen===1 && (
+          <div className="fade-up">
+            <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>When is it?</h2>
+            <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>An estimate is fine — you can adjust later.</p>
+            <input type="date" value={examDate} min={today} onChange={e=>setExamDate(e.target.value)}
+              style={{width:'100%',padding:'13px 14px',borderRadius:12,border:'1.5px solid #cfcfe2',fontSize:14,outline:'none'}} />
+            {examDate && monthsUntil(examDate) !== null && (
+              <p style={{fontSize:12.5,color:'#8a8cb0',marginTop:10}}>
+                That's about <b style={{color:'#26296b'}}>{monthsUntil(examDate)} month{monthsUntil(examDate)===1?'':'s'}</b> away.
+              </p>
+            )}
+            <div style={{display:'flex',gap:10,marginTop:22}}>
+              <button onClick={()=>setScreen(0)}
+                style={{padding:'12px 18px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+                Back
+              </button>
+              <button onClick={()=>setScreen(focus.pieces ? 2 : 3)} disabled={!examDate || new Date(examDate) <= new Date()}
+                style={{flex:1,padding:'12px',borderRadius:12,
+                  background:examDate?'#26296b':'#cfcfe2', color:examDate?'#fff':'#8a8cb0',
+                  border:'none',cursor:examDate?'pointer':'default',fontSize:13,fontWeight:800}}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 2: Your actual pieces (optional) */}
+        {screen===2 && focus.pieces && (
+          <GenericPieceInput pieces={pieces} setPieces={setPieces}
+            onContinue={()=>setScreen(3)} onSkip={()=>setScreen(3)} onBack={()=>setScreen(1)} />
+        )}
+
+        {/* STEP 3: Readiness quiz — only the questions matching what they said they need */}
+        {screen===3 && <ReadinessQuiz onComplete={(raw)=>finishQuiz(raw, quizQuestions.length)} questions={quizQuestions} />}
+
+        {/* STEP 4: Results */}
+        {screen===4 && timeline && (
+          <div className="fade-up">
+            <div style={{background:'#fff',border:'1px solid #cfcfe2',borderRadius:16,padding:'18px 20px',marginBottom:18}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',flexWrap:'wrap',gap:8}}>
+                <div>
+                  <div style={{fontSize:11,color:'#8a8cb0',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.03em'}}>
+                    PERFORMANCE · {effectiveGradeLabel}
+                  </div>
+                  <div style={{fontSize:18,fontWeight:900,color:'#26296b',marginTop:2}}>
+                    {daysLeft} day{daysLeft===1?'':'s'} to go
+                  </div>
+                </div>
+                <div style={{fontSize:12,color:'#8a8cb0'}}>{timeline.length} month plan</div>
+              </div>
+            </div>
+
+            <h3 style={{fontSize:14,fontWeight:800,color:'#26296b',marginBottom:10}}>Month by month</h3>
+            {timeline.map((m,i) => (
+              <MonthCard key={m.monthStr} m={m} idx={i}
+                isPast={m.monthStr < todayMonthStr}
+                isCurrent={m.monthStr === todayMonthStr}
+                checkedItems={checked[m.monthStr]}
+                onToggleItem={(itemIdx)=>toggleChecklistItem(m.monthStr, itemIdx)} />
+            ))}
+
+            {userPieces.length > 0 && (
+              <>
+                <h3 style={{fontSize:14,fontWeight:800,color:'#26296b',margin:'22px 0 10px'}}>Your pieces</h3>
+                <p style={{fontSize:12,color:'#8a8cb0',marginBottom:12}}>The monthly plan above is written around these.</p>
+                {userPieces.map((p,i) => (
+                  <div key={i} className="result-card" style={{padding:'14px 16px'}}>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8}}>
+                      <div>
+                        <div style={{fontSize:11,color:'#8a8cb0',fontWeight:800,marginBottom:4}}>
+                          PIECE {i+1}{(p.l||p.grp) ? ' · LIST '+(p.l||p.grp) : ''}
+                        </div>
+                        <div style={{fontSize:13.5,fontWeight:800,color:'#26296b'}}>{p.t}</div>
+                        {p.c && <div style={{fontSize:12,color:'#8a8cb0',marginTop:2}}>{p.c}</div>}
+                      </div>
+                      {p.era && <span style={{background:'#eeeef6',color:'#6d6f9c',fontSize:9,fontWeight:800,padding:'3px 8px',borderRadius:6,whiteSpace:'nowrap'}}>{p.era}</span>}
+                    </div>
+                    {p.focus && p.focus.length > 0 && (
+                      <div style={{display:'flex',flexWrap:'wrap',gap:5,marginTop:8}}>
+                        {p.focus.map((f,j) => (
+                          <span key={j} style={{fontSize:10,fontWeight:600,color:'#6d6f9c',background:'#eeeef6',padding:'3px 8px',borderRadius:6,border:'1px solid #cfcfe2'}}>{f}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+
+            <div style={{display:'flex',alignItems:'center',gap:6,justifyContent:'center',margin:'26px 0 14px',fontSize:11.5,color:'#8a8cb0',textAlign:'center'}}>
+              <span>Progress is saved automatically on this device -- tick off checklist items above as you go.</span>
+            </div>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <a href={buildEmailHref(timeline, effectiveGradeLabel, examDate)}
+                style={{width:'100%',padding:'13px',borderRadius:12,background:'#fff',color:'#26296b',border:'2px solid #26296b',cursor:'pointer',fontSize:14,fontWeight:800,textAlign:'center',textDecoration:'none',boxSizing:'border-box',display:'block'}}>
+                Email me this plan
+              </a>
+              <button onClick={reset}
+                style={{width:'100%',padding:'12px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+                Start over
+              </button>
+            </div>
+          </div>
+        )}
+
+        {screen===4 && (!timeline || timeline.length===0) && (
+          <div className="fade-up" style={{textAlign:'center',padding:'40px 0'}}>
+            <p style={{fontSize:13,color:'#8a8cb0'}}>That exam date doesn't leave enough room to build a timeline. Try a date further out.</p>
+            <button onClick={()=>setScreen(1)} style={{marginTop:14,padding:'10px 20px',borderRadius:10,background:'#fff',color:'#26296b',border:'2px solid #26296b',cursor:'pointer',fontSize:13,fontWeight:700}}>
+              Change exam date
+            </button>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error:null }; }
+  static getDerivedStateFromError(err) { return { error:err }; }
+  render() {
+    if (this.state.error) return (
+      <div style={{padding:40,color:'#ef4444',fontFamily:'monospace',fontSize:13}}>
+        <b>Error:</b> {this.state.error.message}<br/>
+        <small style={{color:'#8a8cb0'}}>Please refresh the page.</small>
+      </div>
+    );
+    return this.props.children;
+  }
+}
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <ErrorBoundary><App/></ErrorBoundary>
+);
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function tryCompile() {
+    if (typeof Babel === 'undefined') { setTimeout(tryCompile, 50); return; }
+    try {
+      var src = document.getElementById('app-jsx').textContent;
+      var compiled = Babel.transform(src, { presets: ['react'] }).code;
+      var s = document.createElement('script');
+      s.textContent = compiled;
+      document.body.appendChild(s);
+    } catch(e) {
+      document.getElementById('root').innerHTML = '<div style="padding:40px;color:#ef4444;font-family:monospace;font-size:13px"><b>Compile error:</b> ' + e.message + '</div>';
+    }
+  }
+  tryCompile();
+});
+</script>
+</body>
+</html>

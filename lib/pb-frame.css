@@ -1,0 +1,52 @@
+/* Piano Butler page frame (15 Dec 2026, sample): the one-page sheets' top and bottom bands on a web page.
+   Top: running head, a thick navy rule, a thin rule with a dotted band; the title set in a five-line staff.
+   Bottom: a chequered band with a 'Piano Butler' plaque. Every band is a block inside the page's content
+   column, so its left and right edges are the column's edges. White background; navy #26296b only. */
+.pbf-head{--pbf-navy:#26296b;--pbf-muted:#6d6f9c;margin:0 0 14px}
+.pbf-run{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;
+  font-family:Inter,-apple-system,'Segoe UI',sans-serif;font-size:11px;line-height:1.5;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--pbf-muted);margin:0 0 6px}
+.pbf-run b{color:var(--pbf-navy);font-weight:800}
+.pbf-run .pbf-name{margin-left:auto;text-align:right}
+/* thick rule (3 px), 3 px white, thin rule (1.5 px) with the dots hanging from it (5 x 7 px, every 10 px) */
+.pbf-rules{height:14.5px;
+  background:
+    linear-gradient(var(--pbf-navy),var(--pbf-navy)) 0 0/100% 3px no-repeat,
+    linear-gradient(var(--pbf-navy),var(--pbf-navy)) 0 6px/100% 1.5px no-repeat,
+    linear-gradient(90deg,var(--pbf-navy) 0 5px,transparent 5px 10px) 0 7.5px/10px 7px repeat-x}
+
+/* The title in a staff: line 1 and line 5 run the full width, lines 2-4 stop for the title; a hairline
+   one staff space above line 1. --s is the staff space; the title's capitals stand on line 4. */
+.pbf-title{--pbf-navy:#26296b;--s:12px;--lw:2px;position:relative;display:flex;align-items:flex-start;
+  margin:0 0 22px;padding-top:var(--s);height:calc(5*var(--s) + var(--lw));
+  background:
+    linear-gradient(var(--pbf-navy),var(--pbf-navy)) 0 0/100% 1px no-repeat,
+    linear-gradient(var(--pbf-navy),var(--pbf-navy)) 0 var(--s)/100% var(--lw) no-repeat,
+    linear-gradient(var(--pbf-navy),var(--pbf-navy)) 0 calc(5*var(--s))/100% var(--lw) no-repeat}
+.pbf-title .pbf-stub,.pbf-title .pbf-fill{align-self:stretch;
+  background:repeating-linear-gradient(to bottom,var(--pbf-navy) 0 var(--lw),transparent var(--lw) var(--s)) 0 var(--s)/100% calc(3*var(--s)) no-repeat}
+.pbf-title .pbf-stub{flex:0 0 calc(2*var(--s))}
+.pbf-title .pbf-fill{flex:1 1 calc(2*var(--s));min-width:calc(2*var(--s))}
+.pbf-title h1{flex:0 1 auto;margin:0;padding:0 .22em;white-space:nowrap;
+  font-size:calc(3.8*var(--s));line-height:1;font-weight:900;
+  /* baseline on line 4: the line box's top sits (0.9155 em - 3 s) above line 1 (Playfair Display) */
+  margin-top:calc(3*var(--s) - var(--pbf-base,.9155em))}
+/* fallback when even the smallest size does not fit: the title wraps between lines 1 and 5, never clipped */
+.pbf-title.pbf-multi{height:auto;padding-bottom:calc(var(--s) + var(--lw));background-size:100% 1px,100% var(--lw),0 0}
+.pbf-title.pbf-multi{border-bottom:var(--lw) solid var(--pbf-navy)}
+.pbf-title.pbf-multi .pbf-stub,.pbf-title.pbf-multi .pbf-fill{display:none}
+.pbf-title.pbf-multi h1{white-space:normal;margin-top:calc(.5*var(--s));padding:0}
+
+/* Bottom: thin rule, four rows of 6 px checks, thin rule; the plaque in the middle */
+.pbf-foot{--pbf-navy:#26296b;position:relative;height:27px;margin:14px 0 0;
+  border-top:1.5px solid var(--pbf-navy);border-bottom:1.5px solid var(--pbf-navy);
+  background:repeating-conic-gradient(var(--pbf-navy) 0 25%,#fff 0 50%) 50% 0/12px 12px}
+.pbf-foot .pbf-plaque{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:#fff;border:1.5px solid var(--pbf-navy);outline:1px solid var(--pbf-navy);outline-offset:-5px;
+  padding:5px 14px 6px;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:15px;line-height:1.2;
+  color:var(--pbf-navy);white-space:nowrap}
+@media(max-width:600px){.pbf-title{--s:10px} .pbf-run{font-size:10px;letter-spacing:.12em} .pbf-run .pbf-site{display:none}}
+@media print{.pbf-head,.pbf-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* the closing note keeps its text; the chequered band closes the page under it (no grey line above) */
+.note.pbf-note{border-top:0}
+.pbf-title{margin-top:14px}

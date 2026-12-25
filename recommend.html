@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light only">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 6 L16 16 L3 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M29 6 L16 16 L29 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23e4572e'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Piece Recommender | Piano Butler</title>
+  <meta name="description" content="Find the perfect piano pieces — personalised by level and style in 2 quick steps.">
+  <link rel="canonical" href="https://thepianobutler.com/recommend.html">
+  <meta property="og:title" content="Piece Recommender | Piano Butler">
+  <meta property="og:description" content="Find the perfect piano pieces — personalised by level and style in 2 quick steps.">
+  <meta property="og:url" content="https://thepianobutler.com/recommend.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Piece Recommender | Piano Butler">
+  <meta name="twitter:description" content="Find the perfect piano pieces — personalised by level and style in 2 quick steps.">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- AMEB Comprehensive -->
+  <script src="Prelim/data_prelim.js"></script>
+  <script src="G1/data_g1.js"></script>
+  <script src="G2/data_g2.js"></script>
+  <script src="G3/data_g3.js"></script>
+  <script src="G4/data_g4.js"></script>
+  <script src="G5/data_g5_1.js"></script>
+  <script src="G6/data_g6_comp.js"></script>
+  <script src="G7/data_g7.js"></script>
+  <script src="G8/data_g8.js"></script>
+  <!-- AMEB Leisure -->
+  <script src="Prelim/data_prelim_leisure.js"></script>
+  <script src="G1/data_g1_leisure.js"></script>
+  <script src="G2/data_g2_leisure.js"></script>
+  <script src="G3/data_g3_leisure.js"></script>
+  <script src="G4/data_g4_leisure.js"></script>
+  <script src="G5/data_g5_leisure.js"></script>
+  <script src="G6/data_g6_leisure.js"></script>
+  <script src="G7/data_g7_leisure.js"></script>
+  <script src="G8/data_g8_leisure.js"></script>
+  <!-- AMEB Diploma -->
+  <script src="CertP/data_certp.js"></script>
+  <script src="AMusA/data_amusa.js"></script>
+  <script src="LMusA/data_lmusa.js"></script>
+  <!-- ABRSM -->
+  <script src="ABRSM/Initial/data_abrsm_initial.js"></script>
+  <script src="ABRSM/G1/data_abrsm_g1.js"></script>
+  <script src="ABRSM/G2/data_abrsm_g2.js"></script>
+  <script src="ABRSM/G3/data_abrsm_g3.js"></script>
+  <script src="ABRSM/G4/data_abrsm_g4.js"></script>
+  <script src="ABRSM/G5/data_abrsm_g5.js"></script>
+  <script src="ABRSM/G6/data_abrsm_g6.js"></script>
+  <script src="ABRSM/G7/data_abrsm_g7.js"></script>
+  <script src="ABRSM/G8/data_abrsm_g8.js"></script>
+  <script src="ABRSM/Diploma/data_abrsm_lrsm.js"></script>
+  <script src="ABRSM/Diploma/data_abrsm_frsm.js"></script>
+  <!-- Trinity -->
+  <script src="Trinity/Initial/data_trinity_initial.js"></script>
+  <script src="Trinity/G1/data_trinity_g1.js"></script>
+  <script src="Trinity/G2/data_trinity_g2.js"></script>
+  <script src="Trinity/G3/data_trinity_g3.js"></script>
+  <script src="Trinity/G4/data_trinity_g4.js"></script>
+  <script src="Trinity/G5/data_trinity_g5.js"></script>
+  <script src="Trinity/G6/data_trinity_g6.js"></script>
+  <script src="Trinity/G7/data_trinity_g7.js"></script>
+  <script src="Trinity/G8/data_trinity_g8.js"></script>
+  <script src="Trinity/Diploma/data_trinity_atcl.js"></script>
+  <script src="Trinity/Diploma/data_trinity_ltcl.js"></script>
+  <script src="Trinity/Diploma/data_trinity_ftcl.js"></script>
+
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --surface: #ffffff;
+      --border:  #cfcfe2;
+      --text:    #26296b;
+      --muted:   #8a8cb0;
+      --accent:  #26296b;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+    body { background: var(--bg); margin: 0; color: var(--text); }
+
+    .opt-btn {
+      width: 100%; padding: 14px 18px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--accent); background: #fbe3da; }
+    .opt-btn.active { border-color: var(--accent); background: #fbe3da; }
+
+    .chip {
+      padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 500;
+      color: var(--muted); transition: all 0.15s; white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.active { background: #fff; border: 2px solid var(--accent); color: #26296b; font-weight: 700; }
+
+    .result-card {
+      background: var(--surface); border-radius: 16px; padding: 18px 18px 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+
+    .progress-bar { height: 3px; background: #cfcfe2; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp 0.22s ease both; }
+  </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-D232EW4QWF');
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style id="pb-staff-theme">h1, h2, h3, .hero-title, .pb-serif { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.005em; }</style>
+<link rel="stylesheet" href="/lib/pb-header.css?v=1223b">
+</head>
+<body>
+<header class="pbh"><div class="pbh-in"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a class="on" href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav></div></header>
+<div id="root"></div>
+
+<script id="app-jsx" type="text/jsx-raw">
+const { useState, useCallback } = React;
+
+/* ── Corpus ── */
+function buildCorpus() {
+  const rows = [];
+  const push = (arr, syllabus, gradeKey, gradeLabel, type) => {
+    if (!arr) return;
+    arr.forEach(p => rows.push({ ...p, _syllabus:syllabus, _gradeKey:gradeKey, _grade:gradeLabel, _type:type }));
+  };
+  const amebComp = [
+    [typeof DATA_PRELIM!=='undefined'?DATA_PRELIM:null,'AMEB','Prelim','Preliminary'],
+    [typeof DATA_G1!=='undefined'?DATA_G1:null,'AMEB','G1','Grade 1'],
+    [typeof DATA_G2!=='undefined'?DATA_G2:null,'AMEB','G2','Grade 2'],
+    [typeof DATA_G3!=='undefined'?DATA_G3:null,'AMEB','G3','Grade 3'],
+    [typeof DATA_G4!=='undefined'?DATA_G4:null,'AMEB','G4','Grade 4'],
+    [typeof DATA_G5!=='undefined'?DATA_G5:null,'AMEB','G5','Grade 5'],
+    [typeof DATA_G6_COMP!=='undefined'?DATA_G6_COMP:null,'AMEB','G6','Grade 6'],
+    [typeof DATA_G7!=='undefined'?DATA_G7:null,'AMEB','G7','Grade 7'],
+    [typeof DATA_G8!=='undefined'?DATA_G8:null,'AMEB','G8','Grade 8'],
+  ];
+  amebComp.forEach(([d,s,k,l]) => push(d,s,k,l,'Comprehensive'));
+  const amebLeisure = [
+    [typeof DATA_PRELIM_LEISURE!=='undefined'?DATA_PRELIM_LEISURE:null,'AMEB','Prelim','Preliminary'],
+    [typeof DATA_G1_LEISURE!=='undefined'?DATA_G1_LEISURE:null,'AMEB','G1','Grade 1'],
+    [typeof DATA_G2_LEISURE!=='undefined'?DATA_G2_LEISURE:null,'AMEB','G2','Grade 2'],
+    [typeof DATA_G3_LEISURE!=='undefined'?DATA_G3_LEISURE:null,'AMEB','G3','Grade 3'],
+    [typeof DATA_G4_LEISURE!=='undefined'?DATA_G4_LEISURE:null,'AMEB','G4','Grade 4'],
+    [typeof DATA_G5_LEISURE!=='undefined'?DATA_G5_LEISURE:null,'AMEB','G5','Grade 5'],
+    [typeof DATA_G6_LEISURE!=='undefined'?DATA_G6_LEISURE:null,'AMEB','G6','Grade 6'],
+    [typeof DATA_G7_LEISURE!=='undefined'?DATA_G7_LEISURE:null,'AMEB','G7','Grade 7'],
+    [typeof DATA_G8_LEISURE!=='undefined'?DATA_G8_LEISURE:null,'AMEB','G8','Grade 8'],
+  ];
+  amebLeisure.forEach(([d,s,k,l]) => push(d,s,k,l,'Leisure'));
+  if (typeof DATA_CERTP!=='undefined') push(DATA_CERTP,'AMEB Diploma','CertP','CertP','Diploma');
+  if (typeof DATA_AMUSA!=='undefined') push(DATA_AMUSA,'AMEB Diploma','AMusA','AMusA','Diploma');
+  if (typeof DATA_LMUSA!=='undefined') push(DATA_LMUSA,'AMEB Diploma','LMusA','LMusA','Diploma');
+  const abrsm = [
+    [typeof DATA_ABRSM_INITIAL!=='undefined'?DATA_ABRSM_INITIAL:null,'ABRSM','Initial','Initial'],
+    [typeof DATA_ABRSM_G1!=='undefined'?DATA_ABRSM_G1:null,'ABRSM','G1','Grade 1'],
+    [typeof DATA_ABRSM_G2!=='undefined'?DATA_ABRSM_G2:null,'ABRSM','G2','Grade 2'],
+    [typeof DATA_ABRSM_G3!=='undefined'?DATA_ABRSM_G3:null,'ABRSM','G3','Grade 3'],
+    [typeof DATA_ABRSM_G4!=='undefined'?DATA_ABRSM_G4:null,'ABRSM','G4','Grade 4'],
+    [typeof DATA_ABRSM_G5!=='undefined'?DATA_ABRSM_G5:null,'ABRSM','G5','Grade 5'],
+    [typeof DATA_ABRSM_G6!=='undefined'?DATA_ABRSM_G6:null,'ABRSM','G6','Grade 6'],
+    [typeof DATA_ABRSM_G7!=='undefined'?DATA_ABRSM_G7:null,'ABRSM','G7','Grade 7'],
+    [typeof DATA_ABRSM_G8!=='undefined'?DATA_ABRSM_G8:null,'ABRSM','G8','Grade 8'],
+  ];
+  abrsm.forEach(([d,s,k,l]) => push(d,s,k,l,'Graded'));
+  if (typeof DATA_ABRSM_LRSM!=='undefined') push(DATA_ABRSM_LRSM,'ABRSM Diploma','LRSM','LRSM','Diploma');
+  if (typeof DATA_ABRSM_FRSM!=='undefined') push(DATA_ABRSM_FRSM,'ABRSM Diploma','FRSM','FRSM','Diploma');
+  const trinity = [
+    [typeof DATA_TRINITY_INITIAL!=='undefined'?DATA_TRINITY_INITIAL:null,'Trinity','Initial','Initial'],
+    [typeof DATA_TRINITY_G1!=='undefined'?DATA_TRINITY_G1:null,'Trinity','G1','Grade 1'],
+    [typeof DATA_TRINITY_G2!=='undefined'?DATA_TRINITY_G2:null,'Trinity','G2','Grade 2'],
+    [typeof DATA_TRINITY_G3!=='undefined'?DATA_TRINITY_G3:null,'Trinity','G3','Grade 3'],
+    [typeof DATA_TRINITY_G4!=='undefined'?DATA_TRINITY_G4:null,'Trinity','G4','Grade 4'],
+    [typeof DATA_TRINITY_G5!=='undefined'?DATA_TRINITY_G5:null,'Trinity','G5','Grade 5'],
+    [typeof DATA_TRINITY_G6!=='undefined'?DATA_TRINITY_G6:null,'Trinity','G6','Grade 6'],
+    [typeof DATA_TRINITY_G7!=='undefined'?DATA_TRINITY_G7:null,'Trinity','G7','Grade 7'],
+    [typeof DATA_TRINITY_G8!=='undefined'?DATA_TRINITY_G8:null,'Trinity','G8','Grade 8'],
+  ];
+  trinity.forEach(([d,s,k,l]) => push(d,s,k,l,'Graded'));
+  if (typeof DATA_TRINITY_ATCL!=='undefined') push(DATA_TRINITY_ATCL,'Trinity Diploma','ATCL','ATCL','Diploma');
+  if (typeof DATA_TRINITY_LTCL!=='undefined') push(DATA_TRINITY_LTCL,'Trinity Diploma','LTCL','LTCL','Diploma');
+  if (typeof DATA_TRINITY_FTCL!=='undefined') push(DATA_TRINITY_FTCL,'Trinity Diploma','FTCL','FTCL','Diploma');
+  return rows;
+}
+const CORPUS = buildCorpus();
+
+/* ── Config ── */
+const LEVELS = [
+  { id:'beginner',     label:'Beginner',     sub:'First pieces, very simple patterns', gradeKeys:['Prelim','Initial'] },
+  { id:'elementary',   label:'Elementary',   sub:'Grades 1–3 range',                   gradeKeys:['G1','G2','G3'] },
+  { id:'intermediate', label:'Intermediate', sub:'Grades 4–6 range',                   gradeKeys:['G4','G5','G6'] },
+  { id:'advanced',     label:'Advanced',     sub:'Grades 7–8 range',                   gradeKeys:['G7','G8','CertP','ATCL'] },
+  { id:'diploma',      label:'Diploma',      sub:'AMusA, LMusA, LRSM and above',       gradeKeys:['AMusA','LMusA','LRSM','FRSM','LTCL','FTCL'] },
+];
+
+const CHARACTERS = [
+  { id:'technical',  icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><circle cx="12" cy="12" r="9" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="12" r="2" fill="#e4572e"/></svg>, label:'Technical',   sub:'Loves scales, velocity, precision' },
+  { id:'expressive', icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><path d="M21 6L4 12l17 6" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="21" cy="12" r="1.8" fill="#e4572e"/></svg>, label:'Expressive',  sub:'Tone, phrasing, musical shaping' },
+  { id:'playful',    icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><ellipse cx="7" cy="17" rx="3" ry="2.2" transform="rotate(-20 7 17)" fill="#e4572e"/><ellipse cx="17" cy="15" rx="3" ry="2.2" transform="rotate(-20 17 15)" fill="#e4572e"/><path d="M9.6 16.4V6.2l10-2v10.4" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M9.6 9l10-2" fill="none" stroke="#26296b" strokeWidth="1.8"/></svg>, label:'Playful',     sub:'Fun, catchy, dance-like pieces' },
+  { id:'lyrical',    icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><path d="M3.5 10c3-5 14-5 17 0" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><ellipse cx="7" cy="17" rx="2.34" ry="1.71" transform="rotate(-20 7 17)" fill="#e4572e"/><rect x="8.62" y="9.80" width="0.99" height="7.20" fill="#e4572e"/><ellipse cx="16" cy="15" rx="2.34" ry="1.71" transform="rotate(-20 16 15)" fill="#e4572e"/><rect x="17.62" y="7.80" width="0.99" height="7.20" fill="#e4572e"/></svg>, label:'Lyrical',     sub:'Beautiful melodies, singing tone' },
+  { id:'dramatic',   icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><path d="M13.5 2.5L5 14h6l-1.5 7.5L19 10h-6z" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="19.5" cy="19.5" r="1.8" fill="#e4572e"/></svg>, label:'Dramatic',    sub:'Impressive, powerful, showy' },
+  { id:'balanced',   icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><path d="M12 4v16M7 20h10M4 7h16" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 7l-2.5 6h5zM20 7l-2.5 6h5z" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="4" r="1.6" fill="#e4572e"/></svg>, label:'Any style',   sub:'Happy with a varied mix' },
+];
+
+const ERAS = [
+  { id:'Baroque',      label:'Baroque' },
+  { id:'Classical',    label:'Classical' },
+  { id:'Romantic',     label:'Romantic' },
+  { id:'Modern',       label:'Modern' },
+  { id:'Contemporary', label:'Contemporary' },
+];
+
+const CHAR_WORDS = {
+  technical:  ['finger','scale','arpeggio','technical','velocity','dexterity','agility','precision','hand independence','coordination','clarity'],
+  expressive: ['cantabile','lyrical','expressive','phrasing','voicing','tone','singing','melodic','shaping','rubato'],
+  playful:    ['dance','character','humour','playful','energetic','rhythmic drive','jazz','swing','wit','fun'],
+  dramatic:   ['virtuosity','brilliance','velocity','octave','dramatic','bravura','power','showpiece','toccata'],
+  lyrical:    ['lyrical','cantabile','singing','melodic','lullaby','nocturne','romance','beautiful','smooth','legato'],
+  balanced:   [],
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function generate(level, character, eras, syllabus) {
+  const lv = LEVELS.find(l => l.id === level);
+  let pool = lv ? CORPUS.filter(p => lv.gradeKeys.includes(p._gradeKey)) : CORPUS;
+  if (syllabus && syllabus !== 'all') {
+    const filtered = pool.filter(p => (p._syllabus||'').startsWith(syllabus));
+    if (filtered.length >= 5) pool = filtered;
+  }
+  if (!pool.length) pool = CORPUS;
+
+  const scored = shuffle(pool).map(p => {
+    let score = 0;
+    const focus = (p.focus||[]).join(' ').toLowerCase();
+    if (eras.length && eras.includes(p.era)) score += 30;
+    const words = CHAR_WORDS[character]||[];
+    if (words.length && words.find(w => focus.includes(w))) score += 25;
+    score += Math.random() * 12;
+    return { ...p, _score: score };
+  });
+
+  const sorted = [...scored].sort((a,b) => b._score - a._score);
+  const result = [];
+  const usedEras = new Set();
+  const usedNats = new Set();
+  for (const p of sorted) {
+    if (result.length >= 5) break;
+    if (result.some(r => r.c===p.c && r.t===p.t)) continue;
+    if (!usedEras.has(p.era)) p._score += 15;
+    if (!usedNats.has(p.nat)) p._score += 10;
+    result.push(p);
+    usedEras.add(p.era);
+    usedNats.add(p.nat);
+  }
+  for (const p of sorted) {
+    if (result.length >= 5) break;
+    if (!result.some(r => r.c===p.c && r.t===p.t)) result.push(p);
+  }
+  return result;
+}
+
+/* ── YouTube modal ── */
+const YT_API_KEY = "AIzaSyAUydn17tJCoduix-iv7f7bKfXweIrR6Mg";
+function useVideoModal() {
+  const [modal, setModal] = useState(null);
+  const open = useCallback(async (composer, title) => {
+    setModal({ loading:true, title });
+    try {
+      const q = encodeURIComponent(composer.split(',')[0].trim()+' '+title+' piano');
+      const res = await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&q='+q+'&type=video&maxResults=1&key='+YT_API_KEY);
+      const data = await res.json();
+      const item = data.items && data.items[0];
+      if (item) setModal({ videoId:item.id.videoId, title:item.snippet.title, loading:false });
+      else setModal({ error:true, title, searchUrl:'https://www.youtube.com/results?search_query='+q, loading:false });
+    } catch(e) {
+      setModal({ error:true, title, searchUrl:'https://www.youtube.com/results?search_query='+encodeURIComponent(title+' piano'), loading:false });
+    }
+  },[]);
+  const close = useCallback(() => setModal(null),[]);
+  return { modal, open, close };
+}
+
+function VideoModal({ modal, onClose }) {
+  if (!modal) return null;
+  return (
+    <div onClick={onClose} style={{position:'fixed',top:0,right:0,bottom:0,left:0,background:'rgba(0,0,0,0.88)',zIndex:9999,display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:'#26296b',borderRadius:16,overflow:'hidden',width:'100%',maxWidth:760}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:'#ffffff'}}>
+          <span style={{color:'#26296b',fontSize:12,fontWeight:700,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',paddingRight:12}}>
+            {modal.loading ? 'Searching...' : modal.title}
+          </span>
+          <button onClick={onClose} style={{color:'#8a8cb0',background:'none',border:'none',cursor:'pointer',fontSize:20,lineHeight:1}}>x</button>
+        </div>
+        <div style={{position:'relative',paddingBottom:'56.25%',height:0}}>
+          {modal.loading
+            ? <div style={{position:'absolute',top:0,right:0,bottom:0,left:0,display:'flex',alignItems:'center',justifyContent:'center',color:'#8a8cb0',fontSize:13}}>Searching YouTube...</div>
+            : modal.error
+              ? <div style={{position:'absolute',top:0,right:0,bottom:0,left:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12,padding:24}}>
+                  <div style={{fontSize:13,color:'#6d6f9c',textAlign:'center'}}>No video found for "{modal.title}"</div>
+                  <a href={modal.searchUrl} target="_blank" rel="noopener" style={{fontSize:12,color:'#26296b',textDecoration:'none',padding:'7px 16px',border:'1px solid #241f1a44',borderRadius:8}}>Search on YouTube</a>
+                </div>
+              : <iframe src={'https://www.youtube.com/embed/'+modal.videoId+'?autoplay=1&rel=0'}
+                  style={{position:'absolute',top:0,left:0,width:'100%',height:'100%',border:'none'}}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Result card ── */
+const ERA_COLORS = { Baroque:'#4a3580', Classical:'#7a6010', Romantic:'#902040', Modern:'#0f6a40', Contemporary:'#1a4a80' };
+const ERA_BGS    = { Baroque:'#e8e0f8', Classical:'#eeeef6', Romantic:'#fce0ea', Modern:'#d8f2e8', Contemporary:'#daeaf8' };
+const SYL_CFG = {
+  'AMEB':           { bg:'#dbe8f5', color:'#2a5a8a', label:'AMEB' },
+  'AMEB Diploma':   { bg:'#d8f0ec', color:'#1a6a5a', label:'AMEB Diploma' },
+  'ABRSM':          { bg:'#ebe0f8', color:'#6030a0', label:'ABRSM' },
+  'ABRSM Diploma':  { bg:'#e4dcf4', color:'#5028a0', label:'ABRSM Dip' },
+  'Trinity':        { bg:'#fde0e0', color:'#a02828', label:'Trinity' },
+  'Trinity Diploma':{ bg:'#fce8f4', color:'#a03080', label:'Trinity Dip' },
+};
+
+function ResultCard({ piece, onWatch, idx }) {
+  const syl = SYL_CFG[piece._syllabus] || { bg:'#eeeef6', color:'#8a8cb0', label:piece._syllabus||'' };
+  const eraColor = ERA_COLORS[piece.era]||'#6d6f9c';
+  const eraBg    = ERA_BGS[piece.era]||'#eeeef6';
+  const sheetUrl = 'https://www.google.com/search?q='+encodeURIComponent((piece.c||'').split(',')[0].trim()+' '+piece.t+' piano sheet music');
+  const wikiUrl  = 'https://en.wikipedia.org/wiki/'+encodeURIComponent((piece.c||'').split(',')[0].trim());
+  const searchUrl = 'index.html?q='+encodeURIComponent((piece.c||'').split(',')[0].trim()+' '+piece.t);
+
+  const bdg = (bg, color, label) => (
+    <span style={{background:bg,color:color,fontSize:9,fontWeight:700,padding:'2px 7px',borderRadius:6,lineHeight:1.5}}>{label}</span>
+  );
+
+  const LIST_COLORS = {
+    A:{ bg:'#dbe8f5', color:'#1a4a7a' }, B:{ bg:'#e0daf5', color:'#3a2a8a' },
+    C:{ bg:'#ead8f5', color:'#5a1a8a' }, D:{ bg:'#f5d8f0', color:'#7a1a6a' },
+  };
+  const SERIES_COLORS = {
+    S19:{ bg:'#dbe8f5', color:'#2a5a8a' }, S18:{ bg:'#e0daf5', color:'#4a2a9a' },
+    S17:{ bg:'#ead8f5', color:'#6a2a9a' }, AustAnth:{ bg:'#fdf0d8', color:'#8a6a20' },
+    Manual:{ bg:'#eeeef6', color:'#6d6f9c' },
+    S4:{ bg:'#d8f0e8', color:'#1a7a50' }, S3:{ bg:'#d8f0e8', color:'#1a7a50' },
+    S2:{ bg:'#d8f0e8', color:'#1a7a50' }, S1:{ bg:'#d8f0e8', color:'#1a7a50' },
+  };
+
+  return (
+    <div className="result-card">
+      {/* Badges row */}
+      <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:9}}>
+        <span style={{background:syl.bg,color:syl.color,fontSize:9,fontWeight:800,padding:'2px 7px',borderRadius:6}}>{syl.label}</span>
+        {piece._grade && bdg('#eeeef6','#6d6f9c', piece._grade)}
+        {piece.l && (() => { const lc = LIST_COLORS[piece.l]||{bg:'#eeeef6',color:'#6d6f9c'}; return bdg(lc.bg, lc.color, 'List '+piece.l); })()}
+        {piece.grp && bdg('#e0f0e8','#1a6a40','Group '+piece.grp)}
+        {piece.s && (() => { const sc = SERIES_COLORS[piece.s]||{bg:'#eeeef6',color:'#6d6f9c'}; return bdg(sc.bg, sc.color, piece.s); })()}
+        {piece.era && bdg(eraBg, eraColor, piece.era)}
+      </div>
+
+      {/* Title + composer */}
+      <div style={{fontSize:15,fontWeight:800,color:'#26296b',marginBottom:2,lineHeight:1.3}}>{piece.t}</div>
+      <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:8}}>
+        <a href={wikiUrl} target="_blank" rel="noopener noreferrer"
+          style={{fontSize:12,color:'#26296b',fontWeight:600,textDecoration:'none'}}>
+          {piece.c}
+        </a>
+        {piece.nat && <span style={{fontSize:11,color:'#8a8cb0'}}>· {piece.nat}</span>}
+        {piece.key && piece.key !== 'Variable' && <span style={{fontSize:11,color:'#8a8cb0'}}>· {piece.key}</span>}
+      </div>
+
+      {/* Focus tags */}
+      {piece.focus && piece.focus.length > 0 && (
+        <div style={{display:'flex',flexWrap:'wrap',gap:4,marginBottom:12}}>
+          {piece.focus.map((f,i) => (
+            <span key={i} style={{background:'#eeeef6',color:'#6d6f9c',fontSize:10,padding:'2px 8px',borderRadius:6,border:'1px solid #cfcfe2'}}>{f}</span>
+          ))}
+        </div>
+      )}
+
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        <button onClick={()=>onWatch(piece.c,piece.t)}
+          style={{padding:'7px 13px',borderRadius:8,background:'#fff',color:'#26296b',border:'2px solid #26296b',cursor:'pointer',fontSize:11,fontWeight:700}}>
+          Listen
+        </button>
+        <a href={sheetUrl} target="_blank" rel="noopener noreferrer"
+          style={{padding:'7px 13px',borderRadius:8,background:'#eeeef6',color:'#6d6f9c',textDecoration:'none',fontSize:11,fontWeight:700}}>
+          Sheet music
+        </a>
+        <a href={searchUrl}
+          style={{padding:'7px 13px',borderRadius:8,background:'#eeeef6',color:'#6d6f9c',textDecoration:'none',fontSize:11,fontWeight:700}}>
+          Find in Piano Butler
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ── App ── */
+const SYLLABUSES = [
+  { id:'all',     label:'Any syllabus',  icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><circle cx="12" cy="12" r="9" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="#26296b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="16.5" cy="8" r="1.8" fill="#e4572e"/></svg>, sub:'Mix from AMEB, ABRSM, Trinity' },
+  { id:'AMEB',    label:'AMEB only',     icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><circle cx="12" cy="12" r="7" fill="#8a2f4a"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/></svg>, sub:'2026 Comprehensive + Leisure' },
+  { id:'ABRSM',   label:'ABRSM only',    icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><circle cx="12" cy="12" r="7" fill="#3b4a6b"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/></svg>, sub:'2025 & 2026' },
+  { id:'Trinity', label:'Trinity only',  icon:<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" aria-hidden="true" style={{verticalAlign:'-0.22em',display:'inline-block',flexShrink:0}}><circle cx="12" cy="12" r="7" fill="#1e4d2b"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/></svg>, sub:'Trinity College London 2023' },
+];
+
+// Steps: 0=syllabus, 1=level, 2=style+era, 3=results
+function App() {
+  const [step, setStep]           = useState(0);
+  const [syllabus, setSyllabus]   = useState(null);
+  const [level, setLevel]         = useState(null);
+  const [character, setCharacter] = useState(null);
+  const [eras, setEras]           = useState([]);
+  const [results, setResults]     = useState(null);
+  const { modal:videoModal, open:openVideo, close:closeVideo } = useVideoModal();
+
+  function toggleEra(era) {
+    setEras(prev => prev.includes(era) ? prev.filter(e=>e!==era) : [...prev,era]);
+  }
+
+  function goResults() {
+    setResults(generate(level, character||'balanced', eras, syllabus));
+    setStep(3);
+  }
+
+  function regenerate() {
+    setResults(generate(level, character||'balanced', eras, syllabus));
+  }
+
+  function reset() {
+    setStep(0); setSyllabus(null); setLevel(null); setCharacter(null); setEras([]); setResults(null);
+  }
+
+  const canGo1 = !!syllabus;
+  const canGo2 = !!level;
+  const canGo3 = !!character;
+
+  return (
+    <div style={{minHeight:'100vh',background:'#ffffff'}}>
+      <VideoModal modal={videoModal} onClose={closeVideo} />
+
+      {/* Header */}
+      <div style={{background:'#fff',borderBottom:'1px solid #eeeef6',padding:'16px 20px 18px'}}>
+        <a href="index.html" style={{color:'#8a8cb0',fontSize:12,textDecoration:'none',display:'block',marginBottom:6}}>
+          Back to Piano Butler
+        </a>
+        <h1 style={{color:'#26296b',fontSize:19,fontWeight:900,margin:'0 0 2px',letterSpacing:'-0.02em'}}>
+          Piece Recommender
+        </h1>
+        <p style={{color:'#8a8cb0',fontSize:12,margin:'0 0 12px'}}>
+          {step===0 ? 'Step 1 of 3 — syllabus' : step===1 ? 'Step 2 of 3 — level' : step===2 ? 'Step 3 of 3 — style' : 'Your recommendations'}
+        </p>
+        {step < 3 && (
+          <div className="progress-bar">
+            <div className="progress-fill" style={{width:(step===0?'0%':step===1?'33%':'66%')}} />
+          </div>
+        )}
+      </div>
+
+      <div style={{maxWidth:580,margin:'0 auto',padding:'24px 16px 80px'}}>
+
+        {/* STEP 0: Syllabus */}
+        {step===0 && (
+          <div className="fade-up">
+            <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>Which syllabus?</h2>
+            <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Pick one or mix from all three.</p>
+            <div style={{display:'flex',flexDirection:'column',gap:9}}>
+              {SYLLABUSES.map(s => (
+                <button key={s.id} onClick={()=>setSyllabus(s.id)}
+                  className={'opt-btn'+(syllabus===s.id?' active':'')}>
+                  <div style={{display:'flex',alignItems:'center',gap:10}}>
+                    <span style={{fontSize:20}}>{s.icon}</span>
+                    <div>
+                      <div style={{fontSize:14,fontWeight:700,color:syllabus===s.id?'#26296b':'#26296b'}}>{s.label}</div>
+                      <div style={{fontSize:12,color:'#8a8cb0',marginTop:1}}>{s.sub}</div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div style={{marginTop:22}}>
+              <button onClick={()=>setStep(1)} disabled={!canGo1}
+                style={{width:'100%',padding:'13px',borderRadius:12,
+                  background:canGo1?'#26296b':'#cfcfe2',
+                  color:canGo1?'#fff':'#8a8cb0',
+                  border:'none',cursor:canGo1?'pointer':'default',fontSize:14,fontWeight:800}}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 1: Level */}
+        {step===1 && (
+          <div className="fade-up">
+            <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>What level is this student?</h2>
+            <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Approximate is fine.</p>
+            <div style={{display:'flex',flexDirection:'column',gap:9}}>
+              {LEVELS.map(lv => (
+                <button key={lv.id} onClick={()=>setLevel(lv.id)}
+                  className={'opt-btn'+(level===lv.id?' active':'')}>
+                  <div style={{fontSize:14,fontWeight:700,color:level===lv.id?'#26296b':'#26296b'}}>{lv.label}</div>
+                  <div style={{fontSize:12,color:'#8a8cb0',marginTop:2}}>{lv.sub}</div>
+                </button>
+              ))}
+            </div>
+            <div style={{display:'flex',gap:10,marginTop:22}}>
+              <button onClick={()=>setStep(0)}
+                style={{padding:'12px 18px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+                Back
+              </button>
+              <button onClick={()=>setStep(2)} disabled={!canGo2}
+                style={{flex:1,padding:'13px',borderRadius:12,
+                  background:canGo2?'#26296b':'#cfcfe2',
+                  color:canGo2?'#fff':'#8a8cb0',
+                  border:'none',cursor:canGo2?'pointer':'default',fontSize:14,fontWeight:800}}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 2: Character + Era */}
+        {step===2 && (
+          <div className="fade-up">
+            <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',marginBottom:4}}>What style suits them?</h2>
+            <p style={{fontSize:13,color:'#8a8cb0',marginBottom:16}}>Pick the personality that fits best.</p>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:9,marginBottom:22}}>
+              {CHARACTERS.map(ch => (
+                <button key={ch.id} onClick={()=>setCharacter(ch.id)}
+                  className={'opt-btn'+(character===ch.id?' active':'')}
+                  style={{padding:'12px 14px'}}>
+                  <div style={{fontSize:18,marginBottom:4}}>{ch.icon}</div>
+                  <div style={{fontSize:13,fontWeight:700,color:character===ch.id?'#26296b':'#26296b'}}>{ch.label}</div>
+                  <div style={{fontSize:11,color:'#8a8cb0',marginTop:2,lineHeight:1.4}}>{ch.sub}</div>
+                </button>
+              ))}
+            </div>
+
+            <div style={{borderTop:'1px solid #cfcfe2',paddingTop:18,marginBottom:20}}>
+              <p style={{fontSize:13,fontWeight:700,color:'#26296b',marginBottom:10}}>
+                Era preference? <span style={{fontWeight:400,color:'#8a8cb0'}}>(optional)</span>
+              </p>
+              <div style={{display:'flex',flexWrap:'wrap',gap:7}}>
+                {ERAS.map(era => (
+                  <button key={era.id} onClick={()=>toggleEra(era.id)}
+                    className={'chip'+(eras.includes(era.id)?' active':'')}>
+                    {era.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{display:'flex',gap:10}}>
+              <button onClick={()=>setStep(1)}
+                style={{padding:'12px 18px',borderRadius:12,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:13,fontWeight:700}}>
+                Back
+              </button>
+              <button onClick={goResults} disabled={!canGo3}
+                style={{flex:1,padding:'13px',borderRadius:12,
+                  background:canGo3?'#26296b':'#cfcfe2',
+                  color:canGo3?'#fff':'#8a8cb0',
+                  border:'none',cursor:canGo3?'pointer':'default',fontSize:14,fontWeight:800}}>
+                Find pieces
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3: Results */}
+        {step===3 && results && (
+          <div className="fade-up">
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:8}}>
+              <div>
+                <h2 style={{fontSize:16,fontWeight:800,color:'#26296b',margin:'0 0 3px'}}>
+                  {results.length} pieces for you
+                </h2>
+                <p style={{fontSize:12,color:'#8a8cb0',margin:0}}>
+                  {(SYLLABUSES.find(s=>s.id===syllabus)||{}).label||''}
+                  {LEVELS.find(l=>l.id===level) ? ' · '+(LEVELS.find(l=>l.id===level).label) : ''}
+                  {character && character!=='balanced' ? ' · '+(CHARACTERS.find(c=>c.id===character)||{}).label : ''}
+                  {eras.length ? ' · '+eras.join(', ') : ''}
+                </p>
+              </div>
+              <button onClick={regenerate}
+                style={{padding:'7px 14px',borderRadius:9,background:'#eeeef6',color:'#6d6f9c',border:'1.5px solid #cfcfe2',cursor:'pointer',fontSize:12,fontWeight:700}}>
+                Shuffle
+              </button>
+            </div>
+
+            {results.map((piece,i) => (
+              <ResultCard key={i} piece={piece} onWatch={openVideo} idx={i} />
+            ))}
+
+            <div style={{marginTop:18,display:'flex',gap:10,flexWrap:'wrap'}}>
+              <button onClick={reset}
+                style={{padding:'10px 18px',borderRadius:10,background:'#eeeef6',color:'#6d6f9c',border:'none',cursor:'pointer',fontSize:13,fontWeight:700}}>
+                Start over
+              </button>
+              <a href="index.html"
+                style={{padding:'10px 18px',borderRadius:10,background:'transparent',color:'#26296b',border:'1.5px solid #26296b',textDecoration:'none',fontSize:13,fontWeight:700}}>
+                Search all 4,500 pieces
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error:null }; }
+  static getDerivedStateFromError(err) { return { error:err }; }
+  render() {
+    if (this.state.error) return (
+      <div style={{padding:40,color:'#ef4444',fontFamily:'monospace',fontSize:13}}>
+        <b>Error:</b> {this.state.error.message}<br/>
+        <small style={{color:'#8a8cb0'}}>Please refresh the page.</small>
+      </div>
+    );
+    return this.props.children;
+  }
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <ErrorBoundary><App/></ErrorBoundary>
+);
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function tryCompile() {
+    if (typeof Babel === 'undefined') { setTimeout(tryCompile, 50); return; }
+    try {
+      var src = document.getElementById('app-jsx').textContent;
+      var compiled = Babel.transform(src, { presets: ['react'] }).code;
+      var s = document.createElement('script');
+      s.textContent = compiled;
+      document.body.appendChild(s);
+    } catch(e) {
+      document.getElementById('root').innerHTML = '<div style="padding:40px;color:#ef4444;font-family:monospace;font-size:13px"><b>Compile error:</b> ' + e.message + '</div>';
+    }
+  }
+  tryCompile();
+});
+</script>
+</body>
+</html>
