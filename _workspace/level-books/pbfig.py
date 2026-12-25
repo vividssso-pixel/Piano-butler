@@ -12,7 +12,7 @@ Units: centimetres of the real thing, y up. A Canvas maps them to page points.
 import math
 import pymupdf as fitz
 from shapely.geometry import Point, Polygon, LineString, MultiPolygon, MultiLineString, GeometryCollection, box
-from shapely.ops import unary_union
+from shapely.ops import unary_union, linemerge
 from shapely import affinity
 
 NAVY = (38 / 255, 41 / 255, 107 / 255)
@@ -256,22 +256,41 @@ def person_seated(c, hip, seat_h, wrist, lean=6.0, hair='bob', stroke=1.05, feet
     return dict(S=S, E=E, K=K, A=A, H=H, K2=K2, A2=A2, hang=hang, leg=leg, wrist=wrist, hand=hand, lean=lean, hair=hair, stroke=stroke, key_top=key_top, seat_h=seat_h)
 
 
+def join_arm(c, body, arm, S, r, width, clear=0.0):
+    """An arm that grows out of the shirt (her 25 Dec 17:01: no shoulder pads, no hatching on the body): inside the
+    circle of radius r round the shoulder S only the outline of shirt and arm together is drawn, so nothing sits on the
+    shoulder like a ball; from there on the arm shows its own two edges."""
+    R = disc(S, r); far = arm.difference(R)
+    c.geomline(body.boundary.intersection(arm.buffer(clear)), stroke=WHITE, width=width * 1.6, cap=0)     # a chest line that runs just beside the arm would read as one thick line
+    c.shape(far, stroke=None, width=0); c.geomline(arm.boundary.difference(R), stroke=NAVY, width=width, cap=1)
+    U = unary_union([body, arm]); near = U.intersection(R)
+    c.geomline(body.boundary.intersection(R), stroke=WHITE, width=width * 1.5, cap=0)
+    c.shape(near, stroke=None, width=0); e = U.boundary.intersection(R.buffer(1.0)); e = e if isinstance(e, LineString) else linemerge(e)
+    for ln in ([e] if isinstance(e, LineString) else list(getattr(e, 'geoms', []))):
+        if ln.length > 2.0: c.geomline(ln, stroke=NAVY, width=width, cap=1)      # not the crumbs where the two outlines cross at the circle's edge
+
+
+def cuff(c, arm, at, n, width):
+    """The sleeve's edge: one line across the arm at `at`; n = the arm's direction."""
+    c.geomline(LineString([pol(at, 40, n + 90), pol(at, 40, n - 90)]).intersection(arm), stroke=NAVY, width=width, cap=1)
+
+
 def person_upper(c, j):
     """The rest of the player, drawn after the bench: shirt, neck, head, hair, the near leg, the near arm and hand."""
     B = BODY; H, S, E, lean, stroke, wrist, key_top = j['H'], j['S'], j['E'], j['lean'], j['stroke'], j['wrist'], j['key_top']
     up = 90 - lean
     Tl = B['torso']
     def Qs(u, v): return pol(pol(H, u, up), v, up - 90)                 # u along the spine from the hip, v towards the keys
-    shirt = smooth(Polygon([Qs(1.0, -9.3), Qs(Tl - 5.0, -9.3), Qs(Tl + 2.6, -5.2), Qs(Tl + 2.6, 4.6), Qs(Tl - 5.0, 9.2), Qs(Tl * 0.56, 10.4), Qs(9.0, 9.3), Qs(1.0, 9.2)]), 0.0, 4.4)
+    shirt = smooth(Polygon([Qs(1.0, -9.3), Qs(Tl - 9.0, -9.0), Qs(Tl + 2.4, -4.4), Qs(Tl + 2.4, 3.4), Qs(Tl - 9.0, 7.2), Qs(Tl * 0.56, 10.4), Qs(9.0, 9.3), Qs(1.0, 9.2)]), 0.0, 4.4)
     N1 = pol(pol(S, 10.6, up), 1.0, up - 90); neck = cap(pol(S, 1.0, up), N1, 4.7, 4.2)
     C = pol(pol(N1, 9.3, up), 1.5, up - 90)                              # centre of the head: over the shoulders
     head, hairg = head_shapes(C, 0.0, j['hair'])
     c.shape(neck, width=stroke)
-    c.shape(shirt, width=stroke, hatch=HATCH)
+    c.shape(shirt, width=stroke)
     c.shape(head, width=stroke)
     c.shape(hairg, fill=NAVY, stroke=NAVY, width=stroke * 0.6)
     g1, shoe1 = j['leg'](j['K'], j['A'], True); c.shape(shoe1, fill=NAVY, stroke=NAVY, width=stroke * 0.6); c.shape(g1, width=stroke)
-    upper = cap(S, E, 5.6, 4.5); fore = cap(E, wrist, 4.5, 3.0)
+    upper = cap(pol(S, 2.0, up + 180), E, 4.6, 4.1); fore = cap(E, wrist, 4.1, 3.0)
     arm = smooth(unary_union([upper, fore]), 2.4, 2.4)
     hd = j['hand']
     if hd is not None:
@@ -279,11 +298,11 @@ def person_upper(c, j):
         th0 = pol(hd['W'], 3.0, a0 - 40); th1 = pol(th0, 5.2, a0 - 36); th2 = (th1[0] + 3.2, key_top + 1.1)
         hand = smooth(unary_union([cap(wrist, hd['W'], 3.0, 2.9), cap(hd['W'], hd['MCP'], 2.9, 2.5), chain([hd['MCP'], hd['PIP'], hd['DIP'], hd['T']], [2.3, 1.75, 1.4, 1.15]), chain([th0, th1, th2], [2.0, 1.6, 1.15])]), 1.4, 0.5)
         arm = smooth(unary_union([arm, hand]), 1.2, 0.0)
-    c.shape(arm, width=stroke)
+    join_arm(c, shirt, arm, S, 7.0, stroke, clear=2.2)
     n = ang(E, wrist); cu = pol(wrist, 3.2, n + 180)                    # the cuff's edge, across the forearm
     keep = Polygon([pol(pol(cu, 40, n + 90), 200, n + 180), pol(pol(cu, 40, n - 90), 200, n + 180), pol(cu, 40, n - 90), pol(cu, 40, n + 90)])
-    sleeve = smooth(unary_union([upper, fore, disc(S, 6.3)]), 2.4, 0.6).intersection(keep).intersection(arm.buffer(1.4) if hd is None else unary_union([arm, disc(S, 6.3)]).buffer(0.01))
-    c.shape(sleeve, width=stroke, hatch=HATCH_SLEEVE)
+    sleeve = smooth(unary_union([upper, fore, disc(S, 4.6)]), 2.4, 0.6).intersection(keep).intersection(arm.buffer(1.4) if hd is None else unary_union([arm, disc(S, 6.3)]).buffer(0.01))
+    cuff(c, arm, cu, n, stroke)
     j['C'] = C; j['hatched'] = unary_union([shirt, sleeve])
     return j
 
@@ -337,8 +356,6 @@ def posture_scene(c, seat_h=50.0, stroke=1.05, hair='bob', key_line=True, key_fr
     person_upper(c, j)
     if key_line:
         x0 = key_from if key_from is not None else -62.0
-        over = LineString([(x0, KEY_TOP), (xk - 1.9, KEY_TOP)]).intersection(j['hatched'].buffer(0.25))   # over cloth only: a limb's outline is never cut
-        c.geomline(over, stroke=WHITE, width=stroke * 2.6, cap=0)
         c.line([(x0, KEY_TOP), (xk - 1.6, KEY_TOP)], stroke=CORAL, width=stroke * 1.0, dashes='[3 2.4] 0', cap=0)
     if badges:                                                          # the list's numbers, each in the clear beside what it names
         E, Wr, H, A = j['E'], j['wrist'], j['H'], j['A']
@@ -657,24 +674,23 @@ def armswing_seated(c, stroke=0.85, seat_h=50.0, solid=-90, ghosts=(-41, -127)):
     bench(c,-27,13,seat_h,stroke)
     up=89.0; S=j['S']; Tl=B['torso']
     def Qs(u,v): return pol(pol(H,u,up),v,up-90)
-    shirt=smooth(Polygon([Qs(1,-9.3),Qs(Tl-5,-9.3),Qs(Tl+2.6,-5.2),Qs(Tl+2.6,4.6),Qs(Tl-5,9.2),Qs(Tl*.56,10.4),Qs(9,9.3),Qs(1,9.2)]),0,4.4)
+    shirt=smooth(Polygon([Qs(1,-9.3),Qs(Tl-9,-9.0),Qs(Tl+2.4,-4.4),Qs(Tl+2.4,3.8),Qs(Tl-9,8.8),Qs(Tl*.56,10.4),Qs(9,9.3),Qs(1,9.2)]),0,4.4)
     N1=pol(S,10.6,up); C=pol(pol(N1,9.3,up),1.5,up-90)
     head,hair=head_shapes(C,0.0)
     P=pol(S,2.0,-90)
     def arm(a):
         E=pol(P,B['upper_arm'],a); W=pol(E,B['forearm'],a+3); D=pol(W,8,a+3)
-        return E,W,D,smooth(unary_union([cap(P,E,5.4,4.4),cap(E,W,4.4,3.0),cap(W,D,3.0,2.5)]),1.6,.8)
+        return E,W,D,smooth(unary_union([cap(P,E,4.6,4.0),cap(E,W,4.0,3.0),cap(W,D,3.0,2.5)]),1.6,.8)
     for a in ghosts:
         g=arm(a)[3]
         c.shape(g,stroke=WHITE,width=stroke*1.6)                       # drawn before the body, so the back and the shoulder stay whole
         c.line(list(g.exterior.coords),stroke=NAVY,width=stroke*.8,dashes='[2 1.6] 0',opacity=.7)
-    c.shape(cap(pol(S,1,up),N1,4.7,4.2),width=stroke); c.shape(shirt,width=stroke,hatch=HATCH)
+    c.shape(cap(pol(S,1,up),N1,4.7,4.2),width=stroke); c.shape(shirt,width=stroke)
     c.shape(head,width=stroke); c.shape(hair,fill=NAVY,stroke=NAVY,width=stroke*.6)
     g,sh=j['leg'](j['K'],j['A'],True); c.shape(sh,fill=NAVY,stroke=NAVY,width=stroke*.6); c.shape(g,width=stroke)
-    E,W,D,g=arm(solid); c.shape(g,width=stroke)
-    q=pol(W,3.2,solid+183); n=solid+3
-    keep=Polygon([pol(q,30,n+90),pol(q,30,n-90),pol(pol(q,90,n+180),30,n-90),pol(pol(q,90,n+180),30,n+90)])
-    c.shape(smooth(unary_union([g,disc(P,6.2)]),2,.6).intersection(keep),width=stroke,hatch=HATCH_SLEEVE)
+    E,W,D,g=arm(solid); join_arm(c,shirt,g,S,7.0,stroke)
+    q=pol(W,8.5,solid+183); n=solid+3
+    cuff(c,g,q,n,stroke)
     c.shape(disc(P,3.7),fill=CORAL,stroke=WHITE,width=stroke*1.0)
     c.line([pol(P,75.5,a) for a in range(-124,-43,3)],stroke=WHITE,width=stroke*5.0,cap=0)      # the arrow in the clear: the stool and the legs break around it
     arc_arrow(c,P,75.5,-127,-41,width=stroke*1.35,head=7.0,both=True)
@@ -698,9 +714,9 @@ def wings_seated(c, stroke=0.8, seat_h=50.0, arrows=True, head=1.1):
     # the lap on the seat, and in front of it the two knees with their shins
     lap = rrect(-17.0, seat_h - 0.4, 17.0, seat_h + 15.0, 6.5)
     c.shape(lap, width=stroke)
-    shirt = smooth(Polygon([(-17.5, sh_y + 2.5), (17.5, sh_y + 2.5), (15.0, hip_y + 16), (15.6, hip_y + 3.0), (-15.6, hip_y + 3.0), (-15.0, hip_y + 16)]), 0.0, 4.2)
+    shirt = smooth(Polygon([(-5.0, sh_y + 3.6), (5.0, sh_y + 3.6), (15.0, sh_y - 0.6), (14.2, hip_y + 16), (15.6, hip_y + 3.0), (-15.6, hip_y + 3.0), (-14.2, hip_y + 16), (-15.0, sh_y - 0.6)]), 0.0, 4.2)
     c.shape(cap((0, sh_y + 1), (0, sh_y + 9.5), 4.6, 4.3), width=stroke)
-    c.shape(shirt, width=stroke, hatch=HATCH)
+    c.shape(shirt, width=stroke)
     for sx in (-1, 1):
         knee = smooth(unary_union([rrect(sx * 10.2 - 7.2, seat_h - 2.6, sx * 10.2 + 7.2, seat_h + 12.6, 6.4), cap((sx * 10.3, seat_h + 2.0), (sx * 10.4, 9.0), 6.2, 4.1)]), 3.0, 1.0)
         c.shape(knee, width=stroke)
@@ -711,13 +727,12 @@ def wings_seated(c, stroke=0.8, seat_h=50.0, arrows=True, head=1.1):
     c.shape(face, width=stroke); c.shape(hair, fill=NAVY, stroke=NAVY, width=stroke * 0.6)
     out = {}
     for sx in (-1, 1):                                                  # the elbows out like wings, each hand resting on its knee
-        S = (sx * 16.4, sh_y - 1.5); E = pol(S, BODY['upper_arm'] - 4.0, -90 + sx * 34)
+        S = (sx * 13.2, sh_y - 4.4); E = pol(S, BODY['upper_arm'] - 4.0, -90 + sx * 34)
         Wr = (sx * 12.3, seat_h + 13.2); Hd = (sx * 10.9, seat_h + 5.6); n = ang(E, Wr)                # the hand lies over the knee, fingers down
-        arm = smooth(unary_union([cap(S, E, 5.2, 4.3), cap(E, Wr, 4.3, 3.0)]), 2.2, 1.2); hand = cap(Wr, Hd, 3.0, 2.6)
-        c.shape(smooth(unary_union([arm, hand]), 1.4, 0.6), width=stroke)
+        arm = smooth(unary_union([cap(S, E, 4.5, 4.0), cap(E, Wr, 4.0, 3.0)]), 2.2, 1.2); hand = cap(Wr, Hd, 3.0, 2.6)
+        whole = smooth(unary_union([arm, hand]), 1.4, 0.6); join_arm(c, shirt, whole, S, 6.4, stroke)
         cu = pol(Wr, 3.2, n + 180)
-        keep = Polygon([pol(pol(cu, 40, n + 90), 200, n + 180), pol(pol(cu, 40, n - 90), 200, n + 180), pol(cu, 40, n - 90), pol(cu, 40, n + 90)])
-        c.shape(smooth(unary_union([arm, disc(S, 5.9)]), 2.0, 0.6).intersection(keep), width=stroke, hatch=HATCH_SLEEVE if sx > 0 else dict(HATCH_SLEEVE, angle=45))
+        cuff(c, whole, cu, n, stroke)
         if arrows:                                                      # out like wings, then back: a curved arrow outside each elbow
             a_el = ang(S, E); r = dist(S, E) + 16.0
             arc_arrow(c, S, r, a_el - sx * 13, a_el + sx * 30, width=stroke * 1.35, head=7.5, both=True)
@@ -754,16 +769,15 @@ def arm_glide(c, stroke=0.8, kw=2.9, n_white=29):
     right arm is drawn where it starts (dashed) and where it has skated to; a ring marks its elbow."""
     x0 = -n_white * kw / 2; ky = 36.0; L1, L2 = 20.0, 22.0
     keyboard_top(c, x0, ky, n_white=n_white, kw=kw, depth=11.5, stroke=stroke, start='C')
-    shirt = ellipse((0.0, 0.0), 17.5, 9.0); c.shape(shirt, width=stroke, hatch=HATCH)
+    shirt = ellipse((0.0, 0.0), 17.5, 9.0); c.shape(shirt, width=stroke)
     def arm(S, Wr, side, dashed=False):
         E = two_link(S, Wr, L1, L2, side=side)
-        g = smooth(unary_union([cap(S, E, 4.8, 4.1), cap(E, Wr, 4.1, 2.9)]), 2.0, 1.6)
+        g = smooth(unary_union([cap(S, E, 4.6, 4.0), cap(E, Wr, 4.0, 2.9)]), 2.0, 1.6)
         if dashed: c.shape(g, fill=None, width=stroke, dashes='[2 1.8] 0', stroke_opacity=0.75)
         else:
-            c.shape(g, width=stroke)
+            join_arm(c, shirt, g, S, 7.5, stroke)
             n = ang(E, Wr); cu = pol(Wr, 3.0, n + 180)
-            keep = Polygon([pol(pol(cu, 40, n + 90), 200, n + 180), pol(pol(cu, 40, n - 90), 200, n + 180), pol(cu, 40, n - 90), pol(cu, 40, n + 90)])
-            c.shape(g.intersection(keep), width=stroke, hatch=HATCH_SLEEVE)
+            cuff(c, g, cu, n, stroke)
         return E
     wy = ky - 4.6
     SL, WL = (-12.5, 0.5), (-15.0, wy); SR = (12.5, 0.5); W0, W1 = (10.5, wy), (31.5, wy)
