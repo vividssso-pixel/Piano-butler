@@ -1,6 +1,6 @@
 # What can be thrown away (25 Dec 2026)
 
-Second version, 25 Dec 21:30, after her "확실히 필요없는 것들이지?": every file was opened and compared by content with git and with every file outside the list. Nothing is deleted yet.
+Second version, 25 Dec 21:30, after her "확실히 필요없는 것들이지?": every file was opened and compared by content with git and with every file outside the list. Nothing is deleted yet. **Her 25 Dec 21:24: gather them only; delete at the very end, after everything is published; remind her then.** Sections 1 and 2 now lie in `Claude outputs/_to_delete/`.
 
 ## 1. Night work folders: 74, 708 MB
 13 hold nothing of their own. The other 61 hold only pictures of screens and pages taken while checking, checksum lists and Python caches that are nowhere else.
