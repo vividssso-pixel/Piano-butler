@@ -381,6 +381,20 @@ laptop, the live `learn/p3.html`, the music facts against pages 25-26, chapters 
 - NOT checked: real sound through speakers, a real phone or iPad, Safari. The reviewer's list of what it could
   not check is in its report (60 frames a second, the drill's piano sounds, reduced motion, slow network).
 
+## After the commit 4a422ea: the reader's cover over a waiting answer (same day)
+
+Found while the pictures for her were made (a jump straight into Clara's answer line of example 1): the label
+"Middle C" under the keyboard was half covered by a white band. The reader draws a white cover (`.hintl .hmask`)
+over an example's answer line until Clara's last try is over, placed on the picture's own box; on the lesson screen
+the picture sits in a wrapper that is moved, enlarged and cut, so the cover landed somewhere else (on a phone over
+the label; on a laptop a few pixels off the line). Now the cover is put inside the wrapper each frame, so it moves,
+grows and is cut with the picture it covers; a ghost of a leaving picture keeps its cover. In chapters 1 to 3 the
+cover does not come up in normal play at all (every example with an answer line starts with a question picture, and
+the reader then leaves the cover's contents as they were: its key holds no picture name), so nobody had seen it;
+an example without a question picture would show it. Checked: the jump on a phone (label whole) and on a laptop
+(the answer line covered during Clara's line, shown at "Correct."), `t7.js p3 9` all OK, `px.js` 0 in four
+changes, `t5.js` 46 of 46, `t7.js p2 9` all OK.
+
 ## Tests added (cloud paths inside, as the others)
 
 `sx.js` (stills at given moments), `rd.js` (stills of the plain reader), `ar.js` (the screen's shape at six

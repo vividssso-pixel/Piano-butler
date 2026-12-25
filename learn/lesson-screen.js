@@ -54,7 +54,7 @@
       'html.scr #img{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden}html.scr.scr-raw #img{visibility:visible}',
       'html.scr .scf{position:absolute;display:none;max-width:none}',
       'html.scr .mkhi,html.scr .hl{display:none}html.scr.scr-raw .mkhi,html.scr.scr-raw .hl,html.scr .mkhi.infig{display:block;opacity:.62}',
-      'html.scr #ov2 .mknote{animation:none!important}html.scr .sub .phint{color:#5d6096}',   // a note that stays lit from one line to the next does not blink; the pause hint: 5.6 to 1 on white
+      'html.scr #ov2 .mknote{animation:none!important}html.scr .sub .phint{color:#5d6096}html.scr .hintgone .hmask{position:absolute;background:#fff}',   // a note that stays lit from one line to the next does not blink; the pause hint: 5.6 to 1 on white
       'html.scr .mkbadge{font-size:calc(clamp(13px,2.4vw,18px) / var(--s,1));transition:font-size .7s ease-in-out;animation:none!important}',   // a letter said for a fifth of a second is there at once
       'html.scr #scrname{display:none;z-index:3;white-space:nowrap;padding:0 .62em;transform:translate(calc(-50% + var(--dx,0px)),-118%);animation:none!important}html.scr.scr-named #scrname{display:block}',
       'html.scr.scr-named #ov2 .mkbadge:not(#scrname){display:none!important}',
@@ -310,7 +310,7 @@
         im.onerror = function () { if (!im.dataset.r) { im.dataset.r = 1; var s = im.src; setTimeout(function () { im.src = s + (s.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 700); } };
       }
       if (im.dataset.ok && wrap.style.transform && exOf(im.dataset.ok) !== exOf(L.src)) {   // another example (not this one's answer): the one that leaves stays up, fading, and the new one is not drawn before its own picture has come and been placed
-        var g = wrap.cloneNode(true), gl = g.querySelector('.mkpop'); if (gl) gl.className = 'mkgone';
+        var g = wrap.cloneNode(true), gl = g.querySelector('.mkpop'), gh = g.querySelector('.hintl'); if (gl) gl.className = 'mkgone'; if (gh) gh.className = 'hintgone';
         g.classList.remove('scnew'); g.classList.add(calm ? 'scold' : 'scgone'); box.appendChild(g); if (!calm) setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 330);
         wrap.style.visibility = 'hidden';
       }
@@ -329,7 +329,7 @@
       var box = lensEl.querySelector('.popl'), wrap = box && box.querySelector('.popw'), im = wrap && wrap.querySelector('img'); if (!im || !im.naturalWidth || im.dataset.ok !== lensEl.dataset.k) return;   // not before its own picture has come
       measure(); if (!SW) return;
       if (fade === 'fade' && !calm && wrap.style.transform) {   // another part of the same example: it comes over the part that leaves (no slide across what lies between)
-        var g = wrap.cloneNode(true), gl = g.querySelector('.mkpop'); if (gl) gl.className = 'mkgone';
+        var g = wrap.cloneNode(true), gl = g.querySelector('.mkpop'), gh = g.querySelector('.hintl'); if (gl) gl.className = 'mkgone'; if (gh) gh.className = 'hintgone';
         g.classList.remove('scnew'); g.classList.add('scgone'); box.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 330);
         wrap.classList.remove('scnew'); void wrap.offsetWidth; wrap.classList.add('scnew');
       }
@@ -394,6 +394,8 @@
         if (cur) nameNow(f, ln, t); else noName();
         if (labelsOn && f) labelsIn(f);
       }
+      var hl = lensEl.querySelector('.popl > .hintl'), hw = hl && lensEl.querySelector('.popl > .popw:not(.scgone):not(.scold)');
+      if (hl && hw) hw.appendChild(hl);   // the reader's cover over an answer that still waits: inside the wrapper, so it moves, grows and is cut with the picture it covers
       if (touch) { var ph = sub.querySelector('.phint'); if (ph && ph.textContent !== 'Need more time? Press \u275A\u275A.') ph.textContent = 'Need more time? Press \u275A\u275A.'; }
       var end = atEnd(); if (bNext.disabled !== end) bNext.disabled = end;
       if (!cur && lastLine === null) return;   // the lead-in: the opening line stays
