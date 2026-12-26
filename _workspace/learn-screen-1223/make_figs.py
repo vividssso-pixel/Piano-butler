@@ -29,5 +29,16 @@ for f in c['figs']:
         a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)] = q.round().astype('uint8')
         if f.get('blank'): rx, ry, rw, rh = f['blank']; a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)] = 255      # the letters, while the question is asked
         crop = Image.fromarray(a).crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
+    if f.get('paint'):    # printed marks painted out (a counted keyboard, used where the counting is the question): [box, colour]; None = only tints to white
+        import numpy as np
+        a = np.array(im)
+        for (rx, ry, rw, rh), col in f['paint']:
+            q = a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)]
+            if col is None: q[q[..., 0] > 200] = 255
+            else: q[:] = col
+        crop = Image.fromarray(a).crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
+    if f.get('card'):     # a cut from an example card (books/read/pops), standing where b says: for a line with no picture on its page
+        q = Image.open(os.path.join(here, '..', '..', 'books/read', f['card'] + '.webp')).convert('RGB'); u, v, k, l = f['cut']
+        crop = q.crop((round(u * q.width), round(v * q.height), round((u + k) * q.width), round((v + l) * q.height)))
     path = os.path.join(out, '%s-%s.webp' % (c['key'], f['n'])); crop.save(path, 'WEBP', quality=88, method=6)
     print(path, crop.size, os.path.getsize(path) // 1024, 'KB')

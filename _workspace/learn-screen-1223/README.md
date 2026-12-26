@@ -528,3 +528,18 @@ HELD like the others: `learn/p6-player-preview.html`, `learn/scr/P6-a` to `P6-f.
 - Checks: t7 p6 18 OK (its drill part cannot read ledger notes: played with another script, 10 / 10 at 1280, 390, 320, "Next: Tones and
   semitones"); rr at real speed, phone and laptop: 0 errors, 0 white frames; the ordinary reader looked at in 14 stills; check_read.py no problems.
   NOT checked: real sound, a real phone or iPad, Safari.
+
+# 26 Dec 2026: chapters 7 to 10 (Pitch complete), her 15:10 "이렇게 포맷을 맞췄는데 다른것도 맞추기는해야지": all 25 Learn chapters get this screen
+HELD like the others. Settings and reasons: chapters.json "p7" to "p10" (`parts_why` says what each lesson leaves out; it stays in Read & listen).
+Parts used: P7 5 of 6, P8 5 of 7, P9 5 of 6, P10 6 of 8.
+- **Lights**: `p7_10_marks.py`, both copies of the reader (its head lists what was wrong). Three lit the wrong picture: "C to D has a black key between"
+  (page 32), "C flat is B" (page 33), "C to E flat" (page 37, the C to E keyboard).
+- make_figs.py: `card` (a cut from books/read/pops or pages, for a line with no picture on its page) and `paint` (printed marks painted out). Pitch 10's two
+  examples are asked on page 37's keyboard without its colours and numbers: their own cards print the count that is the question. Pitch 8's line
+  on key signatures shows Handbook p. 78's picture.
+- Titles, samples only: Pitch 9 "How far apart are two notes?" (the open page says "Count the gap", the chapter's own trap is "not the gaps"); Pitch 10
+  "Major, minor or perfect?".
+- A fresh reviewer (about 80 phone stills, 38 laptop): no wrong theory in the words; 2 blockers and 11 should-fix, worked in, but for the "?" left on the
+  answer card of Pitch 8 Example 3 on a laptop. After its fixes: looked at by the builder only.
+- Checks: t7 p7, p9, p10 20 OK; p8 one BAD on the phone, on purpose (the phone cut shows the staff, the card's small keyboard lights outside it);
+  the four drills load and finish; check_read.py no problems. NOT checked: real sound, a real phone, Safari.
