@@ -81,3 +81,9 @@ p63 takes "Play with the music" out (she does not like it; the code is in git at
 day: what was missed (one step easier after two misses), what was learnt 3 / 7 / 21 / 60 days ago, the lowest next step, and one more look at
 what the ear check took as known. The rules are in p64.py's head and in earPick; the gaps are EAR_GAP. tests/sim.js plays 60 days for four
 kinds of player (no step twice a day, nothing locked, no empty day); tests/today.js plays one day in the browser and looks at the next.
+
+## p65: Sing one note, and see it: a TRIAL (26 Dec, her 21:01 and 21:05)
+A row on the ear home for the teacher's device and student links only; not in Today, no record, visitors do not see it. The voice's pitch is read
+in the page (YIN) and thrown away; the microphone stops at the end, on Back and when the page is hidden. Right = within 50 cents for 0.7 s, any
+octave. tests/pitch.js: 2,016 computer-made voices; tests/sing.js: five sung cases. NOT tried with a real voice, a child or an iPad: that is the
+trial. If it goes in: first in the Sing it back ladder and Today, a line about the microphone in privacy.html (the Library's), then visitors.
