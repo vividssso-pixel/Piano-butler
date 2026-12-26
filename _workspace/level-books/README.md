@@ -462,6 +462,18 @@ first repair (a4d5170, 01:15) cut the pair off as text and left "Q q" at the end
 Beginner book, as on her phone. **MuPDF alone proves nothing: it forgives everything.** Now 199 PDFs are written by the rules; 1,438 pages in 195 live PDFs drawn in pdf.js with no error;
 words and pictures as before. Whole Handbook 0b91d7a2..., whole Workbook 10a730a9.... As they were: `Claude outputs/_books-1226g/before/` and `_books-1226p/before/`.
 
+## 26 Dec 2026, evening: her own look at the level books (20:35 to 20:45)
+`align_1226.py`, then `slur_1226.py` (Handbook 0b91d7a2..., Workbook 10a730a9...), then `glyphs.py`. Her words, and what was done:
+- "코드에서 solid말고 blocked chord로": **blocked** everywhere ("block chord" too); Handbook p. 86 names "solid" once, because Read & listen still says it.
+- "라인을 벗어난 그림들 안에 잘 맞춰서 정렬": Handbook pp. 41, 42 inside their rows; pp. 91, 92, 98 the pale lines stop before the words; p. 109 the numerals clear of the chords.
+- "슬러는 머리 아래쪽으로": stems up, slur under the heads (Handbook pp. 62, 63, 116); "on the curve", "on the notes" where "under" and "over" would be untrue.
+- "인터벌은 그림이랑 글씨 배열이 안맞아": words centred under their notes (Handbook pp. 35, 91, Workbook p. 21).
+- Level books: "How to practise 빼줘 프릴림"; "앞장 ... 캐스트는 안넣어도 되고 간결하게": one page before the contents (whose book, how it works in seven lines, imprint); "무드워드는 그레이드 2-3 섞여있는거
+  같은디": Mood words now in Grade 2 (the 2026 AMEB Manual's theory lists: four of the words Grade 2, six Grade 3, three Grade 4). `house_for_books.py` makes these two changes to the
+  house's list for the books only (`house_books.json`); the house itself is not asked yet, because she is weighing whether to divide by grade at all (20:45).
+**With the next recording of Read & listen:** Handbook p. 62 (on the curve), p. 86 (blocked), p. 111 (blocked), p. 70 (the main note and the turn).
+Whole Handbook now fd4f910e..., whole Workbook 5bc6eee2.... 43 live PDFs, 8 level books (checker 8 x ALL OK), 16 Read & listen pictures; 1,109 pages drawn in pdf.js, no error. Checked by the builder only.
+
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
 Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>

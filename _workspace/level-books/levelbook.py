@@ -147,9 +147,8 @@ class Book:
 
     # ---- numbering -------------------------------------------------------------------------------------------
     def number(self):
-        # four pages in front, so that Room 1 starts on a right-hand page and, printed on both sides, a one-page lesson
-        # faces its practice page (the fresh reviewer's finding, 23 Dec)
-        self.seq = [('cover', None, None), ('belongs', None, None), ('how', None, None), ('contents', None, None)]   # (kind, src page, room)
+        # three pages in front since 26 Dec (her 20:38 "캐스트는 안넣어도 되고 간결하게 다시"): cover, one page (whose book, how it works, imprint), contents
+        self.seq = [('cover', None, None), ('front', None, None), ('contents', None, None)]   # (kind, src page, room)
         for r in self.plan:
             for p in r['hb']: self.seq.append(('hb', p, r))
             for p in r['wb']: self.seq.append(('wb', p, r))
@@ -548,84 +547,30 @@ def cover(B, out, who):
     return pg
 
 
-def belongs(B, out):
-    """Page 2: the Handbook's own 'This book belongs to' block, its own cast cards for the people a beginner meets
-    (the Butler, Clara, the Queen, the King: cut from Handbook p. 11, nothing typed again), and the imprint."""
+def front(B, out, who):
+    """Page 2, the only page before the contents: the Handbook's own 'This book belongs to' block, how the book works in short lines, the imprint."""
     tmp = fitz.open(); tmp.insert_pdf(B.hb, from_page=1, to_page=1); tp = tmp[0]
     tp.add_redact_annot(fitz.Rect(0, 212.0, tp.rect.width, tp.rect.height))
     tp.apply_redactions(images=fitz.PDF_REDACT_IMAGE_REMOVE, graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED, text=fitz.PDF_REDACT_TEXT_REMOVE)
     out.insert_pdf(tmp, final=True); pg = out[-1]
     assert [g.text for g in segments(pg)] == ['This book belongs to', 'My teacher', 'I started on']
-    x, right = 43.5, 552.0
-    cast = B.hb[10]; S = segments(cast)
-    names = [g.text for g in S if g.key == 'B' and abs(g.size - 15.84) < 0.1]
-    assert any(g.text == 'Meet the cast' for g in S) and names[:4] == ['The Butler', 'Clara', 'The Queen', 'The King'], names
-    boxes = sorted([d['rect'] for d in cast.get_drawings() if d['type'] == 's' and 200 < d['rect'].width < 300 and d['rect'].height > 60], key=lambda r: (r.y0, r.x0))
-    assert len(boxes) == len(names), (len(boxes), names)
-    words = ' '.join(d[p - 1].get_text() for r in B.plan for d, key in ((B.hb, 'hb'), (B.wb, 'wb')) for p in r[key])
-    def met(n):                                                       # ... and whoever else speaks or is named here: 'THE GUEST', 'the Guest', and 'a Guest' or 'Our Guest' (the name alone, with its capital)
-        return re.search(r'\b' + re.escape(n) + r'\b', words, re.I) or (n.startswith('The ') and re.search(r'\b' + re.escape(n[4:]) + r'\b', words))
-    pick = [(n, bx) for n, bx in zip(names, boxes) if n in names[:4] or met(n)]
-    B.cast = [n for n, _ in pick]
-    rows_ = [pick[i:i + 2] for i in range(0, len(pick), 2)]
-    y = 300.0 if len(rows_) <= 2 else 248.0
-    T.write(pg, x, y, 'Meet the cast', 'P', 22.5, T.rgb(NAVY)); y += 18.0
-    def room_word(tp):                                               # this book says room: "Explains every chapter" -> "every room"
-        g = [g for g in segments(tp) if g.text == 'Explains every chapter, calmly, one']; assert len(g) == 1, g
-        g = g[0]; a = g.text.index('chapter'); strike(tp, [strip(g, a)])
-        T.write(tp, g.chars[a][1], g.y, 'room' + g.text[a + 7:], g.key, g.size, T.rgb(g.color))
-    cols = (boxes[0].x0, boxes[1].x0)
-    for row in rows_:
-        for j, (n, bx) in enumerate(row):
-            cut_box(pg, B.hb, 11, bx + (-1.5, -1.5, 1.5, 1.5), cols[j] - 1.5, y - 1.5, fix=room_word if n == 'The Butler' else None)
-        y += max(bx.height for _, bx in row) + 11.0
-    para(pg, x, y + 13.0, [('At the top of some practice pages the King or the Queen has a word: look for the chess piece, navy for the King and red for the Queen.', 'R')], right, 11.25, 17.25, GREY)
-    assert y + 13.0 + 17.25 < 690, y
-    y = 700.0                                                          # the imprint, at the foot
-    T.write(pg, x, y, f'The Piano Butler: {B.name}', 'B', 11.25, T.rgb(NAVY)); y += 17.25
-    y = para(pg, x, y, [('First edition, 2026. Its pages come from The Piano Butler Handbook and The Piano Butler Workbook.', 'R')], right, 11.25, 17.25, NAVY) + 17.25
-    T.write(pg, x, y, 'Written by Clara Sohyun Park.', 'R', 11.25, T.rgb(NAVY)); y += 17.25
-    T.write(pg, x, y, '© 2026 Piano Butler. All rights reserved.', 'R', 11.25, T.rgb(NAVY)); y += 23.25
-    para(pg, x, y, [('Piano Butler is independent and not affiliated with any examination board; the levels are a guide to the order in which ideas are usually met.', 'R')], right, 10.875, 15.75, GREY)
-    return pg
-
-
-def how(B, out, who):
-    """Page 3: how to use the book. The first three entries are the Workbook's own (its p. 4), fitted to this book."""
-    pg = blank_body(out, B.hb); newp = len(out)
-    body_head(B, pg, 'HOW TO USE THIS BOOK', newp)
-    x, right = 43.5, 552.0
-    spaced_new(pg, x, 72.75, 'BEFORE YOU START', 8.625, CORAL, LS_LABEL)
-    T.write(pg, x, 108.75, 'How to use this book', 'P', 32.0, T.rgb(NAVY))
-    levels = [f['en'][0] for f in B.floors]; i = levels.index(B.name)
-    example = levels[i + 1] if i + 1 < len(levels) else levels[i - 1]
-    online = [r for r in B.plan if not r['hb']]
-    lesson_words = ' '.join(B.hb[p - 1].get_text() for r in B.plan for p in r['hb'])
-    task_words = ' '.join(B.wb[p - 1].get_text() for r in B.plan for p in r['wb'])
-    more = ', such as a metronome' if re.search(r'metronome', task_words, re.I) else ', such as a piece you are learning' if re.search(r'piece you are learning|your music', task_words, re.I) else ''
-    items = [[('Read first, then write.', 'B'), (' Every room (a chapter of this book) starts with the pages that explain it. The pages to write on come next; the red words at the top of each one name the pages to read first.', 'R')],
-             [('Learn, then Use.', 'B'), (' The Learn page checks the idea; the Use page puts it to work, often with something to play. Some rooms have only a Learn page.', 'R')],
-             [('The first one is done.', 'B'), (' In many exercises the first answer is filled in red, so you can see what to do.', 'R')],
-             [('Stars', 'B'), (' show how hard an exercise is: the more gold stars, the harder.', 'R')],
-            [('Secret word.', 'B'), (' In each line circle the letter under TRUE or FALSE, then read down. If a word appears, every line is right.', 'R')],
-             [('Remember the story?', 'B'), (' A question about the little story on the pages you read: often the handwritten line that Clara or another character says.', 'R')]]
-    if re.search(r'\bT\s?R\s?A\s?P\b', lesson_words):                 # (the stamp's letters are spaced out)
-        items.append([('TRAP', 'B'), (' shows a mistake that is easy to make, then how to avoid it.', 'R')]
-                     + ([(' Extra', 'B'), (' marks something good to know that you do not need yet.', 'R')] if re.search(r'\bExtra\b|\bE\s?X\s?T\s?R\s?A\b', lesson_words) else []))   # (a box head spells it in spaced capitals: Prelim's only Extra)
-    # a count with + in it ('1 + 2 +', '1 (+ 2) +', '1 e + a'): the books never say how + is said (her rule: it is read 'and')
-    lines_ = ' | '.join(g.text for r in B.plan for d, key in ((B.hb, 'hb'), (B.wb, 'wb')) for p in r[key] for g in segments(d[p - 1]))
-    if COUNT.search(lines_): items.append([('Counting.', 'B'), (' In a count, + is said “and”: “1 + 2 +” is “one and two and”.', 'R')])
-    items += [[('A name in brackets,', 'B'), (f' such as ({example}), is the level where that idea is taught. The levels in order: Beginner, Prelim, then Grade 1 to Grade 8. (Handbook) means The\u00a0Piano\u00a0Butler\u00a0Handbook, the big book for every level.', 'R')],
-              [('Online.', 'B'), (' A LISTEN line tells you where to hear the page explained online: first the name of the part, then the number of the chapter in that part.' + (f" Room {online[0]['n']}, {online[0]['name']}, is online too." if online else '')
-                                + (' Ask\u00a0your\u00a0teacher\u00a0for\u00a0the\u00a0link.' if who == 'student' else ''), 'R')],
-              [('You will need', 'B'), (f' a pencil and your piano. A task says so when it needs something more{more}.', 'R')]]
-    items.append([('Answers', 'B'), (' are at the back of this copy, in the order of the pages.' if who == 'teacher' else ' are in the teacher’s copy of this book.', 'R')])
-    y = 150.0; size, lead, gap = 13.5, 20.25, 26.0
-    tall = sum(para(None, x, 0.0, it, right, size, lead, 0, measure=True) for it in items)       # the lines' own height, without the gaps
-    gap = min(gap, (760.0 - y - tall) / (len(items) - 1)); assert gap >= lead + 3.0, (gap, 'the page is too full')   # a level with every entry: a little closer
-    B.how_gap = round(gap, 2)
-    for it in items: y = para(pg, x, y, it, right, size, lead, NAVY) + gap
-    assert y - gap < 762, y
+    x, right = 43.5, 552.0; levels = [f['en'][0] for f in B.floors]; i = levels.index(B.name); example = levels[i + 1] if i + 1 < len(levels) else levels[i - 1]
+    T.write(pg, x, 290.0, 'How it works', 'P', 22.5, T.rgb(NAVY)); rule(pg, x, right, 302.0, T.rgb(NAVY))
+    items = [('Read, then write', 'Read a room’s first pages. Then do the pages after them.'),
+             ('Red answers', 'The first one is done for you.'),
+             ('Stars', 'One star is easy, three stars are hard.'),
+             ('Secret word', 'Circle a letter in each line, then read down to find the word.'),
+             (f'({example})', 'A level in brackets is where you learn that idea.'),
+             ('LISTEN', 'Hear the page online.' + (' Ask your teacher for the link.' if who == 'student' else '')),
+             ('Answers', 'At the back of this copy.' if who == 'teacher' else 'In your teacher’s copy.')]
+    y = 302.0; pitch = 37.5
+    for a, t in items:
+        T.write(pg, x + 6, y + 24.0, a, 'B', 12.75, T.rgb(CORAL if a == 'Red answers' else NAVY)); x1 = T.write(pg, x + 128, y + 24.0, t, 'R', 12.75, T.rgb(NAVY))[1]; assert x1 < right, (t, x1)
+        y += pitch; rule(pg, x, right, y)
+    y = 718.0                                                          # the imprint, at the foot
+    T.write(pg, x, y, f'The Piano Butler: {B.name}', 'B', 10.875, T.rgb(NAVY)); y += 16.5
+    T.write(pg, x, y, 'Written by Clara Sohyun Park. First edition, 2026. © 2026 Piano Butler. All rights reserved.', 'R', 10.875, T.rgb(NAVY)); y += 16.5
+    para(pg, x, y, [('Piano Butler is independent and not affiliated with any examination board; the levels are a guide to the order in which ideas are usually met.', 'R')], right, 10.125, 15.0, GREY)
     return pg
 
 
@@ -731,8 +676,7 @@ def build(hb, wb, house, level, outdir, who='student', selftest=False):
     for i, (kind, src, room) in enumerate(B.seq):
         newp = i + 1
         if kind == 'cover': cover(B, out, who)
-        elif kind == 'belongs': belongs(B, out)
-        elif kind == 'how': how(B, out, who)
+        elif kind == 'front': front(B, out, who)
         elif kind == 'contents': contents(B, out, who, [n_body + 1] if who == 'teacher' else None)
         elif kind == 'hb':
             out.insert_pdf(hb, from_page=src - 1, to_page=src - 1, final=False); B.lesson(out[-1], newp, src, room)
@@ -740,7 +684,7 @@ def build(hb, wb, house, level, outdir, who='student', selftest=False):
             out.insert_pdf(wb, from_page=src - 1, to_page=src - 1, final=False); B.practice(out[-1], newp, src, room)
         assert len(out) == newp, (len(out), newp)
     apages = answers(B, out) if who == 'teacher' else []
-    toc = [[1, 'How to use this book', 3], [1, 'The rooms of this book', 4]]
+    toc = [[1, 'How it works', 2], [1, 'The rooms of this book', 3]]
     for r in B.plan:
         if r['read']: toc.append([1, f"Room {r['n']} · {r['name']}", r['read'][0]])
     if apages: toc.append([1, 'Answers', apages[0]])

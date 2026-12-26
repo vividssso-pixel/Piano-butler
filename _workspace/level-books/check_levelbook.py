@@ -162,7 +162,7 @@ def main():
             if i is None or i + 1 >= len(plan) or norm(plan[i + 1][1]) != norm(e['next_room']): fail(f"byhand.json: after the room of {e['book']} p. {e['page']} the next room is not {e['next_room']!r}")
 
     # ---- 1 the order ------------------------------------------------------------------------------------------
-    seq = [('front', None, None)] * 4                                   # cover, belongs-to + cast + imprint, how to use, contents
+    seq = [('front', None, None)] * 3                                   # cover, belongs-to + how it works + imprint, contents
     for n, name, h, w in plan:
         seq += [('hb', p, n) for p in h] + [('wb', p, n) for p in w]
     nbody = len(seq)
@@ -288,7 +288,7 @@ def main():
             if (PREF.search(r[3]) or PAGEW.search(r[3])) and not any(abs(q[0] - r[0]) < 0.6 and abs(q[1] - r[1]) < 0.6 and (PREF.search(q[3]) or PAGEW.search(q[3]) or any(e['book'] == k and e['page'] == p and re.search(by_pat(e), q[3]) for e in BY)) for q in SRC):
                 fail(f'4 page {newp}: {r[3]!r} names a page, and the whole book has no such line there')
     # the contents page
-    C = rows(O[3]); cr = {}
+    C = rows(O[2]); cr = {}
     for r in C:
         if r[6] == CORAL and r[5] and r[3].strip().isdigit() and r[0] > 200:
             same = [q for q in C if abs(q[0] - r[0]) < 1.5 and q is not r]
