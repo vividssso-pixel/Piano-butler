@@ -75,3 +75,9 @@ yet; the old one said "Dig in here" of a skill whose answer was right. tests/map
 Two rows of circles (eight levels, five rhythms) are one row of five dots with the count in words; the levels are a list behind Back; the result
 page is the steps' own. The phone's Back goes to the levels, then home (grade.js and t50.js in the cloud were changed to match). The saved levels
 (pb_rhythm_read_v1) carry on. tests/rr.js taps a whole round; tests/cnt.js reads the count and checks that the pad stays still.
+
+## p63, p64: Ode to Joy out, and Today (26 Dec, her 20:45 to 20:47)
+p63 takes "Play with the music" out (she does not like it; the code is in git at a0a47e8). p64: the app decides what to practise, three rounds a
+day: what was missed (one step easier after two misses), what was learnt 3 / 7 / 21 / 60 days ago, the lowest next step, and one more look at
+what the ear check took as known. The rules are in p64.py's head and in earPick; the gaps are EAR_GAP. tests/sim.js plays 60 days for four
+kinds of player (no step twice a day, nothing locked, no empty day); tests/today.js plays one day in the browser and looks at the next.
