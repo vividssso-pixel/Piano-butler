@@ -562,3 +562,18 @@ drill asks for polyrhythm and rubato too). `parts_why` says what is left out; it
 - An opening light that starts under 0.7 s into the first line makes the still before Play a close-up (zoomBox): start it later.
 - Checks: dr7 all seven drills to the end at 390 and 1280, 0 errors; rr at real speed, laptop t5 t2 t4 t12 t11, phone t1 t3 t11 t4 t5 t12: 0 white
   frames, 0 errors; check_read.py no problems. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 26 Dec 2026, night: Bars and time 1 to 8 (B1 T6 T7 T8 T9 T10 B2 B3), her 20:30 "다음": all 25 chapters have the lesson screen
+HELD like the others: `learn/b1-player-preview.html` ... `b3-player-preview.html`, `learn/scr/`. Settings: chapters.json "b1" to "b3".
+Parts used: B1 3 of 3, T6 7 of 8, T7 5 of 8, T8 6 of 6, T9 6 of 8, T10 3 of 4, B2 5 of 6, B3 7 of 8. `parts_why` says what is left out; it stays in Read & listen.
+- **Lights**: `bt_marks.py` (its head says what was wrong), 105 lines in each copy of the reader; helpers now in `marks_kit.py`. `phrases('B3')`: the highlight
+  in the caption broke inside "D.C." and "D.S.".
+- **New in lesson-screen.js: `lights`** in chapters.json, 'part:line' -> lights for the lesson screen only, for a line said over another picture than the reader's page has there.
+  STAMP 1226c, so all 25 samples were rebuilt.
+- **Pictures the book does not have**: `train34.py` makes the 3/4 train (T6-c) from the page's 4/4 one, because the voice asks for three seats; T6-g is the 4/4 train with seat 4 empty
+  (the example card draws only three seats); B2-b is A B C without a start sign; B3-b and B3-c are the two maps cut from the example cards.
+  Pages to give make_figs.py after the chapter's own: t6, hb-t7 p. 1; t9, hb-t7 p. 2.
+- A fresh reviewer (about 250 phone stills, 80 laptop, all opening screens): no blocker; 10 should-fix, 8 worked in. Left: "a beam may cover beats one and two" is shown over two beams, one a beat
+  (no picture has four quavers under one beam); the Play button covers the middle of the opening picture where the picture is tall (all chapters). After its fixes: looked at by the builder only.
+- Checks: dr7 all eight drills to the end at 390 and 1280, 0 errors; rr at real speed, each chapter on one size and t6, b2, b3 on both, and p7 and t2 again after the change to the shared
+  file: 0 white frames, 0 errors; all 25 opening screens looked at. check_read.py no problems. NOT checked: real sound by ear, a real phone or iPad, Safari.

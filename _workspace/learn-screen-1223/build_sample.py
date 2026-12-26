@@ -16,7 +16,7 @@ root = '.'
 for a in sys.argv[1:]:
     if a.startswith('--root='): root = a[7:]
 CHAP = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))
-STAMP = '1226b'
+STAMP = '1226c'
 
 CSS = r'''
 @font-face{font-family:PF;src:url(pf.woff2) format('woff2');font-weight:700}
@@ -89,7 +89,7 @@ def only_parts(c):
     needed): the settings keep the reader's own part numbers, the page gets them renumbered. Nothing is deleted."""
     if not c.get('parts'): return c, ''
     new = {n - 1: i for i, n in enumerate(c['parts'])}; c = dict(c)
-    for k in ('pic', 'cam', 'popcam', 'popwide'):
+    for k in ('pic', 'cam', 'lights', 'popcam', 'popwide'):
         out = {}
         for key, v in (c.get(k) or {}).items():
             m = re.match(r'(\d+):(\d+)$', key)
@@ -117,7 +117,7 @@ def build(name):
     if c.get('h1'): hd = re.sub(r'(<h1[^>]*>).*?(</h1>)', lambda m: m.group(1) + H.escape(c['h1']) + m.group(2), hd, flags=re.S)
     plain = H.unescape(re.sub(r'</?b>', '', src))
     assert c['hook_from'] in plain, name + ": the Butler's line must be the open page's own words"
-    assert all(w in c['hook_from'] for w in re.findall(r"[A-Za-z']+", c['hook'])), name + ': the short line may only leave words out'
+    assert all(w.lower() in c['hook_from'].lower() for w in re.findall(r"[A-Za-z']+", c['hook'])), name + ': the short line may only leave words out'
     assert c['next'][0] in src and ('hb-' + name + '.pdf') in prt and ('wb-' + name + '.pdf') in prt
     figs = [dict({'p': f['p'], 'b': f['b'], 'src': '%s-%s.webp' % (c['key'], f['n'])}, **{k: f[k] for k in ('snap', 'names') if f.get(k)}) for f in c['figs']]
     pf = c['figs'][c['poster']['fig']]
@@ -126,6 +126,7 @@ def build(name):
     cfg = {'key': c['key'], 'hook': c['hook'], 'pass': c['pass'], 'next': {'href': c['next'][0], 'title': c['next'][1]},
            'again': [{'n': n, 't': t} for n, t in c['again']], 'figs': figs, 'pic': c.get('pic') or {}, 'popcam': c.get('popcam') or {}, 'cam': c.get('cam') or {}}
     if c.get('labels'): cfg['labels'] = True
+    if c.get('lights'): cfg['lights'] = c['lights']
     if c.get('popwide'): cfg['popwide'] = c['popwide']
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD sample of the lesson screen ({name}; 23-24 Dec 2026); built by _workspace/learn-screen-1223/build_sample.py; not linked, not in the sitemap --><link rel="canonical" href="https://thepianobutler.com/learn/{name}.html"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>

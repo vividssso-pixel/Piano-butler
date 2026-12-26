@@ -20,6 +20,7 @@ name, out, pages = sys.argv[1], sys.argv[2], [Image.open(p).convert('RGB') for p
 c = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))[name]
 os.makedirs(out, exist_ok=True)
 for f in c['figs']:
+    if f.get('made'): print('made by', f['made']); continue
     im = pages[f['pg'] - 1]; W, H = im.size; x, y, w, h = f.get('from') or f['b']      # 'from': the picture is cut there and stands where b says (a sign from another chapter's page: its PDF's pages follow this chapter's on the command line)
     crop = im.crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
     if f.get('red'):      # one notehead in the example's red (its box in parts of the page): the voice says 'a red note'

@@ -31,6 +31,14 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
 
+### Learn lesson screen, Bars and time 1 to 8: found by a fresh reviewer and the builder, NOT changed (Library room window, 26 Dec night)
+- [ ] (Reader, Library; Library window 2, `pops/T10-1`) Upbeats, Happy Birthday: "clap only on birth, day and you". In 3/4 "day" is beat two, not a strong beat (birth-day-to | you). Rec.: "clap only on birth and you". Left out of the lesson; still in Read & listen and on the card.
+- [ ] (Library window 2) `pops/T6-4-q`: "which seat is empty?" is asked over a 4/4 train with only three seats. Rec.: four seats, the fourth empty.
+- [ ] (Library window 2) `pops/T8-1` (the answer) still prints "?"; the accents are "on 1, 4 and 7" but the numbers under the notes are 1 2 3 1 2 3 1 2.
+- [ ] (Library window 2, Handbook p. 54) "a beam may cover beats 1-2 or 3-4" has no picture: both examples beam one beat at a time, or wrongly. Rec.: one bar with 4 + 4.
+- [ ] (Reader, Library) Time signatures, part 3: "three-four is three crotchet seats" is said over the 4/4 train. The lesson has a 3/4 train (`learn/scr/T6-c.webp`).
+- [ ] (Reader, Library) Compound time, part 3: "in compound time each beat is a dotted crotchet" is too general (6/4: dotted minims). With the next recording: "a dotted beat" or "in six-eight".
+
 ### Learn lesson screen, Rhythm 1 to 7: found by a fresh reviewer and the builder, NOT changed (Library room window, 26 Dec evening)
 - [ ] (Dollhouse) `note-values` level 2 does not follow `nv=`: on the open `learn/t1.html` (semibreve, minim, crotchet, quaver, semiquaver) it asks crotchet rest, minim rest, semibreve rest, dotted minim and "two quavers", and no single quaver or semiquaver in 20 questions. Rests and dots come in the next two chapters. The filter works in `genNoteValQuestion`, but this level's questions come from another generator.
 - [ ] (Dollhouse) `rhythm-2` level 3, the drill of Learn Triplets: about a third of the questions are duplets in 6/8, which the chapter does not teach. Rec.: a way to ask for triplets only.

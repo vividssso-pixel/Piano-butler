@@ -37,6 +37,9 @@
        them). All of it set by hand, from the page itself. */
     var figs = (cfg.figs || []).map(function (f, i) { return { p: f.p, b: f.b, src: f.src, snap: f.snap || null, names: f.names || null, i: i }; });
     var pic = cfg.pic || {}, popcam = cfg.popcam || {}, popwide = cfg.popwide || {}, camset = cfg.cam || {}, labelsOn = !!cfg.labels;
+    /* PB_LESSON.lights: 'part:line' -> lights for this screen only, in place of that line's own page lights: for a line said over another picture
+       than the reader's page has there (a made picture, or one from another page). */
+    (function () { var L = cfg.lights || {}, q; for (q in L) { var n = q.split(':'), k = CH[ci].clips[+n[0]], ln = k && k.l[+n[1]]; if (ln) ln.mk = (ln.mk || []).filter(function (m) { return m.pop || m.k === 'hi'; }).concat(L[q]); } })();
     var calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     var touch = false; try { touch = matchMedia('(hover: none)').matches; } catch (e) {}
 
@@ -486,7 +489,7 @@
       if (injected) return; var w, d;
       try { w = f.contentWindow; d = w.document; } catch (e) { return; }
       if (!d || d.readyState === 'loading' || !d.getElementById('stage') || !d.getElementById('side') || !d.getElementById('side').firstChild) return;
-      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {}, popwide: cfg.popwide || {}, cam: cfg.cam || {}, labels: !!cfg.labels };
+      injected = true; w.PB_SCR = { hook: cfg.hook || '', base: base, figs: cfg.figs || [], pic: cfg.pic || {}, popcam: cfg.popcam || {}, popwide: cfg.popwide || {}, cam: cfg.cam || {}, lights: cfg.lights || {}, labels: !!cfg.labels };
       var s = d.createElement('script'); s.src = SELF; d.body.appendChild(s);
     }
     f.addEventListener('load', inject); inject();
