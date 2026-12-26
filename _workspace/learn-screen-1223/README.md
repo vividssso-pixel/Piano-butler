@@ -577,3 +577,5 @@ Parts used: B1 3 of 3, T6 7 of 8, T7 5 of 8, T8 6 of 6, T9 6 of 8, T10 3 of 4, B
   (no picture has four quavers under one beam); the Play button covers the middle of the opening picture where the picture is tall (all chapters). After its fixes: looked at by the builder only.
 - Checks: dr7 all eight drills to the end at 390 and 1280, 0 errors; rr at real speed, each chapter on one size and t6, b2, b3 on both, and p7 and t2 again after the change to the shared
   file: 0 white frames, 0 errors; all 25 opening screens looked at. check_read.py no problems. NOT checked: real sound by ear, a real phone or iPad, Safari.
+- After 3cb28b4 (Handbook pictures redrawn, 26 Dec 20:45) the pictures of Rests (T2-a, T2-b) and Dotted notes (T3-b) were cut again from the new pages. When a Handbook page of a
+  Learn chapter changes, run make_figs.py for that chapter again. Waiting: P1-b and P2-a (keyboards too long, her 26 Dec 21:13), once Library window 2 has redrawn the pages.
