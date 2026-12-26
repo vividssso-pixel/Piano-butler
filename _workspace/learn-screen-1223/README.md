@@ -541,5 +541,7 @@ Parts used: P7 5 of 6, P8 5 of 7, P9 5 of 6, P10 6 of 8.
   "Major, minor or perfect?".
 - A fresh reviewer (about 80 phone stills, 38 laptop): no wrong theory in the words; 2 blockers and 11 should-fix, worked in, but for the "?" left on the
   answer card of Pitch 8 Example 3 on a laptop. After its fixes: looked at by the builder only.
-- Checks: t7 p7, p9, p10 20 OK; p8 one BAD on the phone, on purpose (the phone cut shows the staff, the card's small keyboard lights outside it);
-  the four drills load and finish; check_read.py no problems. NOT checked: real sound, a real phone, Safari.
+- Checks: t7 stops at these drills (it looks for other buttons), so it gives its first 14 lines only: all OK for p7, p9, p10, one BAD for p8 on the
+  phone, on purpose (the phone cut shows the staff, the card's small keyboard lights outside it). The rest by other scripts: `dr7.js` (new) answers the
+  drill to its end on the page at 390 and 1280, 0 errors, the under-8 result shown (the over-8 one not seen for these four); rr.js at real speed, laptop all
+  four, phone p7 and p10: 0 white frames, 0 errors. check_read.py no problems. NOT checked: real sound, a real phone, Safari.
