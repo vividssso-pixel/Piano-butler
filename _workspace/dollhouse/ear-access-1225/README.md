@@ -87,3 +87,8 @@ A row on the ear home for the teacher's device and student links only; not in To
 in the page (YIN) and thrown away; the microphone stops at the end, on Back and when the page is hidden. Right = within 50 cents for 0.7 s, any
 octave. tests/pitch.js: 2,016 computer-made voices; tests/sing.js: five sung cases. NOT tried with a real voice, a child or an iPad: that is the
 trial. If it goes in: first in the Sing it back ladder and Today, a line about the microphone in privacy.html (the Library's), then visitors.
+
+## p66: Sing and see, four levels (26 Dec, her 21:17 "아직 해보지는 않았는데 늘려줘"); still a trial
+One note, two, three, five notes home to C; p65's page with a green step for each note. The page waits for the child (0.4 s on the note, or 7 s
+and on), says which note was off, and does not judge rhythm. Levels passed: pb_sing_v1. tests/sing2.js (LV=1 to 4) sings each level with one
+wrong note; tests/sing.js the odd cases. The five numbers to set after a real voice: SING_BAND 50, 0.7 s, 0.4 s, 7 s, and 0.006 (how quiet).
