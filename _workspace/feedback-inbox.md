@@ -5,6 +5,9 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-26 · Her 21:13, keyboards drawn too long
+- [ ] Her words, on the First Keys sample: "건반 너무 긴거 즐 정돈좀 이게 아마 런에도 있었어". The sample is put right. In Learn the white keys are about 10 times as long as wide in `learn/scr/P2-a.webp` (the eight Cs) and about 4 times in `P1-b.webp`; the other keyboards are about 3 times. Both pictures come from Handbook pages: Library window 2 redraws them there, then the Library room window cuts the two Learn pictures again. Rule from now on: a white key about 3 times as long as wide, never over 3.5 (a whole piano keyboard may go to 6, as on a real piano).
+
 ## 2026-12-26 · Library window 2, Grades 3 to 8 read closely
 - [x] (26 Dec, hb121_1226.py) Handbook p. 121: the four-bar music runs out of its frame on the right and "C major" / "G major" touch the stems. Mine; the Read & listen picture and its lights follow.
 - [ ] Workbook p. 119 ex. 3: the right hand has two-note chords, Handbook p. 85 says three notes. Small.
