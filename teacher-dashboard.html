@@ -168,6 +168,22 @@
 <body>
 <div id="root"></div>
 <script type="text/babel">
+/* Studio K2 (her 26 Dec 2026 21:10): "Practice and drills" in Fees & notices > Settings, kept as studio.drillsOn in the
+   account settings, default off. Off: no student links, practice days, homework ticks, chapter checks, Start lesson
+   with the materials or Lesson materials link on screen; lessons, the schedule and fees as before. Nothing is deleted. */
+const DrillsCtx = React.createContext(false);
+const useDrills = () => React.useContext(DrillsCtx);
+function DrillsRoot({ children }) {
+  const [on, setOn] = React.useState(false);
+  React.useEffect(() => {
+    const read = () => _supabase.auth.getUser().then(({ data }) => { const m = data && data.user && data.user.user_metadata && data.user.user_metadata.studio; setOn(!!(m && m.drillsOn)); }, () => {});
+    read();
+    const f = (e) => { const d = e.detail || {}; if ("drillsOn" in d) setOn(!!d.drillsOn); else read(); };
+    window.addEventListener("pb-studio", f);
+    return () => window.removeEventListener("pb-studio", f);
+  }, []);
+  return React.createElement(DrillsCtx.Provider, { value: on }, children);
+}
 /* ===== Studio F18 (her 15 Dec 2026 11:01): extra charges, linked families, GST on the student page ===== */
 /* Studio F18 (her 15 Dec 11:01): extra charges per student. students.extra.charges = [{ id, name, amount, gst, every, date,
    from, visit }]: every "lesson" (each lesson counted on the invoice, one-offs too, never a make-up, not in a can't-come
@@ -454,6 +470,19 @@ function StWeekBands({ studio, dates, lessonDates }) {
     </div> : null}
   </div>;
 }
+// Studio K2: the one switch for the drills-linked parts
+function DrillsSwitch() {
+  const on = useDrills();
+  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const flip = async () => { setBusy(true); setErr(""); const e = await stSaveStudio(m => ({ ...m, drillsOn: !on })); setBusy(false); if (e) setErr("Could not save: " + e.message); };
+  return <div className="card p-4 mt-3 mb-3" data-testid="drills-switch">
+    <label className="flex items-start gap-3" style={{cursor:"pointer",color:ST_INK}}>
+      <input type="checkbox" checked={on} disabled={busy} onChange={flip} style={{marginTop:3,width:18,height:18,accentColor:"#26296b"}} data-testid="drills-on"/>
+      <span><b className="text-sm">Practice and drills</b><br/><span className="text-xs" style={{color:ST_SOFT}}>Student links, practice days, homework ticks, chapter checks and lesson materials. Off: the dashboard shows lessons, the schedule and fees only. Nothing is deleted; turn it on any time.</span></span>
+    </label>
+    {err ? <p className="text-xs mt-2" style={{color:"#b8421f"}}>{err}</p> : null}
+  </div>;
+}
 // Studio F19: "Add a term" under the terms in Settings (Term 4, 2026 and any year)
 function StAddTerm({ terms, onAdd }) {
   const y0 = String(new Date().getFullYear());
@@ -602,7 +631,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
   // Studio F19: one part at a time; the last one opened is kept on this device
   const [fTab, setFTab] = useState(() => { try { const v = localStorage.getItem(FEES_TAB_KEY); return v === "lessons" || v === "settings" ? v : "month"; } catch (e) { return "month"; } });
   const pickTab = (v) => { setFTab(v); try { localStorage.setItem(FEES_TAB_KEY, v); } catch (e) {} };
-  useEffect(() => { const f = (e) => setStudio(x => x ? { ...x, closed: (e.detail || {}).closed } : x); window.addEventListener("pb-studio", f); return () => window.removeEventListener("pb-studio", f); }, []);
+  useEffect(() => { const f = (e) => setStudio(x => x ? { ...x, closed: (e.detail || {}).closed, drillsOn: (e.detail || {}).drillsOn } : x); window.addEventListener("pb-studio", f); return () => window.removeEventListener("pb-studio", f); }, []);
   useEffect(() => {
     const merge = (m) => ({ ...STUDIO_DEFAULT, ...(m || {}), terms: { ...STUDIO_DEFAULT.terms, ...((m && m.terms) || {}) } });
     _supabase.auth.getUser().then(({ data }) => setStudio(merge(data && data.user && data.user.user_metadata && data.user.user_metadata.studio)), () => setStudio(merge(null)));
@@ -614,7 +643,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
   const curYm = ym || feeDefaultYm(studio), byMonth = mode === "month";
   const cur = byMonth ? curYm : curTerm;   // the invoices' key: "YYYY-MM" or "YYYY-Tn"
   const saveStudio = async (next0) => {
-    const next = { ...next0, closed: studio.closed };   // Studio F19: the closed ranges are saved where they are made
+    const next = { ...next0, closed: studio.closed, drillsOn: studio.drillsOn };   // Studio F19: the closed ranges are saved where they are made
     setStudio(next);
     const { error } = await _supabase.auth.updateUser({ data: { studio: next } });
     setSaved(error ? "Could not save: " + error.message : "Saved"); setTimeout(() => setSaved(""), 2500);
@@ -767,6 +796,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
       {fTab === "lessons" ? <FeesByMonth students={students} studio={studio} overrides={overrides} ym={curYm} setYm={setYm}/> : null}
       {fTab === "settings" ? <>
       <StudioDetails studio={studio} onSave={saveStudio} saved={saved}/>
+      <DrillsSwitch/>
       <div className="card p-4 mb-5" data-testid="closed-card"><b style={{color:"#26296b"}}>Closed days</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· made with Close days on the Schedule; every lesson in them is off and not on any invoice</span><StClosedRanges studio={studio}/></div>
       <NoticeBox students={list} studio={studio}/>
       </> : null}
@@ -2208,6 +2238,7 @@ const CardStat = ({ value, label, wide, testid }) => (
   </div>
 );
 function StudentCard({ student, logs, act, onLog, onSelect }) {
+  const drillsOn = useDrills();   // Studio K2
   const gc = GRADE_COLOR[student.grade] || GRADE_COLOR["Grade 5"];
   const studentLogs = logs.filter(l=>l.studentId===student.id).sort((a,b)=>b.date.localeCompare(a.date));
   const last = lastAttended(studentLogs);
@@ -2216,7 +2247,7 @@ function StudentCard({ student, logs, act, onLog, onSelect }) {
   const nextLessonDays = daysUntilNext(student.lessonDay);
   const examDays = isExamStudent(student) ? daysUntilExam(student.examDate) : null;
   const isToday = nextLessonDays === 0;
-  const st = studentStatus(student, studentLogs, act);
+  const st = studentStatus(student, studentLogs, drillsOn ? act : null);
   const tone = st ? TONE[st.tone] : null;
   const initials = student.name.split(" ").map(n=>n[0]).join("").slice(0,2).toUpperCase();
   const loading = act === undefined;
@@ -2240,9 +2271,9 @@ function StudentCard({ student, logs, act, onLog, onSelect }) {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2 mb-4 mt-auto" data-testid="card-stats">
+        <div className={"grid " + (drillsOn ? "grid-cols-3" : "grid-cols-1") + " gap-2 mb-4 mt-auto"} data-testid="card-stats">
           <CardStat value={last ? fmtShort(last.date) : "—"} label={"last lesson" + (thisMonth ? " · " + thisMonth + " this month" : "")} testid="card-last"/>
-          {loading ? <CardStat wide value="…" label="practice and homework"/>
+          {!drillsOn ? null : loading ? <CardStat wide value="…" label="practice and homework"/>
             : act.linked ? (<>
               <CardStat value={act.days7 + " / 7"} label="days practised" testid="card-days"/>
               <CardStat value={act.hw ? act.hw.done + " / " + act.hw.total : "—"} label={act.hw ? "homework done" : "no homework set"} testid="card-hw"/>
@@ -2796,7 +2827,8 @@ function useRosterActivity(students, logs, refresh) {
 }
 // the homework and practice line under a student in the Today list
 function TodayActivity({ a }) {
-  if (!a || !a.linked) return null;
+  const drillsOn = useDrills();   // Studio K2
+  if (!drillsOn || !a || !a.linked) return null;
   const hw = a.hw, low = a.days7 <= LOW_PRACTICE_DAYS;
   const hwTone = !hw ? null : hw.done === hw.total ? TONE.ok : hw.done === 0 ? TONE.warn : TONE.n;
   return (
@@ -3272,6 +3304,8 @@ const PartHead = ({ n, title, sub, flat }) => (
   </div>
 );
 function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAttended, onBack, onEdit, onPause, onResume, onDelete, act, onStartLesson, lessonOn, onPatch, students }) {
+  const drillsOn = useDrills();   // Studio K2
+  if (!drillsOn) onStartLesson = null;
   const [availEd, setAvailEd] = React.useState(false);   // Studio F12
   const [chgEd, setChgEd] = React.useState(null);   // Studio F18: the charges being edited (null = closed)
   const [famPick, setFamPick] = React.useState(null);   // Studio F18: the search text while linking a family (null = closed)
@@ -3306,7 +3340,7 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
   const studentLogs = logs.filter(l=>l.studentId===student.id).sort((a,b)=>b.date.localeCompare(a.date));
   const guide0 = generateGuide(student, logs, Math.max(currentMonthIdx,0), plan);
   // Dashboard D1b: the guide agrees with the card -- little practice is not "Looking good"
-  const cardSt = studentStatus(student, studentLogs, act);
+  const cardSt = studentStatus(student, studentLogs, drillsOn ? act : null);
   const guide = cardSt && cardSt.tone === "warn" && guide0.status === "on-track"
     ? { status: "warning", alerts: ["Little practice: practised on " + act.days7 + " of the last 7 days."], tips: guide0.tips.filter(x => !/^On track/.test(x)) }
     : guide0;
@@ -3388,7 +3422,7 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
         <div className="flex gap-2 mt-4 no-print">
           {onStartLesson ? <button onClick={()=>onStartLesson(student)} className="text-sm font-bold py-2.5 px-4 rounded-xl" style={{flex:1,background:"#e4572e",color:"#fff"}} data-testid="start-lesson">{lessonOn ? "▶ Continue lesson" : "▶ Start lesson"}</button>
             : <button onClick={()=>onLog(student)} className="btn-primary text-sm py-2.5 px-4" style={{flex:1}} data-testid="detail-log">+ Log lesson</button>}
-          {linkRow ? <button onClick={copyStudentLink} className="btn-ghost text-sm py-2.5 px-4" style={{flex:1}} data-testid="link-strip-copy">{linkCopied ? "Copied" : "Copy link"}</button>
+          {!drillsOn ? null : linkRow ? <button onClick={copyStudentLink} className="btn-ghost text-sm py-2.5 px-4" style={{flex:1}} data-testid="link-strip-copy">{linkCopied ? "Copied" : "Copy link"}</button>
             : linkRow === null ? <button onClick={openSettings} className="btn-ghost text-sm py-2.5 px-4" style={{flex:1}} data-testid="link-strip-make">Make a link</button> : null}
         </div>
         {onStartLesson && <div className="no-print text-center mt-2"><button onClick={()=>onLog(student)} className="text-xs underline" style={{color:"#7a7ca6"}} data-testid="detail-log">+ Log a lesson without the materials</button></div>}
@@ -3399,8 +3433,8 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
           <span>Makeup {mk.makeupDate < todayStr() ? "overdue since" : "on"} {fmtDate(mk.makeupDate)} (for {fmtShort(mk.date)})</span>
           <button onClick={()=>onMarkAttended(mk)} className="underline" style={{fontWeight:800}}>✓ Done</button>
         </div>) : null; })()}
-      <ThisWeekCard studentId={student.id} logs={studentLogs} compact/>
-      {linkRow && <PracticeWeek studentId={student.id}/>}
+      {drillsOn && <ThisWeekCard studentId={student.id} logs={studentLogs} compact/>}
+      {drillsOn && linkRow && <PracticeWeek studentId={student.id}/>}
       {(() => { const last = lastAttended(studentLogs); return (
         <div className="card p-4 mb-3" data-testid="last-lesson">
           <SimpleHead title="Last lesson" right={last ? fmtShort(last.date) : null}/>
@@ -3520,9 +3554,9 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
       })()}
 
           </MoreItem>}
-          {linkRow && <MoreItem title="Practice, last 14 days" testid="more-practice"><PracticeStrip studentId={student.id}/></MoreItem>}
-          {linkRow && <MoreItem title="Drill progress and best scores" testid="more-drills"><DrillProgress studentId={student.id}/></MoreItem>}
-          {linkRow && <MoreItem title="Where to start and chapter checks" testid="more-checks"><DrillStartChecks studentId={student.id}/></MoreItem>}
+          {drillsOn && linkRow && <MoreItem title="Practice, last 14 days" testid="more-practice"><PracticeStrip studentId={student.id}/></MoreItem>}
+          {drillsOn && linkRow && <MoreItem title="Drill progress and best scores" testid="more-drills"><DrillProgress studentId={student.id}/></MoreItem>}
+          {drillsOn && linkRow && <MoreItem title="Where to start and chapter checks" testid="more-checks"><DrillStartChecks studentId={student.id}/></MoreItem>}
           <MoreItem title="Teaching guide and plan" testid="more-guide">
       {/* AI Guide */}
       <section className="mb-6">
@@ -3794,9 +3828,9 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
       })()}
 
           </MoreItem>
-          <MoreItem title="Student link settings" testid="more-link" open={linkOpen} onToggle={e=>setLinkOpen(e.currentTarget.open)}>
+          {drillsOn && <MoreItem title="Student link settings" testid="more-link" open={linkOpen} onToggle={e=>setLinkOpen(e.currentTarget.open)}>
             <StudentLinkPanel student={student} logs={studentLogs} onRow={setLinkRow}/>
-          </MoreItem>
+          </MoreItem>}
           <MoreItem title="Edit · Pause · PDF · Delete" testid="more-actions">
             <div className="flex gap-2 flex-wrap mb-3">
               <button onClick={()=>onEdit(student)} className="btn-ghost text-xs py-1.5 px-3">Edit student</button>
@@ -6571,6 +6605,7 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
 }
 
 function App() {
+  const drillsOn = useDrills();   // Studio K2
   const [students, setStudents] = useState([]);
   const [logs,     setLogs]     = useState([]);
   const [view,     setView]     = useState("list");
@@ -7103,7 +7138,7 @@ function App() {
                 </>
               )}
             </div>
-            {" "}<a href="drills.html?teacher=1" className="pb-act quiet pb-mat-m" data-pb="materials" title="Chapters, toolbox, printable books and cut-outs">Materials ↗</a>{" "}<button onClick={()=>setShowAdd(true)} className="pb-act primary">+ Add student</button>{" "}
+            {" "}{drillsOn && <a href="drills.html?teacher=1" className="pb-act quiet pb-mat-m" data-pb="materials" title="Chapters, toolbox, printable books and cut-outs">Materials ↗</a>}{" "}<button onClick={()=>setShowAdd(true)} className="pb-act primary">+ Add student</button>{" "}
             <button onClick={()=>signOut()} title={userEmail ? "Sign out of " + userEmail : "Sign out"} className="pb-act">Sign out</button>
           </div>
         </div>
@@ -7115,7 +7150,7 @@ function App() {
               {label}
             </button>
           ))}
-          <a href="drills.html?teacher=1" className="pb-mat" data-pb="materials" title="Chapters, toolbox, printable books and cut-outs"><span className="pb-long">Lesson materials</span><span className="pb-short">Materials</span> ↗</a>
+          {drillsOn && <a href="drills.html?teacher=1" className="pb-mat" data-pb="materials" title="Chapters, toolbox, printable books and cut-outs"><span className="pb-long">Lesson materials</span><span className="pb-short">Materials</span> ↗</a>}
         </nav>
       </header>
 
@@ -7372,7 +7407,7 @@ class ErrorBoundary extends React.Component {
 requireAuth().then(session => {
   if (session) {
     ReactDOM.createRoot(document.getElementById("root")).render(
-      <ErrorBoundary><App/></ErrorBoundary>
+      <ErrorBoundary><DrillsRoot><App/></DrillsRoot></ErrorBoundary>
     );
   }
 });

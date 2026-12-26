@@ -7,6 +7,7 @@ async function open(b, file, { w = 1280, h = 900, now = '2027-03-01T09:00:00', d
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|404/.test(m.text())) errs.push('console: ' + m.text()); });
   p.on('dialog', d => { errs.push('dialog: ' + d.message()); d.accept(); });
   await p.clock.install({ time: new Date(now) });
+  if (process.env.DRILLS_ON === '1') studio = { ...(studio || {}), drillsOn: true };   // Studio K2: older tests see the drills-linked parts
   await p.addInitScript(([db, studio]) => { window.__DB = db; window.__STUDIO = studio; }, [db, studio]);
   if (process.env.FEES_VIEW) await p.addInitScript(v => { try { localStorage.setItem('pb_fees_view_v1', v); } catch (e) {} }, process.env.FEES_VIEW);   // Studio F17: older tests read the cards
   await p.route('**/*', r => {
