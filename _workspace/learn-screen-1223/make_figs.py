@@ -20,7 +20,7 @@ name, out, pages = sys.argv[1], sys.argv[2], [Image.open(p).convert('RGB') for p
 c = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))[name]
 os.makedirs(out, exist_ok=True)
 for f in c['figs']:
-    im = pages[f['pg'] - 1]; W, H = im.size; x, y, w, h = f['b']
+    im = pages[f['pg'] - 1]; W, H = im.size; x, y, w, h = f.get('from') or f['b']      # 'from': the picture is cut there and stands where b says (a sign from another chapter's page: its PDF's pages follow this chapter's on the command line)
     crop = im.crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
     if f.get('red'):      # one notehead in the example's red (its box in parts of the page): the voice says 'a red note'
         import numpy as np
@@ -35,6 +35,7 @@ for f in c['figs']:
         for (rx, ry, rw, rh), col in f['paint']:
             q = a[round(ry * H):round((ry + rh) * H), round(rx * W):round((rx + rw) * W)]
             if col is None: q[q[..., 0] > 200] = 255
+            elif isinstance(col, str): q[:] = a[round(ry * H):round((ry + rh) * H), round(float(col[4:]) * W)][:, None]      # 'col:.262': the staff as it is at that x, over the box (a tie taken off its notes)
             else: q[:] = col
         crop = Image.fromarray(a).crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
     if f.get('card'):     # a cut from an example card (books/read/pops), standing where b says: for a line with no picture on its page

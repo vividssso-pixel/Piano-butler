@@ -28,11 +28,24 @@ picture and fading to the next one (fixed 27 Nov, 77b8189).
 **19 Dec 2026 (nightly run): every open line from "House rooms" and from 28 Nov on was checked against today's files** (the whole Workbook and Handbook PDFs of 18 Dec 12:22 UTC, text and pictures). Ticked only what is really fixed; a line that is half done says what is left. The Placement test and Note Writer "Her call" lines were not looked at. The January plan task is disabled, so a room or a nightly run keeps this file now.
 
 
+### Learn lesson screen, Rhythm 1 to 7: found by a fresh reviewer and the builder, NOT changed (Library room window, 26 Dec evening)
+- [ ] (Dollhouse) `note-values` level 2 does not follow `nv=`: on the open `learn/t1.html` (semibreve, minim, crotchet, quaver, semiquaver) it asks crotchet rest, minim rest, semibreve rest, dotted minim and "two quavers", and no single quaver or semiquaver in 20 questions. Rests and dots come in the next two chapters. The filter works in `genNoteValQuestion`, but this level's questions come from another generator.
+- [ ] (Dollhouse) `rhythm-2` level 3, the drill of Learn Triplets: about a third of the questions are duplets in 6/8, which the chapter does not teach. Rec.: a way to ask for triplets only.
+- [ ] (Dollhouse) `hb-offbeat` level 1 asks for "straight" (even quavers); the chapter never says the word. Rec.: "even (straight)" or leave it out there.
+- [ ] (Dollhouse) `note-values` level 7: "a eighth note", "a eighth rest". Rec.: "an".
+- [ ] (Library window 2) `pops/T3-1` (the answer): the badge says 1½; a dotted crotchet and a quaver are 2 beats (its own line says so).
+- [ ] (Library window 2) `pops/T11-2` (the answer) still prints "?".
+- [ ] (Library window 2) `pops/T11-1-q`, `T11-2-q`, `T12-2-q`: the counts printed under the notes are the answer. Rec.: no counts until the answer.
+- [ ] (Library window 2) `pops/T4-2-q`: "a minim tied to a quaver" is asked with circles only; the two notations are not drawn.
+- [ ] (Library window 2) The example cards count "2 & a", the Handbook and the drill "2 + a" (T3, T11, T12). Rec.: + everywhere.
+- [ ] (Reader, Library) Ties, "Tie or slur?": the slur played is four rising notes, the picture has five (C to G). With the next recording: play the picture.
+- [ ] (Reader, Library) Off the beat: the same coral is called "orange" in part 2 and "red" in Example 2. With the next recording: "red" in both.
+
 ### Learn lesson screen, chapters 7 to 10: found by a fresh reviewer, NOT changed (Library room window, 26 Dec)
 - [ ] (Library window 2) `pops/P10-2-q`, `P10-3-q`, `P10-4-q`: the question cards print 1, 2, 3 ... on the keys between, which is the answer. Rec.: no numbers until the answer.
 - [ ] (Library window 2) `pops/P8-3` (the answer) still prints "?" under the last note. Rec.: B♮.
 - [ ] (Library window 2) `pops/P9-2-q`: the notes between are drawn and named in the question. Rec.: only the two ends.
-- [ ] *Her call.* The open titles of Learn 9 ("Count the gap between two notes") and 10 ("... name any interval"). Rec.: as on the samples, "How far apart are two notes?" and "Major, minor or perfect?".
+- [x] (c06e230, her 26 Dec 17:13 "응 맞춰줘") *Her call.* The open titles of Learn 9 ("Count the gap between two notes") and 10 ("... name any interval"). Rec.: as on the samples, "How far apart are two notes?" and "Major, minor or perfect?".
 
 ### Learn lesson screen, chapter 6 (Pitch 6): found on the way, NOT changed (Library room window, 26 Dec)
 - [ ] (Library window 2, Handbook p. 31) The two trap pictures' treble clefs are cut flat at the top.

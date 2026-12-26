@@ -545,3 +545,20 @@ Parts used: P7 5 of 6, P8 5 of 7, P9 5 of 6, P10 6 of 8.
   phone, on purpose (the phone cut shows the staff, the card's small keyboard lights outside it). The rest by other scripts: `dr7.js` (new) answers the
   drill to its end on the page at 390 and 1280, 0 errors, the under-8 result shown (the over-8 one not seen for these four); rr.js at real speed, laptop all
   four, phone p7 and p10: 0 white frames, 0 errors. check_read.py no problems. NOT checked: real sound, a real phone, Safari.
+
+# 26 Dec 2026, evening: Rhythm 1 to 7 (T5 T1 T2 T3 T4 T11 T12), her 17:13 "응 맞춰줘, 다음"
+HELD like the others: `learn/t5-player-preview.html` ... `t12-player-preview.html`, `learn/scr/T*.webp`. Settings: chapters.json "t5" to "t12".
+Parts used: T5 5 of 5, T1 9 of 9 (the pizzas are used again in Rests, Dotted notes and Ties), T2 8 of 10, T3 7 of 7, T4 6 of 7, T11 7 of 7, T12 8 of 8 (its
+drill asks for polyrhythm and rubato too). `parts_why` says what is left out; it stays in Read & listen.
+- **Lights**: `t_marks.py`, 90 lines in each copy of the reader. What was wrong before is in its head: two minims "with no tie" lit crotchets; the slur
+  played in Ties lit the tied notes; Ode to Joy's "E, D, D" lit the bar before; the dot's half beat lit with the next note; both big rests lit throughout.
+- make_figs.py: `from` (a picture cut on another page: the staccato sign for "a dot below the head", from hb-e3.pdf: give its page after the chapter's own)
+  and `col:<x>` in `paint` (the staff as it is at x, over a box: Ties asks for two minims with no tie, so the tie is taken off the page's own picture).
+  `make_figs.py t3 learn/scr <hb-t3 page> <hb-e3 page>`.
+- The question pictures are cut above the printed counts (T11, T12, T5 Example 2); the answer cards' wrong badges (T3-1 "1½", T11-2 "?") are cut off.
+- A fresh reviewer (206 phone stills, 108 laptop): 2 real blockers (the still before Play in Rests; the dot's light), worked in with most of the rest. Left as they
+  are: the pizzas stay in the questions of T3 and T4 (they are the counting aid, the adding is the question); the heavy beats stay red in march or waltz (the
+  card says so); the kicker "Rhythm 7, Rhythm: off the beat" is the Handbook's own title. After its fixes: looked at by the builder only.
+- An opening light that starts under 0.7 s into the first line makes the still before Play a close-up (zoomBox): start it later.
+- Checks: dr7 all seven drills to the end at 390 and 1280, 0 errors; rr at real speed, laptop t5 t2 t4 t12 t11, phone t1 t3 t11 t4 t5 t12: 0 white
+  frames, 0 errors; check_read.py no problems. NOT checked: real sound by ear, a real phone or iPad, Safari.
