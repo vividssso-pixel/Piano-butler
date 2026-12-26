@@ -6,7 +6,8 @@ ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* unti
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
 ## 2026-12-26 · Her 21:13, keyboards drawn too long
-- [ ] Her words, on the First Keys sample: "건반 너무 긴거 즐 정돈좀 이게 아마 런에도 있었어". The sample is put right. In Learn the white keys are about 10 times as long as wide in `learn/scr/P2-a.webp` (the eight Cs) and about 4 times in `P1-b.webp`; the other keyboards are about 3 times. Both pictures come from Handbook pages: Library window 2 redraws them there, then the Library room window cuts the two Learn pictures again. Rule from now on: a white key about 3 times as long as wide, never over 3.5 (a whole piano keyboard may go to 6, as on a real piano).
+- [x] (books: 26 Dec, keys_1226.py; Handbook pp. 22 and 24, every copy, Read & listen pictures and lights) Her words, on the First Keys sample: "건반 너무 긴거 즐 정돈좀 이게 아마 런에도 있었어". The sample is put right. In Learn the white keys are about 10 times as long as wide in `learn/scr/P2-a.webp` (the eight Cs) and about 4 times in `P1-b.webp`; the other keyboards are about 3 times. Both pictures come from Handbook pages: Library window 2 redraws them there, then the Library room window cuts the two Learn pictures again. Rule from now on: a white key about 3 times as long as wide, never over 3.5 (a whole piano keyboard may go to 6, as on a real piano).
+- [ ] For the Library room window: cut `P2-a.webp` and `P1-b.webp` again (make_figs.py) and set P2-a's box in the sample page: the keyboard on Handbook p. 24 is now from 431 to 489 pt down the page (was 420 to 508), on p. 22 from 482 to 528 (was 477 to 540).
 
 ## 2026-12-26 · Library window 2, Grades 3 to 8 read closely
 - [x] (26 Dec, hb121_1226.py) Handbook p. 121: the four-bar music runs out of its frame on the right and "C major" / "G major" touch the stems. Mine; the Read & listen picture and its lights follow.

@@ -506,3 +506,9 @@ Grades 3 to 8: the same script; it stops at each line the rule cannot write, and
 `Claude outputs/Level books (after January, not in the bundles)/` (the storybook drafts of 13-14 Nov),
 `_workspace/level-assemble/` and `Claude outputs/Print - January/January bundle - *.pdf` (the January bundles:
 superseded by the level books; moving them to an "Older versions" folder is hers to say).
+
+## 26 Dec 2026, 21:35: keyboards drawn too long
+Her 21:13, on the First Keys sample: "건반 너무 긴거 즐 정돈좀 이게 아마 런에도 있었어". `keys_1226.py`: Handbook p. 24 (all 88 keys: 10 times as long as wide, now 6.4, as on a
+real piano) and p. 22 (the second keyboard: 4.3, now 3.1). No word changed; the marks, names and captions follow. Into 6 live PDFs, the two Beginner level books (rebuilt and
+checked), learn/print hb-p1 and hb-p2, the Read & listen pictures p022 and p024 and 53 lights (`keys_1226.py --rl … --go`). Checks: 192 shelf files, strict 0, pdf.js no error,
+check_read.py no problems. Looked at by the builder only. What was there: `Claude outputs/_books-1226k/before/`. Rule for a new drawing: a white key about 3 times as long as wide.
