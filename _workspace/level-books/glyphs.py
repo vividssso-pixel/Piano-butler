@@ -1,32 +1,64 @@
 #!/usr/bin/env python3
-"""Type 3 glyphs put right (26 Dec 2026). MuPDF's clean_contents wraps a drawn glyph in q ... Q; a glyph must begin with d0 or d1.
+"""The last step for every finished PDF: written strictly by the PDF rules (26 Dec 2026; pikepdf).
 
-    python3 glyphs.py <in.pdf> [<out.pdf>]        (no out: only counts)        Run it last, on both whole books."""
-import sys, re
-import pymupdf as fitz
+    python3 glyphs.py <in.pdf> <out.pdf>
+
+1. A drawn sign (Type 3 glyph) begins with d0 or d1 and every q in it has its Q. MuPDF's clean_contents wraps glyphs in q ... Q (sometimes with an
+   empty q Q behind it); the first repair (26 Dec, 01:15) cut off the outer pair as text and left "Q q" at the end: poppler and MuPDF drew it, but the
+   owner's phone showed Workbook pages empty.
+2. In a page, no colour or line width between the start of a path and its painting: such operators go before the path."""
+import sys
+import pikepdf
+STATE = {'rg', 'RG', 'g', 'G', 'k', 'K', 'w', 'J', 'j', 'd', 'M', 'gs', 'cs', 'CS', 'sc', 'SC', 'scn', 'SCN', 'i', 'ri'}
+MAKE, PAINT = {'m', 'l', 'c', 'v', 'y', 'h', 're', 'W', 'W*'}, {'f', 'F', 'f*', 'S', 's', 'B', 'B*', 'b', 'b*', 'n'}
+op = lambda i: str(i.operator)
 
 
-def procs(d):
-    for x in range(1, d.xref_length()):
-        if d.xref_get_key(x, 'Subtype')[1] != '/Type3': continue
-        k = d.xref_get_key(x, 'CharProcs'); s = k[1] if k[0] != 'xref' else d.xref_object(int(k[1].split()[0]))
-        for r in re.findall(r'(\d+) 0 R', s): yield int(r)
+def balance(I):
+    """Q without q out; q never closed out; empty q Q out."""
+    out, st = [], []
+    for i in I:
+        if op(i) == 'q': st.append(len(out)); out.append(i)
+        elif op(i) == 'Q':
+            if not st: continue
+            k = st.pop()
+            if k == len(out) - 1: out.pop()
+            else: out.append(i)
+        else: out.append(i)
+    for k in reversed(st): del out[k]
+    return out
 
 
-OK = re.compile(rb'\s*(?:[-+\d.]+\s+){2}(?:d0|(?:[-+\d.]+\s+){4}d1)\b')
+def glyph(I):
+    I = list(I); k = next(k for k, i in enumerate(I) if op(i) in ('d0', 'd1')); assert all(op(i) == 'q' for i in I[:k])
+    return [I[k]] + balance(I[k + 1:])
+
+
+def paths(I):
+    out, buf = [], []
+    for i in I:
+        o = op(i)
+        if o in MAKE: buf.append(i)
+        elif buf and o in STATE: out.append(i)
+        else: out += buf + [i]; buf = []
+    return out + buf
+
+
+def same(a, b): return len(a) == len(b) and all(op(x) == op(y) and list(x.operands) == list(y.operands) for x, y in zip(a, b))
 
 
 def fix(d):
-    n = 0
-    for r in sorted(set(procs(d))):
-        b = d.xref_stream(r)
-        if OK.match(b): continue
-        while not OK.match(b):
-            m = re.match(rb'\s*q\b(.*)\bQ\s*$', b, re.S); assert m, (r, b[:80], b[-30:]); b = m.group(1).strip()
-        d.update_stream(r, b); n += 1
-    return n
+    n = m = 0
+    for o in list(d.objects):
+        if isinstance(o, pikepdf.Dictionary) and o.get('/Subtype') == '/Type3':
+            for k in list(o.CharProcs.keys()):
+                s = o.CharProcs[k]; I = list(pikepdf.parse_content_stream(s)); J = glyph(I)
+                if not same(I, J): s.write(pikepdf.unparse_content_stream(J)); n += 1
+    for g in d.pages:
+        I = list(pikepdf.parse_content_stream(g)); J = paths(I)
+        if not same(I, J): g.Contents = d.make_stream(pikepdf.unparse_content_stream(J)); m += 1
+    return n, m
 
 
 if __name__ == '__main__':
-    d = fitz.open(sys.argv[1]); a = len(set(procs(d))); print(sys.argv[1], a, 'glyphs,', fix(d), 'put right')
-    if len(sys.argv) > 2: d.save(sys.argv[2], garbage=3, deflate=True)
+    with pikepdf.open(sys.argv[1]) as d: print(*fix(d), 'signs, pages'); d.save(sys.argv[2], object_stream_mode=pikepdf.ObjectStreamMode.generate)
