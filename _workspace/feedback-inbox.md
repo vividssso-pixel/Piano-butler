@@ -5,6 +5,15 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-27 · Library room window, from the ten Chords lessons (a fresh reviewer)
+- [ ] Dollhouse, drill `hb-colour` level 1: please read `&only=sus` in the address (ask only sus2, sus4 and the plain chord). Learn's Sus chords page already sends it; until then it also asks C5, C6 and Cadd9, which are the next chapter. The page stays held.
+- [ ] Dollhouse, `chords` level 8: asks only I, IV and V in F, G and D (and C). Learn's "Chords in a key" teaches all seven: a level that asks any numeral, ii iii vi vii° too.
+- [ ] Dollhouse, `harmony-3` level 4: root position or first inversion only. Learn's "Inversions" also teaches the second; a level with all three.
+- [ ] Library window 2, H5-2-q (question card, inversions): it already shows the answer, all four chords and "IV = F/C", "V = G/B".
+- [ ] Library window 2, H5-4 and H5-7: in the book red is the root, on these cards red is the bottom note (A of F major, A of D minor); the discs are also evenly spaced, so the gap is not seen.
+- [ ] Library window 2, small: H4-1 the three chords stand far apart and the F sharp is tiny; H7-2 only Csus4 is drawn, "then C" is said; H8-3 no picture; Handbook p. 98 the stack says B flat, the strip of letters B.
+- [ ] Small: H10 says "the end of Part Six" (a part of the book, not of Learn), and "What would you call that?" (a low A under C) is never answered: C/A, the notes of Am7.
+
 ## 2026-12-27 · Library room window, from the six Scales lessons (a fresh reviewer)
 - [ ] Library window 2, example cards (books/read/pops and the Handbook's own): S1-2, S1-4, S2-1, S2-4 print the red names F sharp, B flat, E flat, A flat on the WHITE key, while the number sits on the black key: a beginner reads the white key as F sharp. Put the name on the black key, or take it off the white one.
 - [ ] Library window 2, S6-2 (flats in E flat major): "go left" is said, the card's steps C, F, B flat, E flat run to the right. The lesson screen shows the circle instead.

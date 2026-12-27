@@ -606,3 +606,15 @@ HELD: `learn/s1.html` ... `s6.html` (they were the locked "opens soon" pages; th
 - A fresh reviewer (all stills, every note heard against its light): no blocker; 8 of 10 points worked in. Left: the answer cards print F sharp, B flat, E flat, A flat on the WHITE key (Library window 2);
   "last bass note" is said over a treble staff. After its fixes: looked at by the builder only.
 - Checks: stills at 390 and 1280; all six drills to the end at both sizes, 0 errors; rr at real speed on a phone; check_read.py. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 27 Dec 2026, night: Chords 1 to 10 (H1 to H10), her 21:07 "계속 가줘 어차피 바꿔야하니"
+HELD: `learn/h1.html` ... `h10.html` (they were the locked "opens soon" pages; the deck still shows them locked). First of the last 42 locked chapters; next Expression E1 to E10.
+- New kit for a part: `screen_kit.py` (figures, what each line shows, lights at the time of a word; the page of a light is set by itself), `when.py` (the time of a word inside a line, from the
+  caption phrases; on 464 words with a known time the median error is +0.09 s), `src_kit.py` (the source page). One file a part: `chords_screen.py`; with `--marks` it also writes its `say_r` / `notes_r`
+  lights into both copies of Read & listen (24 lines: rings that covered the letters of the example cards, a wrong C), then check_read.py.
+- Order: `chords_screen.py [--marks]`, `make_figs.py` per chapter, `build_sample.py`. Handbook pages 85 to 102: when one changes, cut again. H4-c and H4-d are cut from the example card H4-1 (`cols`, new in make_figs.py).
+- All parts of all ten chapters are used. Titles, hooks and descriptions are new.
+- Drills: H1 chords 1, H2 chords 3, H3 chords 8, H4 chords 9, H5 harmony-3 4, H6 hb-sevenths 1, H7 hb-colour 1, H8 hb-colour 2, H9 hb-tower 1, H10 hb-slash 1.
+  H7's address asks for `only=sus`, which drills does not know yet: until it does, H7 also asks C5, C6 and Cadd9 (the next chapter). H3 asks only I, IV, V; H5 has no second inversion. All three are in the inbox for Dollhouse.
+- A fresh reviewer (all phone sheets, laptop by sample, six drills): one blocker (H7's drill, above), 11 should-fix, 8 worked in, 3 left for the rooms that own the card or the drill. After its fixes: looked at by the builder only, on a phone size.
+- Checks: stills at 390 and 1280 (H10 laptop stills made, not looked at), all ten drills to the end at both sizes, 0 errors; rr at real speed on a phone for H2 and H9. NOT checked: real sound by ear, a real phone or iPad, Safari.

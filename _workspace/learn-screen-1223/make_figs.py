@@ -40,7 +40,7 @@ for f in c['figs']:
             else: q[:] = col
         crop = Image.fromarray(a).crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
     if f.get('copy'):     # small parts of the page set again inside the picture: [box, centre x, centre y, scale] (the letters of the sharps and flats, each under its own sign)
-        im2 = im.copy()
+        im2 = Image.fromarray(a) if f.get('paint') else im.copy()      # with 'paint': set onto the painted page, taken from the page as it was
         for (rx, ry, rw, rh), cx, cy, k in f['copy']:
             q = im.crop((round(rx * W), round(ry * H), round((rx + rw) * W), round((ry + rh) * H))); q = q.resize((round(q.width * k), round(q.height * k)), Image.LANCZOS)
             im2.paste(q, (round(cx * W - q.width / 2), round(cy * H - q.height / 2)))
@@ -48,5 +48,10 @@ for f in c['figs']:
     if f.get('card'):     # a cut from an example card (books/read/pops), standing where b says: for a line with no picture on its page
         q = Image.open(os.path.join(here, '..', '..', 'books/read', f['card'] + '.webp')).convert('RGB'); u, v, k, l = f['cut']
         crop = q.crop((round(u * q.width), round(v * q.height), round((u + k) * q.width), round((v + l) * q.height)))
+    if f.get('cols'):     # columns of one example card ('from'), moved close together and doubled in size: chords drawn too far apart to read on a phone
+        q = Image.open(os.path.join(here, '..', '..', 'books/read', f['cols']['from'] + '.webp')).convert('RGB'); qs = [q.crop((round(u * q.width), round(v * q.height), round((u + k) * q.width), round((v + l) * q.height))) for u, v, k, l in f['cols']['cuts']]
+        crop = Image.new('RGB', (sum(i.width for i in qs), qs[0].height), 'white'); X_ = 0
+        for i in qs: crop.paste(i, (X_, 0)); X_ += i.width
+        crop = crop.resize((crop.width * 2, crop.height * 2), Image.LANCZOS)
     path = os.path.join(out, '%s-%s.webp' % (c['key'], f['n'])); crop.save(path, 'WEBP', quality=88, method=6)
     print(path, crop.size, os.path.getsize(path) // 1024, 'KB')
