@@ -1,0 +1,8 @@
+// a visitor plays Grade 3's first test to the end (right and wrong answers mixed), pressing the big or the list's next step
+const pw=require('playwright');const {mk}=require('../lad.js');const sl=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{const b=await pw.chromium.launch();const {p,errs}=await mk(b,390);await p.goto('http://pb.test/ear-training/?visitor=1');await sl(2500);
+// each step's best set to 5 of 5 as it ends is what a pass does; here the end page is reached by playing, the score by chance
+await p.click('[data-ear-grade="Grade 3"]');await sl(300);await p.click('[data-ear-test-row]');await sl(500);
+for(let s=0;s<3;s++){console.log(await p.innerText('[data-ep-cap]'));for(let i=0;i<5;i++){const pl=await p.$('[data-ep-play],[data-hp-play],[data-wp-play],[data-first]');if(pl)await pl.click();for(let k=0;k<70;k++){await sl(200);if(await p.$('[data-ep-foot] .primary-btn'))break;const o=await p.$$('.choice-btn:not([disabled]),[data-wp-pick]:not([disabled])');const v=[];for(const e of o)if(await e.isVisible())v.push(e);if(v.length)await v[Math.floor(Math.random()*v.length)].click({timeout:800}).catch(()=>{});}
+ await p.click('[data-ep-foot] .primary-btn');await sl(250)}
+ console.log(' end:',(await p.innerText('[data-ear-end]')).replace(/\n+/g,' | ').slice(0,160));await p.click('[data-ep-next]');await sl(400);const c=await p.$('[data-step-open]');console.log(' then:',c?await p.innerText('[data-ep-cap]'):(await p.innerText('[data-ear-grade-page]')).replace(/\n+/g,' | ').slice(0,120));if(!c)break}
+console.log('locked events',await p.evaluate(()=>(window.dataLayer||[]).filter(a=>a[1]==='ear_locked').length),errs.join()||'no errors');await b.close()})()

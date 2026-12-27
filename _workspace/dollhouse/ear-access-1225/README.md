@@ -92,3 +92,11 @@ trial. If it goes in: first in the Sing it back ladder and Today, a line about t
 One note, two, three, five notes home to C; p65's page with a green step for each note. The page waits for the child (0.4 s on the note, or 7 s
 and on), says which note was off, and does not judge rhythm. Levels passed: pb_sing_v1. tests/sing2.js (LV=1 to 4) sings each level with one
 wrong note; tests/sing.js the odd cases. The five numbers to set after a real voice: SING_BAND 50, 0.7 s, 0.4 s, 7 s, and 0.006 (how quiet).
+
+## p68: the first test of every grade, whole, for a visitor (27 Dec; her 26 Dec 01:10 "b")
+The place decides (`earTestOpen`): on the page of a grade's first test every step is open; the later tests are closed rows with a lock in the
+grade's list, and a tap opens the "Opening soon" words under the row (GA4 ear_locked "test Grade 3 2"). In the skill ladders a visitor still
+has step 1 only, so Today, which asks a visitor only for a ladder's step 1, never meets a lock. One later test is open too: Grade 2, test 3, whose
+only step is step 1 of Two notes together, free since p50. Mock exams stay closed. Students and the teacher: pictures equal before and
+after (tests/same68.js). open.py's words on the Learn & Practise card say the same. Tests: first.js (nine grades, 400 random histories for
+Today), run3.js (a visitor plays Grade 3's first test to its end), t50.js.

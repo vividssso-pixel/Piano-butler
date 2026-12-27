@@ -12,7 +12,7 @@ URL, OPEN, HELD = 'https://thepianobutler.com/ear-training/', '<meta name="robot
 A_HELD = '<a class="item" hidden data-tool="ear-training" href="/drills.html?drill=listen-sing&amp;site=1&amp;from=practise">'
 A_OPEN = '<a class="item" data-tool="ear-training" href="/ear-training/?from=practise">'
 P_OLD = 'Listen, then answer: higher or lower, the same or different, intervals, chords and cadences, level by level.'
-P_NEW = 'Listen, sing, choose: one small step at a time, from the first beats to Grade 8. Step 1 of every skill is free.'
+P_NEW = 'Listen, sing, choose: one small step at a time, from the first beats to Grade 8. Free: the first test of every grade and step 1 of every skill.'
 C_OLD = '<!-- Ear training: held until her own check (her 10 Dec "청음은 아직 확인안했는데 체크하고 오픈해야해"). To open: remove the hidden attribute below. -->'
 C_NEW = '<!-- Ear training: opened and closed with _workspace/dollhouse/ear-access-1225/open.py -->'
 want = 'open' if '--open' in sys.argv else 'close' if '--close' in sys.argv else None
