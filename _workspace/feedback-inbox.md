@@ -5,6 +5,9 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-28 · Director, step books (her 02:29 "응 바꿔주 F 둘다", with a before / after picture)
+- [ ] Library window 2, Book 2, Lesson 21, When the Saints, LEFT HAND ONLY: bar 12 ("num- ber,") G becomes **F, finger 2**; bar 13 ("when the") C becomes **F, finger 2**; bar 14 ("saints go") C now needs its **finger 5** printed, since the hand comes back to it. As her Music Box has it (chords F in both, her 18 Nov 20:59). In `step1/p_three.py` (seen in step1-v32.tgz), the `ex(3, 'When the Saints', ...` line: `'G:1', 'w'` of bar 12 to `'F:2', 'w'`; `'C:5', 'w'` of bar 13 to `'F:2', 'w'`; `'C', 'w'` of bar 14 to `'C:5', 'w'`. The hand stays on C to G. Right hand, words and the Music detective page (right hand only) do not change.
+
 ## 2026-12-28 · Library room window, from the seven Harmony in music lessons (a fresh reviewer)
 - [ ] Library window 2, M1-3 (example card, "Try it"): it shows C F Fm C, the card of the next chapter, while the voice and the piano play C D G C. The lesson screen shows the page's staff instead; Read & listen still shows the wrong card.
 - [ ] Library window 2, M6-1 (the pop four in A, answer): a dot of the old "?" is left under the A of the first tile, so it reads as an A with a dot.
