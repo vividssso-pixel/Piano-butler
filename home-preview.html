@@ -331,6 +331,7 @@ header .pb-serif{white-space:nowrap}
 @media (max-width:360px){.pb-topnav{gap:7px;font-size:10.5px;margin-left:0;overflow-x:auto}}
 </style>
 <link rel="stylesheet" href="/lib/pb-header.css?v=1223b">
+<script src="/lib/pb-list.js?v=1227"></script>
 </head>
 <body>
 <header class="pbh"><div class="pbh-in pbh-has-extra"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a class="on" href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav><span class="pbh-extra" id="pbh-extra"></span></div></header>
@@ -379,7 +380,7 @@ function useVideoModal() {
         setModal({ loading: true, title });
         try {
             const surname = composer.split(',')[0].trim();
-            const q = encodeURIComponent(surname + ' ' + title + ' piano');
+            const q = encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(composer) + ' ' + title + ' piano');
             const res = await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&q=' + q + '&type=video&maxResults=5&key=' + YT_API_KEY);
             const data = await res.json();
             const items = data.items || [];
@@ -633,7 +634,7 @@ function pbSeriesLabel(s) { /* series chip words (21 Dec) */ if (!s) return s; v
 function PieceCard({ p, openVideo }) {
     const sb = SYLLABUS_BADGE[p._syllabus] || SYLLABUS_BADGE['AMEB'];
     const eraClass = ERA_TAG_CLASS[p.era] || '';
-    const sheetUrl = 'https://www.google.com/search?q=' + encodeURIComponent(p.c.split(',')[0].trim() + ' ' + p.t + ' sheet music');
+    const sheetUrl = 'https://www.google.com/search?q=' + encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(p.c) + ' ' + p.t + ' sheet music');
     const wikiUrl  = /, [A-ZÀ-Þ][a-zà-ÿ]{2,}/.test(p.c) /* a full first name: search for the person, not the surname */
         ? 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(p.c.replace(/^([^,]+), ([^,]+?)(,| and |$).*/, '$2 $1') + ' composer')
         : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.c.split(',')[0].trim());
@@ -930,7 +931,7 @@ function MyListsPanel({ onClose, openVideo }) {
                                     {openVideo && (
                                         <button onClick={() => openVideo(p.c, p.t)} style={{fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:6,background:'#ffffff',color:'#26296b',border:'1px solid #cfcfe2',cursor:'pointer'}}>▶ Listen</button>
                                     )}
-                                    <a href={'https://www.google.com/search?q=' + encodeURIComponent(p.c.split(',')[0].trim() + ' ' + p.t + ' sheet music')}
+                                    <a href={'https://www.google.com/search?q=' + encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(p.c) + ' ' + p.t + ' sheet music')}
                                         target="_blank" rel="noopener noreferrer" style={{fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:6,background:'#ffffff',color:'#6d6f9c',border:'1px solid #cfcfe2',textDecoration:'none',display:'inline-flex',alignItems:'center'}}>♩ Score</a>
                                     <button onClick={()=>{ removePieceFromList(active.id, pieceKey(p)); setLists(loadLists()); }} style={{fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:6,background:'#fff',color:'#c88',border:'1px solid #cfcfe2',cursor:'pointer',marginLeft:'auto'}}>Remove</button>
                                 </div>
@@ -1091,7 +1092,7 @@ function RandomPickModal({ onClose, openVideo }) {
                                             background:'#ffffff',color:'#26296b',border:'1px solid #cfcfe2',cursor:'pointer'
                                         }}>▶ Listen</button>
                                     )}
-                                    <a href={'https://www.google.com/search?q=' + encodeURIComponent(p.c.split(',')[0].trim() + ' ' + p.t + ' sheet music')}
+                                    <a href={'https://www.google.com/search?q=' + encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(p.c) + ' ' + p.t + ' sheet music')}
                                         target="_blank" rel="noopener noreferrer" style={{
                                             fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:6,
                                             background:'#ffffff',color:'#6d6f9c',border:'1px solid #cfcfe2',

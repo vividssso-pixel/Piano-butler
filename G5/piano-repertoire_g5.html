@@ -45,6 +45,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/pb-header.css?v=1223b">
 <style id="pb-staff-theme">h1, h2, h3, .hero-title, .pb-serif { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.005em; }</style>
+<script src="/lib/pb-list.js?v=1227"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Piano Butler">
+<meta property="og:url" content="https://thepianobutler.com/G5/piano-repertoire_g5.html">
+<meta property="og:title" content="AMEB Grade 5 Piano Pieces 2026 | Piano Butler">
+<meta property="og:description" content="Complete AMEB 2026 Grade 5 piano repertoire list — 168 pieces across Lists A, B and C. Filter by era, nationality and composer. Comprehensive &amp; Leisure syllabuses.">
+<meta property="og:image" content="https://thepianobutler.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
     <header class="pbh"><div class="pbh-in"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a class="on" href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav></div></header>
@@ -621,10 +629,10 @@ const YT_API_KEY = "AIzaSyAUydn17tJCoduix-iv7f7bKfXweIrR6Mg"; // ← paste your 
 function useVideoModal() {
     const [modal, setModal] = React.useState(null); // { videoId, title }
     const open = React.useCallback(async (composer, title) => {
-        if (window.pbVideo) { window.pbVideo.open(composer.split(',')[0].trim() + ' ' + title + ' piano', title); return; }
+        if (window.pbVideo) { window.pbVideo.open((window.pbWho || (x => x.split(',')[0].trim()))(composer) + ' ' + title + ' piano', title); return; }
         setModal({ videoId: null, title: title, loading: true });
         try {
-            const q = encodeURIComponent(composer.split(',')[0].trim() + ' ' + title + ' piano');
+            const q = encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(composer) + ' ' + title + ' piano');
             const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${q}&type=video&maxResults=1&key=${YT_API_KEY}`;
             const res = await fetch(url);
             const data = await res.json();
@@ -637,7 +645,7 @@ function useVideoModal() {
             }
         } catch(e) {
             setModal(null);
-            const q = encodeURIComponent(composer.split(',')[0].trim() + ' ' + title + ' piano');
+            const q = encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(composer) + ' ' + title + ' piano');
             window.open('https://www.youtube.com/results?search_query=' + q, '_blank');
         }
     }, []);
@@ -860,7 +868,7 @@ const { useState, useMemo } = React;
                                                 cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
                                             ▶ Listen
                                         </button>
-                                        <a href={`https://www.google.com/search?q=${encodeURIComponent(p.c.replace(/,.*/, "").trim() + " " + p.t + " sheet music")}`} target="_blank" rel="noopener noreferrer"
+                                        <a href={`https://www.google.com/search?q=${encodeURIComponent((window.pbWho || (x => x.split(',')[0].trim()))(p.c) + " " + p.t + " sheet music")}`} target="_blank" rel="noopener noreferrer"
                                             style={{fontSize:11,fontWeight:700,padding:'5px 12px',borderRadius:7,
                                                 border:'1px solid #e8e1d0',color:'#8a8cb0',textDecoration:'none',
                                                 display:'inline-flex',alignItems:'center'}}>
@@ -1087,6 +1095,10 @@ const { useState, useMemo } = React;
   ins.setAttribute("data-ad-slot", PB_AD_SLOT);
   ins.setAttribute("data-ad-format", "auto");
   ins.setAttribute("data-full-width-responsive", "true");
+  // her 27 Dec 2026: no label and no blank space until Google has really filled the ad
+  host.style.cssText = "max-width:900px;margin:0 auto;padding:0 16px;height:0;overflow:hidden";
+  var show = function () { if (ins.getAttribute("data-ad-status") === "filled") { host.style.height = "auto"; host.style.margin = "36px auto 24px"; } };
+  if (window.MutationObserver) new MutationObserver(show).observe(ins, { attributes: true, attributeFilter: ["data-ad-status"] });
   host.appendChild(label); host.appendChild(ins);
   (window.adsbygoogle = window.adsbygoogle || []).push({});
 })();
