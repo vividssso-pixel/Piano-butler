@@ -641,3 +641,13 @@ HELD: `learn/m1.html` ... `m7.html` (they were the locked "opens soon" pages; th
 - `--marks`: 2 lines of lights in both copies of Read & listen (M3 3:4 of the example, M6 the pop four in A).
 - A fresh reviewer (phone and laptop sheets, drill code): no blocker, 9 should-fix, 6 worked in, the others are drills or cards (inbox). After the fixes: looked at by the builder only.
 - Checks: stills at 390 for all, at 1280 for all (M1, M3, M6 again after the fixes); all seven drills to the end at both sizes, 0 errors; rr at real speed on a phone for M5. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 28 Dec 2026: Shape and style 1 to 7 (F1 to F7), her 02:26 "다음"
+HELD: `learn/f1.html` ... `f7.html` (they were the locked "opens soon" pages; the deck still shows them locked). 8 locked chapters left: Playing and listening L1 to L7, Going further G1.
+- `shape_screen.py [--marks]`, then make_figs.py per chapter, build_sample.py. Handbook pages 115 to 125: when one changes, cut again. Boxes are written in page pixels (`R`). All parts of all seven chapters are used.
+- Long one-line examples are too small on a phone: they are shown a half at a time (`c.pop['part:line']`, F1, F2, F3, F5, F6).
+- Pictures set differently from the book: F4-b to F4-d (the word the voice says over its plain meaning and its lines), F6-c (the three words of sonata form), F5-d (the card F5-1-q without the name F major, which gave the answer away; `patch`, new in make_figs.py), F6-g and F6-h (A B A from the map).
+- Drills: F1 melody 6, F2 melody 4, F3 melody 7, F4 styles 1 (which texture; hb-texture asks words the lesson does not teach), F5 hb-modulation 2 (also asks relative minors and starts from D, A and B flat), F6 form 5, F7 styles 3 (has a fifth answer, Contemporary). Wishes in the inbox.
+- `--marks`: 1 line of lights in both copies of Read & listen (F4 3:1, the right hand, then the left).
+- A fresh reviewer (all sheets, drill log): 1 blocker (F5, the answer printed under the question), 6 should-fix. The blocker and 4 worked in; the other two are drills (inbox). After the fixes: looked at by the builder only.
+- Checks: stills at 390 and 1280 for all (F4, F5, F6 again after the fixes at both sizes; F1, F3, F7 again at 390 only); all seven drills to the end at both sizes, 0 errors; rr at real speed on a phone for F6, before the last picture changes. NOT checked: real sound by ear, a real phone or iPad, Safari.

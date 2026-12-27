@@ -51,6 +51,7 @@ for f in c['figs']:
     if f.get('cols'):     # columns of one example card ('from'), moved close together and doubled in size: chords drawn too far apart to read on a phone
         q = Image.open(os.path.join(here, '..', '..', 'books/read', f['cols']['from'] + '.webp')); fr = f['cols'].get('frame', 0); q.seek(fr if fr >= 0 else q.n_frames + fr); q = q.convert('RGB')      # 'frame': which moment of a moving picture
         if f['cols'].get('fade'): g_ = q.convert('L').point(lambda v: 255 if v > f['cols']['fade'] else 0); q.paste((255, 255, 255), mask=g_)      # 'fade': its pale rows taken off
+        for u, v, k, l, x_, y_ in f['cols'].get('patch', []): q.paste(q.crop((round(u * q.width), round(v * q.height), round((u + k) * q.width), round((v + l) * q.height))), (round(x_ * q.width), round(y_ * q.height)))      # 'patch': a clean piece of the card laid over another place (a name that gives the answer away)
         qs = [q.crop((round(u * q.width), round(v * q.height), round((u + k) * q.width), round((v + l) * q.height))) for u, v, k, l in f['cols']['cuts']]
         crop = Image.new('RGB', (sum(i.width for i in qs), qs[0].height), 'white'); X_ = 0
         for i in qs: crop.paste(i, (X_, 0)); X_ += i.width
