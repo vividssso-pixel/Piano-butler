@@ -5,6 +5,16 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-28 · Library room window, from the seven Harmony in music lessons (a fresh reviewer)
+- [ ] Library window 2, M1-3 (example card, "Try it"): it shows C F Fm C, the card of the next chapter, while the voice and the piano play C D G C. The lesson screen shows the page's staff instead; Read & listen still shows the wrong card.
+- [ ] Library window 2, M6-1 (the pop four in A, answer): a dot of the old "?" is left under the A of the first tile, so it reads as an A with a dot.
+- [ ] Library window 2, M3-4 (Surprise! G7, then A minor): the chord named G7 has only G, B, D; the F is missing. The answer mixes a chord name and a numeral (G7, vi).
+- [ ] Library window 2, small: M5 the voice says "block", the page prints "Blocked".
+- [ ] Dollhouse, `harmony-4` level 3 (Which cadence?): Learn's "Cadences" teaches the four cadences in C major. A level with all four in C, G, F and A minor, chords or numerals shown, would fit it. For now the page uses `harmony-3` level 6 (perfect or plagal).
+- [ ] Dollhouse, `hb-melchords`: Learn's "Left-hand accompaniment patterns" has no drill of its own. A level that asks blocked, broken or Alberti, and the four notes of an Alberti bass (on F: F C A C).
+- [ ] Dollhouse, `hb-guest` level 1: Learn's "Secondary dominants" uses it; flat guests (borrowed chords, the next chapter) are mixed in. `&only=sharp` in the address would do.
+- [ ] Small: M7 says "the end of Part Seven" (a part of the book, not of Learn).
+
 ## 2026-12-27 · Library room window, from the ten Expression lessons (a fresh reviewer)
 - [ ] Dollhouse, `hb-ornaments` level 1: Learn's "Grace notes" uses it, and only two of its six answers are grace notes. A level, or `&only=grace` in the address, that asks acciaccatura and appoggiatura only.
 - [ ] Library window 2, Read & listen, Chef Pepe's stills before the music: E8-uc-0 says "no pedal" while the voice says "a tea towel over the pot"; E8-on-0 shows the lid off under "lid on"; E2-c-0 and E2-d-0 have no hairpin while the voice explains it; E10-acc-0 and E10-app-0 have no tiny note. The lesson screen shows another moment instead.

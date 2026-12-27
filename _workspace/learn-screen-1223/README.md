@@ -631,3 +631,13 @@ HELD: `learn/e1.html` ... `e10.html` (they were the locked "opens soon" pages; t
 - A fresh reviewer (all phone sheets, four laptop sheets): 2 blockers (E8: the picture said "no pedal" and "lid off" against the voice) and 14 should-fix; both blockers and 12 worked in. Left: E10's drill, and one sentence of its voice
   (inbox). After the fixes: looked at by the builder only.
 - Checks: stills at 390 for all; at 1280 for E1, E2, E5, E6, E8, E10 (E3, E4, E7, E9 not); all ten drills to the end at both sizes, 0 errors; rr at real speed on a phone for E1 and E6, before the last picture changes. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 28 Dec 2026, after midnight: Harmony in music 1 to 7 (M1 to M7), her 27 Dec 23:24 "다음"
+HELD: `learn/m1.html` ... `m7.html` (they were the locked "opens soon" pages; the deck still shows them locked). 15 locked chapters left: Shape and style F1 to F7, Playing and listening L1 to L7, Going further G1.
+- `harmony_screen.py [--marks]`, then make_figs.py per chapter (m2 takes hb-m1's first page after its own two), build_sample.py. Handbook pages 104 to 113: when one changes, cut again. All parts of all seven chapters are used.
+- Pictures set differently from the book: M3-b to M3-e (each cadence card without its frame, its full stop, Amen, comma or ?! beside its name), M4-b (I, IV, V closer together), M5-c (the staff without the names Blocked and Alberti, for the close view), M1-e, M1-f, M3-g (an example card's two chords close together).
+- The example card M1-3 shows C F Fm C while the voice plays C D G C: the lesson shows the page's staff instead (inbox).
+- Drills: M1 hb-guest 1, M2 hb-guest 3, M3 harmony-3 6 (perfect or plagal only: the level with all four, harmony-4 3, is in four parts and goes to C sharp minor), M4 hb-melchords 2, M5 hb-melchords 1 (nothing asks blocked, broken or Alberti), M6 hb-progressions 2, M7 styles 5. Wishes in the inbox.
+- `--marks`: 2 lines of lights in both copies of Read & listen (M3 3:4 of the example, M6 the pop four in A).
+- A fresh reviewer (phone and laptop sheets, drill code): no blocker, 9 should-fix, 6 worked in, the others are drills or cards (inbox). After the fixes: looked at by the builder only.
+- Checks: stills at 390 for all, at 1280 for all (M1, M3, M6 again after the fixes); all seven drills to the end at both sizes, 0 errors; rr at real speed on a phone for M5. NOT checked: real sound by ear, a real phone or iPad, Safari.
