@@ -100,3 +100,13 @@ has step 1 only, so Today, which asks a visitor only for a ladder's step 1, neve
 only step is step 1 of Two notes together, free since p50. Mock exams stay closed. Students and the teacher: pictures equal before and
 after (tests/same68.js). open.py's words on the Learn & Practise card say the same. Tests: first.js (nine grades, 400 random histories for
 Today), run3.js (a visitor plays Grade 3's first test to its end), t50.js.
+
+## p70: rests, one count-in, and what each part of the home is for (27 Dec, her 18:12)
+- Rhythm reading: a rest is marked too: ✓ when it is kept quiet, ✗ when it is tapped ("Do not tap on a rest"); the number counts notes and rests.
+  Before, a tap on a rest failed the rhythm but nothing showed which one. Two taps on one note: "One tap for each note".
+- One count-in, not two (her 22 Dec "too short" was about one bar): a bar; in two-time four beats. Rhythm reading, the beat steps and the
+  house's clap pads. The house's Echo keeps its own two bars.
+- The home has three named parts: Every day (the app finds the level), For your exam (choose the grade), Choose for yourself. A grade's page says "Tap a
+  test to practise it". No step, lock or record changed.
+- p69 (first-test steps open in the skill ladders too) was tried and dropped: Rhythm would have been 6 of 7 free with one hole.
+Tests: rest.js (right, on the rests, late on a rest, twice on a note; LV=1 3 7), house70.js (the count-in of six pads), t50.js (brought up to p62-p68).

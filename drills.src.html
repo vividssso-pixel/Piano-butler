@@ -41955,6 +41955,7 @@ function PbCue({ big, small, hot }) {
   </div>;
 }
 // the count-in numbers of a run: lead, ..., 2, 1 on its lead clicks
+const cueBars = (top) => (top <= 2 ? 2 : 1);   // her 27 Dec 18:12: once is enough; two-time counts four
 const cueCount = (T, r, setLeft) => { for (let k = 0; k < r.lead; k++) T.at(r, r.at[k], () => setLeft(r.lead - k)); };
 // the clap pads' cue: LISTEN / Ready? / 4 3 2 1 / TAP!
 const clapCue = (phase, left, ready) => phase === 'listen' ? <PbCue big={t('LISTEN', '들어요')} small={t('Listen to the whole passage', '끝까지 들어요')}/>
@@ -41972,9 +41973,9 @@ function useClapPad({ items, bpm, notes, n, E, tolK, listenO = {}, beats = false
   const play1 = (lb, then) => { const r = rqRunS(items, { bpm, leadBars: lb, ...listenO }); if (!r) { setPhase('ready'); return; } const g = r.at[r.lead];
     setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); T.at(r, g - 0.15, () => setPhase('listen')); if (beats) clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.15, then); };
   const listen = () => { T.clear(); stopClicks(); setRes(null); live.clear(); setBeat(-1);
-    play1(2, () => { setHeard(h => Math.max(h, 1)); if (!E.full) { setHeard(2); setPhase('ready'); return; } play1(1, () => { setHeard(2); setPhase('ready'); }); }); };
+    play1(cueBars(srhTop(items)), () => { setHeard(h => Math.max(h, 1)); if (!E.full) { setHeard(2); setPhase('ready'); return; } play1(1, () => { setHeard(2); setPhase('ready'); }); }); };
   const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = [];
-    const r = rqRunS(items, { bpm, silent: true, leadBars: 2 }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const r = rqRunS(items, { bpm, silent: true, leadBars: cueBars(srhTop(items)) }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
     const g = r.at[r.lead], ws = notes.map(([s, j]) => [g + s.b * r.spb, j]), tol = clapTol(ws, PL_TOL, r.spb * tolK); r.want = ws.map(x => x[0]); r.tol = tol; live.arm(T, r, ws, tol);
     T.at(r, g - 0.15, () => setPhase('tap')); if (beats) clapBeats(T, r, n, setBeat);
     T.at(r, g + n * r.spb + 0.1, () => { const mt = live.result(taps.current.filter(tp => tp > g - tol).length);
@@ -43128,13 +43129,14 @@ function L4FindPad({ play, targets, show, lo = -5, hi = 16, allow = 2, ask, onRe
 // then TAP! with a ✓ or ✗ at each tap, then the result; tap it again to go again.
 function useLiveTap() {   // a caught note: ✓ at the tap; a missed one: ✗ once its time has passed; a tap on nothing: ✗
   const [nm, setNm] = useState({}), [fb, setFb] = useState(null);
-  const caught = useRef({}), fbT = useRef(null), want = useRef(null);
+  const caught = useRef({}), fbT = useRef(null), want = useRef(null), hitRest = useRef({});
   const flash = (f) => { clearTimeout(fbT.current); setFb(f); fbT.current = setTimeout(() => setFb(null), 420); };
-  const clear = () => { setNm({}); setFb(null); caught.current = {}; want.current = null; };
-  const arm = (T, r, ws, tol) => { clear(); want.current = { ws, tol }; ws.forEach(([w, j]) => T.at(r, w + tol + 0.02, () => { if (!caught.current[j]) { setNm(m => ({ ...m, [j]: '✗' })); flash('no'); } })); };
+  const clear = () => { setNm({}); setFb(null); caught.current = {}; hitRest.current = {}; want.current = null; };
+  // rests (p70): [from, to, its place]; a tap that catches no note and falls in a rest is that rest's ✗; a rest kept quiet gets ✓
+  const arm = (T, r, ws, tol, rests = []) => { clear(); want.current = { ws, tol, rests }; rests.forEach(([, b, j]) => T.at(r, b, () => { if (!hitRest.current[j]) setNm(m => ({ ...m, [j]: '✓' })); })); ws.forEach(([w, j]) => T.at(r, w + tol + 0.02, () => { if (!caught.current[j]) { setNm(m => ({ ...m, [j]: '✗' })); flash('no'); } })); };
   const hit = (tp) => { const W = want.current; if (!W) return; let best = null, bd = 1e9; W.ws.forEach(([w, j]) => { const d = Math.abs(tp - w); if (!caught.current[j] && d < bd) { bd = d; best = j; } });
-    if (best != null && bd <= W.tol) { caught.current[best] = true; setNm(m => ({ ...m, [best]: '✓' })); flash('ok'); return best; } flash('no'); return null; };
-  const result = (nTaps) => { const W = want.current || { ws: [] }, marks = {}; let hits = 0; W.ws.forEach(([, j]) => { if (caught.current[j]) hits++; marks[j] = caught.current[j] ? '✓' : '✗'; }); return { hits, total: W.ws.length, extra: Math.max(0, nTaps - hits), marks }; };
+    if (best != null && bd <= W.tol) { caught.current[best] = true; setNm(m => ({ ...m, [best]: '✓' })); flash('ok'); return best; } const q = (W.rests || []).find(([a, b]) => tp >= a && tp < b); if (q) { hitRest.current[q[2]] = true; setNm(m => ({ ...m, [q[2]]: '✗' })); } flash('no'); return null; };
+  const result = (nTaps) => { const W = want.current || { ws: [] }, marks = {}; let hits = 0; W.ws.forEach(([, j]) => { if (caught.current[j]) hits++; marks[j] = caught.current[j] ? '✓' : '✗'; }); const rs = W.rests || []; rs.forEach(([, , j]) => { marks[j] = hitRest.current[j] ? '✗' : '✓'; }); return { hits, total: W.ws.length, extra: Math.max(0, nTaps - hits), marks, rests: rs.length, onRest: rs.filter(([, , j]) => hitRest.current[j]).length }; };
   return { nm, fb, arm, hit, result, clear };
 }
 // her 23 Dec 21:21 "마이턴이랑 탭치는곳을 따로할 이유가있나": the pad is the button. Ready: tap it to start (My turn / Again, as a
@@ -43179,10 +43181,10 @@ function L4BeatPad({ i, strong, onResult }) {
   const run = useRef(null), taps = useRef([]);
   const want = Array.from({ length: n }, (_, k) => k).filter(k => !strong || k % top === 0);
   // her 23:53: a separate ▶ Listen; two bars of clicks before the music, to listen and to tap
-  const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = rqRunS(items, { bpm: L4_CLAP_BPM, accent: true, leadBars: 2 }); if (!r) return;
+  const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = rqRunS(items, { bpm: L4_CLAP_BPM, accent: true, leadBars: cueBars(srhTop(items)) }); if (!r) return;
     setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('listen')); clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.2, () => setPhase('ready')); };
   const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = [];
-    const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true, leadBars: 2 }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
+    const r = rqRunS(items, { bpm: L4_CLAP_BPM, quiet: true, stress: true, leadClicks: true, accent: true, leadBars: cueBars(srhTop(items)) }); if (!r) return; run.current = r; setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft);
     const g = r.at[r.lead], tol = Math.min(PL_TOL, r.spb * 0.25), ws = want.map(k => [g + k * r.spb, k]); r.want = ws.map(x => x[0]); r.tol = tol; live.arm(T, r, ws, tol);
     T.at(r, g - 0.15, () => setPhase('play')); clapBeats(T, r, n, setBeat);
     T.at(r, g + n * r.spb + 0.3, () => { const mt = live.result(taps.current.filter(x => x > g - tol).length);
@@ -43428,7 +43430,7 @@ function genEarX(lv, prev) {
 // Prelim room's chords and speeds). The big pad, a two-bar count-in, ✓ / ✗ under each beat at the tap, as the other beat steps.
 const EBK_PLAN = ['C', 'G', null, null, 'G', 'C'];
 function EarBeatKeep({ m = 2, sp = 'moderate', onResult }) {
-  const T = usePlTimers(), live = useLiveTap(), n = EBK_PLAN.length * m, lead = 2 * m, nQuiet = 2 * m;
+  const T = usePlTimers(), live = useLiveTap(), n = EBK_PLAN.length * m, lead = cueBars(m) * m, nQuiet = 2 * m;
   const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]), sent = useRef(false);
   const quiet = (i) => !EBK_PLAN[Math.floor(i / m)];
@@ -43526,8 +43528,8 @@ function EarLean({ children }) {
   </div>;
 }
 // ─── Rhythm reading (her 23 Dec 14:50): one game, the note values one at a time. The notes stay on screen; ▶ Listen, then
-// 👏 My turn: two bars of count-in, clicks on every beat, each note lit as it comes, ✓ / ✗ under it at the tap; a tap on a rest
-// is an extra. Five rhythms a level; 4 of 5 opens the next level (kept on this device).
+// 👏 My turn: one count-in, clicks on every beat, each note lit as it comes, ✓ / ✗ under it at the tap; a rest gets ✓ when it is
+// kept quiet and ✗ when it is tapped (p70). Five rhythms a level; 4 of 5 opens the next level (kept on this device).
 const RR_LEVELS = [
   { en: 'Crotchets and crotchet rests', ko: '4분음표와 4분쉼표', top: 4, tok: [['q', 4], ['r', 1]] },
   { en: 'Add the minim', ko: '2분음표 더하기', top: 4, tok: [['q', 3], ['r', 1], ['h', 2]] },
@@ -43569,12 +43571,13 @@ function RhythmRead({ onHome }) {
   const stop = () => { T.clear(); stopClicks(); live.clear(); setLit(-1); run.current = null; };
   const pickLevel = (j) => { if (j > topLv) { setSoon(j); return; } setSoon(null); stop(); setPage('play'); try { window.scrollTo(0, 0); } catch (e) {} setLv(j); setK(0); setWins([]); setRes(null); setPhase('ready'); setPat(rrMake(RR_LEVELS[j], null)); };
   const lights = (r) => { const g = r.at[r.lead]; snd.forEach((x, i) => T.at(r, g + x.b * r.spb, () => setLit(i))); T.at(r, g + srhBeats(items) * r.spb, () => setLit(-1)); return g; };
-  const listen = () => { stop(); const r = rqRunS(items, { bpm: RR_BPM, leadBars: 2, accent: true }); if (!r) return;
+  const listen = () => { stop(); const r = rqRunS(items, { bpm: RR_BPM, leadBars: cueBars(L.top), accent: true }); if (!r) return;
     setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = lights(r); T.at(r, g - 0.15, () => setPhase('listen')); T.at(r, g + srhBeats(items) * r.spb + 0.2, () => setPhase(res ? 'done' : 'ready')); };
   const go = () => { stop(); setRes(null); taps.current = [];
-    const r = rqRunS(items, { bpm: RR_BPM, leadBars: 2, accent: true, silent: true }); if (!r) return; run.current = r;
+    const r = rqRunS(items, { bpm: RR_BPM, leadBars: cueBars(L.top), accent: true, silent: true }); if (!r) return; run.current = r;
     setPhase('count'); setLeft(r.lead); cueCount(T, r, setLeft); const g = lights(r);
-    const ws = notes.map(([x, i]) => [g + x.b * r.spb, i]), tol = clapTol(ws, PL_TOL, r.spb * 0.3); r.want = ws.map(x => x[0]); r.tol = tol; live.arm(T, r, ws, tol);
+    const ws = notes.map(([x, i]) => [g + x.b * r.spb, i]), tol = clapTol(ws, PL_TOL, r.spb * 0.3); r.want = ws.map(x => x[0]); r.tol = tol;
+    const end = g + srhBeats(items) * r.spb; live.arm(T, r, ws, tol, snd.map((x, i) => [x, i]).filter(([x]) => x.rest).map(([x, i]) => { const b = g + (x.b + x.d) * r.spb; return [g + x.b * r.spb - tol, b > end - 0.01 ? b + 0.14 : b - tol, i]; }));
     T.at(r, g - 0.15, () => setPhase('play'));
     T.at(r, g + srhBeats(items) * r.spb + 0.15, () => { const mt = live.result(taps.current.filter(x => x > g - tol).length), ok = mt.hits === mt.total && mt.extra === 0;
       setRes({ ...mt, ok }); setPhase('done'); run.current = null;
@@ -43589,7 +43592,7 @@ function RhythmRead({ onHome }) {
     : phase === 'listen' ? { big: '♪', small: t('Listen and read', '들으면서 읽어요') }
     : phase === 'count' ? { big: String(left || ''), small: t('Your turn in…', '곧 내 차례…') }
     : phase === 'play' ? { big: '♪', small: t('Tap each note', '음표마다 쳐요'), live: true }
-    : res ? { big: res.hits + ' / ' + res.total + (res.ok ? ' ✓' : ''), small: res.ok ? t('Every note, on time', '모든 음표를 제때 쳤어요') : res.extra ? t('Too many taps', '더 많이 쳤어요') : t('See the ✗', '✗를 봐요'), tone: res.ok ? 'ok' : 'no' }
+    : res ? { big: (res.hits + res.rests - res.onRest) + ' / ' + (res.total + res.rests) + (res.ok ? ' ✓' : ''), small: res.ok ? (res.rests ? t('Every note and every rest', '음표도 쉼표도 모두 맞았어요') : t('Every note, on time', '모든 음표를 제때 쳤어요')) : res.onRest ? t('Do not tap on a rest', '쉼표에서는 치지 않아요') : res.extra && res.hits === res.total ? t('One tap for each note', '음표마다 한 번만 쳐요') : t('See the ✗', '✗를 봐요'), tone: res.ok ? 'ok' : 'no' }
     : {};
   const marks = res ? res.marks : live.nm;
   if (page === 'list') { const here = Math.min(st.open || 0, topLv);
@@ -43838,7 +43841,8 @@ function EarGrade({ g, r, onBack }) {
   return <div data-ear-grade-page={g} data-ear-grade-mode="home">
     {onBack && back(t('← Ear training', '← 청음'), onBack)}
     {cap(gn)}
-    {H1(t(num + ' ear tests', '청음 시험 ' + N + '가지'))}
+    {H1(t(num + ' listening tests', '청음 시험 ' + N + '가지'))}
+    <div style={{fontSize:15.5,fontWeight:600,color:'#4a4d86',lineHeight:1.4}}>{t('Tap a test to practise it, one small step at a time.', '시험을 누르면 작은 단계로 나눠 연습해요.')}</div>
     <div style={{border:'1.5px solid var(--navy-line)',borderRadius:14,background:'#fff',overflow:'hidden',marginTop:14}}>
       {tests.map((T, i) => { const bests = T.path.map(q => earBest(q.d, q.n)), nxt = bests.findIndex(v => !(v >= 8)), no = !full && !earTestOpen(T, i), ok = !no && ready[i], L = T.path.length - 1, lastB = bests[L];
         return <React.Fragment key={T.x.id}><button type="button" data-ear-test-row={T.x.id} data-ready={ok ? '1' : '0'} data-steps={T.path.length} data-test-shut={no ? '1' : '0'} aria-expanded={no ? soon === T.x.id : undefined} onClick={() => no ? setSoon(v => v === T.x.id ? null : T.x.id) : setOpen(i)}
@@ -44021,6 +44025,7 @@ function EarTodayList({ plan }) {
     {done ? <span style={{fontSize:15,fontWeight:900,color:c.score >= 8 ? 'var(--good)' : 'var(--navy)'}}>{earOf5(c.score)}/5</span> : <span/>}</div>;
   return <div data-today-list={plan.done.length + '+' + plan.next.length}>{plan.done.slice(-EAR_TODAY).map((c, k) => row(c, k, true))}{plan.next.map((c, k) => row(c, plan.done.length + k, false))}</div>;
 }
+function EarPart({ id, title, line, first }) { return <div data-ear-part={id} style={{margin:(first ? 0 : 34) + 'px 2px 11px'}}><h2 style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:25,fontWeight:900,color:'var(--navy)',lineHeight:1.15,margin:0}}>{title}</h2><div style={{fontSize:15.5,fontWeight:600,color:'#4a4d86',lineHeight:1.4,marginTop:4,textWrap:'pretty'}}>{line}</div></div>; }
 function EarSkillsHome({ onGrade, onInner }) {
   const full = React.useContext(EarAccessCx);
   const [pl, setPl] = useState(false);
@@ -44080,11 +44085,12 @@ function EarSkillsHome({ onGrade, onInner }) {
   const grades = order.concat(EAR_GRADES.filter(g => !order.includes(g)));
   const byGrade = EAR_GRADES.map(earGradeTests);
   return <div data-ear-home="5">
+    <EarPart id="day" first title={t('Every day', '매일 연습')} line={t('No level to choose. We find it for you.', '단계를 고르지 않아요. 맞는 단계를 찾아 드려요.')}/>
     {(() => { const p = earPlan(pickArgs()), first = !ear && !EAR_SKILLS.some(x => earSteps(x).some(q => earHist(q).length)), over = !p.next.length, T0 = ex ? earGradeTests(ex) : [], mockOn = full && T0.length > 0 && T0.every(earTestReady);
       const box = { border:'2px solid var(--navy)', borderRadius:18, background:'#fff', padding:'18px 18px 16px' }, tag = { fontSize:12, fontWeight:900, letterSpacing:'0.1em', textTransform:'uppercase', color:'var(--coral)' }, big = { fontFamily:"'Playfair Display', Georgia, serif", fontSize:26, fontWeight:900, color:'var(--navy)', lineHeight:1.15, margin:'4px 0 4px' };
       if (first) return <div data-ear-next="check" style={box}>
         <div style={tag}>{t('Start here', '여기서 시작')}</div><div style={big}>{t('Ear check', '청음 진단')}</div>
-        <div style={{fontSize:16,color:'var(--navy)',fontWeight:600,lineHeight:1.45,margin:'0 0 14px'}}>{t('Nine questions, about 3 minutes. After that, each day’s practice is chosen for you.', '아홉 문제, 3분쯤. 그다음부터는 매일 연습할 것을 골라 드려요.')}</div>
+        <div style={{fontSize:16,color:'var(--navy)',fontWeight:600,lineHeight:1.45,margin:'0 0 14px'}}>{t('Nine questions, about 3 minutes. Not an exam: it finds where you start.', '아홉 문제, 3분쯤. 시험이 아니에요. 어디서 시작할지 찾아 줘요.')}</div>
         <button type="button" className="primary-btn" data-ear-check-start="" style={{width:'100%',minHeight:52,fontSize:17}} onClick={() => setMode('check')}>{t('▶ Start', '▶ 시작')}</button>
         <div style={{textAlign:'center'}}><button type="button" data-ear-next-go="" onClick={goToday} style={{border:'none',background:'none',font:'inherit',fontSize:15,fontWeight:800,color:'var(--navy)',minHeight:46,marginTop:6,padding:'8px 14px',cursor:'pointer',textDecoration:'underline',textUnderlineOffset:4}}>{t('Skip it, start from the beginning', '건너뛰고 처음부터')}</button></div></div>;
       return <div data-ear-next={over ? 'done' : earKey(p.next[0].q)} style={box}>
@@ -44095,8 +44101,8 @@ function EarSkillsHome({ onGrade, onInner }) {
         {ear ? <button type="button" className="ghost-btn" data-ear-check-see="" style={{marginTop:10,minHeight:46,padding:'6px 18px'}} onClick={() => { setMode('result'); top(); }}>{t('Your ear map ›', '나의 귀 지도 ›')}</button>
           : <button type="button" className="ghost-btn" data-ear-check-start="" style={{marginTop:10,minHeight:46,padding:'6px 18px'}} onClick={() => setMode('check')}>{t('Ear check, 3 minutes ›', '청음 진단, 3분 ›')}</button>}
       </div>; })()}
-    <div data-ear-exam style={{margin:'14px 0 2px'}}>
-      <div style={{fontSize:12,fontWeight:900,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--coral)',margin:'0 2px 7px'}}>{t('Your exam grade', '내 시험 급수')}</div>
+    <EarPart id="exam" title={t('For your exam', '시험 준비')} line={t('Choose your grade to practise its listening tests.', '급수를 고르면 그 급수의 청음 시험을 연습해요.')}/>
+    <div data-ear-exam>
       <style>{'.ear-grades{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}.ear-grades button{height:48px}@media(min-width:560px){.ear-grades{grid-template-columns:minmax(76px,1.7fr) repeat(8,minmax(0,1fr))}}'}</style>
       <div className="ear-grades">
         {EAR_GRADES.map((g, k) => { if (!rooms.find(x => ROOM_GRADE[x.id] === g)) return null; const mine = g === ex, sug = g === sugg, T = byGrade[k], all = T.length > 0 && T.every(earTestReady);
@@ -44104,21 +44110,22 @@ function EarSkillsHome({ onGrade, onInner }) {
             style={{font:'inherit',minWidth:0,padding:0,borderRadius:24,border:(mine ? '2px' : '1.5px') + ' solid ' + (mine ? 'var(--coral)' : 'var(--navy-line)'),background:all ? 'var(--navy)' : '#fff',color:all ? '#fff' : 'var(--navy)',fontSize:14.5,fontWeight:800,cursor:'pointer'}}>{g === 'Prelim' ? t('Prelim', '프렐림') : g.replace('Grade ', '')}</button>; })}
       </div>
     </div>
-    {full && <button type="button" data-ear-singone="" onClick={() => { setMode('singone'); top(); }} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',marginTop:12,padding:'13px 16px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
-      <span><span style={{display:'block',fontSize:12,fontWeight:900,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Sing and see · trial', '부르고 보기 · 시험판')}</span>
-        <span style={{display:'block',fontSize:17,fontWeight:900,marginTop:2}}>{t('One note, two, three, a short tune', '한 음, 두 음, 세 음, 짧은 선율')}</span></span>
+    <EarPart id="own" title={t('Choose for yourself', '직접 고르기')} line={t('Extra practice, whenever you like.', '하고 싶을 때 더 연습해요.')}/>
+    <button type="button" data-ear-read onClick={() => { setMode('read'); top(); }} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',marginTop:0,padding:'13px 16px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
+      <span><span style={{display:'block',fontSize:17,fontWeight:900}}>{t('Rhythm reading', '리듬 읽기')}</span>
+        <span style={{display:'block',fontSize:14.5,fontWeight:600,color:'#4a4d86',lineHeight:1.4,marginTop:2}}>{t('See a rhythm, tap it. Easy to hard.', '리듬을 보고 쳐요. 쉬운 것부터.')}</span></span>
+      <span style={{fontSize:22,fontWeight:900}}>›</span>
+    </button>
+    <button type="button" data-ear-skills onClick={() => { setMode('skills'); top(); }} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',marginTop:8,padding:'13px 16px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
+      <span><span style={{display:'block',fontSize:17,fontWeight:900}}>{t('All nine skills', '아홉 가지 기술')}</span>
+        <span style={{display:'block',fontSize:14.5,fontWeight:600,color:'#4a4d86',lineHeight:1.4,marginTop:2}}>{t('Every exercise by skill, easy to hard.', '기술마다 모든 연습, 쉬운 것부터.')}</span></span>
+      <span style={{fontSize:22,fontWeight:900}}>›</span>
+    </button>
+    {full && <button type="button" data-ear-singone="" onClick={() => { setMode('singone'); top(); }} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',marginTop:8,padding:'13px 16px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
+      <span><span style={{display:'block',fontSize:17,fontWeight:900}}>{t('Sing and see (trial)', '부르고 보기 (시험판)')}</span>
+        <span style={{display:'block',fontSize:14.5,fontWeight:600,color:'#4a4d86',lineHeight:1.4,marginTop:2}}>{t('Sing a note and see if you are on it.', '음을 부르고 맞는지 눈으로 봐요.')}</span></span>
       <span style={{fontSize:22,fontWeight:900}}>›</span>
     </button>}
-    <button type="button" data-ear-read onClick={() => { setMode('read'); top(); }} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',marginTop:12,padding:'13px 16px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
-      <span><span style={{display:'block',fontSize:12,fontWeight:900,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--coral)'}}>{t('Rhythm reading', '리듬 읽기')}</span>
-        <span style={{display:'block',fontSize:17,fontWeight:900,marginTop:2}}>{t('Read the notes, tap them: 8 levels', '음표를 읽고 쳐요: 8단계')}</span></span>
-      <span style={{fontSize:22,fontWeight:900}}>›</span>
-    </button>
-    <button type="button" data-ear-skills onClick={() => { setMode('skills'); top(); }} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',marginTop:12,padding:'13px 16px',borderRadius:14,border:'1.5px solid var(--navy-line)',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
-      <span><span style={{display:'block',fontSize:12,fontWeight:900,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--coral)'}}>{t('All skills', '모든 기술')}</span>
-        <span style={{display:'block',fontSize:17,fontWeight:900,marginTop:2}}>{t('Choose your own step', '단계를 직접 골라요')}</span></span>
-      <span style={{fontSize:22,fontWeight:900}}>›</span>
-    </button>
   </div>;
 }
 // ─── The ear check (her 21 Dec 21:11-21:13: "테스트를 해줘야 어디구간을 파고들어야할지 알것같은데", "응") ───
@@ -44270,7 +44277,7 @@ function EarOnly() {
     <div data-ear-sign-size={small ? 'small' : 'big'} style={{maxWidth:760,margin:'0 auto',padding:(small ? '14px' : '30px') + ' 16px 40px'}}>
     {!small && <>
     <a href="/ear-training/" style={{textDecoration:'none',color:'var(--navy)'}}><h1 style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:'clamp(38px, 6vw, 58px)',fontWeight:900,lineHeight:1.04,margin:0}}>{t('Ear training', '청음')}</h1></a>
-    <div style={{fontSize:17,color:'#4a4d86',margin:'10px 0 0'}}>{t('Listen, sing, choose: one small step at a time.', '듣고, 부르고, 골라요: 한 번에 작은 한 걸음.')}</div>
+    <div style={{fontSize:17,color:'#4a4d86',margin:'10px 0 0'}}>{t('A little every day, or get ready for an exam.', '매일 조금씩, 또는 시험 준비.')}</div>
     <div style={{borderTop:'1.5px solid var(--navy)',margin:'22px 0 22px',position:'relative'}}><div style={{position:'absolute',left:0,right:0,top:3,borderTop:'1px solid var(--navy)'}}/></div></>}
     {small && cfg.grade ? <a href="/ear-training/" data-ear-sign-small="" style={{display:'inline-block',textDecoration:'none',color:'var(--navy)',fontFamily:"'Playfair Display', Georgia, serif",fontSize:20,fontWeight:900,margin:'0 0 10px'}}>{t('← Ear training', '← 청음')}</a> : null}
     {!focus && sl && sl.link && sl.link.name ? <div style={{fontSize:13,color:'var(--muted)',margin:'0 0 8px'}}>{t('Practising as ' + sl.link.name, sl.link.name + '(으)로 연습 중')}</div> : null}
@@ -60572,7 +60579,7 @@ function TsStrongBig({ top, onAnswer, done }) {
   const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]), sent = useRef(false);
   const want = Array.from({ length: BARS }, (_, k) => k * top);
-  const clicks = () => plRun(2 * top + n, { lead: 2 * top, top, bpm: TS_BPM, silentFrom: 0, noVoice: true, extra: (ctx, tm, i) => metroClick(ctx, tm, i % top === 0, i % top === 0 ? 0.42 : 0.24) });
+  const clicks = () => plRun(cueBars(top) * top + n, { lead: cueBars(top) * top, top, bpm: TS_BPM, silentFrom: 0, noVoice: true, extra: (ctx, tm, i) => metroClick(ctx, tm, i % top === 0, i % top === 0 ? 0.42 : 0.24) });
   const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = clicks(); if (!r) return;
     setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('listen')); clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.2, () => setPhase('ready')); };
   const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = clicks(); if (!r) return; run.current = r;
