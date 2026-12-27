@@ -11546,7 +11546,7 @@ const llPool = (tre, bas) => [...tre.map(d => ['treble', d]), ...bas.map(d => ['
 const LEDGER_LEVELS = [
   { n: 1, label: 'One ladder: treble clef', short: ['Treble ledger', '높은음자리 덧줄'],                       kind: 'name', pool: llPool([27, 28, 40, 41], []), time: 8 },
   { n: 2, label: 'One ladder: bass clef', short: ['Bass ledger', '낮은음자리 덧줄'],                         kind: 'name', pool: llPool([], [15, 16, 28, 29]), time: 8 },
-  { n: 3, label: 'Two ladders, both clefs', short: ['Two ledgers', '덧줄 둘'],                       kind: 'name', pool: llPool([42, 43, 26], [14, 13, 30]), time: 8 },
+  { n: 3, label: 'Two ladders, both clefs', short: ['Two ledgers', '덧줄 둘'],                       kind: 'name', pool: llPool([28, 40, 41, 42, 43, 26], [28, 16, 15, 14, 13, 30]), time: 8 },
   { n: 4, label: 'High C and low C: a step or a skip', short: ['High C, low C', '높은 C, 낮은 C'],           kind: 'name', pool: llPool([40, 41, 42, 43, 44], [12, 13, 14, 15, 16]), time: 7 },
   { n: 5, label: 'Between the staves: the same key, two ways', short: ['Middle C', '가운데 도'],  kind: 'name', pool: llPool([26, 27, 28], [28, 29, 30]), time: 7 },
   { n: 6, label: 'Up to three ladders, fast (Grade 2)', short: ['Three ledgers', '덧줄 셋'],           kind: 'name', pool: llPool([39, 40, 41, 42, 43, 44, 26, 27, 28], [12, 13, 14, 15, 16, 17, 28, 29, 30]), time: 5 },
@@ -11559,11 +11559,12 @@ function genLedgerQuestion(lv, prev) {
   const [clef, d] = it;
   return { kind: lv.kind, key: clef + d, d, clef, staff: clef, answer: lv.kind === 'key' ? dToKey(d) : dName(d), uid };
 }
+const llLedger = (c, d) => llPlace(c, d).replace(/\bladder\b/g, 'ledger line').replace(/발판/g, '덧줄');   // p67: the drill says the real name
 const LEDGER_DRILL = {
   id: 'ledger-lines', label: 'Ledger Lines', levels: LEDGER_LEVELS, generate: genLedgerQuestion,
   check: (q, ans) => ans !== null && ans !== undefined && ans === q.answer,
-  answerLabel: (q) => withSolfa(dName(q.d)) + ' (' + llPlace(q.clef, q.d) + (LL_C[q.d] ? ', ' + LL_C[q.d]() : '')
-    + (q.d >= 26 && q.d <= 30 ? ' = ' + llPlace(q.clef === 'treble' ? 'bass' : 'treble', q.d) : '') + ')',
+  answerLabel: (q) => withSolfa(dName(q.d)) + ' (' + llLedger(q.clef, q.d) + (LL_C[q.d] ? ', ' + LL_C[q.d]() : '')
+    + (q.d >= 26 && q.d <= 30 ? ' = ' + llLedger(q.clef === 'treble' ? 'bass' : 'treble', q.d) : '') + ')',
   Question: StaffQuestion, Learn: LedgerLearn,
 };
 
@@ -17865,17 +17866,16 @@ const HB_OFFBEAT_TERMS = [
   [['hemiola', '헤미올라'], ['Two bars of 3/4 feel like one big bar of 3/2', '3/4 두 마디가 3/2 한 마디처럼 느껴져요']],
   [['rubato', '루바토'], ['Stretching and pushing the time, freely, for expression', '표현을 위해 시간을 자유롭게 늘이고 당겨요']],
   [['polyrhythm', '폴리리듬'], ['Two different beats at once, such as 3 against 2', '두 가지 박을 동시에, 예를 들면 3 대 2']],
-  [['straight', '스트레이트'], ['Pairs of quavers played exactly even', '8분음표 두 개를 똑같은 길이로']],
 ];
 function hbSwingQ() {
   const swing = Math.random() < 0.5, ds = [30, 32, 34, 32, 31, 33, 35, 33].map(d => (Math.random() < 0.3 ? d + 1 : d));
   const notes = ds.map((d, i) => ({ d, acc: 0, dur: swing ? (i % 2 ? 1 / 3 : 2 / 3) : 0.5 }));
-  return hbPack(['Listen. Straight or swing?', '들어 보세요. 스트레이트일까요, 스윙일까요?'], { sound: () => playMelody(notes, 92), big: ['♪ ♪ ♪ ♪', '♪ ♪ ♪ ♪'] },
-    swing ? ['Swing', '스윙'] : ['Straight', '스트레이트'], [swing ? ['Straight', '스트레이트'] : ['Swing', '스윙']], (swing ? 's' : 'n') + ds.join(''));
+  return hbPack(['Listen. Are the quavers even, or swing?', '들어 보세요. 8분음표가 고른가요, 스윙인가요?'], { sound: () => playMelody(notes, 92), big: ['♪ ♪ ♪ ♪', '♪ ♪ ♪ ♪'] },
+    swing ? ['Swing', '스윙'] : ['Even', '고르게'], [swing ? ['Even', '고르게'] : ['Swing', '스윙']], (swing ? 's' : 'n') + ds.join(''));
 }
 const HB_OFFBEAT_TF = [
   [['In syncopation the strong beats are made weak and the weak places strong.', '싱코페이션에서는 강박이 약해지고 약한 곳이 강해져요.'], true],
-  [['Swing quavers are written differently from straight quavers.', '스윙 8분음표는 스트레이트 8분음표와 다르게 적어요.'], false],
+  [['Swing quavers are written differently from even quavers.', '스윙 8분음표는 고른 8분음표와 다르게 적어요.'], false],
   [['A hemiola often comes just before a cadence in 3/4.', '헤미올라는 3/4에서 마침꼴 바로 앞에 자주 나와요.'], true],
   [['Rubato means the pulse disappears completely.', '루바토는 박이 완전히 사라진다는 뜻이에요.'], false],
   [['A tie across the beat is a common way to write syncopation.', '박을 가로지르는 붙임줄은 싱코페이션을 적는 흔한 방법이에요.'], true],
@@ -17884,7 +17884,7 @@ const HB_OFFBEAT_TF = [
 ];
 const HB_OFFBEAT_DRILL = { levels: [
   { n: 1, label: 'Off the beat: name it', time: 10, gen: hbTerms(HB_OFFBEAT_TERMS, 'mt') },
-  { n: 2, label: 'Straight or swing? (by ear)', time: 9, gen: hbSwingQ },
+  { n: 2, label: 'Even or swing? (by ear)', time: 9, gen: hbSwingQ },
   { n: 3, label: 'Off the beat: true or false', time: 12, gen: hbTrueFalse(HB_OFFBEAT_TF) },
 ] };
 
@@ -18279,7 +18279,7 @@ const HB_PERFORM_DRILL = { levels: [
 ] };
 
 Object.assign(LEVEL_KO, {
-  'Off the beat: name it': '엇박 리듬: 이름 맞히기', 'Straight or swing? (by ear)': '스트레이트일까 스윙일까? (듣고)', 'Off the beat: true or false': '엇박 리듬: 맞을까 틀릴까',
+  'Off the beat: name it': '엇박 리듬: 이름 맞히기', 'Even or swing? (by ear)': '고를까 스윙일까? (듣고)', 'Off the beat: true or false': '엇박 리듬: 맞을까 틀릴까',
   'Pedal signs and words': '페달 기호와 말', 'Which sign or word?': '어떤 기호나 말일까?', 'Using the pedal: true or false': '페달 쓰기: 맞을까 틀릴까',
   'Name the ornament': '꾸밈음 이름', 'Written out: which notes?': '풀어 쓰면 어떤 음?', 'Ornaments: true or false': '꾸밈음: 맞을까 틀릴까',
   'Keys in between: which seventh?': '사이 건반 수: 어떤 7화음?', 'Name the seventh chord': '7화음 이름', 'Spell the seventh chord': '7화음의 음',
@@ -52066,6 +52066,7 @@ function R2Pad({ step, keys, title, note, ask }) {
   );
 }
 // the questions (also the drill's and the Home's)
+const R2_TRIP_ONLY = (() => { try { return new URLSearchParams(location.search).get('only') === 'triplet'; } catch (e) { return false; } })();   // p67: a page that teaches triplets only
 const R2_Q = {
   semi: () => { const v = Math.floor(Math.random() * 3); return [
     { prompt: ['How many semiquavers make one crotchet beat?', '16분음표 몇 개가 4분음표 한 박이 될까요?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '4', yes: ['Four: 1 e + a.', '넷: 1 e + a.'], no: ['A quaver is two semiquavers, and two quavers make a beat: four.', '8분음표 하나가 16분음표 둘, 8분음표 둘이 한 박: 넷.'] },
@@ -52074,10 +52075,13 @@ const R2_Q = {
   dot: () => { const v = Math.floor(Math.random() * 2); return [
     { prompt: ['A dotted quaver is worth how many semiquavers?', '점8분음표는 16분음표 몇 개일까요?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '3', yes: ['Three: a quaver (two) and its dot (one more).', '셋: 8분음표(둘)와 점(하나 더).'], no: ['A quaver is two semiquavers; the dot adds half again: three.', '8분음표는 16분음표 둘, 점이 반을 더해요: 셋.'] },
     { prompt: ['Dotted quaver and semiquaver: on which count does the semiquaver fall?', '점8분음표와 16분음표: 16분음표는 어느 셈에?'], opts: [['e', 'e'], ['+', '+'], ['a', 'a']], ans: 'a', yes: ['On a: long, then short, just before the next beat.', 'a 에서: 길게, 그다음 다음 박 바로 앞에 짧게.'], no: ['The dotted quaver lasts 1 e +, so the semiquaver comes on a.', '점8분음표가 1 e + 동안 이어지니까, 16분음표는 a 에서.'] }][v]; },
-  trip: () => { const v = Math.floor(Math.random() * 4); return [   // her rule 7 (answers vary): four questions
+  trip: () => { const v = Math.floor(Math.random() * (R2_TRIP_ONLY ? 6 : 7)); return [   // her rule 7 (answers vary): four questions
     { prompt: ['In 2/4, a triplet of quavers lasts how long?', '2/4에서 8분음표 셋잇단음표 한 묶음은 얼마 동안?'], opts: [['half', t('half a beat', '반 박')], ['one', t('one beat', '한 박')], ['onehalf', t('a beat and a half', '한 박 반')]], ans: 'one', yes: ['One crotchet beat: three quavers in the time of two.', '4분음표 한 박: 8분음표 둘의 시간에 셋.'], no: ['Two quavers make one beat; the triplet fits three into that same beat.', '8분음표 둘이 한 박; 셋잇단음표는 그 한 박에 셋을 넣어요.'] },
     { prompt: ['How is a triplet counted?', '셋잇단음표는 어떻게 셀까요?'], opts: [['1+a', '1 + a'], ['1e+', '1 e +'], ['1+', '1 +']], ans: '1+a', yes: ['1 + a: three even notes in one beat.', '1 + a: 한 박에 고른 음 셋.'], no: ['Three notes in the beat, evenly: 1 + a.', '한 박에 음 셋을 고르게: 1 + a.'] },
     { prompt: ['A triplet fits how many quavers into one crotchet beat?', '셋잇단음표는 4분음표 한 박에 8분음표 몇 개?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '3', yes: ['Three, where two would normally go: 1 + a.', '보통 둘 자리에 셋: 1 + a.'], no: ['The 3 over the beam: three in the time of two.', '빔 위의 3: 둘의 시간에 셋.'] },
+    { prompt: ['What does the small 3 over the beam mean?', '빔 위의 작은 3은 무슨 뜻일까요?'], opts: [['time', t('three in the time of two', '둘의 시간에 셋')], ['finger', t('use finger 3', '3번 손가락')], ['times', t('play it three times', '세 번 쳐요')]], ans: 'time', yes: ['Three notes in the time of two.', '둘의 시간에 음 셋.'], no: ['It counts the notes: three in the time of two.', '음의 수예요: 둘의 시간에 셋.'] },
+    { prompt: ['A triplet of quavers lasts as long as…', '8분음표 셋잇단음표 한 묶음의 길이는?'], opts: [['two', t('two quavers', '8분음표 둘')], ['three', t('three quavers', '8분음표 셋')], ['four', t('four quavers', '8분음표 넷')]], ans: 'two', yes: ['Two quavers: one crotchet beat.', '8분음표 둘: 4분음표 한 박.'], no: ['Three notes, but only the time of two quavers.', '음은 셋이지만 8분음표 둘의 시간이에요.'] },
+    { prompt: ['Which is shorter: a plain quaver, or one note of a triplet?', '보통 8분음표와 셋잇단음표의 한 음 중 어느 쪽이 짧을까요?'], opts: [['plain', t('a plain quaver', '보통 8분음표')], ['trip', t('one note of a triplet', '셋잇단음표의 한 음')], ['same', t('the same', '같아요')]], ans: 'trip', yes: ['The triplet note: three share the beat, not two.', '셋잇단음표의 한 음: 한 박을 둘이 아니라 셋이 나눠요.'], no: ['Three notes share one beat, so each is shorter than a quaver.', '한 박을 셋이 나누니까 8분음표보다 짧아요.'] },
     { fig: 'duA', prompt: ['In 6/8, a duplet fits how many notes into a dotted crotchet beat?', '6/8에서 둘잇단음표는 점4분음표 한 박에 몇 개?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '2', yes: ['Two, where three quavers would normally go.', '보통 8분음표 셋 자리에 둘.'], no: ['The 2 over the beam: two in the time of three.', '빔 위의 2: 셋의 시간에 둘.'] }][v]; },
   minim: () => { const v = Math.floor(Math.random() * 2); return [
     { prompt: ['In 3/2, how many minim beats are in a bar?', '3/2에서 한 마디에 2분음표 박이 몇 개?'], opts: [['2', '2'], ['3', '3'], ['4', '4']], ans: '3', yes: ['Three: the top number. The bottom 2 means minims.', '셋: 위의 숫자. 아래의 2는 2분음표.'], no: ['Top number 3, bottom number 2 (minims): three minim beats.', '위의 3, 아래의 2(2분음표): 2분음표 세 박.'] },
@@ -52179,12 +52183,12 @@ function R2Learn({ onStart, g = 3 }) {
 const R2_LEVELS = [
   { n: 1, label: 'Semiquavers', kind: 'semi', time: 12 },
   { n: 2, label: 'Dotted quaver and semiquaver', kind: 'dot', time: 12 },
-  { n: 3, label: 'Triplets and duplets', kind: 'trip', time: 12 },
+  { n: 3, label: R2_TRIP_ONLY ? 'Triplets' : 'Triplets and duplets', kind: 'trip', time: 12 },
   { n: 4, label: 'The minim beat', kind: 'minim', time: 12 },
   { n: 5, label: '3/8 and 9/8', kind: 'e98', time: 12 },
   { n: 6, label: 'Listen: which line?', kind: 'hear', time: 20 },
 ];
-Object.assign(LEVEL_KO, { 'Semiquavers': '16분음표', 'Dotted quaver and semiquaver': '점8분음표와 16분음표', 'Triplets and duplets': '셋잇단음표와 둘잇단음표', 'The minim beat': '2분음표 박', '3/8 and 9/8': '3/8과 9/8', 'Listen: which line?': '들어 보기: 어느 줄일까?' });
+Object.assign(LEVEL_KO, { 'Triplets': '셋잇단음표', 'Semiquavers': '16분음표', 'Dotted quaver and semiquaver': '점8분음표와 16분음표', 'Triplets and duplets': '셋잇단음표와 둘잇단음표', 'The minim beat': '2분음표 박', '3/8 and 9/8': '3/8과 9/8', 'Listen: which line?': '들어 보기: 어느 줄일까?' });
 const R2_HEAR = [['semiA', 'semiB', 'dotA'], ['tripA', 'semiA', 'dotA'], ['minA', 'minB', 'minC'], ['e38', 'e98', 'duA']];
 function genR2Question(lv, prev) {
   const uid = Math.random();
@@ -59384,36 +59388,45 @@ const NV_HI = {
   g2: () => [NV_NOTES[4], NV_RESTS[4], NV_NOTES[3], NV_DOTTED[2], NV_NOTES[2], NV_DOTTED[1]],
   g4: () => [nvItem(NV_BREVE), nvItem(NV_BREVE, { rest: true }), nvItem(NOTE_VALUES[1], { dd: true }), nvItem(NOTE_VALUES[2], { dd: true }), nvItem(NOTE_VALUES[0], { dot: true }), NV_DOTTED[0], NV_NOTES[0]],
 };
+// p67: the room's own shapes as nv= names them (w = semibreve, p = two quavers, hr = a minim rest ...); a list with nothing allowed stays whole
+const NV_CODE = { w: 'semibreve', h: 'minim', hd: 'dminim', q: 'crotchet', p: 'quaver', r: 'rcrotchet', hr: 'rminim', wr: 'rsemibreve' };
+const nvCodes = (l) => { const a = NV_ALLOW ? l.filter(k => NV_ALLOW.has(NV_CODE[k])) : l; return a.length ? a : l; };
+const nvBars = (l) => { const a = NV_ALLOW ? l.filter(r => r.every(([k]) => NV_ALLOW.has(NV_CODE[k]))) : l; return a.length > 1 ? a : l; };
+const nvItems = (l) => { const a = l.filter(nvOk); return a.length > 1 ? a : l; };
 function genNvQuestion(lv, prev) {
   const uid = Math.random();
   const notPrev = (list, keyOf) => { let x = pick(list), g = 0; while (prev && prev.key === keyOf(x) && g++ < 12) x = pick(list); return x; };
   if (lv.kind === 'name') {
-    const k = notPrev(['w', 'h', 'hd', 'q', 'p'], x => 'n' + x);
+    const k = notPrev(nvCodes(['w', 'h', 'hd', 'q', 'p']), x => 'n' + x);
     return { kind: 'name', glyph: k, key: 'n' + k, answer: k, choices: shuffle([k, ...sampleN(['w', 'h', 'hd', 'q', 'p'].filter(x => x !== k), 3)]), uid };
+  }
+  if (lv.kind === 'beats' && NV_ALLOW && QZ_ALL.filter(nvOk).length > 1) {   // the notes met so far, one by one
+    const l = QZ_ALL.filter(nvOk), it = notPrev(l, x => 'b' + x.key), vals = [...new Set(l.map(x => x.beats).concat([1, 2, 4, 0.5]))].filter(v => Math.abs(v - it.beats) > 1e-9);
+    return { kind: 'hbeats', item: it, key: 'b' + it.key, answer: it.beats, choices: [it.beats, ...sampleN(vals, 3)].sort((x, y) => x - y), uid };
   }
   if (lv.kind === 'beats') {
     const k = notPrev(['w', 'h', 'hd', 'q', 'p', 'r', 'hr', 'wr'], x => 'b' + x);
     return { kind: 'beats', glyph: k, key: 'b' + k, answer: NV_ROOM[k].b, choices: [1, 2, 3, 4], uid };
   }
   if (lv.kind === 'rest') {
-    const k = notPrev(['w', 'h', 'q'], x => 'r' + x);
+    const k = notPrev(nvCodes(['w', 'h', 'q']), x => 'r' + x);
     return { kind: 'rest', glyph: k, key: 'r' + k, answer: { w: 'wr', h: 'hr', q: 'r' }[k], choices: shuffle(['r', 'hr', 'wr']), uid };
   }
   if (lv.kind === 'tap' || lv.kind === 'tapr') {
-    const bars = lv.kind === 'tap' ? NV_TAP_BARS : NV_REST_BARS;
+    const bars = nvBars(lv.kind === 'tap' ? NV_TAP_BARS : NV_REST_BARS);
     const i = notPrev(bars.map((_, j) => j), x => lv.kind + x);
     return { kind: lv.kind, row: bars[i], key: lv.kind + i, uid };
   }
   if (lv.kind === 'count') {
     let row, j, g = 0;
     let h = 0;
-    do { row = pick(NV_TAP_BARS.slice(1).concat(NV_REST_BARS.slice(1))); const items = row.map((x, k) => k).filter(k => !nvRestKind(row[k][0])); j = pick(items); h = row[j][0] === 'p' && Math.random() < 0.6 ? 1 : 0; } while (prev && prev.key === 'c' + row.map(x => x[0]).join() + j + h && g++ < 12);
+    do { row = pick(nvBars(NV_TAP_BARS.slice(1).concat(NV_REST_BARS.slice(1)))); const items = row.map((x, k) => k).filter(k => !nvRestKind(row[k][0])); j = pick(items); h = row[j][0] === 'p' && Math.random() < 0.6 ? 1 : 0; } while (prev && prev.key === 'c' + row.map(x => x[0]).join() + j + h && g++ < 12);
     const at = row.slice(0, j).reduce((a, x) => a + x[1], 0) + h / 2, ans = NV_COUNTS[at * 2];
     const others = sampleN(NV_COUNTS.filter(c => c !== ans), 3);
     return { kind: 'count', row, arrow: [j, h], key: 'c' + row.map(x => x[0]).join() + j + h, answer: ans, choices: NV_COUNTS.filter(c => c === ans || others.includes(c)), uid };
   }
   // the higher levels: how many beats (g1, g4) or add two of them up (g2)
-  const pool = NV_HI[lv.kind]();
+  const pool = nvItems(NV_HI[lv.kind]());
   if (lv.kind === 'g2') {
     const a = pick(pool), b = pick(pool), total = a.beats + b.beats;
     const cands = [...new Set([total - 0.25, total + 0.25, total - 0.5, total + 0.5, total + 1, total * 2].filter(v => v > 0 && Math.abs(v - total) > 1e-9))];
@@ -59500,7 +59513,7 @@ function NvQuestion({ q, given, locked, onAnswer, pixel }) {
   else body = <>
     {prompt(t('How many crotchet beats does it last?', '4분음표 박으로 몇 박일까요?'))}
     <div style={{textAlign:'center',margin:'0 0 12px'}}><Glyph item={q.item} ink={ink} size={96}/></div>
-    {done && !pixel && <div style={{textAlign:'center',fontSize:13,color:'var(--muted)',margin:'-6px 0 10px'}}>{LANG === 'ko' ? q.item.ko : cap(q.item.uk) + '. Its other name is a ' + q.item.us + '.'}</div>}
+    {done && !pixel && <div style={{textAlign:'center',fontSize:13,color:'var(--muted)',margin:'-6px 0 10px'}}>{LANG === 'ko' ? q.item.ko : cap(q.item.uk)}</div>}
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{q.choices.map(v => <button key={v} disabled={locked} onClick={() => onAnswer(v)} className={btnCls + st(v)} style={{padding:'14px 4px'}}>{fmtBeats(v)}</button>)}</div>
   </>;
   return <div><BoardTrack b={board} pixel={pixel}/>{body}</div>;
