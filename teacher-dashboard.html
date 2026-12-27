@@ -674,7 +674,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
   // one student's invoice card (inFam: inside a family, so its own send and paid buttons are on the family card)
   const oneCard = ({ s, c }, inFam) => {
         const inv = c.inv, no = inv.no || feeNextNo(students, cur), first = firstNameOf(s.name);
-        const link = links[s.id] ? lessonLinkUrl(links[s.id]) : "";
+        const link = links[s.id] && s.lessonDay ? lessonLinkUrl(links[s.id]) : "";   // Studio K3: no link before a lesson time
         const paid = !!inv.paidAt, sent = !!inv.sentAt, overdue = sent && !paid && today >= c.first, isOpen = open === s.id;
         const text = feeMsg("invoice", s, c, cur, studio, no, link);
         const fixNo = () => { if (!inv.no) patchInv(s, { no }); };   // Studio F10: opening or copying fixes the number, never "Sent"
@@ -2378,14 +2378,21 @@ const studentLinkUrl = (token) => new URL("drills.html", window.location.href).h
 // Studio F4: the parents' lesson-change page, lesson.html#k=<the same token> (migrations/2026-12-04_phaseF_lesson-requests.sql)
 const lessonLinkUrl = (token) => new URL("lesson.html", window.location.href).href.split("#")[0] + "#k=" + token;
 const LESSON_LINK_MSG = (url) => "Hi! For lesson changes or cancellations, please use this link instead of texting:\n" + url + "\nIf your child can't come, the lesson can be online at the usual time: ask there by 2 hours before. It shows the studio policy and keeps a record for both of us.";
-function LessonLinkBox({ token, active }) {
+function LessonLinkBox({ token, active, noTime }) {   // Studio K3: noTime = no lesson time yet, so no link
   const [ready, setReady] = useState(undefined);   // undefined checking, true the page works, false the migration is not run
   const [copied, setCopied] = useState("");
   useEffect(() => {
     let off = false;
+    if (noTime) return () => { off = true; };
     _supabase.rpc("pb_lesson_info", { p_token: token }).then(({ error }) => { if (!off) setReady(!error); }, () => { if (!off) setReady(false); });
     return () => { off = true; };
-  }, [token]);
+  }, [token, noTime]);
+  if (noTime) return (
+    <div className="mt-4 pt-4" style={{borderTop:"1px solid #ecebf3"}} data-testid="lesson-link">
+      <p className="text-sm font-bold mb-1" style={{color:"#26296b"}}>Lesson changes (for parents)</p>
+      <p className="text-xs rounded-lg p-2" style={{background:"#faf6ec",border:"1px solid #efe9d9",color:"#62649a"}} data-testid="lesson-link-notime">No lesson time yet, so there is no link to send. Give a time in Edit first: until then the page would offer lessons at a time that is not theirs.</p>
+    </div>
+  );
   const url = lessonLinkUrl(token);
   const copy = (what) => {
     const text = what === "msg" ? LESSON_LINK_MSG(url) : url;
@@ -3114,7 +3121,7 @@ function StudentLinkPanel({ student, logs, onRow }) {
                   </span>
                 )}
             </div>
-            <LessonLinkBox token={row.token} active={active}/>
+            <LessonLinkBox token={row.token} active={active} noTime={!student.lessonDay}/>
             <div className="mt-4" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12}}>
               <div className="rounded-xl p-3 text-xs leading-relaxed" style={{background:"#faf6ec",border:"1px solid rgba(228,87,46,0.35)",color:"#26296b"}}>
                 <p className="font-bold mb-1" style={{color:"#c0431f"}}>Keep it private</p>

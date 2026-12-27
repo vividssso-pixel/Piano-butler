@@ -1,7 +1,7 @@
 // Open teacher-dashboard (a given build) with the fake database, a fixed clock and made-up students.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const NM = path.join(__dirname, 'node_modules');
-async function open(b, file, { w = 1280, h = 900, now = '2027-03-01T09:00:00', db, studio, dsf = 1 } = {}) {
+async function open(b, file, { w = 1280, h = 900, now = '2027-03-01T09:00:00', db, studio, dsf = 1, init } = {}) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, locale: 'en-AU', timezoneId: 'Australia/Sydney' });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|404/.test(m.text())) errs.push('console: ' + m.text()); });
@@ -9,6 +9,7 @@ async function open(b, file, { w = 1280, h = 900, now = '2027-03-01T09:00:00', d
   await p.clock.install({ time: new Date(now) });
   if (process.env.DRILLS_ON === '1') studio = { ...(studio || {}), drillsOn: true };   // Studio K2: older tests see the drills-linked parts
   await p.addInitScript(([db, studio]) => { window.__DB = db; window.__STUDIO = studio; }, [db, studio]);
+  for (const f of (init || [])) await p.addInitScript(f);   // Studio K3: a test's own stubs (e.g. rpc)
   if (process.env.FEES_VIEW) await p.addInitScript(v => { try { localStorage.setItem('pb_fees_view_v1', v); } catch (e) {} }, process.env.FEES_VIEW);   // Studio F17: older tests read the cards
   await p.route('**/*', r => {
     const u = r.request().url();
