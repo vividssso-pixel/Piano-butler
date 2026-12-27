@@ -5,6 +5,11 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-27 · Library room window, from the six Scales lessons (a fresh reviewer)
+- [ ] Library window 2, example cards (books/read/pops and the Handbook's own): S1-2, S1-4, S2-1, S2-4 print the red names F sharp, B flat, E flat, A flat on the WHITE key, while the number sits on the black key: a beginner reads the white key as F sharp. Put the name on the black key, or take it off the white one.
+- [ ] Library window 2, S6-2 (flats in E flat major): "go left" is said, the card's steps C, F, B flat, E flat run to the right. The lesson screen shows the circle instead.
+- [ ] Small: S4 part 2 says "check the last bass note" over a tune with a treble staff only.
+
 ## 2026-12-26 · Her 21:13, keyboards drawn too long
 - [x] (books: 26 Dec, keys_1226.py; Handbook pp. 22 and 24, every copy, Read & listen pictures and lights) Her words, on the First Keys sample: "건반 너무 긴거 즐 정돈좀 이게 아마 런에도 있었어". The sample is put right. In Learn the white keys are about 10 times as long as wide in `learn/scr/P2-a.webp` (the eight Cs) and about 4 times in `P1-b.webp`; the other keyboards are about 3 times. Both pictures come from Handbook pages: Library window 2 redraws them there, then the Library room window cuts the two Learn pictures again. Rule from now on: a white key about 3 times as long as wide, never over 3.5 (a whole piano keyboard may go to 6, as on a real piano).
 - [x] (26 Dec, chapters.json p1 "b", p2 "a"; P1-a too, from the same page) For the Library room window: cut `P2-a.webp` and `P1-b.webp` again (make_figs.py) and set P2-a's box in the sample page: the keyboard on Handbook p. 24 is now from 431 to 489 pt down the page (was 420 to 508), on p. 22 from 482 to 528 (was 477 to 540).

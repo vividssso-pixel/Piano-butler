@@ -591,3 +591,18 @@ Parts used: B1 3 of 3, T6 7 of 8, T7 5 of 8, T8 6 of 6, T9 6 of 8, T10 3 of 4, B
 - Do not copy `learn-gen-1203.py` output over these 25 pages: it writes the old layout.
 - Checked in the cloud: the deck to Pitch 1, then Next through all 25, at 390 and 1280 (order, no missing file, no error, no sideways scroll); old links; the tick on the deck; drills of Pitch 5 and
   Triplets to the end. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 27 Dec 2026, evening: Scales and keys 1 to 6 (S1 S2 S3 S5 S4 S6), her 18:19 "어 바꿔줘. 이것만. 공개할 건 아니라"
+HELD: `learn/s1.html` ... `s6.html` (they were the locked "opens soon" pages; the deck still shows them locked, a tap opens the lesson). Not to be opened: her
+18:21 "앞에 만든 것도 다 공개할 건 아니에요" stops `learn-go-public-1204.py --go` for all of Learn until she picks the chapters. The other 42 locked chapters are not built.
+- `scales_src.py` wrote their source pages into `open-pages-1227/` (titles and descriptions are new). `scales_screen.py` writes their entries in chapters.json: pictures, cameras, lights.
+  Order: scales_screen.py, make_figs.py per chapter, keys10.py, build_sample.py. Handbook pages 75 to 83: when one changes, cut again.
+- Parts used: S1 4 of 5, S2 4 of 5, S3 4 of 4, S5 3 of 3, S4 6 of 7, S6 5 of 5 (`parts_why`).
+- Pictures the book does not have: S4-e (keyboard A to C, for "C major, then A natural minor": the voice's card there is about D), S5-d (one flat), S6-b and S6-c (the circle for the close
+  view, b without the counts for the questions), S3-b and S3-c (each sign with its letter), "A minor" set over S2-c and S2-d. make_figs.py: new `copy`.
+- A light is drawn only on the page the reader is on: lights over another page's picture carry the cue page's number (CUE in scales_screen.py).
+- `s_marks.py`: seven lines with wrong lights put right in both copies of the reader (its head says which).
+- Drills: S1 scales 3 (its answers are piano keys: `dr_scale.js`), S2 scales 9, S3 key-signatures 2, S5 and S6 key-signatures 15, S4 key-signatures 16.
+- A fresh reviewer (all stills, every note heard against its light): no blocker; 8 of 10 points worked in. Left: the answer cards print F sharp, B flat, E flat, A flat on the WHITE key (Library window 2);
+  "last bass note" is said over a treble staff. After its fixes: looked at by the builder only.
+- Checks: stills at 390 and 1280; all six drills to the end at both sizes, 0 errors; rr at real speed on a phone; check_read.py. NOT checked: real sound by ear, a real phone or iPad, Safari.

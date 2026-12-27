@@ -5,6 +5,9 @@
 # Run from the site folder:   python3 _workspace/learn-go-public-1204.py        (dry run)
 #                             python3 _workspace/learn-go-public-1204.py --go   (does it; then commit and push)
 import os, sys, glob, datetime
+# STOP (her 27 Dec 2026, 18:21: "앞에 만든 것도 다 공개할 건 아니에요"): Learn is NOT opened whole. She picks the chapters first;
+# then this script must be changed to open only those. Until then --go does nothing.
+if '--go' in sys.argv: sys.exit('Stopped: she does not want all 25 chapters opened (27 Dec 2026). Ask her which ones, then change this script.')
 GO = '--go' in sys.argv; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NO = '<meta name="robots" content="noindex, nofollow"><!-- held: her check first (4 Dec) -->'
 pages = [p for p in sorted(glob.glob(R + '/learn/*.html')) + [R + '/printables/practice-diary.html'] if NO in open(p, encoding='utf-8').read()]

@@ -39,6 +39,12 @@ for f in c['figs']:
             elif isinstance(col, str): q[:] = a[round(ry * H):round((ry + rh) * H), round(float(col[4:]) * W)][:, None]      # 'col:.262': the staff as it is at that x, over the box (a tie taken off its notes)
             else: q[:] = col
         crop = Image.fromarray(a).crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
+    if f.get('copy'):     # small parts of the page set again inside the picture: [box, centre x, centre y, scale] (the letters of the sharps and flats, each under its own sign)
+        im2 = im.copy()
+        for (rx, ry, rw, rh), cx, cy, k in f['copy']:
+            q = im.crop((round(rx * W), round(ry * H), round((rx + rw) * W), round((ry + rh) * H))); q = q.resize((round(q.width * k), round(q.height * k)), Image.LANCZOS)
+            im2.paste(q, (round(cx * W - q.width / 2), round(cy * H - q.height / 2)))
+        crop = im2.crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
     if f.get('card'):     # a cut from an example card (books/read/pops), standing where b says: for a line with no picture on its page
         q = Image.open(os.path.join(here, '..', '..', 'books/read', f['card'] + '.webp')).convert('RGB'); u, v, k, l = f['cut']
         crop = q.crop((round(u * q.width), round(v * q.height), round((u + k) * q.width), round((v + l) * q.height)))
