@@ -5,7 +5,7 @@ const {open,chromium}=require('/home/claude/la/rig.js');
 const NAME=process.argv[2]||'p3',PART=+(process.argv[3]||4),FROM=+(process.argv[4]||17),W=+(process.argv[5]||390),H=+(process.argv[6]||844);
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
- const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',W,H,{mobile:W<700,dpr:W<700?2:1,wait:3500});
+ const [ctx,p]=await open(b,'learn/'+NAME+'.html',W,H,{mobile:W<700,dpr:W<700?2:1,wait:3500});
  const F=()=>p.frames().find(f=>/index-preview/.test(f.url()));
  await F().evaluate(([a,t])=>{window.__px=[];chain=true;play(a-1);audio.currentTime=t;const n0=a-1;
    // sampled right after every animation-frame callback of the page has run (the reader's own frame and the screen's

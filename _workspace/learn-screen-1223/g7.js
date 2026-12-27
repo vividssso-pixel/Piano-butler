@@ -3,7 +3,7 @@ const {open,chromium}=require('/home/claude/la/rig.js');
 const NAME=process.argv[2]||'p2',PART=+(process.argv[3]||1),T=+(process.argv[4]||7.3);
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  for(const [w,h] of [[390,844],[1280,800]]){
- const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',w,h,{mobile:w<700,dpr:w<700?2:1,wait:3500});
+ const [ctx,p]=await open(b,'learn/'+NAME+'.html',w,h,{mobile:w<700,dpr:w<700?2:1,wait:3500});
  const F=p.frames().find(f=>/index-preview/.test(f.url()));
  await F.evaluate(([i,t])=>{chain=true;play(i);audio.currentTime=t;},[PART-1,T]);
  const r=await F.evaluate(()=>new Promise(res=>{const st=document.getElementById('stage'),out=[],t0=performance.now();(function f(){const m=new DOMMatrixReadOnly(getComputedStyle(st).transform);out.push([Math.round(performance.now()-t0),+m.a.toFixed(3),Math.round(m.e),Math.round(m.f),+getComputedStyle(st).opacity]);if(performance.now()-t0<1900)requestAnimationFrame(f);else res(out)})()}));

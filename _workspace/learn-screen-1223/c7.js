@@ -2,7 +2,7 @@
 const {open,chromium}=require('/home/claude/la/rig.js');
 const NAME=process.argv[2]||'p2';const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '+JSON.stringify(x):''))};
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
- const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',390,844,{mobile:true,dpr:2,wait:3500});
+ const [ctx,p]=await open(b,'learn/'+NAME+'.html',390,844,{mobile:true,dpr:2,wait:3500});
  const F=()=>p.frames().find(f=>/index-preview/.test(f.url()));const st=()=>F().evaluate(()=>pbScr.state());
  // 1. back one line from the first line of a part: the last line of the part before
  await F().evaluate(()=>{chain=true;play(2);});await p.waitForTimeout(1300);

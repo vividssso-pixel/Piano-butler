@@ -4,7 +4,7 @@ const {open,chromium}=require('/home/claude/la/rig.js');const fs=require('fs');
 const NAME=process.argv[2]||'p3',W=+(process.argv[3]||390),H=+(process.argv[4]||844),AT=(process.argv[5]||'1:5').split(',').map(s=>s.split(':').map(Number)),TAG=process.argv[6]||'';
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
- const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',W,H,{mobile:W<700,dpr:W<700?2:1,wait:3500});
+ const [ctx,p]=await open(b,'learn/'+NAME+'.html',W,H,{mobile:W<700,dpr:W<700?2:1,wait:3500});
  const F=()=>p.frames().find(f=>/index-preview/.test(f.url()));
  const dir=`/home/claude/la/shots/sx-${NAME}-${W}${TAG}`;fs.mkdirSync(dir,{recursive:true});
  await p.evaluate(()=>{const e=document.querySelector('.scrbox');if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-8));});

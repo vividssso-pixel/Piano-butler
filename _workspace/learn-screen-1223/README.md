@@ -579,3 +579,15 @@ Parts used: B1 3 of 3, T6 7 of 8, T7 5 of 8, T8 6 of 6, T9 6 of 8, T10 3 of 4, B
   file: 0 white frames, 0 errors; all 25 opening screens looked at. check_read.py no problems. NOT checked: real sound by ear, a real phone or iPad, Safari.
 - After 3cb28b4 (Handbook pictures redrawn, 26 Dec 20:45) the pictures of Rests (T2-a, T2-b) and Dotted notes (T3-b) were cut again from the new pages. When a Handbook page of a
   Learn chapter changes, run make_figs.py for that chapter again. P1-b and P2-a (keyboards too long, her 26 Dec 21:13) were cut again after 20fb641, with new boxes.
+
+## 27 Dec 2026: the switch (her 18:03 "새 화면으로 바꿔줘. 공개는 바뀐 거 보고")
+
+- `build_sample.py` now writes the REAL pages, `learn/<ch>.html` (25). They are still held: the robots line is copied from the page as it stands,
+  so a rebuild never opens or closes a page. `python3 _workspace/learn-go-public-1204.py --go` is still the one step that opens Learn, on her word.
+- The pages as they were are in `open-pages-1227/` (the builder's source for titles, share tags, card, print links). To go back: copy them to `learn/`.
+- `learn/<ch>-player-preview.html` only sends an old link on to `learn/<ch>.html`. The test scripts here open `learn/<ch>.html`.
+- Bodies are byte for byte the 25 reviewed samples. New in the head: the old page's description and share tags. Pitch 5 has its new title there too, and a real description.
+- `learn/index.html`: the cards Pitch 2 and Pitch 5 look for the level their page now drills (6 and 6), so their stars show.
+- Do not copy `learn-gen-1203.py` output over these 25 pages: it writes the old layout.
+- Checked in the cloud: the deck to Pitch 1, then Next through all 25, at 390 and 1280 (order, no missing file, no error, no sideways scroll); old links; the tick on the deck; drills of Pitch 5 and
+  Triplets to the end. NOT checked: real sound by ear, a real phone or iPad, Safari.

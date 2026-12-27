@@ -9,7 +9,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
  for(const [w,h] of [[320,568],[390,844],[768,1024],[1280,800],[844,390],[568,320]]){
   const [ctx,p]=await open(b,'about:blank',w,h,{mobile:w<700||h<500,dpr:1,wait:50});
   let hold=true;await ctx.route('**/index-preview.html*',async r=>{while(hold)await new Promise(z=>setTimeout(z,50));r.fallback()});
-  p.goto('http://pb.test/learn/'+NAME+'-player-preview.html').catch(()=>{});await p.waitForTimeout(1500);
+  p.goto('http://pb.test/learn/'+NAME+'.html').catch(()=>{});await p.waitForTimeout(1500);
   const pre=await p.evaluate(()=>{const f=document.getElementById('rl'),im=document.querySelector('.scrbox .ph img'),ph=im.getBoundingClientRect();return {h:f.offsetHeight,ph:[Math.round(ph.left),Math.round(ph.top+scrollY),Math.round(ph.width),Math.round(ph.height)],ok:im.naturalWidth>0}});
   hold=false;await p.waitForTimeout(3500);
   const post=await p.evaluate(()=>{const f=document.getElementById('rl'),r=f.getBoundingClientRect(),d=f.contentWindow.document,im=[...d.querySelectorAll('.scf')].find(e=>e.style.display==='block').getBoundingClientRect(),g=d.getElementById('scrgo').getBoundingClientRect();
@@ -22,7 +22,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'BAD ')+n+(x!==undefined?'  '
   await ctx.close();}
  // 2. every line: the picture, the camera, the lit keys inside the screen
  for(const [w,h,tag] of [[390,844,'m'],[1280,800,'d']]){
-  const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',w,h,{mobile:w<700,dpr:w<700?2:1,wait:3500});
+  const [ctx,p]=await open(b,'learn/'+NAME+'.html',w,h,{mobile:w<700,dpr:w<700?2:1,wait:3500});
   const plan=await F(p).evaluate(()=>CH[ci].clips.map((k,i)=>k.l.map((l,j)=>({i,j,t0:l.t0,t1:l.t1,who:l.who,lens:!!l.lens,tx:(l.text||'').slice(0,38),ts:[...new Set((l.mk||[]).filter(m=>m.k!=='hi').map(m=>+(m.t+0.2).toFixed(2)))].slice(0,3)}))).flat());
   const hand=await p.evaluate(()=>(window.PB_LESSON&&PB_LESSON.cam)||{});   // lines whose camera is set by hand: some of the lit keys may be outside the view on purpose
   const PG=await p.evaluate(()=>(window.PB_LESSON&&PB_LESSON.pic)||{});for(const L of plan)if(PG[L.i+':'+L.j])L.lens=false;   // an example's line said over a chapter picture

@@ -6,7 +6,7 @@ const {open,chromium}=require('/home/claude/la/rig.js');
 const NAME=process.argv[2]||'p3',PART=+(process.argv[3]||2),W=+(process.argv[4]||390),H=+(process.argv[5]||844);
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
- const [ctx,p]=await open(b,'learn/'+NAME+'-player-preview.html',W,H,{mobile:W<700,dpr:W<700?2:1,wait:3500});
+ const [ctx,p]=await open(b,'learn/'+NAME+'.html',W,H,{mobile:W<700,dpr:W<700?2:1,wait:3500});
  const F=()=>p.frames().find(f=>/index-preview/.test(f.url()));
  await F().evaluate(([a])=>{window.__gl=[];chain=false;play(a-1);const st=document.getElementById('stage');
    const tick=()=>{const s=pbScr.state();if(s.playing>=0||__gl.length<5){__gl.push([+audio.currentTime.toFixed(3),performance.now(),getComputedStyle(st).transform,s.key,JSON.stringify(s.cam)]);requestAnimationFrame(tick);}else window.__glDone=true;};requestAnimationFrame(tick);},[PART]);

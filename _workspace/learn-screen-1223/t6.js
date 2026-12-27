@@ -3,7 +3,7 @@ const {open,chromium}=require('/home/claude/la/rig.js');
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  for(const [w,h] of [[1280,800],[768,1024],[390,844],[320,568]]){
-  const [ctx,p]=await open(b,'learn/p1-player-preview.html',w,h,{mobile:w<700,dpr:1,wait:3000});
+  const [ctx,p]=await open(b,'learn/p1.html',w,h,{mobile:w<700,dpr:1,wait:3000});
   await p.evaluate(()=>document.getElementById('drill').scrollIntoView());await p.waitForTimeout(6500);
   const dr=()=>p.frames().find(f=>/drills\.html/.test(f.url()));
   let byPos=0,seen=null;

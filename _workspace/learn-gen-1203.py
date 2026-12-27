@@ -212,6 +212,8 @@ hub = hhead.replace('</head>', LS + '</head>') + '<main><div class="kick">Learn<
 open(OUT + 'index.html', 'w').write(fixnav(hub))
 print(len(chs), 'pages; open', sum(c['open'] for c in chs))
 
+# STOP, 27 Dec 2026: the 25 chapter pages in learn/ are now built by _workspace/learn-screen-1223/build_sample.py (the lesson screen).
+# Never copy p1-p10, t1-t12 or b1-b3 from this script's output over them: it writes the old layout.
 # Since 4 Dec the pages live in learn/ (learn-preview/ holds only redirects). Same pages, with the head changed as the opening
 # script did: open pages get a canonical link (and, while HELD, the hold tag); locked pages keep "noindex, follow".
 LEARN_OUT = '/tmp/claude-0/pv/learn/'; HELD = True   # HELD: hidden until Sohyun says go (learn-go-public-1204.py removes the tag)

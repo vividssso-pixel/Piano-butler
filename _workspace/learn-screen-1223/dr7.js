@@ -1,6 +1,6 @@
 // a chapter's drill to its end on the page, whatever its answer buttons are: node dr7.js p7 [w]
 const {open,chromium}=require('/home/claude/la/rig.js');
-(async()=>{const b=await chromium.launch();for(const pg of process.argv.slice(2))for(const [w,h] of [[390,844],[1280,800]]){const [c,p]=await open(b,`learn/${pg}-player-preview.html`,w,h,{mobile:w<700,dpr:1,wait:3000});
+(async()=>{const b=await chromium.launch();for(const pg of process.argv.slice(2))for(const [w,h] of [[390,844],[1280,800]]){const [c,p]=await open(b,`learn/${pg}.html`,w,h,{mobile:w<700,dpr:1,wait:3000});
 await p.evaluate(()=>document.getElementById('dr').scrollIntoView());await p.waitForTimeout(6000);const f=p.frames().find(f=>/drills\.html/.test(f.url()));let n=0,qs=new Set();
 for(let i=0;i<40;i++){const r=await f.evaluate(()=>{const c=[...document.querySelectorAll('.pb-main .card')].find(c=>/Question\s*\d+/.test(c.textContent));if(!c)return null;const bs=[...c.querySelectorAll('button')].filter(b=>!b.disabled);const nx=bs.find(b=>/^Next/.test(b.innerText.trim()));if(nx){nx.click();return 'next'}const a=bs.filter(b=>!/listen|play|next|hint/i.test(b.innerText));if(!a.length)return 'none';a[Math.floor(Math.random()*a.length)].click();return c.innerText.split('\n').filter(x=>x.trim()&&!/Question|correct$/.test(x))[0]});
  if(r===null)break;if(r!=='next'&&r!=='none'){n++;qs.add(r)}await p.waitForTimeout(1100);}

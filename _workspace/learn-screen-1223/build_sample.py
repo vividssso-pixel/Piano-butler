@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Builds the SAMPLE pages of the new lesson screen (Library, 23-24 Dec 2026): learn/<chapter>-player-preview.html.
-HELD: noindex, not linked, not in the sitemap. Each page reuses the open chapter page (learn/p1.html ...) for the head,
-the shared header, the chapter's card and title, the print links and the parents line; the page's own words are not
-changed, only the order:
+"""Builds the 25 Learn chapter pages on the lesson screen (Library, 23-27 Dec 2026): learn/<chapter>.html.
+Since 27 Dec 2026 (her "새 화면으로 바꿔줘. 공개는 바뀐 거 보고") this writes the REAL pages. It never opens anything: the
+robots line is copied from the page as it stands in learn/ (held stays held, opened stays opened), and learn-go-public-1204.py
+is still what opens them. The pages as they were before the switch are in open-pages-1227/ beside this file: they are the
+source for the title, the description and share tags, the shared header, the chapter's card, the print links and the parents
+line. learn/<chapter>-player-preview.html only sends an old link on to the page.
+Order of a page:
   1 the screen (Read & listen) at the top   2 The idea (the Handbook's REMEMBER line)
   3 Drill, with the result on the page       4 Print it, next.
 What differs from chapter to chapter is in chapters.json beside this file (the Butler's line, the idea, the pictures'
-boxes, the parts to hear again, the next chapter).
+boxes, the parts to hear again, the next chapter; "h1", "drill" and "desc" replace the old page's own).
 Run from the repo root:  python3 _workspace/learn-screen-1223/build_sample.py [p1 p2 ...]   (no name: every chapter)
 """
 import io, re, sys, os, json, html as H
@@ -74,6 +77,11 @@ p{margin:0}p+p{margin-top:12px}
 @media(max-width:340px){h1{font-size:27px}}
 '''.strip()
 
+MOVED = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Piano Butler</title>
+<link rel="canonical" href="https://thepianobutler.com/learn/%s.html"><script>location.replace('%s.html'+location.hash)</script></head>
+<body><p><a href="%s.html">The lesson is here</a></p></body></html>
+'''
+
 def poster_css(fb, box):
     """Where the still sits under the frame: the same sum as the screen's camera (camera() in lesson-screen.js)."""
     b = box or fb
@@ -101,7 +109,10 @@ def only_parts(c):
 
 def build(name):
     c, clips = only_parts(CHAP[name])
-    src = io.open(os.path.join(root, c['src']), encoding='utf8').read()
+    src = io.open(os.path.join(here, 'open-pages-1227', name + '.html'), encoding='utf8').read()
+    out = os.path.join(root, 'learn', name + '.html')
+    now = io.open(out, encoding='utf8').read()
+    robots = re.search(r'<meta charset="utf-8">(.*?)<link rel="canonical"', now, re.S).group(1)      # held or open: as it stands now
     def grab(a, b, start=0):
         i = src.index(a, start); j = src.index(b, i); return src[i:j + len(b)]
     header = grab('<header class="pbh">', '</header>')
@@ -109,6 +120,10 @@ def build(name):
     prt = grab('<div class="prt">', '</div>', src.index('Print it'))
     note = grab('<p class="note">', '</p>')
     title = re.search(r'<title>(.*?)</title>', src).group(1)
+    share = re.search(r'</style>(<meta name="description".*?)<script async', src, re.S).group(1)
+    if c.get('h1') and c['h1'] != H.unescape(title.split(' | ')[0]):
+        share = share.replace('content="' + title + '"', 'content="' + H.escape(c['h1']) + ' | Piano Butler"'); title = H.escape(c['h1']) + ' | Piano Butler'
+    if c.get('desc'): share = re.sub(r'(<meta (?:name|property)="(?:og:)?description" content=")[^"]*', lambda m: m.group(1) + H.escape(c['desc']), share)
     css1 = re.findall(r'<style[^>]*>(.*?)</style>', src, re.S)
     mini_css = css1[1][css1[1].index('.hd{'):css1[1].index('.prt{')]
     prt_css = css1[1][css1[1].index('.prt{'):]
@@ -128,13 +143,13 @@ def build(name):
     if c.get('labels'): cfg['labels'] = True
     if c.get('lights'): cfg['lights'] = c['lights']
     if c.get('popwide'): cfg['popwide'] = c['popwide']
-    page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><!-- HELD sample of the lesson screen ({name}; 23-24 Dec 2026); built by _workspace/learn-screen-1223/build_sample.py; not linked, not in the sitemap --><link rel="canonical" href="https://thepianobutler.com/learn/{name}.html"><meta name="viewport" content="width=device-width,initial-scale=1">
+    page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{robots}<link rel="canonical" href="https://thepianobutler.com/learn/{name}.html"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <script>/* the screen is drawn by lesson-screen.js; if that file does not arrive, the reader shows as it always did */document.documentElement.classList.add('scr-wait');setTimeout(function(){{var r=document.documentElement,f=document.getElementById('rl');if(!r.classList.contains('scr-wait'))return;r.classList.remove('scr-wait');if(!window.pbLessonScreen&&f){{f.style.height='900px';addEventListener('message',function(e){{var d=e.data||{{}};if(d.pb==='read-h'&&e.source===f.contentWindow)f.style.height=Math.max(500,d.h+2)+'px'}})}}}},6000);</script>
 <style>
 {CSS}
 {mini_css}{prt_css}
-</style><script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{p=p||{{}};try{{if(/noindex/.test((document.querySelector('meta[name=robots]')||{{}}).content||''))p.held=true;p.page='{name}-player';gtag('event',n,p)}}catch(e){{}}}}</script><link rel="stylesheet" href="/lib/pb-header.css?v=1223b">
+</style>{share}<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{p=p||{{}};try{{if(/noindex/.test((document.querySelector('meta[name=robots]')||{{}}).content||''))p.held=true;p.page='{name}';gtag('event',n,p)}}catch(e){{}}}}</script><link rel="stylesheet" href="/lib/pb-header.css?v=1223b">
 </head><body>
 {header}
 <main>{hd}
@@ -148,8 +163,8 @@ def build(name):
 <script src="lesson-screen.js?v={STAMP}"></script>
 </body></html>
 '''
-    out = os.path.join(root, c['out'])
     io.open(out, 'w', encoding='utf8').write(page)
+    io.open(os.path.join(root, c['out']), 'w', encoding='utf8').write(MOVED % ((name,) * 3))
     print('wrote', out, len(page))
 
 for n in (args or list(CHAP)): build(n)
