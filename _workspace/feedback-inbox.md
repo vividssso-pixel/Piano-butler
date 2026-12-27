@@ -5,6 +5,15 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-28 · Director, lesson books: five things to add (her 02:40 "응"; how it was found: project doc claude/lesson-books-coverage-2026-12-28.md)
+"Lesson books" = the step books, First Keys and Books 1 to 3 (seen in step1-v32.tgz). Do it the way the lessons are made now: one new thing at a time, simple words, no page for a few words, no song twice, no exam board named. Lesson and page places are the Director's suggestion, yours to judge. No Handbook or Workbook page changes. Order: 1 first, it is a fault.
+- [ ] Library window 2, 1 RESTS, used before they are taught: quaver rests in Greensleeves, Für Elise and Swan Lake, semiquaver rests in Für Elise, a minim rest in In the Hall of the Mountain King. The books explain only the crotchet rest (Lesson 3) and the whole-bar rest (Lesson 16). Teach each before or in the first song that uses it (the minim rest could come early, beside the minim). Then check every song of every book by script: no sign before its lesson.
+- [ ] Library window 2, 2 POSTURE AND HAND SHAPE: no book explains it. One page at the front of First Keys and one at the front of Book 1 (the Quick Start), with the Handbook's own drawings (`pbfig.py`) and words (Handbook pp. 18-20).
+- [ ] Library window 2, 3 INTERVALS BY NUMBER: only step and skip (Lesson 11). Book 2: a step is a 2nd, a skip is a 3rd, then the 5th and the octave as the songs need them (Handbook pp. 35-36, and the Note Writer's order).
+- [ ] Library window 2, 4 THE PEDAL: Book 3, in a song that suits it (Handbook pp. 68-69). A child whose feet do not reach leaves it out: say so in one line for the teacher.
+- [ ] Library window 2, 5 I, IV AND V: Book 3's left hands already play these chords; give them their names in C, then in the keys of the songs (Handbook p. 90).
+Not asked for, stays with the Workbook beside Book 3: road signs, mood words, triplets, beams, major / minor / perfect, triads, motifs and phrases, sight-reading.
+
 ## 2026-12-28 · Director, step books (her 02:29 "응 바꿔주 F 둘다", with a before / after picture)
 - [ ] Library window 2, Book 2, Lesson 21, When the Saints, LEFT HAND ONLY: bar 12 ("num- ber,") G becomes **F, finger 2**; bar 13 ("when the") C becomes **F, finger 2**; bar 14 ("saints go") C now needs its **finger 5** printed, since the hand comes back to it. As her Music Box has it (chords F in both, her 18 Nov 20:59). In `step1/p_three.py` (seen in step1-v32.tgz), the `ex(3, 'When the Saints', ...` line: `'G:1', 'w'` of bar 12 to `'F:2', 'w'`; `'C:5', 'w'` of bar 13 to `'F:2', 'w'`; `'C', 'w'` of bar 14 to `'C:5', 'w'`. The hand stays on C to G. Right hand, words and the Music detective page (right hand only) do not change.
 
