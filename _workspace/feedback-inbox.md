@@ -5,6 +5,12 @@ behind it and writes here. **The building window reads this file before every bu
 ticks them (`[x]`, with the commit hash) and leaves items marked *Her call* until she answers on the board
 (Curriculum Plan doc, tab 전체 지도). New feedback is added at the top of "Open", newest first.
 
+## 2026-12-27 · Library room window, from the ten Expression lessons (a fresh reviewer)
+- [ ] Dollhouse, `hb-ornaments` level 1: Learn's "Grace notes" uses it, and only two of its six answers are grace notes. A level, or `&only=grace` in the address, that asks acciaccatura and appoggiatura only.
+- [ ] Library window 2, Read & listen, Chef Pepe's stills before the music: E8-uc-0 says "no pedal" while the voice says "a tea towel over the pot"; E8-on-0 shows the lid off under "lid on"; E2-c-0 and E2-d-0 have no hairpin while the voice explains it; E10-acc-0 and E10-app-0 have no tiny note. The lesson screen shows another moment instead.
+- [ ] Next recording, E10: "It borrows a moment from the main note" (part 1) does not fit the acciaccatura of part 2, "just before the beat ... the main note keeps its own place". Also "the end of Part Four" is a part of the book, not of Learn.
+- [ ] Library window 2, small: E8-1 (answer) never shows t.c.; the marcato sign stands under the note, so "the little roof" looks like a V.
+
 ## 2026-12-27 · Library room window, from the ten Chords lessons (a fresh reviewer)
 - [ ] Dollhouse, drill `hb-colour` level 1: please read `&only=sus` in the address (ask only sus2, sus4 and the plain chord). Learn's Sus chords page already sends it; until then it also asks C5, C6 and Cadd9, which are the next chapter. The page stays held.
 - [ ] Dollhouse, `chords` level 8: asks only I, IV and V in F, G and D (and C). Learn's "Chords in a key" teaches all seven: a level that asks any numeral, ii iii vi vii° too.

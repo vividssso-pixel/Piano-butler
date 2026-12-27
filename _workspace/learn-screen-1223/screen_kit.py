@@ -14,7 +14,7 @@ def span(*rs):      # one ring round several boxes
 def many(r): return r if isinstance(r[0], (list, tuple)) else [r]
 class Chapter:
     def __init__(s, key, **kw):
-        s.key = key; s.o = dict(kw); s.o.setdefault('pass', 8); s.figs = []; s.names = []; s.pic, s.cam, s.li, s.pop = {}, {}, {}, {}; s.new = {}
+        s.key = key; s.o = dict(kw); s.o.setdefault('pass', 8); s.figs = []; s.names = []; s.pic, s.cam, s.li, s.pop = {}, {}, {}, {}; s.new = {}; s.wide = False      # wide: the parts of pictures named by line are used on a wide screen too
     def fig(s, n, p, b, pg=1, **kw): s.names.append(n); s.figs.append(dict(p=p, pg=pg, n=n, b=[round(v, 4) for v in b], **kw))
     def t(s, n, m, w):
         l = line(s.key, n, m)
@@ -44,7 +44,7 @@ class Chapter:
     def entry(s, nx, pv):
         k = s.key.lower(); p = dict(s.pop); d = {'key': s.key, 'src': 'learn/%s.html' % k, 'out': 'learn/%s-player-preview.html' % k, 'pdf': 'learn/print/hb-%s.pdf' % k,
             'screen_title': 'Listen and watch: ' + s.o.pop('name'), 'next': [nx[0] + '.html', nx[1]], 'prev': [pv[0] + '.html', pv[1]], 'poster': {'fig': 0, 'box': None}}
-        d.update(s.o); d.update(figs=s.figs, pic=s.pic, cam=s.cam, lights=s.li, popcam=p, popwide={a: b for a, b in p.items() if ':' not in a}); return d
+        d.update(s.o); d.update(figs=s.figs, pic=s.pic, cam=s.cam, lights=s.li, popcam=p, popwide={a: b for a, b in p.items() if ':' not in a or s.wide}); return d
 def write(chs, links):
     """The entries of these chapters are taken out of chapters.json if they are there and set at its end; every other chapter stays as it is written."""
     t = io.open(path, encoding='utf8').read(); C = json.loads(t); mine = [c.key.lower() for c in chs]; cut = min([t.find(',\n "%s": {' % k) for k in mine if t.find(',\n "%s": {' % k) > 0] or [0])

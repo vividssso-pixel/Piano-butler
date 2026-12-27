@@ -611,10 +611,23 @@ HELD: `learn/s1.html` ... `s6.html` (they were the locked "opens soon" pages; th
 HELD: `learn/h1.html` ... `h10.html` (they were the locked "opens soon" pages; the deck still shows them locked). First of the last 42 locked chapters; next Expression E1 to E10.
 - New kit for a part: `screen_kit.py` (figures, what each line shows, lights at the time of a word; the page of a light is set by itself), `when.py` (the time of a word inside a line, from the
   caption phrases; on 464 words with a known time the median error is +0.09 s), `src_kit.py` (the source page). One file a part: `chords_screen.py`; with `--marks` it also writes its `say_r` / `notes_r`
-  lights into both copies of Read & listen (24 lines: rings that covered the letters of the example cards, a wrong C), then check_read.py.
+  lights into both copies of Read & listen (22 lines: rings that covered the letters of the example cards, a wrong C), then check_read.py.
 - Order: `chords_screen.py [--marks]`, `make_figs.py` per chapter, `build_sample.py`. Handbook pages 85 to 102: when one changes, cut again. H4-c and H4-d are cut from the example card H4-1 (`cols`, new in make_figs.py).
 - All parts of all ten chapters are used. Titles, hooks and descriptions are new.
 - Drills: H1 chords 1, H2 chords 3, H3 chords 8, H4 chords 9, H5 harmony-3 4, H6 hb-sevenths 1, H7 hb-colour 1, H8 hb-colour 2, H9 hb-tower 1, H10 hb-slash 1.
   H7's address asks for `only=sus`, which drills does not know yet: until it does, H7 also asks C5, C6 and Cadd9 (the next chapter). H3 asks only I, IV, V; H5 has no second inversion. All three are in the inbox for Dollhouse.
 - A fresh reviewer (all phone sheets, laptop by sample, six drills): one blocker (H7's drill, above), 11 should-fix, 8 worked in, 3 left for the rooms that own the card or the drill. After its fixes: looked at by the builder only, on a phone size.
 - Checks: stills at 390 and 1280 (H10 laptop stills made, not looked at), all ten drills to the end at both sizes, 0 errors; rr at real speed on a phone for H2 and H9. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 27 Dec 2026, late: Expression 1 to 10 (E1 to E10), her 22:19 "다음"
+HELD: `learn/e1.html` ... `e10.html` (they were the locked "opens soon" pages; the deck still shows them locked). 32 locked chapters left before this, 22 after: Harmony in music M1 to M7, Shape and style F1 to F7, Playing and listening L1 to L7, Going further G1.
+- `expression_screen.py [--marks]`, then make_figs.py per chapter (e4 takes hb-t4's page after its own two), build_sample.py. Handbook pages 59 to 73 (and 43): when one changes, cut again.
+- Most lines have Read & listen's own moving pictures (Chef Pepe). They are shown by the part that moves (`popcam`; `wide`, new in screen_kit.py, uses the parts named by line on a laptop too). Where the still before the
+  music said something other than the voice, a moment of the moving picture stands instead (`cols` with `frame` and `fade`, new in make_figs.py): E2 the finished hairpins, E5 the animals, E8 the lid on and the tea towel.
+- Pictures the book does not have: E8-i and E8-j, the two pedal mistakes (a gap; no change at all), made from p. 69's own picture.
+- Parts left out (`parts_why`): E1 6, E5 7, E6 8, E7 6 and 7 (they read words out of the Glossary, or speak of an exam), E2 10 (a third example), E3 9 (non-legato in Baroque music).
+- Drills: E1 dynamics 1, E2 dynamics 3, E3 dynamics 4, E4 dynamics 5, E5 terms 1, E6 terms 3, E7 terms 6, E8 hb-pedals 1, E9 hb-ornaments 2, E10 hb-ornaments 1 (asks all six ornaments, two of them grace notes: in the inbox).
+- `--marks`: 4 lines of lights in both copies of Read & listen (E2 5:3, E6 10:1, E9 4:2 and 4:4).
+- A fresh reviewer (all phone sheets, four laptop sheets): 2 blockers (E8: the picture said "no pedal" and "lid off" against the voice) and 14 should-fix; both blockers and 12 worked in. Left: E10's drill, and one sentence of its voice
+  (inbox). After the fixes: looked at by the builder only.
+- Checks: stills at 390 for all; at 1280 for E1, E2, E5, E6, E8, E10 (E3, E4, E7, E9 not); all ten drills to the end at both sizes, 0 errors; rr at real speed on a phone for E1 and E6, before the last picture changes. NOT checked: real sound by ear, a real phone or iPad, Safari.
