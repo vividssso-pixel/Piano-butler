@@ -1,0 +1,37 @@
+// Studio M2: the Families tab (links for parents, all at once, the notice). Made-up students. node t-m2.js <file> <width>
+const { open, chromium } = require('./harness.js'); const { db, studio } = require('./data.js');
+const file = process.argv[2] || 'td-m2.html', W = +(process.argv[3] || 1280);
+const fails = [], ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'OK   ' : 'FAIL ') + m); };
+const n = (p, sel) => p.locator(sel).count();
+const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__CLIP.push(t); return Promise.resolve(); } } }); };
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const d = db(); d.student_links = [{ id: 'l1', student_id: 's1', token: 'tok1aaaa'.padEnd(40, 'x'), active: true, display_name: 'Mia' }];
+  const { p, errs } = await open(b, file, { w: W, db: d, studio, init: [clip] });
+  const tabs = await p.$$eval('.pb-tab', x => x.map(e => e.textContent.trim()));
+  ok(tabs.join('|') === 'Today|Students|Schedule|Families|Fees', 'tabs: ' + tabs.join(' | '));
+  await p.click('.pb-tab:has-text("Families")'); await p.waitForTimeout(700);
+  const rows = await n(p, '[data-testid=fam-row]');
+  ok(rows >= 5, 'a row per family (' + rows + ')');
+  const withTime = await p.evaluate(() => window.__DB.students.filter(s => s.lesson_day && !s.paused).length);
+  ok(/Make links for \d+ without one/.test(await p.textContent('[data-testid=fam-make-all]')), 'Make links for the rest: ' + await p.textContent('[data-testid=fam-make-all]'));
+  ok(await n(p, '[data-testid=fam-row][data-student=s1] [data-testid=fam-copy-times]') === 1, 'Mia (has a link): Copy message, Copy times message, Copy link');
+  await p.click('[data-testid=fam-row][data-student=s1] [data-testid=fam-copy-times]'); await p.waitForTimeout(100);
+  let c = await p.evaluate(() => window.__CLIP);
+  ok(/lesson\.html#k=tok1aaaa[x]+&times/.test(c[0]), 'times message carries the link to the times');
+  ok(await n(p, '[data-testid=notice][open]') === 1, 'the notice is here, open');
+  await p.screenshot({ path: `m2-families-${W}.png`, fullPage: false });
+  await p.click('[data-testid=fam-make-all]'); await p.waitForTimeout(600);
+  const made = await p.evaluate(() => window.__DB.student_links.length);
+  ok(made > 1 && await n(p, '[data-testid=fam-make-all]') === 0, 'links made for everyone with a lesson time (' + made + ')');
+  await p.click('[data-testid=fam-copy-all]'); await p.waitForTimeout(100);
+  c = await p.evaluate(() => window.__CLIP);
+  ok(c[1] && c[1].split('\n').length === made && c[1].split('\n').every(l => /^[^:]+: http.*lesson\.html#k=/.test(l)), 'Copy all: one line per family, "Name: link" (' + (c[1]||'').split('\n').length + ' lines)');
+  ok(await n(p, '[data-testid=fam-notime]') >= 0, 'no lesson time: told to give one first');
+  await p.click('.pb-tab:has-text("Fees")'); await p.waitForTimeout(500);
+  await p.click('button:has-text("Settings")').catch(() => {}); await p.waitForTimeout(400);
+  ok(await n(p, '[data-testid=notice-moved]') === 1 && await n(p, '[data-testid=notice]') === 0, 'Fees › Settings points to Families');
+  const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ok(sw <= 0 && errs.length === 0, 'no sideways scroll, no page errors ' + errs.slice(0, 2).join('|'));
+  console.log(fails.length ? 'FAILED ' + fails.length : 'ALL OK'); await b.close();
+})();

@@ -5,7 +5,7 @@ const file = process.argv[2] || 'new.html', W = +(process.argv[3] || 1280), OUT 
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'OK   ' : 'FAIL ') + m); };
 const money = (t) => +String(t).replace(/[^0-9.\-]/g, '');
 (async () => {
-  const b = await chromium.launch(); let allErrs = [];
+  const b = await chromium.launch({executablePath:'/usr/bin/google-chrome'}); let allErrs = [];
   // ---------- 1. June 2027 (clock 1 Jun 2027) ----------
   { const { p, errs } = await open(b, file, { db: db(), studio, w: W, h: 900, now: '2027-06-01T09:00:00', dsf: W < 600 ? 2 : 1 }); allErrs = allErrs.concat(errs);
     const shot = async (n, loc, full) => (loc ? loc.screenshot({ path: `${OUT}/${n}.png` }) : p.screenshot({ path: `${OUT}/${n}.png`, fullPage: !!full }));
@@ -32,7 +32,7 @@ const money = (t) => +String(t).replace(/[^0-9.\-]/g, '');
     ok(await p.locator('[data-testid=fees-mode]').count() === 1, 'By month / By term on top in Lessons by student');
     await shot('02-fees-lessons', null, false);
     await part('settings');
-    ok(await p.locator('[data-testid=studio-details]').count() === 1 && await p.locator('[data-testid=notice]').count() === 1 && await p.locator('[data-testid=closed-card]').count() === 1, 'Settings: studio details, closed days, the notice');
+    ok(await p.locator('[data-testid=studio-details]').count() === 1 && await p.locator('[data-testid=notice-moved]').count() === 1 && await p.locator('[data-testid=closed-card]').count() === 1, 'Settings: studio details, closed days, the line to Families (M2: the notice moved there)');
     ok(await p.locator('[data-testid=fees-mode]').count() === 1 && await p.locator('[data-testid=month-table]').count() === 0, 'By month / By term on top in Settings; no lesson list');
     ok(await p.locator('[data-testid=add-term]').count() === 1, 'Settings: Add a term row');
     await shot('03-fees-settings', null, true);
