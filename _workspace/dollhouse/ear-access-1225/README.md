@@ -124,3 +124,9 @@ stand-in for Safari's audio session (tests/loud.js), NOT on an iPhone.
 the grade), Choose for myself (Rhythm reading, All nine skills, the Sing and see trial). Each is its own page with a way back. The daily plan, the
 locks and the records are unchanged. "Skip it" is gone: who does not want the test takes another button. Tests: home73.js, today73.js; older tests
 need tests/lad-p73.txt in the helper.
+
+## p74: See the exam first, a SAMPLE on Grade 3 (28 Dec, her 20:37-20:38 "보여주는 것만으로도 아이디어가 잡힐거란 말이야")
+For a child who has never sat the exam and a teacher who does not know it. Each test plays as it goes in the room: the examiner's lane, then yours (a dot is
+a clap, a bar is a sung note), the words you say, one line of text at a time; then "Watch test 2", "Try this test", "Now practise". Open to everyone,
+the closed tests too. Every line follows the 2026 Manual of Syllabuses, section 21 (played twice; clap, then state; sing, then name). The four little
+tunes are ours. Data: EAR_SHOWS, one entry a test; the other eight grades (30 tests) are data in the same form. tests/show.js.
