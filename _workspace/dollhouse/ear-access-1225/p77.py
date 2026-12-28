@@ -19,7 +19,6 @@ sub("    : q.kind === 'icount' ? t('It was ' + l4Deg(q.n - 1) + ': sing up from 
 sub("l4Deg(q.n - 1) + '였어요: ' + l4Deg(0) + '부터 올라가며 불러요, '", "'올라가며 불러서 세어요: '")
 sub("    body = <>\n      {q.kind !== 'cmetre' && <SpKb lo={Math.min(0, q.k)}", "    body = <>\n      {q.kind === 'icount' && !done && <div data-count-up=\"\" style={{textAlign:'center',fontSize:15.5,fontWeight:700,color:'#4a4d86',margin:'0 0 8px'}}>{t('Sing up from ' + l4Deg(0) + ' and count.', l4Deg(0) + '부터 올라가며 불러서 세어 봐요.')}</div>}\n      {q.kind !== 'cmetre' && <SpKb lo={Math.min(0, q.k)}")
 # her 21:29 "4th라고 8ve 이런식": the short way everywhere in the ear pages
-sub("8: ['perfect octave', '완전8도'] };", "8: ['perfect 8ve', '완전8도'] };")
-sub("P8: ['perfect octave', '완전8도'] };", "P8: ['perfect 8ve', '완전8도'] };")
+sub("8: ['perfect octave', '완전8도'] };", "8: ['perfect 8ve', '완전8도'] };", 2)   # Grades 4 and 5, and Grade 6
 sub("en: 'Sing up and name it: to the octave'", "en: 'Sing up and name it: 2nd to 8ve'")
 io.open(f, 'w', encoding='utf-8', newline='').write(s); print('applied p77')

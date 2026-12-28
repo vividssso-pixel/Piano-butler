@@ -42600,7 +42600,7 @@ function L2Question({ q, given, locked, onAnswer, pixel }) {
   const pickIt = (c) => { if (locked || done) return; stopClicks(); onAnswer(c); };
   let title, body;
   if (q.kind === 'dyad' || q.kind === 'any') { title = q.fx.ask === 'hi' ? t('Hum the higher note, then find it.', '높은 음을 흥얼거리고, 찾아요.') : t('Hum the lower note, then find it.', '낮은 음을 흥얼거리고, 찾아요.'); body = <L2DyadPad key={q.uid} any={q.kind === 'any'} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
-  else if (q.kind === 'deg') { title = t('How far up is the second note?', '두 번째 음은 몇 도 위일까요?');
+  else if (q.kind === 'deg') { title = t('Which interval is it?', '어떤 음정일까요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8}}>{[2, 3, 4, 5].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}} onClick={() => pickIt(c)}>{l2DegName(c)}</button>)}</div>; }
   else if (q.kind === 'metre') { title = t('Listen: two or three beats in a bar?', '들어 봐요: 한 마디에 두 박일까요, 세 박일까요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{[2, 3].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'12px 4px',fontSize:16,fontWeight:900}} onClick={() => pickIt(c)}>{c === 2 ? t('Two', '두 박') : t('Three', '세 박')}</button>)}</div>; }
@@ -42669,7 +42669,8 @@ TEACHER_COPIES['listen-3'] = () => <L2Teacher g={3}/>;
 // within an octave from middle C. Every test is heard twice.
 // the intervals of the major scale from the keynote: [number, semitones]; 1 2 3 6 7 major, 4 5 8 perfect
 const L4_IV = [[2, 2], [3, 4], [4, 5], [5, 7], [6, 9], [7, 11], [8, 12]];
-const L4_IVN = { 2: ['major 2nd', '장2도'], 3: ['major 3rd', '장3도'], 4: ['perfect 4th', '완전4도'], 5: ['perfect 5th', '완전5도'], 6: ['major 6th', '장6도'], 7: ['major 7th', '장7도'], 8: ['perfect octave', '완전8도'] };
+const L4_IVN = { 2: ['major 2nd', '장2도'], 3: ['major 3rd', '장3도'], 4: ['perfect 4th', '완전4도'], 5: ['perfect 5th', '완전5도'], 6: ['major 6th', '장6도'], 7: ['major 7th', '장7도'], 8: ['perfect 8ve', '완전8도'] };
+const l4Ord = (n) => t(['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8ve'][n], n === 8 ? '옥타브' : n + '도');   // p77
 const l4IvName = (n) => t(L4_IVN[n][0], L4_IVN[n][1]);
 const L4_KEYNOTES = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // "sing the keynote back": every note from the A below middle C to the A above (13)
 const L4_KEYS = [0, 2, 5, 7, -1, -3];   // C, D, F, G, and B, A below middle C: the keynote, the interval still within an octave and a bit
@@ -42929,7 +42930,7 @@ function L4Question({ q, given, locked, onAnswer, pixel }) {
   const btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
   const pickIt = (c) => { if (locked || done) return; stopClicks(); onAnswer(c); };
   let title, body;
-  if (q.kind === 'iv') { title = t('How far up is the second note?', '두 번째 음은 몇 도 위일까요?');
+  if (q.kind === 'iv') { title = t('Which interval is it?', '어떤 음정일까요?');
     body = !heard && !done ? <div style={{textAlign:'center',fontSize:14,color:'var(--muted)'}}><EarPressFirst/></div> : <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:6}}>{[2, 3, 4, 5, 6, 7, 8].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'10px 2px',fontSize:13.5,fontWeight:900,lineHeight:1.15}} onClick={() => pickIt(c)}>{l4IvName(c)}</button>)}</div>; }
   else if (q.kind === 'two') { title = t('Listen to both parts. Then you are told which to sing: sing it, and find its two notes.', '두 성부를 들어요. 그다음 어느 성부인지 알려 줘요: 부르고, 두 음을 찾아요.'); body = <L4TwoPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   else if (q.kind === 'mid') { title = t('Hum the middle note of the triad, then find it.', '3화음의 가운데 음을 흥얼거리고, 찾아요.'); body = <L4MidPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
@@ -42956,8 +42957,8 @@ const L4_STEPS = [
   { n: 13, t: 'clap', kind: 'cmetre', en: 'Listen twice: two or three beats in a bar?', ko: '두 번 듣고: 두 박? 세 박?', time: 60 },
   { n: 15, t: 'clap', kind: 'clap', exam: true, en: 'The exam: hear it twice, clap it back, say two or three', ko: '시험: 두 번 듣고, 따라 치고, 두 박? 세 박?', time: 60 },
   { n: 21, t: 'iv', kind: 'ikey', en: 'Sing the keynote back: which sound is it?', ko: '으뜸음을 따라 불러요: 어느 소리일까요?', time: 60 },
-  { n: 22, t: 'iv', kind: 'icount', en: 'Sing up the scale to the note: which number?', ko: '음계를 올라가며 불러요: 몇 번째 음?', time: 60 },
-  { n: 25, t: 'iv', kind: 'iname', set: [2, 3, 4, 5, 6, 7, 8], en: 'Sing up and name it: to the octave', ko: '올라가며 부르고 이름: 옥타브까지', time: 60 },
+  { n: 22, t: 'iv', kind: 'icount', en: 'Sing up the scale to the note: which interval?', ko: '음계를 올라가며 불러요: 어떤 음정?', time: 60 },
+  { n: 25, t: 'iv', kind: 'iname', set: [2, 3, 4, 5, 6, 7, 8], en: 'Sing up and name it: 2nd to 8ve', ko: '올라가며 부르고 이름: 옥타브까지', time: 60 },
   { n: 26, t: 'iv', kind: 'iv', exam: true, en: 'The exam: any keynote, any interval, sing then name', ko: '시험: 어떤 으뜸음이든, 부르고 이름 말하기', time: 60 },
   { n: 33, t: 'two', kind: 'd2', ask: 'any', en: 'Two intervals: sing the part you are told', ko: '음정 두 개: 알려 준 줄 부르기', time: 60 },
   { n: 35, t: 'two', kind: 'two', exam: true, en: 'The exam: higher or lower, told after you hear it', ko: '시험: 들은 다음에 윗성부? 아랫성부?', time: 60 },
@@ -43002,7 +43003,7 @@ function genL4Step(lv, prev) {
 function l4StepLabel(q) {
   if (q.kind === 'cmetre') return q.answer === 2 ? t('two beats in a bar', '두 박') : t('three beats in a bar', '세 박');
   if (q.kind === 'cwhich') return whichLabel(q);
-  if (q.kind === 'icount') return l4Deg(q.answer - 1);
+  if (q.kind === 'icount') return t('a ' + l4Ord(q.answer), l4Ord(q.answer));
   if (q.kind === 'iname') return l4IvName(q.answer);
   return t('done', '완료');
 }
@@ -43254,15 +43255,16 @@ function L4StepQ({ q, given, locked, onAnswer, pixel }) {
     body = <EarHearPick key={q.uid} title={q.kind === 'tbroken' ? t('You hear three notes', '세 음이 들려요') : t('You hear three notes together', '세 음이 함께 들려요')} ask={q.kind === 'tbm' ? t('Hum the bottom note, then the middle', '맨 아래 음, 그다음 가운데 음을 흥얼거려요') : t('Hum the middle note', '가운데 음을 흥얼거려요')} play={pl} opts={q.opts} oi={q.oi} show={n} onResult={okNo}/>; }
   else {   // cmetre, icount, iname: hear it, say it, choose
     const ks = q.kind === 'cmetre' ? [] : ivKeys(q.k, q.n), lit = {}; if (done && q.kind !== 'cmetre') { L4_SCALE.slice(0, q.n).forEach(s => { lit[q.k + s] = 'pale'; }); lit[ks[0]] = 'cor'; lit[ks[1]] = given.ok ? 'good' : 'cor'; }
-    title = q.kind === 'cmetre' ? t('Listen twice, without clapping. Two beats in a bar, or three?', '손뼉 없이 두 번 들어요. 한 마디에 두 박, 아니면 세 박?') : q.kind === 'icount' ? t('The first note is ' + l4Deg(0) + '. What number is the second?', '첫 음이 ' + l4Deg(0) + '이면, 두 번째 음은 몇 번일까요?') : t('How far up is the second note?', '두 번째 음은 몇 도 위일까요?');
-    const lab = (c) => q.kind === 'cmetre' ? (c === 2 ? t('Two', '두 박') : t('Three', '세 박')) : q.kind === 'icount' ? l4Deg(c - 1) : l4IvName(c);
+    title = q.kind === 'cmetre' ? t('Listen twice, without clapping. Two beats in a bar, or three?', '손뼉 없이 두 번 들어요. 한 마디에 두 박, 아니면 세 박?') : q.kind === 'icount' ? t('Which interval is it?', '어떤 음정일까요?') : t('Which interval is it?', '어떤 음정일까요?');
+    const lab = (c) => q.kind === 'cmetre' ? (c === 2 ? t('Two', '두 박') : t('Three', '세 박')) : q.kind === 'icount' ? l4Ord(c) : l4IvName(c);
     body = <>
+      {q.kind === 'icount' && !done && <div data-count-up="" style={{textAlign:'center',fontSize:15.5,fontWeight:700,color:'#4a4d86',margin:'0 0 8px'}}>{t('Sing up from ' + l4Deg(0) + ' and count.', l4Deg(0) + '부터 올라가며 불러서 세어 봐요.')}</div>}
       {q.kind !== 'cmetre' && <SpKb lo={Math.min(0, q.k)} hi={Math.max(14, q.k + 12)} W={24} H={74} lit={lit} names={done ? Object.fromEntries(L4_SCALE.slice(0, q.n).map((s, j) => [q.k + s, l4Deg(j)])) : { [q.k]: l4Deg(0) }} label={t('The keynote and its scale', '으뜸음과 음계')}/>}
       {heard && <div style={{display:'grid',gridTemplateColumns:'repeat(' + Math.min(4, q.choices.length) + ',minmax(0,1fr))',gap:6,marginTop:10}}>{q.choices.map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'11px 2px',fontSize:14,fontWeight:900,lineHeight:1.15}} onClick={() => pickIt(c)}>{lab(c)}</button>)}</div>}
       {!heard && <div style={{textAlign:'center',fontSize:14,color:'var(--muted)',margin:'8px 0 0'}}><EarPressFirst/></div>}
     </>; }
   const why = !done || given.ok ? null : q.kind === 'cmetre' ? t('It was ' + (q.answer === 2 ? 'two: ONE two, ONE two' : 'three: ONE two three, ONE two three') + '. Listen for the strong first beat of each bar.', (q.answer === 2 ? '두 박: 하나 둘, 하나 둘' : '세 박: 하나 둘 셋, 하나 둘 셋') + '이었어요. 마디마다 센 첫 박을 들어요.')
-    : q.kind === 'icount' ? t('It was ' + l4Deg(q.n - 1) + ': sing up from ' + l4Deg(0) + ', ' + L4_SCALE.slice(0, q.n).map((_, j) => l4Deg(j)).join(' ') + '.', l4Deg(q.n - 1) + '였어요: ' + l4Deg(0) + '부터 올라가며 불러요, ' + L4_SCALE.slice(0, q.n).map((_, j) => l4Deg(j)).join(' ') + '.')
+    : q.kind === 'icount' ? t('Sing up and count: ' + L4_SCALE.slice(0, q.n).map((_, j) => l4Deg(j)).join(' ') + '.', '올라가며 불러서 세어요: ' + L4_SCALE.slice(0, q.n).map((_, j) => l4Deg(j)).join(' ') + '.')
     : q.kind === 'iname' ? t('It was a ' + l4IvName(q.n) + ': count up the scale, ' + L4_SCALE.slice(0, q.n).map((_, j) => l4Deg(j)).join(' ') + ', ' + q.n + ' notes. In a major scale, from the keynote, 4, 5 and 8 are perfect; 2, 3, 6 and 7 are major.', l4IvName(q.n) + '였어요: 음계를 세어 올라가요, ' + L4_SCALE.slice(0, q.n).map((_, j) => l4Deg(j)).join(' ') + ', ' + q.n + '개. 장음계에서 으뜸음부터 4, 5, 8은 완전, 2, 3, 6, 7은 장음정.') : null;
   const hasPlay = q.kind === 'cmetre' || q.kind === 'icount' || q.kind === 'iname';
   return (<div data-l4q={q.kind}>
@@ -44781,7 +44783,7 @@ function L5Question({ q, given, locked, onAnswer, pixel }) {
   const btnCls = pixel ? 'pixel-choice' : 'choice-btn', cls = (c) => btnCls + (!done ? '' : c === q.answer ? ' good' : given.ans === c ? ' bad' : '');
   const pickIt = (c) => { if (locked || done) return; stopClicks(); onAnswer(c); };
   let title, body;
-  if (q.kind === 'iv') { title = t('How far up is the second note?', '두 번째 음은 몇 도 위일까요?');
+  if (q.kind === 'iv') { title = t('Which interval is it?', '어떤 음정일까요?');
     body = <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:6}}>{[2, 3, 4, 5, 6, 7, 8].map(c => <button key={c} disabled={locked} className={cls(c)} style={{padding:'10px 2px',fontSize:13.5,fontWeight:900,lineHeight:1.15}} onClick={() => pickIt(c)}>{l4IvName(c)}</button>)}</div>; }
   else if (q.kind === 'two') { title = q.fx.ask === 'hi' ? t('Sing the higher part, then find its three notes.', '윗성부를 부르고, 세 음을 찾아요.') : t('Sing the lower part, then find its three notes.', '아랫성부를 부르고, 세 음을 찾아요.'); body = <L5TwoPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
   else if (q.kind === 'tri') { title = q.fx.dir === 'up' ? t('Sing the three notes up, then find them.', '세 음을 위로 부르고, 찾아요.') : t('Sing the three notes down, then find them.', '세 음을 아래로 부르고, 찾아요.'); body = <L5TriPad key={q.uid} fixed={q.fx} onResult={(r) => pickIt(r.ok ? 'ok' : 'no')}/>; }
@@ -44833,7 +44835,7 @@ TEACHER_COPIES['listen-5'] = L5Teacher;
 // plagal at the end of a short piece, the tonic chord first (the last two chords first). Every test is heard twice.
 const L6_SC = { maj: [0, 2, 4, 5, 7, 9, 11, 12], hm: [0, 2, 3, 5, 7, 8, 11, 12] };
 const L6_IVS = [['M2', 2, 2], ['m3', 3, 3], ['M3', 3, 4], ['P4', 4, 5], ['P5', 5, 7], ['m6', 6, 8], ['M6', 6, 9], ['M7', 7, 11], ['P8', 8, 12]];   // [id, number, semitones]
-const L6_IVN = { M2: ['major 2nd', '장2도'], m3: ['minor 3rd', '단3도'], M3: ['major 3rd', '장3도'], P4: ['perfect 4th', '완전4도'], P5: ['perfect 5th', '완전5도'], m6: ['minor 6th', '단6도'], M6: ['major 6th', '장6도'], M7: ['major 7th', '장7도'], P8: ['perfect octave', '완전8도'] };
+const L6_IVN = { M2: ['major 2nd', '장2도'], m3: ['minor 3rd', '단3도'], M3: ['major 3rd', '장3도'], P4: ['perfect 4th', '완전4도'], P5: ['perfect 5th', '완전5도'], m6: ['minor 6th', '단6도'], M6: ['major 6th', '장6도'], M7: ['major 7th', '장7도'], P8: ['perfect 8ve', '완전8도'] };
 const l6IvName = (id) => t(L6_IVN[id][0], L6_IVN[id][1]);
 const l6Iv = (mode, n) => L6_IVS.find(x => x[1] === n && x[2] === L6_SC[mode][n - 1]);   // from the keynote to degree n
 const l6Mode = (m) => (m === 'maj' ? t('major', '장음계') : t('harmonic minor', '화성 단음계'));
@@ -44857,7 +44859,7 @@ function L6IvPad({ onResult, fixed, keys = L5_KEYS }) {
   const minorNote = x.mode === 'hm' ? t(' In the harmonic minor the 3rd and the 6th are minor; the rest are as in the major.', ' 화성 단음계에서는 3도와 6도가 단음정, 나머지는 장음계와 같아요.') : '';
   return (
     <div className="try-box" style={actBox} data-l6="iv">
-      <div style={actTitle}><EarOr ear={t('How far up is the second note?', '두 번째 음은 몇 도 위일까요?')}>{t('Major or minor: any interval', '장조든 단조든: 어떤 음정이든')}</EarOr></div>
+      <div style={actTitle}><EarOr ear={t('Which interval is it?', '어떤 음정일까요?')}>{t('Major or minor: any interval', '장조든 단조든: 어떤 음정이든')}</EarOr></div>
       <div data-act-note="" style={actNote}>{LANG === 'ko' ? <>먼저 <b>으뜸음</b>, 그다음 그 음계의 다른 음(두 번). 이제 음계는 <b>장음계</b>일 수도, <b>화성 단음계</b>일 수도 있어요. 부르고 <b>온전한 이름</b>을 말해요. 단음계에서는 <b>3도와 6도가 반음 낮아요</b>: 단3도, 단6도.</>
         : <>First <b>the keynote</b>, then another note of its scale (twice). Now the scale can be <b>major</b> or <b>harmonic minor</b>. Sing it, then give its <b>full name</b>. In the minor, <b>the 3rd and the 6th are a semitone lower</b>: a minor 3rd, a minor 6th.</>}</div>
       {!fixed && spChips([['maj', t('Major only', '장음계만')], ['hm', t('Minor only', '단음계만')], ['both', t('Either, like the test', '둘 다, 시험처럼')]], set, rung)}
