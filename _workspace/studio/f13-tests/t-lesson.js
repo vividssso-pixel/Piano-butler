@@ -31,7 +31,7 @@ async function open(b, { w = 390, h = 844, hash = '#k=' + TOK, avail = 'saved', 
 const pressed = p => p.$$eval('#tgrid .c[aria-pressed="true"]', bs => bs.map(b => b.dataset.k));
 const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   // 1. before the migration: pb_avail_get answers 404 -> no section, page as before
   let o = await open(b, { avail: 'missing' });
   ok(await o.p.isHidden('#times') && await o.p.isHidden('#tlink'), 'no migration: the section and its link stay hidden');
@@ -61,7 +61,7 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - in
   const sv = o.calls.filter(c => c.fn === 'pb_save_avail').pop();
   ok(sv && sv.body.p_token === TOK && sv.body.p_avail.cells.length === 6 && sv.body.p_avail.cells.includes('Friday 17:00') && !sv.body.p_avail.cells.includes('Tuesday 16:00'), 'save sends the painted cells');
   ok(sv && JSON.stringify(sv.body.p_avail.pref) === JSON.stringify([{ day: 'Tuesday', time: '16:00' }, { day: 'Wednesday', time: '15:30' }]) && sv.body.p_avail.note === 'After school only', 'save sends two whole choices and the trimmed note');
-  ok(Object.keys(sv.body.p_avail).sort().join() === 'cells,note,pref', 'save sends nothing else');
+  ok(Object.keys(sv.body.p_avail).sort().join() === 'cells,from,note,pref', 'save sends nothing else (from since phase L)');
   ok(await o.p.isVisible('#tsaved') && (await o.p.textContent('#tsaved')).startsWith('Saved, '), 'Saved line shown');
   await o.p.screenshot({ path: OUT + '/03-times-1280.png', fullPage: true });
   ok(o.errs.length === 0 && await sideways(o.p) <= 0, '1280: no errors, no sideways scroll');
