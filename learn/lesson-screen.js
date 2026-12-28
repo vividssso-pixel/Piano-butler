@@ -546,28 +546,42 @@
     function closePage() { var o = document.getElementById('pgov'); if (o) o.classList.remove('on'); document.body.style.overflow = ''; var s = scr(); try { f.focus(); if (s) s.focus('sbPage'); } catch (e) {} }
 
     /* 3. the drill: fetched before the learner reaches it; its result on the page */
-    var dr = document.getElementById('dr'), res = document.getElementById('drres'), wait = document.getElementById('drwait'), loaded = false, shown = false, top = 0;
+    var dr = document.getElementById('dr'), res = document.getElementById('drres'), wait = document.getElementById('drwait'), loaded = false, shown = false, top = 0,
+        picks = document.getElementById('drpick'), at = 0, moving = false;   // several drills for one chapter (her 29 Dec 2026): the first is the chapter's own, the others are more practice of the same idea
     function loadDrill() { if (loaded || !dr) return; loaded = true; dr.src = dr.getAttribute('data-src'); hook(); }
+    function pick(i) {
+      var b = picks && picks.querySelectorAll('button')[i], s = scr(); if (!b || (i === at && loaded)) return;
+      at = i; [].slice.call(picks.querySelectorAll('button')).forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      if (s) try { s.pause(); } catch (e) {}
+      if (res) res.hidden = true; dr._sent = 0; top = 0; shown = false; dr.style.height = ''; dr.classList.add('off'); if (wait) wait.hidden = false;
+      dr.setAttribute('data-src', b.getAttribute('data-src'));
+      if (loaded) { moving = true; try { dr.contentWindow.location.replace(b.getAttribute('data-src')); } catch (e) { dr.src = b.getAttribute('data-src'); } } else loadDrill();
+      ev('drill_pick', { chapter: CHK, drill: i + 1 });
+    }
+    if (picks) picks.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b) pick([].slice.call(picks.querySelectorAll('button')).indexOf(b)); });
     if (dr && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { loadDrill(); io.disconnect(); } }); }, { rootMargin: '0px' });   // on the screen: not before (2.4 MB), and the last part of the talk fetches it too
       io.observe((wait && wait.parentNode) || dr);
     } else if (dr) setTimeout(loadDrill, 3000);
     function result(n, of) {
-      var pass = cfg.pass || 8, ok = n >= pass, h;
+      var pass = cfg.pass || 8, ok = n >= pass, h, bs = picks ? [].slice.call(picks.querySelectorAll('button')) : [], more = bs[at + 1];
+      if (ok && bs[at]) bs[at].classList.add('ok');
       if (ok) {
         h = '<p class="rs">You know this one.</p>' +
           (cfg.next ? '<a class="go" href="' + esc(cfg.next.href) + '">Next: ' + esc(cfg.next.title) + ' ›</a>' : '') +
+          (more ? '<button type="button" class="more" data-pick="' + (at + 1) + '">More practice: ' + esc(more.textContent.trim()) + '</button>' : '') +
           '<button type="button" class="lk" data-a="again">Go again</button>';
       } else {
-        h = '<p class="rs">Get ' + pass + ' to move on.</p>' +
-          ((cfg.again || []).length ? '<p class="rh">Hear ' + (cfg.again.length > 1 ? 'these parts' : 'this part') + ' again:</p><div class="rb">' + cfg.again.map(function (a) { return '<button type="button" data-part="' + (a.n - 1) + '"><span aria-hidden="true">▶</span> ' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') +
+        h = '<p class="rs">Get ' + pass + (at ? ' of ' + of : ' to move on') + '.</p>' +
+          (!at && (cfg.again || []).length ? '<p class="rh">Hear ' + (cfg.again.length > 1 ? 'these parts' : 'this part') + ' again:</p><div class="rb">' + cfg.again.map(function (a) { return '<button type="button" data-part="' + (a.n - 1) + '"><span aria-hidden="true">▶</span> ' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') +
           '<button type="button" class="go" data-a="again">Go again</button>';
       }
       res.className = 'res' + (ok ? ' ok' : ''); res.innerHTML = h; res.hidden = false;
-      ev('drill_result', { chapter: CHK, score: n, pass: ok ? 1 : 0 });
+      ev('drill_result', { chapter: CHK, score: n, pass: ok ? 1 : 0, drill: at + 1 });
     }
     if (res) res.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null, s = scr(); if (!b) return;
+      if (b.getAttribute('data-pick') != null) { pick(+b.getAttribute('data-pick')); bring(document.getElementById('drill')); return; }
       if (b.getAttribute('data-part') != null) {
         back = true; try { s.part(+b.getAttribute('data-part')); } catch (x) {}
         bring(f, 'start'); ev('hear_again', { chapter: CHK, part: +b.getAttribute('data-part') + 1 });
@@ -579,6 +593,7 @@
       }
     });
     var tidy = function () {
+      if (moving) return;   // the old drill is still in the box
       var doc; try { doc = dr.contentDocument; } catch (e) { return; } if (!doc || !doc.body) return;
       if (!doc.getElementById('pb-tap')) {   // taps of 44 px or more: seven letters in a row become two rows on a narrow screen
         var s = doc.createElement('style'); s.id = 'pb-tap';
@@ -596,7 +611,7 @@
       var cb = [].slice.call(card.querySelectorAll('button.choice-btn'));
       if (cb.length === 7 && cb.every(function (x) { return /^[A-G]$/.test(x.textContent.trim()); })) cb.forEach(function (x) { var o = String('ABCDEFG'.indexOf(x.textContent.trim()) + 1); if (x.style.order !== o) x.style.order = o; });
       if (fin) {
-        if (!dr._sent) { dr._sent = 1; var m = tx.match(/(\d+)\s*\/\s*(\d+)/); ev('drill_done', { chapter: CHK, score: m ? +m[1] : -1 }); if (res && m) result(+m[1], +m[2]); }
+        if (!dr._sent) { dr._sent = 1; var m = tx.match(/(\d+)\s*\/\s*(\d+)/); ev('drill_done', { chapter: CHK, score: m ? +m[1] : -1, drill: at + 1 }); if (res && m) result(+m[1], +m[2]); }
         var own = [].slice.call(card.querySelectorAll('button')).filter(function (x) { return /go again/i.test(x.textContent); })[0]; if (own && res && !res.hidden) own.style.display = 'none';   // one Go again, under the parts to hear
       } else if (/Question\s*1\s*\//.test(tx)) { dr._sent = 0; if (res) res.hidden = true; }
       [].slice.call(main.querySelectorAll('[data-pbh]')).forEach(function (x) { if (x.contains(card)) { x.style.display = ''; x.removeAttribute('data-pbh'); } });
@@ -614,7 +629,7 @@
     function hook() {
       if (hooked) return; hooked = true;
       var go = function () { try { var b = dr.contentDocument && dr.contentDocument.body; if (b && b !== mo) { mo = b; new MutationObserver(tidy).observe(b, { childList: true, subtree: true }); } } catch (e) {} tidy(); };
-      dr.addEventListener('load', go); setInterval(go, 700);
+      dr.addEventListener('load', function () { moving = false; go(); }); setInterval(go, 700);
     }
     [].slice.call(document.querySelectorAll('.prt a')).forEach(function (a) { a.addEventListener('click', function () { ev('print_click', { chapter: CHK, book: /hb-/.test(a.href) ? 'handbook' : 'workbook' }); }); });
   }

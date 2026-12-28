@@ -19,7 +19,8 @@ root = '.'
 for a in sys.argv[1:]:
     if a.startswith('--root='): root = a[7:]
 CHAP = json.load(io.open(os.path.join(here, 'chapters.json'), encoding='utf8'))
-STAMP = '1226c'
+DRILLS = json.load(io.open(os.path.join(here, 'drills.json'), encoding='utf8'))
+STAMP = '1229b'
 
 CSS = r'''
 @font-face{font-family:PF;src:url(pf.woff2) format('woff2');font-weight:700}
@@ -51,6 +52,11 @@ p{margin:0}p+p{margin-top:12px}
 .drill.off{position:absolute;left:0;top:0;visibility:hidden;margin:0}
 .wait{margin-top:14px;padding:26px 0;text-align:center;color:var(--soft);font-size:15px}
 .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;padding:0 20px;border:0;border-radius:999px;background:var(--coral);color:#fff;font:700 17px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pick button{min-height:44px;padding:8px 15px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:600 15px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pick button.ok:after{content:"\00a0\2713"}
+.more{display:block;width:100%;min-height:48px;margin-top:10px;padding:8px 16px;border:1.5px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);font:700 16px/1.25 Inter,system-ui,sans-serif;cursor:pointer}
 .res{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
 .res .rs{font-size:19px;line-height:1.4;font-weight:700}.res.ok .rs{color:var(--ok)}.res.ok .rs:before{content:"\2713\00a0"}
 .res .rh{font-size:16px;margin-top:10px}
@@ -129,6 +135,10 @@ def build(name):
     prt_css = css1[1][css1[1].index('.prt{'):]
     drill = re.search(r'<iframe id="dr" src="([^"]+)"', src).group(1)
     if c.get('drill'): drill = '../' + c['drill'] if drill.startswith('../') else c['drill']
+    more = DRILLS.get(c['key'], [])   # drills.json: the chapter's own drill's short name first, then the others as [name, address]
+    pre = '../' if drill.startswith('../') else ''
+    adr = lambda u: (pre + 'drills.html?drill=%s&tab=drill&level=%s%s' % (u[0], u[1], u[2] if len(u) > 2 else '')).replace('&', '&amp;')
+    picks = ('<div class="pick" id="drpick" role="group" aria-label="Choose a drill">' + ''.join('<button type="button" aria-pressed="%s" data-src="%s">%s</button>' % ('false' if i else 'true', adr(m[1]) if i else drill.replace('&amp;', '&').replace('&', '&amp;'), H.escape(m[0])) for i, m in enumerate(more)) + '</div>') if len(more) > 1 else ''
     if c.get('h1'): hd = re.sub(r'(<h1[^>]*>).*?(</h1>)', lambda m: m.group(1) + H.escape(c['h1']) + m.group(2), hd, flags=re.S)
     plain = H.unescape(re.sub(r'</?b>', '', src))
     assert c['hook_from'] in plain, name + ": the Butler's line must be the open page's own words"
@@ -155,7 +165,7 @@ def build(name):
 <main>{hd}
 <section id="listen"><div class="scrbox"><div class="ph" aria-hidden="true"><img src="scr/{c['key']}-{pf['n']}.webp" alt="" style="{poster_css(pf['b'], c['poster'].get('box'))}"></div><iframe id="rl" class="player" src="../books/read/index-preview.html?embed=1{clips}#{c['key']}" title="{H.escape(c['screen_title'])}"></iframe></div></section>
 <section id="idea"><div class="lab"><h2>The idea</h2></div><div class="cb def"><p>{H.escape(c['idea'])}</p></div></section>
-<section id="drill"><div class="lab"><h2>Drill</h2></div><div class="nb"><p>{H.escape(c.get('drill_line') or 'Ten quick questions. Right here, no new page.')}</p><p class="wait" id="drwait">Getting the questions…</p><iframe id="dr" class="drill off" title="{H.escape(c['drill_title'])}" data-src="{drill.replace('&amp;', '&').replace('&', '&amp;')}"></iframe><div class="res" id="drres" hidden></div></div></section>
+<section id="drill"><div class="lab"><h2>Drill</h2></div><div class="nb"><p>{H.escape(c.get('drill_line') or 'Ten quick questions. Right here, no new page.')}</p>{picks}<p class="wait" id="drwait">Getting the questions…</p><iframe id="dr" class="drill off" title="{H.escape(c['drill_title'])}" data-src="{drill.replace('&amp;', '&').replace('&', '&amp;')}"></iframe><div class="res" id="drres" hidden></div></div></section>
 <section id="print"><div class="lab"><h2>Print it</h2></div>{prt}{note}</section>
 <nav class="ft" aria-label="More lessons"><a class="nx" href="{c['next'][0]}"><span><small>Next</small>{H.escape(c['next'][1])}</span><span aria-hidden="true">›</span></a>{prev}<a class="all" href="index.html">All lessons</a></nav>
 </main>

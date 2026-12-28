@@ -651,3 +651,10 @@ HELD: `learn/f1.html` ... `f7.html` (they were the locked "opens soon" pages; th
 - `--marks`: 1 line of lights in both copies of Read & listen (F4 3:1, the right hand, then the left).
 - A fresh reviewer (all sheets, drill log): 1 blocker (F5, the answer printed under the question), 6 should-fix. The blocker and 4 worked in; the other two are drills (inbox). After the fixes: looked at by the builder only.
 - Checks: stills at 390 and 1280 for all (F4, F5, F6 again after the fixes at both sizes; F1, F3, F7 again at 390 only); all seven drills to the end at both sizes, 0 errors; rr at real speed on a phone for F6, before the last picture changes. NOT checked: real sound by ear, a real phone or iPad, Safari.
+
+# 29 Dec 2026: more than one drill under a lesson (her 00:59 "드릴도 각 챕터마다 연관된거 몇개씩 다 붙여놔야할 것 같아")
+All 65 lessons that are on the lesson screen, still HELD (noindex) as each page was.
+- `make_drills.py` writes `drills.json` (the buttons of every lesson); `build_sample.py --root=.` puts them in the pages. First button = the lesson's own drill (its address stays in the page, the tick on the deck still counts it alone); the others are more practice. 164 drills on 65 lessons; 12 lessons keep one, because nothing else in the app fits what they teach.
+- `learn/lesson-screen.js` (?v=1229b): a button changes the drill in the same box and pauses the talk; at 8 of 10 the button gets a tick and "More practice" offers the next one; the parts to hear again show for the lesson's own drill only. Analytics: `drill_pick`, and `drill` (1, 2 ...) on `drill_done` and `drill_result`.
+- A fresh reviewer compared every button with the lessons' words and the drills' code: 25 of 110 extras asked something not yet taught, or repeated a neighbour. Taken out or changed. After that: checked by the builder only.
+- Checks (cloud Chromium): every drill opens and shows its first question at 390 and 1280, 0 errors, no sideways scroll (320, 820 too, one page); the whole way on Pitch 1: finish under 8, change drill, go again, pass, next drill. NOT checked: every drill to its end, real sound, a real phone or iPad, Safari.
