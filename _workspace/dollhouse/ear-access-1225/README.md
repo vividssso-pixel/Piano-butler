@@ -138,3 +138,7 @@ tunes are ours. Data: EAR_SHOWS, one entry a test; the other eight grades (30 te
   their kinds were checked against the 2026 Manual of Syllabuses, section 21; Grade 3 has four (Rhythm, Melody, Pitch, Pitch). The clap test is named in the exam's
   order, "Clap it back, then two or three?", on the ear pages; the rooms' own data (HB_ROOMS, which the level books read) keep the old name.
 Tests: home75.js, hide.js; older tests need a click on [data-wp-show] first.
+
+## p77 (28 Dec, her 21:27 and 21:29)
+Interval questions are answered with intervals, written the short way: 2nd, 3rd, 4th, 5th, 8ve (before: bare numbers in one step, "octave" in the higher grades).
+The same question everywhere: "Which interval is it?". Grades 4 to 6 keep major, minor and perfect, as the syllabus asks. tests/iv.js.
