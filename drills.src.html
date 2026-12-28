@@ -883,6 +883,7 @@ function EarQCx({ on, children }) { const cx = React.useContext(PbEarCx); return
 // ear check: { turn, heard, setHeard } plus, on a step's page, { back, cap, next, reward }. Without it nothing changes.
 const EarPlayCx = React.createContext(null);
 const EAR_PLAY_CSS = [
+  '@media (orientation: landscape) and (max-height: 500px) { [data-rr] { max-width: none !important; } [data-rr-side], [data-ebk] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: center; } [data-rr-side] > *, [data-ebk] > * { grid-column: 1; } [data-rr-side] > [data-pad-drum], [data-ebk] > [data-pad-drum] { grid-column: 2; grid-row: 1 / span 6; } [data-rr-side] > [data-rr-hear], [data-ebk] > [data-ebk-hear] { margin-top: 0 !important; } [data-ebk] > [data-pad-drum] { width: 190px !important; height: 190px !important; } }',   // p72: a phone on its side
   '[data-ep] p[style*="font-size: 15px"][style*="text-align: center"],[data-ep] .try-box>div:first-child{font-size:23px!important;font-weight:900!important;color:var(--navy)!important;line-height:1.25!important;margin:0 0 12px!important;text-align:center!important;text-wrap:balance}',
   '[data-ep] .try-box .ghost-btn{min-height:50px!important;min-width:160px;font-size:16px!important;border-color:var(--navy)}',
   '[data-ep] .try-box{border:none!important;box-shadow:none!important;padding:0!important;margin:0!important;background:none!important}[data-ep] .try-box::before{display:none!important}',
@@ -3073,12 +3074,20 @@ function outLatency(ctx) { return Math.min(0.3, (ctx && (ctx.outputLatency || ct
 const _pianoAB = {};
 function prefetchPiano() { if (typeof fetch === 'undefined') return; PIANO_FILES.forEach(f => { if (!_pianoAB[f.name]) _pianoAB[f.name] = fetch('audio/piano/' + f.name + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(() => null); }); }
 try { if (SOUND.piano) setTimeout(prefetchPiano, 400); } catch (e) {}
+// p72: ear training pages: the files are also decoded before the first Play (decoding needs no tap when it is done offline); before this the
+// first question sounded on the stand-in tone, because its notes were set going in the same moment the decoding began
+function pianoAhead() {
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C) return;
+  prefetchPiano(); let oc; try { oc = new C(1, 44100, 44100); } catch (e) { return; }
+  PIANO_FILES.reduce((p, f) => p.then(() => _pianoAB[f.name]).then(ab => { if (!ab || _piano.buf[f.midi] || !ab.byteLength) return; return new Promise((res) => { try { const r = oc.decodeAudioData(ab.slice(0), (b) => { if (!_piano.buf[f.midi]) { _piano.on[f.midi] = onsetOf(b, 0.05); _piano.buf[f.midi] = b; } res(); }, () => res()); if (r && r.catch) r.catch(() => res()); } catch (e) { res(); } }); }).catch(() => {}), Promise.resolve());
+}
+try { if (SOUND.piano && window.PB_EAR) setTimeout(pianoAhead, 500); } catch (e) {}
 function loadPiano(ctx) {
   if (_piano.started || !ctx || typeof fetch === 'undefined') return;
   _piano.started = true; prefetchPiano();
   PIANO_FILES.forEach(f => {
     _pianoAB[f.name].then(ab => ab || Promise.reject())
-      .then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
+      .then(ab => _piano.buf[f.midi] || new Promise((res, rej) => ctx.decodeAudioData(ab.slice(0), res, rej)))
       .then(b => { _piano.on[f.midi] = onsetOf(b, 0.05); _piano.buf[f.midi] = b; }).catch(() => {});
   });
 }
@@ -43462,7 +43471,7 @@ function EarBeatKeep({ m = 2, sp = 'moderate', onResult }) {
     <div style={{...actTitle,textAlign:'center'}}>{t('Tap every beat', '모든 박을 쳐요')}</div>
     <div style={{textAlign:'center',fontSize:16,fontWeight:700,color:'var(--muted)',margin:'0 0 20px'}}>{t('The music stops. You keep going.', '음악이 멈춰도 계속 쳐요.')}</div>
     <PbBigPad {...pad} drum press={busy || (res && (res.ok || onEar)) ? null : go} cta={padCta(res)} goAttr={{ 'data-beat-go': '' }} onTap={tap} onRelease={() => {}} flash={phase === 'play' ? live.fb : null}/>
-    <div style={{textAlign:'center',marginTop:18,visibility:busy || res ? 'hidden' : 'visible'}}>
+    <div data-ebk-hear="" style={{textAlign:'center',marginTop:18,visibility:busy || res ? 'hidden' : 'visible'}}>
       <button type="button" data-beat-listen="" disabled={busy || !!res} onClick={listen} style={{border:'none',background:'none',font:'inherit',fontSize:16,fontWeight:800,color:'var(--navy)',minHeight:48,padding:'8px 18px',cursor:'pointer',textDecoration:'underline',textUnderlineOffset:4}}>{t('Listen first', '먼저 들어 보기')}</button>
     </div>
   </div>;
@@ -43618,13 +43627,13 @@ function RhythmRead({ onHome }) {
   const dots = wins.slice(0, k).map(Boolean).concat(res ? [!!wins[k]] : []); while (dots.length < k) dots.splice(dots.length, 0, false);
   return <div data-ep="" data-rr={lv + 1} data-rr-phase={phase} style={{maxWidth:560,margin:'0 auto'}}><style>{EAR_PLAY_CSS}</style>
     <EarTop cx={{ back: toList, cap }}><EarDots marks={dots} total={RR_ROUND}/><EarCount k={k + 1} n={RR_ROUND} what={['Rhythm', '리듬']}/></EarTop>
-    <EarStage turn={lv + ':' + k}><div style={{textAlign:'center'}}>
+    <EarStage turn={lv + ':' + k}><div data-rr-side="" style={{textAlign:'center'}}>
       <div style={{fontSize:23,fontWeight:900,color:'var(--navy)',lineHeight:1.25}}>{t('Read it, then tap it', '읽고, 쳐 봐요')}</div>
       <div data-rr-new="" style={{fontSize:15,fontWeight:700,color:'var(--muted)',margin:'4px 0 6px'}}>{t(L.en, L.ko)}</div>
       <div data-rr-staff style={{maxWidth:560,margin:'0 auto'}}>{rqStaffEl(items, { hearts: false, counts: true, lit, marks: { ...(marks || {}), none: ' ' } })}</div>
       <div style={{height:8}}/>
       <PbBigPad {...pad} drum size={176} press={busy || (res && res.ok) ? null : go} cta={padCta(res)} goAttr={{ 'data-rr-go': '' }} onTap={tap} onRelease={() => {}} flash={phase === 'play' ? live.fb : null}/>
-      <div style={{visibility:busy || (res && res.ok) ? 'hidden' : 'visible',marginTop:8}}><button type="button" data-rr-listen="" disabled={busy} onClick={listen} style={{border:'none',background:'none',font:'inherit',fontSize:16,fontWeight:800,color:'var(--navy)',minHeight:48,padding:'8px 18px',cursor:'pointer',textDecoration:'underline',textUnderlineOffset:4}}>{res ? t('Hear it', '들어 보기') : t('Listen first', '먼저 들어 보기')}</button></div>
+      <div data-rr-hear="" style={{visibility:busy || (res && res.ok) ? 'hidden' : 'visible',marginTop:8}}><button type="button" data-rr-listen="" disabled={busy} onClick={listen} style={{border:'none',background:'none',font:'inherit',fontSize:16,fontWeight:800,color:'var(--navy)',minHeight:48,padding:'8px 18px',cursor:'pointer',textDecoration:'underline',textUnderlineOffset:4}}>{res ? t('Hear it', '들어 보기') : t('Listen first', '먼저 들어 보기')}</button></div>
     </div></EarStage>
     {res && <div data-ep-foot=""><button type="button" className="primary-btn" data-rr-next="" disabled={busy} style={{minHeight:56,fontSize:18}} onClick={next}>{last ? t('See how you did →', '결과 보기 →') : t('Next →', '다음 →')}</button></div>}
   </div>;
@@ -45171,11 +45180,12 @@ function L7MemPad({ onResult, fixed, set = L7_MEM, secs = 60, bars = 2, g = 7, t
       {phase === 'look' && <div style={{textAlign:'center',fontSize:22,fontWeight:900,color:left <= 10 ? BK.coral : BK.ink,fontVariantNumeric:'tabular-nums'}}>{left}{t(' s', '초')}</div>}
       {(!onEar || phase === 'play') && <SpKb lo={lo} hi={hi} W={18} H={66} lit={lit} names={names} onTap={tap} label={t('Play it back', '쳐서 돌려주기')}/>}
       {spMsg(phase === 'ready' ? <EarNot>{t('▶ The keynote sounds, then the phrase appears.', '▶ 으뜸음이 울리고, 프레이즈가 나타나요.')}</EarNot> : phase === 'look' ? t('Memorise it: sing it inside, see the shape.', '외워요: 속으로 부르고, 모양을 봐요.') : phase === 'play' ? (wrong != null ? t('Not that one: hum it again from the start.', '그 음이 아니에요: 처음부터 다시 흥얼거려요.') : t('From memory: note ' + (got + 1) + ' of ' + N + '.', '외운 대로: ' + N + '개 중 ' + (got + 1) + '번째.'))
-        : (miss === 0 ? t('All ' + N + ' notes from memory ✓', N + '음 모두 외워서 ✓') : t('Found, with ' + miss + ' slip' + (miss > 1 ? 's' : '') + '. Look at the shape again.', '찾았어요, 실수 ' + miss + '번. 모양을 다시 봐요.')), phase === 'done' ? (miss === 0 ? BK.green : BK.coral) : undefined)}
+        : (got < N ? t('Look at the shape, and hear it once more.', '모양을 보고, 한 번 더 들어요.') : miss === 0 ? t('All ' + N + ' notes from memory ✓', N + '음 모두 외워서 ✓') : t('Found, with ' + miss + ' slip' + (miss > 1 ? 's' : '') + '. Look at the shape again.', '찾았어요, 실수 ' + miss + '번. 모양을 다시 봐요.')), phase === 'done' ? (miss === 0 ? BK.green : BK.coral) : undefined)}
       <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginTop:8}}>
         {phase === 'ready' && <button className="ghost-btn" data-first="1" style={spBtn} onClick={look}>{t('▶ Keynote, then look', '▶ 으뜸음, 그다음 보기')}</button>}
         {phase === 'look' && hear && <button className="ghost-btn" style={spBtn} onClick={() => memPlay(P, 80, false)}>{t('♪ Hear it', '♪ 들어 보기')}</button>}
         {phase === 'look' && <button className="ghost-btn" data-first="1" style={spBtn} onClick={ready}>{t('I have it: hide it', '외웠어요: 숨기기')}</button>}
+        {phase === 'play' && miss > 0 && fixed && <button className="ghost-btn" data-mem-show="" style={spBtn} onClick={() => { setPhase('done'); setWrong(null); if (onResult) onResult({ ok: false }); }}>{t('Show me the notes', '음 보여 주기')}</button>}
         {phase === 'done' && <button className="ghost-btn" style={spBtn} onClick={() => memPlay(P, 80)}>{t('♪ Hear it', '♪ 들어 보기')}</button>}
         {(phase === 'done' || phase === 'play') && !fixed && <button className="ghost-btn" style={spBtn} onClick={fresh}>{t('▶ Another phrase', '▶ 다른 프레이즈')}</button>}
       </div>

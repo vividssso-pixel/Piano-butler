@@ -116,3 +116,5 @@ Safari mutes Web Audio while an iPhone is on silent unless the page calls itself
 ear training pages now do (`earPlayback`); drills.html does not, because playback also stops another app's music under the metronome. A sound
 context "interrupted" by a call or a locked screen is started again. A closed step that is free on a grade's first test says so. Tested with a
 stand-in for Safari's audio session (tests/loud.js), NOT on an iPhone.
+
+## p72 (28 Dec): see README-p72.md
