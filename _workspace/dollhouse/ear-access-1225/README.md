@@ -130,3 +130,11 @@ For a child who has never sat the exam and a teacher who does not know it. Each 
 a clap, a bar is a sung note), the words you say, one line of text at a time; then "Watch test 2", "Try this test", "Now practise". Open to everyone,
 the closed tests too. Every line follows the 2026 Manual of Syllabuses, section 21 (played twice; clap, then state; sing, then name). The four little
 tunes are ours. Data: EAR_SHOWS, one entry a test; the other eight grades (30 tests) are data in the same form. tests/show.js.
+
+## p75, p76 (28 Dec, her 20:53 to 21:00)
+- p75: Choose for myself opens the nine skills at once, each with a few plain words; Rhythm reading and Sing and see (trial) are two rows under them. "Find my
+  level" (the ear check) stays on the first screen after it has been taken.
+- p76: the rhythms to choose from are hidden until "Show the rhythms" (the exam shows nothing). Every test says its kind: all 34 tests, their order and
+  their kinds were checked against the 2026 Manual of Syllabuses, section 21; Grade 3 has four (Rhythm, Melody, Pitch, Pitch). The clap test is named in the exam's
+  order, "Clap it back, then two or three?", on the ear pages; the rooms' own data (HB_ROOMS, which the level books read) keep the old name.
+Tests: home75.js, hide.js; older tests need a click on [data-wp-show] first.
