@@ -37,6 +37,7 @@ const studentPage = async (p, name) => {
       ok(!/no times/.test(await p.textContent('[data-testid=fit-chip][data-student=s7]')), 'Ivy: the family\'s times count (chip no longer says "no times")');
     } else {
       ok(await p.locator('[data-day-col=Tuesday] [data-fit-seg=s6]').count() >= 1, 'no table: Zoe keeps her own marking (as before F13)');
+      await p.click('[data-testid=fit-more]').catch(() => {}); await p.waitForTimeout(200);   // M4: families without times behind "+ N without times"
       ok(/no times/.test(await p.textContent('[data-testid=fit-chip][data-student=s7]')), 'no table: Ivy has no times (as before)');
     }
     await p.click('[data-testid=sched-part-week]'); await p.waitForTimeout(200);

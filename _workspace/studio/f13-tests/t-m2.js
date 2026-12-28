@@ -26,7 +26,7 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   ok(made > 1 && await n(p, '[data-testid=fam-make-all]') === 0, 'links made for everyone with a lesson time (' + made + ')');
   await p.click('[data-testid=fam-copy-all]'); await p.waitForTimeout(100);
   c = await p.evaluate(() => window.__CLIP);
-  ok(c[1] && c[1].split('\n').length === made && c[1].split('\n').every(l => /^[^:]+: http.*lesson\.html#k=/.test(l)), 'Copy all: one line per family, "Name: link" (' + (c[1]||'').split('\n').length + ' lines)');
+  ok(c[1] && c[1].split('\n').length === made - 1 &&   /* M4: Zoe (no lesson time) has a link too, but no lesson-change link to copy */ c[1].split('\n').every(l => /^[^:]+: http.*lesson\.html#k=/.test(l)), 'Copy all: one line per family, "Name: link" (' + (c[1]||'').split('\n').length + ' lines)');
   ok(await n(p, '[data-testid=fam-notime]') >= 0, 'no lesson time: told to give one first');
   await p.click('.pb-tab:has-text("Fees")'); await p.waitForTimeout(500);
   await p.click('button:has-text("Settings")').catch(() => {}); await p.waitForTimeout(400);

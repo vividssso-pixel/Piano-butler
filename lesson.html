@@ -78,7 +78,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 .tgrid .c.hr{border-top-color:rgba(38,41,107,.18)}
 .tgrid .c[aria-pressed="true"]{background:var(--ink)}
 .tgrid .c{-webkit-tap-highlight-color:transparent}
-@media (pointer:coarse){.tgrid .c{height:24px}.tgrid .hh{height:24px;line-height:24px}}
+@media (pointer:coarse){.tgrid .c{height:28px}.tgrid .hh{height:28px;line-height:28px}}
 .tkey{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--soft);margin:8px 0 0}
 .tkey i{display:inline-block;width:14px;height:12px;border-radius:3px;background:var(--ink)}
 .prefs{margin-top:14px}
@@ -107,8 +107,8 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 <div class="msg" id="msg" hidden></div>
 
 <div id="main" hidden>
-<h1>Lesson changes for <span id="sname"></span></h1>
-<p class="sub">Tell me here instead of by text. It keeps a dated record for both of us.</p>
+<h1><span id="htitle">Lesson changes for</span> <span id="sname"></span></h1>
+<p class="sub" id="hsub">Tell me here instead of by text. It keeps a dated record for both of us.</p>
 <a class="tlink" id="tlink" href="#times" hidden>Want a different regular lesson time? Mark the times that suit you ↓</a>
 <div id="offers" hidden></div>
 
@@ -486,7 +486,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     list.forEach(function(o){
       var d = document.createElement('div'); d.className = 'offer' + (o.status === 'sent' ? '' : ' done'); d.setAttribute('data-offer', o.id);
       d.innerHTML = '<small>A new lesson time</small><h3>' + esc(offerWhat(o)) + '</h3>' + (o.note ? '<p>' + esc(o.note) + '</p>' : '')
-        + (o.status === 'sent' ? '<p>Does this work for ' + esc(info.name) + '? Your answer confirms the change; until then the lesson time stays as it is.</p><div class="yn"><button type="button" class="yes">Yes, that works</button><button type="button" class="no">No, it doesn’t</button></div><div class="err" role="alert" hidden></div>'
+        + (o.status === 'sent' ? '<p>Does this work for ' + esc(info.name) + '? ' + (info.no_slot ? 'Your Yes books this time.' : 'Your answer confirms the change; until then the lesson time stays as it is.') + '</p><div class="yn"><button type="button" class="yes">Yes, that works</button><button type="button" class="no">No, it doesn’t</button></div><div class="err" role="alert" hidden></div>'
           : '<p class="ans">' + (o.status === 'yes' ? 'Confirmed. Thank you!' : 'You said no. I will look for another time.') + '</p>');
       if (o.status === 'sent') {
         d.querySelector('.yes').onclick = function(){ answerOffer(o, true, d); };
@@ -515,13 +515,13 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     offerList = j.offers.filter(function(o){ return o && /^\d{4}-\d{2}-\d{2}$/.test(o.from || '') && DAY_NAMES.indexOf(o.day) >= 0 && /^\d\d:\d\d$/.test(o.time || ''); });
     drawOffers(offerList);
   }
-  async function startTimes(){
+  async function startTimes(only){
     var r = await rpc('pb_avail_get', { p_token: token });
     var j = r.ok ? r.data : null;
     if (!j || !j.ok) return;                    // not set up yet (no migration) or not this link: the page stays as it was
     Array.prototype.forEach.call(document.querySelectorAll('.times .tn'), function(el){ el.textContent = info.name; });
     tDraw(j.avail);
-    $('times').hidden = false; $('tlink').hidden = false;
+    $('times').hidden = false; $('tlink').hidden = !!only;
     if (/(?:^#|&)times\b/.test(location.hash || '')) $('times').scrollIntoView({ block: 'start' });
   }
 
@@ -540,6 +540,14 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     NEWPOL = pq ? pq[1] === 'new' : (YMD.test(NEW_POLICY_FROM) && ymdUTC(new Date(Date.UTC(sp.y, sp.mo - 1, sp.d))) >= NEW_POLICY_FROM);
     if (NEWPOL) { KINDS = ['online','miss']; notice = 2; $('o-move').hidden = true; $('polOld').hidden = true; $('polNew').hidden = false; }
     $('sname').textContent = info.name;
+    if (info.no_slot) {   // Studio M3: no lesson time yet: only the times (and an offer)
+      $('htitle').textContent = 'Lesson times for';
+      $('hsub').textContent = 'There is no regular lesson time for ' + info.name + ' yet. Mark the times that suit you below and press Save. If one of them is free, I will offer it at the top of this page.';
+      $('polOld').hidden = true; $('polNew').hidden = true; $('pickBox').hidden = true; $('tlink').hidden = true;
+      var ts = document.querySelector('#times .sub'); if (ts) ts.innerHTML = 'Tap the times <span class="tn"></span> could come for a lesson each week, and say from when. Only I see it.';
+      var ng = $('tnog'); if (ng) ng.textContent = 'This is a request, not a booking. If one of these times is free, I will offer it at the top of this page and you can confirm it.';
+      $('main').hidden = false; startTimes(true); startOffers(); return;
+    }
     try { if (Intl.DateTimeFormat().resolvedOptions().timeZone !== TZ) $('tz').hidden = false; } catch (e) {}
     lessons = nextLessons(serverNow());
     $('main').hidden = false; drawLessons();

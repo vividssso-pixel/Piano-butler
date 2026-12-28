@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 const FILE = path.resolve(process.argv[2]), W = +(process.argv[3] || 390), TOK = 'a'.repeat(40);
 let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? 'OK   ' : 'FAIL ') + m); };
-async function open(b, { offers = 'one', terms = true, answer } = {}) {
+async function open(b, { offers = 'one', terms = true, answer, noSlot = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: W, height: 900 }, locale: 'en-AU', timezoneId: 'Australia/Sydney' });
   const p = await ctx.newPage(); const errs = [], calls = [];
   p.on('pageerror', e => errs.push(e.message));
@@ -12,7 +12,7 @@ async function open(b, { offers = 'one', terms = true, answer } = {}) {
     if (u.startsWith('http://pb.test/lesson.html')) return r.fulfill({ path: FILE, contentType: 'text/html' });
     const m = /\/rest\/v1\/rpc\/(\w+)/.exec(u);
     if (m) { const body = JSON.parse(r.request().postData() || '{}'); calls.push({ fn: m[1], body });
-      if (m[1] === 'pb_lesson_info') return r.fulfill({ json: { name: 'Mia', lessons: [{ day: 'Monday', time: '16:00' }], minutes: 30, server_time: new Date().toISOString(),
+      if (m[1] === 'pb_lesson_info') return r.fulfill({ json: { name: 'Mia', no_slot: noSlot, lessons: noSlot ? [] : [{ day: 'Monday', time: '16:00' }], minutes: 30, server_time: new Date().toISOString(),
         off: terms ? { terms: [{ start: '2027-01-28', end: '2027-04-09', name: 'Term 1, 2027' }, { start: '2027-04-27', end: '2027-07-02', name: 'Term 2, 2027' }], days: [], closed: [] } : undefined } });
       if (m[1] === 'pb_avail_get') return r.fulfill({ json: { ok: true, from: 'family', avail: { cells: ['Tuesday 16:00'], pref: [], note: '', from: '' } } });
       if (m[1] === 'pb_save_avail') return r.fulfill({ json: { ok: true, at: new Date().toISOString(), avail: body.p_avail } });
@@ -53,6 +53,15 @@ async function open(b, { offers = 'one', terms = true, answer } = {}) {
   o = await open(b, { offers: 'missing', terms: false });
   ok(await o.p.isHidden('#offers') && o.errs.length === 0, 'no migration L: no offer box, no errors');
   ok(await o.p.locator('#tfrom button').count() === 0 && await o.p.isVisible('#tfromd'), 'no terms (no phase K): a date box only');
+  await o.ctx.close();
+  // Studio M3: no lesson time yet
+  o = await open(b, { noSlot: true });
+  ok((await o.p.textContent('h1')).startsWith('Lesson times for') && await o.p.isHidden('#pickBox') && await o.p.isHidden('#polOld') && await o.p.isHidden('#tlink'), 'no time yet: "Lesson times for", no lessons, no policy');
+  ok(await o.p.isVisible('#times') && await o.p.isVisible('[data-offer="7"]'), 'no time yet: the times and the offer');
+  ok((await o.p.textContent('#hsub')).includes('no regular lesson time'), 'no time yet: the welcome line');
+  ok((await o.p.textContent('[data-offer="7"]')).includes('Your Yes books this time') && !(await o.p.textContent('#times .sub')).includes('different regular'), 'no time yet: offer and times worded for a family with no time');
+  await o.p.screenshot({ path: `l2p-noslot-${W}.png`, fullPage: true });
+  ok(o.errs.length === 0 && !o.calls.some(c => c.fn === 'pb_lesson_request'), 'no time yet: no errors, no lesson request possible');
   await o.ctx.close();
   console.log(fail ? 'FAILED ' + fail : 'ALL OK'); await b.close();
 })();

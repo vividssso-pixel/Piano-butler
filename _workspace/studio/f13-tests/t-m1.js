@@ -1,4 +1,4 @@
-// Studio M1: Schedule in Week / New times / Requests; Today to-do line; Offer from a tapped time. Made-up students.
+// Studio M1: Schedule in Week / New times / Requests; Today to-do line; Offer from a tapped time. Made-up students. (computer widths: at 640 px and under the New times calendar is replaced by the list, see t-m4)
 const { open, chromium } = require('./harness.js'); const { db, studio } = require('./data.js'); const fs = require('fs');
 const file = process.argv[2] || 'new.html', W = +(process.argv[3] || 1280), OUT = process.argv[4] || 'shots13/d' + W; fs.mkdirSync(OUT, { recursive: true });
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'OK   ' : 'FAIL ') + m); };
@@ -24,7 +24,7 @@ function data(withTable) {
   const { p, errs } = await open(b, file, { db: d, studio, w: W, h: 900, now: '2027-03-01T09:00:00', dsf: 1 });
   await p.waitForTimeout(600);
   ok(await p.locator('[data-testid=today-todo]').count() === 1, 'Today: a To do line');
-  ok(/1\s*lesson change request/.test(await p.textContent('[data-testid=todo-requests]')) && /1\s*answer to a new time/.test(await p.textContent('[data-testid=todo-times]')), 'To do: 1 request, 1 answer');
+  ok(/1\s*change request/.test(await p.textContent('[data-testid=todo-requests]')) && /1\s*time answer/.test(await p.textContent('[data-testid=todo-times]')), 'To do: 1 request, 1 answer');
   ok(await p.locator('[data-testid=requests]').count() === 0 && await p.locator('[data-testid=offers-inbox]').count() === 0, 'Today: the long lists are not here any more');
   await p.locator('[data-testid=today-todo]').screenshot({ path: `${OUT}/m1-todo.png` });
   await p.click('[data-testid=todo-requests]'); await p.waitForTimeout(600);
