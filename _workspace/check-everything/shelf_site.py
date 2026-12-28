@@ -52,7 +52,7 @@ site = f'''<!--site:start--><h3 class="shl" id="waiting"><span>Hidden · 비공�
 .sbox div{{columns:2;column-gap:28px;padding:4px 16px 16px;border-top:1px solid var(--line)}}.sbox div a{{display:block;break-inside:avoid;padding:6px 0;font-size:14px;color:var(--navy);text-decoration:none}}.sbox div a:hover{{color:var(--coral)}}.sbox div a:visited{{color:#8a8bb0}}.upd{{font-size:12.5px;color:var(--muted);margin:14px 0 0}}
 .jump{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}}.jump a{{text-decoration:none;font-weight:700;font-size:14px;border:1.5px solid var(--navy);border-radius:999px;padding:6px 14px;background:#fffefa;color:var(--navy)}}
 @media(max-width:700px){{.wait{{grid-template-columns:repeat(2,minmax(0,1fr))}}.sboxes{{grid-template-columns:1fr}}.sbox div{{columns:1}}}}</style><!--site:end-->'''
-jump = '<!--jump:start--><nav class="jump"><a href="#lesson-books">Lesson books</a><a href="#all-in-one">Level books</a><a href="#live">Public · 공개</a><a href="#waiting">Hidden · 비공개</a></nav><!--jump:end-->'
+jump = '<!--jump:start--><nav class="jump"><a href="#lesson-books">Read</a><a href="#write">Write</a><a href="#play">Play and keep</a><a href="#all-in-one">Level books</a><a href="#live">Public · 공개</a><a href="#waiting">Hidden · 비공개</a></nav><!--jump:end-->'
 s = open(SHELF, encoding='utf8').read()
 def put(s, tag, new, before):
     m = re.search(f'<!--{tag}:start-->.*?<!--{tag}:end-->', s, re.S)

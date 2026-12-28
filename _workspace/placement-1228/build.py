@@ -29,7 +29,7 @@ def kofont(name, src, chars, tmp):   # Noto Sans CJK KR, only the letters used, 
     for a in ('maxZones maxTwilightPoints maxStorage maxFunctionDefs maxInstructionDefs maxStackElements maxSizeOfInstructions '
               'maxComponentElements maxPoints maxContours maxCompositePoints maxCompositeContours maxComponentDepth').split(): setattr(m, a, 0)
     m.maxZones = 1; t['post'].formatType = 3.0; t.sfntVersion = '\x00\x01\x00\x00'; t.save(tmp); pdfmetrics.registerFont(TTFont(name, tmp))
-CH = ''.join(sorted({ch for ch in open(__file__, encoding='utf8').read() if '\uac00' <= ch <= '\ud7a3'})) + ' '
+CH = ''.join(sorted({ch for f in ('build.py', 'handbook.py') for ch in open(HERE + '/' + f, encoding='utf8').read() if '\uac00' <= ch <= '\ud7a3'})) + ' '
 for n, w in (('KR', 'Regular'), ('KB', 'Bold')): kofont(n, f'/usr/share/fonts/opentype/noto/NotoSansCJK-{w}.ttc', CH, f'/tmp/{n}.ttf')
 def runs(s, bold):
     out = []
@@ -181,11 +181,11 @@ def shrink(s, z, w, bold=False):
 def head(c, kick, right):
     text(c, L, H - 12.5 * mm, 'THE PIANO BUTLER', 6.6, True, MUTE); text(c, R, H - 12.5 * mm, right, 6.6, True, MUTE, 'r')
     c.setStrokeColor(NAVY); c.setLineWidth(1.5); c.line(L, H - 15 * mm, R, H - 15 * mm); text(c, L, H - 21 * mm, kick, 7, True, CORAL)
-def page(c, no, name, qs):
-    head(c, T('WHERE SHOULD YOU START?', '어디서 시작할까요?'), T('TEST PAPER', '테스트지')); y = H - 30.5 * mm; serif(c, L, y, name, 25)
+def page(c, no, name, qs, kick=None):
+    head(c, kick or T('WHERE SHOULD YOU START?', '어디서 시작할까요?'), T('TEST PAPER', '테스트지')); y = H - 30.5 * mm; serif(c, L, y, name, 21 if kick else 25)
     text(c, L, H - 36.8 * mm, T('Circle one answer for each question. Not sure? Leave it out and go on.', '문제마다 답 하나에 동그라미 해요. 모르면 비워 두고 넘어가요.'), 9.6)
     c.setStrokeColor(NAVY); c.setLineWidth(.6)
-    for a, b, s in ((58, 107, T('Name', '이름')), (111, 143, T('Date', '날짜'))): x = text(c, L + a * mm, y, s, 9.4) + 2 * mm; c.line(x, y - 1, L + b * mm, y - 1)
+    for a, b, s in ((74 if kick else 58, 110 if kick else 107, T('Name', '이름')), (114 if kick else 111, 143, T('Date', '날짜'))): x = text(c, L + a * mm, y, s, 9.4) + 2 * mm; c.line(x, y - 1, L + b * mm, y - 1)
     text(c, R, y, '/ 16', 12, True, NAVY, 'r'); c.setLineWidth(.9); c.setStrokeColor(CORAL); c.roundRect(R - 23 * mm, y - 2.4 * mm, 12.5 * mm, 8 * mm, 1.5 * mm)
     top, bot = H - 40.5 * mm, 13 * mm; rh = (top - bot) / 8; gap = 8 * mm; cw = (R - L - gap) / 2
     for n, (en, ko, pic, ch, ans, l) in enumerate(qs):
@@ -195,36 +195,41 @@ def page(c, no, name, qs):
         if z < 8.6: print('SMALL', name, n + 1, round(z, 1))
         text(c, x0, yt - 5 * mm, str(n + 1), 9.6, True, CORAL); text(c, x0 + 6 * mm, yt - 5 * mm, T(en, ko), z, True)
         by, bh, g = yt - rh + 2 * mm, 6.2 * mm, 2.4 * mm; ls = [lab(v) for v in ch]; m = len(ls)
-        bw = max(16 * mm, max(tw(v, 9.8, True) for v in ls) + 7 * mm); tot = m * bw + (m - 1) * g
+        bw = max(16 * mm, max(tw(v, 9.8, True) for v in ls) + (7 if m < 3 or max(tw(v, 9.8, True) for v in ls) < 19 * mm else 5) * mm); tot = m * bw + (m - 1) * g
         if tot > cw: print('WIDE', name, n + 1, tot / mm, cw / mm)
         if pic: pic(c, mid, by + bh + 1 * mm)
         else: by += 5.5 * mm
         for j, v in enumerate(ls):
             X = mid - tot / 2 + j * (bw + g); c.setStrokeColor(BOX); c.setLineWidth(.7); c.roundRect(X, by, bw, bh, 1.5 * mm); text(c, X + bw / 2, by + bh / 2 - 3.3, v, 9.8, True, NAVY, 'c')
     text(c, W / 2, 7.5 * mm, str(no), 8, True, NAVY, 'c'); c.showPage()
-def teacher(c, no):
-    head(c, T('FOR THE TEACHER', '선생님용'), T('TEST PAPER', '테스트지')); y = H - 30.5 * mm
-    if KO: text(c, L, y, '정답과 책 고르기', 22, True)
-    else: serif(c, L, y, 'Answers, and which book', 25)
-    text(c, L, H - 36.8 * mm, T('Give the page of the book you have in mind. Not sure? Begin with Book 1.', '생각한 책의 쪽을 풀게 해요. 잘 모르겠으면 Book 1부터 해요.'), 9.6)
-    y = H - 41.5 * mm; bh = 38 * mm; c.setFillColor(PALE); c.roundRect(L, y - bh, R - L, bh, 1.6 * mm, stroke=0, fill=1); c.setFillColor(CORAL); c.rect(L, y - bh, 1.1 * mm, bh, stroke=0, fill=1)
-    yy = y - 7.4 * mm
-    for a, t in ((T('14 to 16 right', '14개에서 16개 맞음'), T('Go on to the next page. After Book 3, choose pieces beyond it.', '다음 쪽도 풀어요. Book 3까지 맞으면 그 위의 곡을 골라요.')),
+def teacher(c, no, title=None, sub=None, rows=None, books=None, les=les):
+    title = title or T('Answers, and which book', '정답과 책 고르기'); books = books or BOOKS
+    sub = sub or T('Give the page of the book you have in mind. Not sure? Begin with Book 1.', '생각한 책의 쪽을 풀게 해요. 잘 모르겠으면 Book 1부터 해요.')
+    rows = rows or ((T('14 to 16 right', '14개에서 16개 맞음'), T('Go on to the next page. After Book 3, choose pieces beyond it.', '다음 쪽도 풀어요. Book 3까지 맞으면 그 위의 곡을 골라요.')),
                  (T('13 or fewer', '13개 이하'), T('Start in this book. The table shows the lesson behind each question.', '이 책에서 시작해요. 아래 표에 문제마다 레슨이 적혀 있어요.')),
                  (T('Book 1: 1 and 2 wrong', 'Book 1의 1번, 2번 틀림'), T('A young child starts with First Keys.', '어린아이라면 First Keys에서 시작해요.')),
-                 (T('Then, at the piano', '그다음 피아노에서'), T('Before Book 2, ask for The goldfinch (Book 1). Before Book 3, Allegretto (Book 2).', 'Book 2 전에는 The goldfinch (Book 1), Book 3 전에는 Allegretto (Book 2)를 쳐요.'))):
-        text(c, L + 5 * mm, yy, a, 9.6, True, CORAL); text(c, L + 50 * mm, yy, t, shrink(t, 9.6, R - L - 53 * mm)); yy -= 8.6 * mm
+                 (T('Then, at the piano', '그다음 피아노에서'), T('Before Book 2, ask for The goldfinch (Book 1). Before Book 3, Allegretto (Book 2).', 'Book 2 전에는 The goldfinch (Book 1), Book 3 전에는 Allegretto (Book 2)를 쳐요.')))
+    head(c, T('FOR THE TEACHER', '선생님용'), T('TEST PAPER', '테스트지')); y = H - 30.5 * mm
+    if KO: text(c, L, y, title, 22, True)
+    else: serif(c, L, y, title, 25)
+    text(c, L, H - 36.8 * mm, sub, 9.6)
+    y = H - 41.5 * mm; bh = (3.6 + 8.6 * len(rows)) * mm; c.setFillColor(PALE); c.roundRect(L, y - bh, R - L, bh, 1.6 * mm, stroke=0, fill=1); c.setFillColor(CORAL); c.rect(L, y - bh, 1.1 * mm, bh, stroke=0, fill=1)
+    yy = y - 7.4 * mm
+    for a, t in rows: text(c, L + 5 * mm, yy, a, 9.6, True, CORAL); text(c, L + 50 * mm, yy, t, shrink(t, 9.6, R - L - 53 * mm)); yy -= 8.6 * mm
     top, bot, g = y - bh - 9 * mm, 15 * mm, 7 * mm; cw = (R - L - 2 * g) / 3; rh = (top - 5 * mm - bot) / 16
-    for k, (name, qs) in enumerate(BOOKS):
-        x = L + k * (cw + g); serif(c, x, top - 1.5 * mm, name, 15); c.setStrokeColor(NAVY); c.setLineWidth(1); c.line(x, top - 5 * mm, x + cw, top - 5 * mm)
+    for k, (name, qs) in enumerate(books):
+        x = L + k * (cw + g); z = 15
+        while pdfmetrics.stringWidth(name, 'P', z) > cw: z -= .2
+        serif(c, x, top - 1.5 * mm, name, z); c.setStrokeColor(NAVY); c.setLineWidth(1); c.line(x, top - 5 * mm, x + cw, top - 5 * mm)
         for n, q in enumerate(qs):
-            Y = top - 5 * mm - (n + 1) * rh; v = lab(q[3][q[4]]); b = Y + rh / 2 - 3.3
-            text(c, x, b, str(n + 1), 9.4, True, CORAL); text(c, x + 6.5 * mm, b, v, 9.4, True); text(c, x + cw, b, les(q[5]), 7.8, False, MUTE, 'r')
-            if tw(v, 9.4, True) + tw(les(q[5]), 7.8) > cw - 8 * mm: print('TIGHT', name, n + 1)
+            Y = top - 5 * mm - (n + 1) * rh; v = lab(q[3][q[4]]); b = Y + rh / 2 - 3.3; z = shrink(v, 9.4, cw - 9 * mm - tw(les(q[5]), 7.8), True)
+            if z < 7.4: print('TIGHT', name, n + 1, round(z, 1))
+            text(c, x, b, str(n + 1), 9.4, True, CORAL); text(c, x + 6.5 * mm, b, v, z, True); text(c, x + cw, b, les(q[5]), 7.8, False, MUTE, 'r')
             c.setStrokeColor(LINE); c.setLineWidth(.5); c.line(x, Y, x + cw, Y)
     text(c, W / 2, 7.5 * mm, str(no), 8, True, NAVY, 'c'); c.showPage()
-for KO in (False, True):
-    p = f"{sys.argv[1]}/Test paper ({'KO' if KO else 'EN'}).pdf"; c = canvas.Canvas(p, pagesize=(W, H)); c.setTitle('Test paper | The Piano Butler'); c.setAuthor('Piano Butler')
-    for i, (n, q) in enumerate(BOOKS): page(c, i + 1, n, q)
-    teacher(c, 4); c.save(); print(p)
-for n, q in BOOKS: assert len(q) == 16; print(n, 'answer places', ''.join(str(x[4] + 1) for x in q))
+if __name__ == '__main__':
+  for KO in (False, True):
+      p = f"{sys.argv[1]}/Test paper ({'KO' if KO else 'EN'}).pdf"; c = canvas.Canvas(p, pagesize=(W, H)); c.setTitle('Test paper | The Piano Butler'); c.setAuthor('Piano Butler')
+      for i, (n, q) in enumerate(BOOKS): page(c, i + 1, n, q)
+      teacher(c, 4); c.save(); print(p)
+  for n, q in BOOKS: assert len(q) == 16; print(n, 'answer places', ''.join(str(x[4] + 1) for x in q))

@@ -39,7 +39,7 @@ class Staff:
     def thick(s, x): s.c.setStrokeColor(NAVY); s.c.setLineWidth(.5 * s.sp); s.c.line(x, s.y, x, s.y + 4 * s.sp)
     def clef(s, k): glyph(s.c, 'clefs.' + k, s.x + .5 * s.sp, s.at(2 if k == 'G' else 6), s.sp); return s.x + (3.7 if k == 'G' else 3.9) * s.sp
     def time(s, a, b, x):
-        n = {2: 'two', 3: 'three', 4: 'four', 6: 'six', 8: 'eight'}; w = max(width(n[a]), width(n[b])) * s.sp
+        n = {2: 'two', 3: 'three', 4: 'four', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine'}; w = max(width(n[a]), width(n[b])) * s.sp
         for v, q in ((a, 6), (b, 2)): glyph_c(s.c, n[v], x + w / 2, s.at(q), s.sp)
         return x + w + .9 * s.sp
     def acc(s, g, x, q, col=NAVY): bb = box('accidentals.' + g); glyph(s.c, 'accidentals.' + g, x - (bb[0] + bb[2]) / 2 * s.sp, s.at(q), s.sp, col)
