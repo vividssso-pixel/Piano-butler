@@ -99,7 +99,7 @@ of those six pages were matched to the searches on 1 Nov (commit a36ee04): **re-
 this layout until the merge is done.
 
 ### Waiting on Sohyun
-- **January (her goal: print and start with students in January; she leaves 6 Jan):** she prints the Lesson books (`Books - latest/5 Lesson books/`); the placement test, print test page and start guide are in `Claude outputs/Print - January/`. The level bundles were deleted 28 Dec on her yes. Plan and dates: `_workspace/plan-january.md` (push every Sunday; 12 Dec iPad listen; 27 Dec final OK; 3-4 Jan print test; 5 Jan last push).
+- **January (her goal: print and start with students in January; she leaves 6 Jan):** she prints the Lesson books (`Books - latest/5 Lesson books/`); the test paper (once "placement test"; her 28 Dec: call it 테스트지, test paper), print test page and start guide are in `Claude outputs/Print - January/`. The level bundles were deleted 28 Dec on her yes. Plan and dates: `_workspace/plan-january.md` (push every Sunday; 12 Dec iPad listen; 27 Dec final OK; 3-4 Jan print test; 5 Jan last push).
 - Push: the commits after `fd6c885`, before she opens a cloud window.
 - On the iPad: how long drills takes to open, print chapter 2's Lesson Book once, the Music Lab sound (open since 2026-10-07).
 - A trial with 3 to 5 students: links sent, start floors set in the dashboard, watch for two weeks whether they come back.

@@ -182,7 +182,7 @@ def head(c, kick, right):
     text(c, L, H - 12.5 * mm, 'THE PIANO BUTLER', 6.6, True, MUTE); text(c, R, H - 12.5 * mm, right, 6.6, True, MUTE, 'r')
     c.setStrokeColor(NAVY); c.setLineWidth(1.5); c.line(L, H - 15 * mm, R, H - 15 * mm); text(c, L, H - 21 * mm, kick, 7, True, CORAL)
 def page(c, no, name, qs):
-    head(c, T('WHERE SHOULD YOU START?', '어디서 시작할까요?'), T('PLACEMENT TEST', '배치 테스트')); y = H - 30.5 * mm; serif(c, L, y, name, 25)
+    head(c, T('WHERE SHOULD YOU START?', '어디서 시작할까요?'), T('TEST PAPER', '테스트지')); y = H - 30.5 * mm; serif(c, L, y, name, 25)
     text(c, L, H - 36.8 * mm, T('Circle one answer for each question. Not sure? Leave it out and go on.', '문제마다 답 하나에 동그라미 해요. 모르면 비워 두고 넘어가요.'), 9.6)
     c.setStrokeColor(NAVY); c.setLineWidth(.6)
     for a, b, s in ((58, 107, T('Name', '이름')), (111, 143, T('Date', '날짜'))): x = text(c, L + a * mm, y, s, 9.4) + 2 * mm; c.line(x, y - 1, L + b * mm, y - 1)
@@ -203,7 +203,7 @@ def page(c, no, name, qs):
             X = mid - tot / 2 + j * (bw + g); c.setStrokeColor(BOX); c.setLineWidth(.7); c.roundRect(X, by, bw, bh, 1.5 * mm); text(c, X + bw / 2, by + bh / 2 - 3.3, v, 9.8, True, NAVY, 'c')
     text(c, W / 2, 7.5 * mm, str(no), 8, True, NAVY, 'c'); c.showPage()
 def teacher(c, no):
-    head(c, T('FOR THE TEACHER', '선생님용'), T('PLACEMENT TEST', '배치 테스트')); y = H - 30.5 * mm
+    head(c, T('FOR THE TEACHER', '선생님용'), T('TEST PAPER', '테스트지')); y = H - 30.5 * mm
     if KO: text(c, L, y, '정답과 책 고르기', 22, True)
     else: serif(c, L, y, 'Answers, and which book', 25)
     text(c, L, H - 36.8 * mm, T('Give the page of the book you have in mind. Not sure? Begin with Book 1.', '생각한 책의 쪽을 풀게 해요. 잘 모르겠으면 Book 1부터 해요.'), 9.6)
@@ -224,7 +224,7 @@ def teacher(c, no):
             c.setStrokeColor(LINE); c.setLineWidth(.5); c.line(x, Y, x + cw, Y)
     text(c, W / 2, 7.5 * mm, str(no), 8, True, NAVY, 'c'); c.showPage()
 for KO in (False, True):
-    p = f"{sys.argv[1]}/Placement test ({'KO' if KO else 'EN'}).pdf"; c = canvas.Canvas(p, pagesize=(W, H)); c.setTitle('Placement test | The Piano Butler'); c.setAuthor('Piano Butler')
+    p = f"{sys.argv[1]}/Test paper ({'KO' if KO else 'EN'}).pdf"; c = canvas.Canvas(p, pagesize=(W, H)); c.setTitle('Test paper | The Piano Butler'); c.setAuthor('Piano Butler')
     for i, (n, q) in enumerate(BOOKS): page(c, i + 1, n, q)
     teacher(c, 4); c.save(); print(p)
 for n, q in BOOKS: assert len(q) == 16; print(n, 'answer places', ''.join(str(x[4] + 1) for x in q))
