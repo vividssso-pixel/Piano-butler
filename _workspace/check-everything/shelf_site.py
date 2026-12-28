@@ -30,6 +30,7 @@ def pname(f):   # '<piece>: Analysis' or ': Practice'
     return PIECE[k] + ': ' + {'': 'Analysis', '-practice': 'Practice', '-steps': 'one phrase at a time (sample)', '-guide': 'Guide'}[b[len(k):]]
 SONGS = {'hot-cross-buns.html', 'mary-had-a-little-lamb.html', 'twinkle-twinkle-little-star.html'}   # one page holds both
 PN = {'analysis/' + f: pname(f).replace(': Analysis', ': Analysis + Practice') if f in SONGS else pname(f) for f in pieces}
+pieces.sort(key=lambda f: (PN['analysis/' + f].split(': ')[0], ['Ana', 'Pra', 'Gui', 'one'].index(PN['analysis/' + f].split(': ')[1][:3])))
 TOOLS = {'drills.html?tool=scale-finder': 'Scale finder', 'drills.html?tool=metronome': 'Metronome', 'musicbox.html': 'Music Box, listen', 'music-lab.html': 'Music Lab', 'ear-training/grade-4/': 'Ear training, Grade 4', 'drills.html': 'Dollhouse, a student\'s view', 'teacher-dashboard.html': 'Teacher dashboard (sign in)'}
 names = {'learn/' + f: f'{PARTS[f[0]]} {f[1:-5]}: {title("learn/" + f)}' for f in chap}
 site = f'''<!--site:start--><h3 class="shl" id="waiting"><span>Hidden · 비공개</span><em>On the site, but only someone with the link can see it. Waiting for your yes</em></h3>
