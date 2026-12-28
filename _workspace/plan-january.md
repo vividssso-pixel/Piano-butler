@@ -1,5 +1,7 @@
 # Plan: ready for students in January 2027 (owner: Claude; set 30 Nov 2026, Sohyun "오케이")
 
+**28 Dec 2026, her yes: the eight January bundles are deleted and NOT to be rebuilt.** The Lesson books (`Claude outputs/Books - latest/5 Lesson books/`: First Keys, Book 1, 2, 3) take their place. Every bundle item below is closed. The placement test, print test page and start guide (rewritten) stay in `Print - January/`.
+
 Goal by Tue 5 Jan 2027 (her call, 30 Nov; ready to print the day she is back from her January holiday; she cannot print before then): Beginner to Grade 2, everything a new student needs is printed-ready and agrees:
 placement test -> level bundle (Handbook + Workbook pages, teacher answers) -> homework books (Note Writer, Rhythm Writer)
 -> drills links -> dashboard record.
