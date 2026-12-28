@@ -475,7 +475,7 @@ words and pictures as before. Whole Handbook 0b91d7a2..., whole Workbook 10a730a
 Whole Handbook now fd4f910e..., whole Workbook 5bc6eee2.... 43 live PDFs, 8 level books (checker 8 x ALL OK), 16 Read & listen pictures; 1,109 pages drawn in pdf.js, no error. Checked by the builder only.
 
 ## To build again (a cloud session: PyMuPDF is not in the Mac's shell)
-Stage the two whole books and this folder; `pip install pymupdf uharfbuzz fonttools brotli numpy pillow`; `python3
+Stage the two whole books and this folder; `pip install pymupdf==1.26.7 uharfbuzz fonttools brotli numpy pillow`; `python3
 extract_house.py` on the Mac first if the house may have changed; run `levelbook.py <hb> <wb> house.json <out>
 beginner prelim grade1 grade2`, the selftest, `check_levelbook.py`; send the PDFs back to `5 Level books/`. The swap's output folder must be NEW each time (on 25 Dec an old one put yesterday's copy of one chapter back; found by comparing every
 shelf file's pages with the whole books, put right the same minute). After ANY
