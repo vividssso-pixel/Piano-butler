@@ -118,3 +118,9 @@ context "interrupted" by a call or a locked screen is started again. A closed st
 stand-in for Safari's audio session (tests/loud.js), NOT on an iPhone.
 
 ## p72 (28 Dec): see README-p72.md
+
+## p73: the home is one question (28 Dec, her 20:14 "질문으로 시작해서 버튼 누르게")
+"What would you like to do?" and three buttons: Test my ear (the ear check; after it, Practise for today), Get ready for an exam (the next page asks
+the grade), Choose for myself (Rhythm reading, All nine skills, the Sing and see trial). Each is its own page with a way back. The daily plan, the
+locks and the records are unchanged. "Skip it" is gone: who does not want the test takes another button. Tests: home73.js, today73.js; older tests
+need tests/lad-p73.txt in the helper.
