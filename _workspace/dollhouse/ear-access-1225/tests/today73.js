@@ -9,5 +9,5 @@ for(let k=0;k<3;k++){if(!(await ans()))break;ok(await p.$('[data-ear-end]'),'end
 ok(await p.$('[data-today-done="3"]'),'done page');await S('done');console.log((await p.innerText('[data-today-done]')).replace(/\n+/g,' | '));await p.click('[data-today-home]');await sl(400);await p.click('[data-ear-do="day"]');await sl(300);await S('home2');ok(await p.$('[data-ear-next="done"]'),'home done');
 // tomorrow
 await p.evaluate(()=>{const a=loadRecords();for(const k in a){a[k].lastAt-=864e5;a[k].history.forEach(h=>h.at-=864e5)}localStorage.setItem(REC_KEY,JSON.stringify(a));const e=loadEarCheck();saveEarCheck({...e,at:e.at-864e5})});await p.reload();await sl(2400);await p.click('[data-ear-do="day"]');await sl(300);await S('tomorrow');console.log('tomorrow',(await p.innerText('[data-today-list]')).replace(/\n/g,' | '));
-await p.click('[data-ear-check-see]');await sl(900);await S('map');ok(await p.$('[data-ear-result-plan]'),'plan on map');
+await p.click('[data-ear-check-see]');await sl(900);await S('map');ok(await p.$('[data-ear-start-with]'),'plan on map');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'side');console.log(errs.join(),bad||errs.length?'BAD':'ALL OK');await b.close()})()

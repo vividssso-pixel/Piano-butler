@@ -166,3 +166,14 @@ Her 23:37 "do the questions keep changing, exam practice too?", 23:38 "yes" to t
 - Prelim beat test: six chord orders, blocks or bass and chords, two or three time, three speeds.
 - Still thin, new music needed: Grade 8 lower part (6 phrases), Grade 8 memory (8), Grade 7 memory (10), cadences in Grades 6 to 8 (6, 9 and 12, each in six keys).
 Not checked: the new chords by ear.
+
+# p80 (28 Dec 2026): the ear check's result says where to start
+
+Her 23:50, on the result page: "so I did the test, and where am I meant to start?"
+
+- First on the page: "Start with two parts", why, which step, Start; then the next two. It is the same choice Start makes (earPick). Before, this was a list of the day's
+  rounds, and nothing at all once the day's three were done.
+- The map carries the same 1, 2, 3. "An ear for rhythm" is said only when every skill of that kind was right (it was said with Rhythm missed).
+- A step passed in practice moves its point even when an easier step is open; "Next" on the skills page is the same choice too.
+- The exam button says what it is for: "For an exam: start with Prelim".
+Test: tests/start80.js (five results, visitor and student, WS=320 / 390 / 1280).
