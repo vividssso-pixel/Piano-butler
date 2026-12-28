@@ -16,12 +16,13 @@ const student = async (p, name) => { await p.click('.pb-tab:has-text("Students")
   d.student_avail = [{ student_id: 's1', avail: { cells: ['Tuesday 16:00', 'Tuesday 16:30'], pref: [{ day: 'Tuesday', time: '16:00' }], note: '', from: '2027-04-27' }, updated_at: '2027-02-20T00:00:00Z' }];
   d.time_offers = [{ id: 'o9', student_id: 's2', teacher_id: 'u1', day: 'Thursday', time: '17:00', minutes: 45, from_date: '2027-04-29', status: 'yes', answered_at: '2027-02-28T00:00:00Z', done: false, created_at: '2027-02-27T00:00:00Z' }];
   let { p, errs } = await open(b, file, { w: W, db: d, studio });
-  await p.click('.pb-tab:has-text("Today")').catch(() => {}); await p.waitForTimeout(700);
-  ok(await n(p, '[data-testid=offers-inbox-row][data-status=yes]') === 1, 'Today: the family\'s Yes is shown');
-  ok((await p.textContent('[data-testid=offers-inbox]')).includes('Thursdays 5 pm · 45 min, from 29 Apr'), 'Today: what was offered, from when');
+  await p.click('.pb-tab:has-text("Schedule")').catch(() => {}); await p.waitForTimeout(500);
+  await p.click('[data-testid=sched-part-times]').catch(() => {}); await p.waitForTimeout(700);   // Studio M1
+  ok(await n(p, '[data-testid=offers-inbox-row][data-status=yes]') === 1, 'New times: the family\'s Yes is shown');
+  ok((await p.textContent('[data-testid=offers-inbox]')).includes('Thursdays 5 pm · 45 min, from 29 Apr'), 'New times: what was offered, from when');
   await p.locator('[data-testid=offers-inbox]').screenshot({ path: `l2-inbox-${W}.png` });
   await p.click('[data-testid=offers-inbox-done]'); await p.waitForTimeout(400);
-  ok(await n(p, '[data-testid=offers-inbox]') === 0, 'Done: the answer leaves Today');
+  ok(await n(p, '[data-testid=offers-inbox]') === 0, 'Done: the answer goes');
   await student(p, 'Mia R');
   ok((await p.textContent('[data-testid=detail-avail-wantfrom]')).includes('27 Apr'), 'student page: "wants it from 27 Apr"');
   await p.click('[data-testid=offer-open]'); await p.waitForTimeout(200);
@@ -40,8 +41,9 @@ const student = async (p, name) => { await p.click('.pb-tab:has-text("Students")
   ok(sw <= 0 && errs.length === 0, 'no sideways scroll, no page errors ' + errs.slice(0, 2).join('|'));
   // without migration L
   ({ p, errs } = await open(b, file, { w: W, db: db(), studio, init: [noTable] }));
-  await p.click('.pb-tab:has-text("Today")').catch(() => {}); await p.waitForTimeout(600);
-  ok(await n(p, '[data-testid=offers-inbox]') === 0, 'no table: no Today box');
+  await p.click('.pb-tab:has-text("Schedule")').catch(() => {}); await p.waitForTimeout(400);
+  await p.click('[data-testid=sched-part-times]').catch(() => {}); await p.waitForTimeout(600);
+  ok(await n(p, '[data-testid=offers-inbox]') === 0, 'no table: no answers box');
   await student(p, 'Mia R');
   ok(await n(p, '[data-testid=offers], [data-testid=offer-open]') === 0 && errs.length === 0, 'no table: no offer button, no errors');
   console.log(fails.length ? 'FAILED ' + fails.length : 'ALL OK'); await b.close();

@@ -13,9 +13,10 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   const student = async (name) => { await p.click('.pb-tab:has-text("Students")'); await p.waitForTimeout(500);
     await p.click('button:has-text("All students")').catch(() => {}); await p.waitForTimeout(300);
     await p.locator('text=' + name).first().click(); await p.waitForTimeout(900); };
-  await p.click('.pb-tab:has-text("Today")').catch(() => {}); await p.waitForTimeout(700);
-  const tg = await p.$$eval('[data-testid=request-tag]', x => x.map(e => e.textContent)); ok(tg.includes('In time') && tg.includes('Under 2 days'), 'Today inbox: In time / Under 2 days (' + tg.join(',') + ')');
-  ok((await p.textContent('[data-testid=requests]')).includes('offer another time (their times are in the note)'), 'Today inbox: in-time change says offer another time');
+  await p.click('.pb-tab:has-text("Schedule")').catch(() => {}); await p.waitForTimeout(500);
+  await p.click('[data-testid=sched-part-requests]').catch(() => {}); await p.waitForTimeout(700);   // Studio M1: requests live in Schedule › Requests
+  const tg = await p.$$eval('[data-testid=request-tag]', x => x.map(e => e.textContent)); ok(tg.includes('In time') && tg.includes('Under 2 days'), 'Requests: In time / Under 2 days (' + tg.join(',') + ')');
+  ok((await p.textContent('[data-testid=requests]')).includes('offer another time (their times are in the note)'), 'Requests: in-time change says offer another time');
   await p.locator('[data-testid=requests]').screenshot({ path: `l1-inbox-${W}.png` });
   await student('Mia R');
   ok(await n(p, 'text=Link for parents') === 1, 'Mia: "Link for parents" on the student page with drills off');

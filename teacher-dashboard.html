@@ -163,7 +163,8 @@
     }
     @media (max-width:360px) { .pb-tab { font-size:14.5px; padding:10px 7px 7px; } }
     @media print { .pb-rule, .pb-tabs { display:none !important; } }
-  </style>
+  @media (max-width: 480px) { .sched-sub { display: none !important; } [data-testid=sched-parts] button { padding: 10px 8px !important; } [data-testid=sched-parts] button > span:first-child { font-size: 13.5px !important; white-space: nowrap; } }
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -349,7 +350,7 @@ const l2Clock = (t) => { const [h, m] = String(t || "0:0").split(":").map(Number
 const l2Times = () => { const o = []; for (let m = 7 * 60; m < 21 * 60; m += 15) o.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")); return o; };
 const l2What = (o) => o.day + "s " + l2Clock(o.time) + (o.minutes ? " · " + o.minutes + " min" : "") + ", from " + fmtShort(o.from_date);
 const L2_ST = { sent: ["Waiting for the family", "#eeeef6", "#26296b"], yes: ["Yes, confirmed", "#e8f4ee", "#2e8a6e"], no: ["No", "#fdece5", "#b8421f"], withdrawn: ["Withdrawn", "#f2f2f6", "#9a9cc0"] };
-function TimeOffers({ student }) {
+function TimeOffers({ student, listOnly }) {
   const [rows, setRows] = React.useState(null);   // null: loading or no table (phase L not run): nothing shown
   const [open, setOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -381,7 +382,7 @@ function TimeOffers({ student }) {
           <span style={{fontSize:11, fontWeight:800, letterSpacing:".04em", textTransform:"uppercase", borderRadius:99, padding:"1px 8px", background:st[1], color:st[2]}}>{st[0]}</span>
           {o.status === "sent" ? <button className="underline" style={{fontSize:12, color:"#6d6f9c"}} onClick={() => withdraw(o)} data-testid="offer-withdraw">Withdraw</button> : null}
         </div>); })}
-      {!open ? <button onClick={start} className="pb-act mt-1.5" style={{padding:"2px 10px", fontSize:12}} data-testid="offer-open">Offer a new regular time</button> : (
+      {listOnly ? null : !open ? <button onClick={start} className="pb-act mt-1.5" style={{padding:"2px 10px", fontSize:12}} data-testid="offer-open">Offer a new regular time</button> : (
         <div className="mt-2 p-3 rounded-xl" style={{background:"#f6f6fb", border:"1px solid #ecebf3"}} data-testid="offer-form">
           <div className="flex flex-wrap items-center gap-2">
             <select style={sel} value={f.day} onChange={e => setF({ ...f, day: e.target.value })} aria-label="Day" data-testid="offer-day">{L2_DAYS.map(d => <option key={d}>{d}</option>)}</select>
@@ -400,7 +401,7 @@ function TimeOffers({ student }) {
     </div>
   );
 }
-function OffersInbox({ students, onOpen }) {
+function OffersInbox({ students, onOpen, onChange }) {
   const [rows, setRows] = React.useState([]);
   const load = React.useCallback(() => {
     _supabase.from("time_offers").select("*").in("status", ["yes", "no"]).eq("done", false).order("answered_at", { ascending: false }).limit(30)
@@ -408,7 +409,7 @@ function OffersInbox({ students, onOpen }) {
   }, []);
   React.useEffect(() => { load(); window.addEventListener("focus", load); return () => window.removeEventListener("focus", load); }, []);
   if (!rows.length) return null;
-  const done = async (o) => { await _supabase.from("time_offers").update({ done: true }).eq("id", o.id); load(); };
+  const done = async (o) => { await _supabase.from("time_offers").update({ done: true }).eq("id", o.id); load(); if (onChange) onChange(); };
   return (
     <div className="card p-5 mb-6 fade-in" data-testid="offers-inbox">
       <h2 className="font-bold mb-1" style={{fontSize:15, color:"#26296b"}}>Answers to new times</h2>
@@ -421,6 +422,51 @@ function OffersInbox({ students, onOpen }) {
           <div className="text-sm mt-0.5" style={{color:"#4a4d86"}}>{l2What(o)}{o.status === "yes" ? " · change the lesson time in Edit for that date" : " · offer another time if there is one"}</div>
           <button onClick={() => done(o)} className="pb-act mt-2" style={{padding:"3px 11px", fontSize:12.5}} data-testid="offers-inbox-done">Done</button>
         </div>); })}
+    </div>
+  );
+}
+/* ═══ Studio M1: the Schedule's three parts and Today's to-do line ═══ */
+function SchedParts({ part, setPart, counts }) {
+  const P = [["week", "Week", "The lesson calendar"], ["times", "New times", "Families' times · offer one"], ["requests", "Requests", "Changes and cancellations"]];
+  return (
+    <div className="no-print mb-4" role="tablist" aria-label="Schedule" data-testid="sched-parts" style={{display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:8}}>
+      {P.map(([k, label, sub]) => { const on = part === k, n = counts && counts[k]; return (
+        <button key={k} role="tab" aria-selected={on ? "true" : "false"} onClick={() => setPart(k)} data-testid={"sched-part-" + k}
+          style={{textAlign:"left", padding:"10px 12px", borderRadius:14, cursor:"pointer", border:"1.5px solid " + (on ? "#26296b" : "rgba(38,41,107,0.18)"), background: on ? "#26296b" : "#fff", color: on ? "#fff" : "#26296b", minWidth:0}}>
+          <span style={{display:"flex", alignItems:"center", gap:6, fontWeight:800, fontSize:14.5}}>{label}
+            {n ? <span data-testid={"sched-count-" + k} style={{fontSize:11, fontWeight:800, borderRadius:99, padding:"1px 7px", background:"#e4572e", color:"#fff"}}>{n}</span> : null}</span>
+          <span className="sched-sub" style={{display:"block", fontSize:11.5, opacity: on ? 0.85 : 0.7, marginTop:2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis"}}>{sub}</span>
+        </button>); })}
+    </div>
+  );
+}
+// new requests and answers to new times, counted for the to-do line and the badges
+function useStudioTodo(userId, tick) {
+  const [c, setC] = React.useState({ requests: 0, times: 0 });
+  React.useEffect(() => {
+    let off = false;
+    const run = async () => {
+      let r = 0, t = 0;
+      try { const a = await _supabase.from("lesson_requests").select("id,status").eq("teacher_id", userId).limit(200); if (!a.error) r = (a.data || []).filter(x => x.status !== "done").length; } catch (e) {}
+      try { const b = await _supabase.from("time_offers").select("id,status,done").in("status", ["yes", "no"]).eq("done", false).limit(200); if (!b.error) t = (b.data || []).length; } catch (e) {}
+      if (!off) setC({ requests: r, times: t });
+    };
+    if (userId) run();
+    const f = () => userId && run(); window.addEventListener("focus", f);
+    return () => { off = true; window.removeEventListener("focus", f); };
+  }, [userId, tick]);
+  return c;
+}
+function TodayTodo({ counts, onGo }) {
+  if (!counts.requests && !counts.times) return null;
+  const b = (n, label, k) => n ? (
+    <button onClick={() => onGo(k)} data-testid={"todo-" + k} className="pb-act" style={{display:"inline-flex", alignItems:"center", gap:8, padding:"8px 14px", fontSize:13.5}}>
+      <span style={{fontSize:12, fontWeight:800, borderRadius:99, padding:"1px 8px", background:"#e4572e", color:"#fff"}}>{n}</span>{label} ›</button>) : null;
+  return (
+    <div className="card p-4 mb-6 flex flex-wrap items-center gap-2" data-testid="today-todo">
+      <b style={{color:"#26296b", fontSize:14, marginRight:4}}>To do</b>
+      {b(counts.requests, counts.requests === 1 ? "lesson change request" : "lesson change requests", "requests")}
+      {b(counts.times, counts.times === 1 ? "answer to a new time" : "answers to new times", "times")}
     </div>
   );
 }
@@ -5835,7 +5881,9 @@ function FitPanel({ students, ids, setIds, onEdit }) {
                 <b style={{color:"#26296b"}}>{s.name}</b>{" "}
                 {fitHas(s) ? <span>{sum.slice(0, 4).join(", ")}{sum.length > 4 ? ", +" + (sum.length - 4) + " more" : ""}{pt ? <span style={{color:"#26296b", fontWeight:600}}>{(sum.length ? " · " : "") + pt}</span> : null}</span>
                   : <span>No times yet: Edit times to mark them.</span>}
+                {s.avail && s.avail.wantFrom ? <span style={{fontWeight:600, color:"#26296b"}}> · from {fmtShort(s.avail.wantFrom)}</span> : null}
                 {note ? <div style={{fontStyle:"italic"}}>{note}</div> : null}
+                <TimeOffers student={s} listOnly/>
               </div>
               <button className="pb-act" style={{padding:"3px 10px", fontSize:12}} onClick={() => onEdit(s)} data-testid="fit-edit">Edit times</button>
             </div>
@@ -5848,7 +5896,20 @@ function FitPanel({ students, ids, setIds, onEdit }) {
 
 // Tap an empty time while fitting: who could take it (anyone with marked times, not only the chosen)
 function FitPick({ pick, students, byDay, onClose, onOpenStudent, onAddHere }) {
+  const [offerFor, setOfferFor] = React.useState(null), [ofFrom, setOfFrom] = React.useState(""), [ofMsg, setOfMsg] = React.useState(""), [ofBusy, setOfBusy] = React.useState(false);
+  const studio = useStudioSettings();
+  React.useEffect(() => { setOfferFor(null); setOfMsg(""); }, [pick]);
   if (!pick) return null;
+  const nextTerm = () => { const t = Object.values((studio && studio.terms) || {}).map(x => x && x.start).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x || "") && x > todayStr()).sort(); return t[0] || ""; };
+  const startOffer = (s) => { setOfferFor(s); setOfMsg(""); setOfFrom((s.avail && s.avail.wantFrom) || nextTerm()); };
+  const sendOffer = async (r) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ofFrom)) { setOfMsg("Choose the date it starts."); return; }
+    setOfBusy(true); setOfMsg("");
+    const { error } = await _supabase.from("time_offers").insert({ student_id: r.s.id, day: pick.day, time: pick.time, minutes: r.dur, from_date: ofFrom, note: null });
+    setOfBusy(false);
+    setOfMsg(error ? "Could not send: " + error.message : "Offered. " + firstNameOf(r.s.name) + "'s family will see it on their lesson page.");
+    if (!error) setOfferFor(null);
+  };
   const from = fitMin(pick.time);
   const here = fitClash(byDay[pick.day], from, from + 15, null);
   const rows = students.filter(s => !s.test && !s.paused && fitHas(s)).map(s => {
@@ -5865,16 +5926,24 @@ function FitPick({ pick, students, byDay, onClose, onOpenStudent, onAddHere }) {
         <p style={{margin:"0 0 8px", fontSize:12, color:"#6d6f9c"}}>{here.length ? "You have " + here.map(x => firstNameOf(x.student.name)).join(", ") + " then." : "Who could take this time"}</p>
         {rows.length ? rows.map(r => (
           <div key={r.s.id} data-testid="fit-pick-row" data-student={r.s.id} data-rank={r.rank} data-clash={r.clash.length ? "1" : "0"}
-            style={{display:"flex", alignItems:"center", gap:8, padding:"6px 0", borderTop:"1px solid rgba(38,41,107,0.08)"}}>
+            style={{display:"flex", flexWrap:"wrap", alignItems:"center", gap:8, padding:"6px 0", borderTop:"1px solid rgba(38,41,107,0.08)"}}>
             <div style={{flex:1, minWidth:0, fontSize:13}}>
               <b style={{color:"#26296b"}}>{r.s.name}</b>{" "}
               <span style={{fontSize:11.5, color:"#6d6f9c"}}>{r.dur} min{!r.s.lessonDay ? " · Waiting" : r.s.notConfirmed ? " · Not confirmed" : ""}</span>
               {r.rank ? <span style={{marginLeft:6, fontSize:11, fontWeight:800, color:"#fff", background:"#26296b", borderRadius:99, padding:"1px 7px"}}>{FIT_ORD[r.rank - 1]} choice</span> : null}
               {r.clash.length ? <div style={{fontSize:11.5, color:"#c0431f"}}>Clashes with {r.clash.map(x => firstNameOf(x.student.name) + " " + fmtTime(x.time)).join(", ")}</div> : null}
             </div>
+            {!r.clash.length ? <button className="pb-act" style={{padding:"3px 10px", fontSize:12, background:"#26296b", color:"#fff", borderColor:"#26296b"}} onClick={() => startOffer(r.s)} data-testid="fit-pick-offer">Offer</button> : null}
             <button className="pb-act" style={{padding:"3px 10px", fontSize:12}} onClick={() => onOpenStudent(r.s)}>Open</button>
+            {offerFor && offerFor.id === r.s.id ? (
+              <div style={{flexBasis:"100%", display:"flex", flexWrap:"wrap", alignItems:"center", gap:6, padding:"6px 0 2px", fontSize:12.5, color:"#4a4d86"}} data-testid="fit-pick-offer-form">
+                <span>{pick.day}s {fmtTime(pick.time)} · {r.dur} min, from</span>
+                <input type="date" value={ofFrom} onChange={e => setOfFrom(e.target.value)} aria-label="Starts on" data-testid="fit-pick-offer-from" style={{fontSize:12.5, padding:"3px 6px", borderRadius:8, border:"1px solid rgba(38,41,107,0.25)"}}/>
+                <button className="btn-primary text-xs py-1.5 px-3" disabled={ofBusy} onClick={() => sendOffer(r)} data-testid="fit-pick-offer-send">{ofBusy ? "Sending…" : "Send offer"}</button>
+              </div>) : null}
           </div>
         )) : <p style={{fontSize:13, color:"#4a4d86", margin:"4px 0"}} data-testid="fit-pick-none">No one has marked this time.</p>}
+        {ofMsg ? <p data-testid="fit-pick-msg" style={{fontSize:12.5, margin:"8px 0 0", color: /^Offered/.test(ofMsg) ? "#2e8a6e" : "#b8421f"}}>{ofMsg}</p> : null}
         <div style={{display:"flex", gap:8, marginTop:10}}>
           <button className="pb-act" style={{fontSize:12.5}} onClick={() => onAddHere(pick)} data-testid="fit-pick-add">Add a lesson here</button>
           <span style={{flex:1}}/>
@@ -5885,12 +5954,13 @@ function FitPick({ pick, students, byDay, onClose, onOpenStudent, onAddHere }) {
   );
 }
 
-function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent, onPatch, onSetLength }) {
+function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent, onPatch, onSetLength }) {
   const [weekOffset, setWeekOffset] = React.useState(0);
   const studio = useStudioSettings();   // Studio F11: closed days
   const [closeOn, setCloseOn] = React.useState(false);   // Studio F19
   const [menu, setMenu] = React.useState(null);   // Studio F11: the lesson menu
-  const [fitIds, setFitIds] = React.useState(null);   // Studio F12: fitting times (null = off; else the chosen students' ids)
+  const fitDefault = () => students.filter(s => !s.test && (!s.lessonDay || s.notConfirmed || (s.avail && s.avail.from === "family")) && fitHas(s)).sort((a, b) => (a.lessonDay ? 1 : 0) - (b.lessonDay ? 1 : 0) || a.name.localeCompare(b.name)).map(s => s.id);
+  const [fitIds, setFitIds] = React.useState(() => mode === "times" ? fitDefault() : null);   // Studio F12 (M1: on in New times)
   const [fitPick, setFitPick] = React.useState(null), [availFor, setAvailFor] = React.useState(null);
   // weekOverrides is now just an alias for the Supabase-backed overrides prop
   const weekOverrides = overrides || {};
@@ -6243,9 +6313,12 @@ function ScheduleView({ students, logs, overrides, onLog, onAbsence, onSelect, o
       </div>
 
       {/* ── Studio F12: fitting times ── */}
-      <div style={{display:"flex", justifyContent:"flex-end", flexWrap:"wrap", gap:8, marginBottom:10}} className="no-print">
+      {mode === "times" ? (
+        <p className="no-print" data-testid="times-steps" style={{fontSize:13.5, color:"#26296b", margin:"0 0 10px", fontWeight:600}}>1 Choose the families below · 2 Tap a free time on the calendar · 3 Offer it to a family who can come. They answer Yes or No on their page.</p>
+      ) : null}
+      <div style={{display: mode === "times" ? "none" : "flex", justifyContent:"flex-end", flexWrap:"wrap", gap:8, marginBottom:10}} className="no-print">
         <button className="pb-act" data-testid="cd-toggle" aria-pressed={closeOn ? "true" : "false"} style={closeOn ? {background:"#26296b", color:"#fff", borderColor:"#26296b"} : null} onClick={() => setCloseOn(x => !x)}>Close days</button>
-        <button className="pb-act" data-testid="fit-toggle" aria-pressed={fitOn ? "true" : "false"}
+        <button className="pb-act" data-testid="fit-toggle" aria-pressed={fitOn ? "true" : "false"} hidden={mode === "week"}
           style={fitOn ? {background:"#26296b", color:"#fff", borderColor:"#26296b"} : null}
           onClick={() => { setFitPick(null); setFitIds(fitOn ? null : students.filter(s => !s.test && (!s.lessonDay || s.notConfirmed) && fitHas(s)).sort((a, b) => (a.lessonDay ? 1 : 0) - (b.lessonDay ? 1 : 0) || a.name.localeCompare(b.name)).map(s => s.id)); }}>
           {fitOn ? "Close fitting times" : "Fitting times"}
@@ -6709,6 +6782,8 @@ function App() {
   const [logs,     setLogs]     = useState([]);
   const [view,     setView]     = useState("list");
   const [tab,      setTab]      = useState("today");
+  const [schedPart, setSchedPart] = useState("week");   // Studio M1
+  const [todoTick, setTodoTick] = useState(0);
   const [selected, setSelected] = useState(null);
   const [showAdd,  setShowAdd]  = useState(false);
   const [editing,  setEditing]  = useState(null);
@@ -6724,6 +6799,7 @@ function App() {
   const [absencePreset, setAbsencePreset] = useState(null); // Studio F3: date, reason and notes from a parent request
   const [pauseTarget,   setPauseTarget]   = useState(null); // student to pause (shows modal)
   const [userId,   setUserId]   = useState(null);
+  const todo = useStudioTodo(userId, todoTick + (tab === "today" ? 1000 : 0));   // Studio M1
   const [userEmail, setUserEmail] = useState("");   // shown in the header so it is clear which account is signed in
   const [loading,  setLoading]  = useState(true);
   const [dbError,  setDbError]  = useState("");
@@ -7267,12 +7343,7 @@ function App() {
 
         {/* Today tab */}
         {tab==="today" && <StudioOffice students={students} logs={logs} onOpenFees={() => setTab("fees")}/>}
-        {tab==="today" && <OffersInbox students={students} onOpen={s=>{setSelected(s);setView("detail");setTab("students");}}/>}
-        {tab==="today" && (
-          <RequestsInbox userId={userId} students={students} logs={logs} overrides={overrides}
-            onSkip={(s, slotIdx, weekKey, when) => { if (confirm("Take " + firstNameOf(s.name) + "'s lesson on " + when + " off the schedule for that week?")) saveOverride({ weekKey, studentId: s.id, slotIdx, skip: true }); }}
-            onNoLesson={(s, preset) => { setAbsencePreset(preset); setAbsenceTarget(s); }}/>
-        )}
+        {tab==="today" && <TodayTodo counts={todo} onGo={(k) => { setSchedPart(k); setTab("schedule"); }}/>}
         {tab==="today" && (
           <TodayView
             students={students}
@@ -7291,9 +7362,16 @@ function App() {
         {/* Fees tab (Studio F5) */}
         {tab==="fees" && <FeesView students={students} logs={logs} onPatch={patchStudent} overrides={overrides}/>}
 
-        {/* Schedule tab */}
-        {tab==="schedule" && (
-          <ScheduleView
+        {/* Schedule tab: Week / New times / Requests (Studio M1) */}
+        {tab==="schedule" && <SchedParts part={schedPart} setPart={(k) => { setSchedPart(k); setTodoTick(x => x + 1); }} counts={todo}/>}
+        {tab==="schedule" && schedPart==="times" && <OffersInbox students={students} onOpen={s=>{setSelected(s);setView("detail");setTab("students");}} onChange={() => setTodoTick(x => x + 1)}/>}
+        {tab==="schedule" && schedPart==="requests" && (
+          <RequestsInbox userId={userId} students={students} logs={logs} overrides={overrides}
+            onSkip={(s, slotIdx, weekKey, when) => { if (confirm("Take " + firstNameOf(s.name) + "'s lesson on " + when + " off the schedule for that week?")) saveOverride({ weekKey, studentId: s.id, slotIdx, skip: true }); }}
+            onNoLesson={(s, preset) => { setAbsencePreset(preset); setAbsenceTarget(s); }}/>
+        )}
+        {tab==="schedule" && schedPart!=="requests" && (
+          <ScheduleView key={schedPart} mode={schedPart}
             students={students}
             logs={logs}
             overrides={overrides}
