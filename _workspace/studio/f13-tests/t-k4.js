@@ -8,18 +8,22 @@ const rpc = () => { let v; Object.defineProperty(window, 'supabase', { configura
 const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__CLIP.push(t); return Promise.resolve(); } } }); };
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  const d = db(); d.student_links = [{ id: 'l1', student_id: 's1', token: 'tok1aaaa'.padEnd(40, 'x'), active: true, display_name: 'Mia' }];
+  const d = db(); d.lesson_requests = [{ id: 'r1', teacher_id: 'u1', student_id: 's1', lesson_at: '2027-03-08T05:00:00Z', kind: 'move', hours_before: 100, in_time: true, status: 'new', note: 'Tue after 4', created_at: '2027-03-01T07:00:00Z' }, { id: 'r2', teacher_id: 'u1', student_id: 's1', lesson_at: '2027-03-02T05:00:00Z', kind: 'miss', hours_before: 20, in_time: false, status: 'new', note: null, created_at: '2027-03-01T08:00:00Z' }]; d.student_links = [{ id: 'l1', student_id: 's1', token: 'tok1aaaa'.padEnd(40, 'x'), active: true, display_name: 'Mia' }];
   const { p, errs } = await open(b, file, { w: W, db: d, studio: { ...studio, drillsOn: false }, init: [rpc, clip] });
   const student = async (name) => { await p.click('.pb-tab:has-text("Students")'); await p.waitForTimeout(500);
     await p.click('button:has-text("All students")').catch(() => {}); await p.waitForTimeout(300);
     await p.locator('text=' + name).first().click(); await p.waitForTimeout(900); };
+  await p.click('.pb-tab:has-text("Today")').catch(() => {}); await p.waitForTimeout(700);
+  const tg = await p.$$eval('[data-testid=request-tag]', x => x.map(e => e.textContent)); ok(tg.includes('In time') && tg.includes('Under 2 days'), 'Today inbox: In time / Under 2 days (' + tg.join(',') + ')');
+  ok((await p.textContent('[data-testid=requests]')).includes('offer another time (their times are in the note)'), 'Today inbox: in-time change says offer another time');
+  await p.locator('[data-testid=requests]').screenshot({ path: `l1-inbox-${W}.png` });
   await student('Mia R');
   ok(await n(p, 'text=Link for parents') === 1, 'Mia: "Link for parents" on the student page with drills off');
   ok(await n(p, '[data-testid=lesson-link-copy]') === 1 && await n(p, '[data-testid=lesson-link-msg]') === 1 && await n(p, '[data-testid=lesson-link-times]') === 1, 'Mia: Copy link, Copy message, Copy times message');
   ok(await n(p, '#student-link-url') === 0 && await n(p, 'text=Trying it yourself') === 0, 'Mia: no drills link, no drills tips');
   await p.click('[data-testid=lesson-link-msg]'); await p.click('[data-testid=lesson-link-times]'); await p.waitForTimeout(200);
   const c = await p.evaluate(() => window.__CLIP);
-  ok(c[0] && c[0].includes('lesson.html#k=tok1aaaa') && c[0].includes('usual time'), 'lesson-change message: link + online at the usual time');
+  ok(c[0] && c[0].includes('lesson.html#k=tok1aaaa') && c[0].includes('2 days (48 hours)'), 'lesson-change message: link + 2 days’ notice (current policy)');
   ok(c[1] && /lesson\.html#k=tok1aaaa[x]+&times\n/.test(c[1]) && c[1].includes('I will confirm a time'), 'times message: link ending &times (opens at Times that suit you)');
   await p.locator('[data-testid=lesson-link]').scrollIntoViewIfNeeded(); await p.locator('section:has-text("Link for parents")').first().screenshot({ path: `k4-mia-${W}.png` });
   const sw1 = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);

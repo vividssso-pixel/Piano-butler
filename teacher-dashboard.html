@@ -2377,7 +2377,12 @@ const makeToken = () => {
 const studentLinkUrl = (token) => new URL("drills.html", window.location.href).href.split("#")[0] + "#k=" + token;
 // Studio F4: the parents' lesson-change page, lesson.html#k=<the same token> (migrations/2026-12-04_phaseF_lesson-requests.sql)
 const lessonLinkUrl = (token) => new URL("lesson.html", window.location.href).href.split("#")[0] + "#k=" + token;
-const LESSON_LINK_MSG = (url) => "Hi! For lesson changes or cancellations, please use this link instead of texting:\n" + url + "\nIf your child can't come, the lesson can be online at the usual time: ask there by 2 hours before. It shows the studio policy and keeps a record for both of us.";
+// Studio L1 (her 28 Dec): her current policy (2 days' notice) until this Sydney date 'YYYY-MM-DD'; from it the 2027 policy.
+// Keep it the same as NEW_POLICY_FROM in lesson.html.
+const PB_NEW_POLICY_FROM = "";
+const pbNewPol = () => /^\d{4}-\d{2}-\d{2}$/.test(PB_NEW_POLICY_FROM) && todayStr() >= PB_NEW_POLICY_FROM;
+const LESSON_LINK_MSG_2027 = (url) => "Hi! For lesson changes or cancellations, please use this link instead of texting:\n" + url + "\nIf your child can't come, the lesson can be online at the usual time: ask there by 2 hours before. It shows the studio policy and keeps a record for both of us.";
+const LESSON_LINK_MSG = (url) => pbNewPol() ? LESSON_LINK_MSG_2027(url) : "Hi! For lesson changes or cancellations, please use this link instead of texting:\n" + url + "\nPlease tell me at least 2 days (48 hours) before the lesson: then we can arrange another time or an online lesson. It shows the studio policy and keeps a record for both of us.";
 const TIMES_LINK_MSG = (url) => "Hi! To plan next term's lessons, please tap every time your child could come each week, mark your best times if you have them, and press Save:\n" + url + "&times\nIt does not change your lesson time now. I will confirm a time with you.";   // Studio K4
 function LessonLinkBox({ token, active, noTime }) {   // Studio K3: noTime = no lesson time yet, so no link
   const [ready, setReady] = useState(undefined);   // undefined checking, true the page works, false the migration is not run
@@ -2403,7 +2408,7 @@ function LessonLinkBox({ token, active, noTime }) {   // Studio K3: noTime = no 
   return (
     <div className="mt-4 pt-4" style={{borderTop:"1px solid #ecebf3"}} data-testid="lesson-link">
       <p className="text-sm font-bold mb-1" style={{color:"#26296b"}}>Lesson changes (for parents)</p>
-      <p className="text-xs text-slate-500 mb-2">Parents send changes and cancellations here instead of texting. It explains the studio policy every time (no make-ups; online at the usual time instead) and the request lands on your Today tab.</p>
+      <p className="text-xs text-slate-500 mb-2">Parents send changes and cancellations here instead of texting. It explains the studio policy every time ({pbNewPol() ? "no make-ups; online at the usual time instead" : "2 days' notice: another time or online; under 2 days the full fee, no make-up"}) and the request lands on your Today tab.</p>
       {ready === false && <p className="text-xs rounded-lg p-2 mb-2" style={{background:"#fdece5",color:"#b8421f"}} data-testid="lesson-link-off">Not switched on yet: run migrations/2026-12-04_phaseF_lesson-requests.sql once in Supabase (SQL Editor). Don't send this link before then.</p>}
       <div className="flex gap-2 items-center flex-wrap">
         <input readOnly className="input" style={{flex:"1 1 280px",fontSize:12,opacity:active && ready ? 1 : 0.55}} value={url} onFocus={e=>e.target.select()} aria-label="Lesson changes link"/>
@@ -4488,7 +4493,7 @@ function feeMsg(kind, s, c, key, studio, no, link) {
   return hi + " here is " + first + "'s piano lesson invoice for " + feeTermLabel(key) + (c.kind === "month" ? ".\n" : " (" + fmtShort(c.term.start) + " to " + fmtShort(c.term.end) + ").\n")
     + sum + "\nDue before the first lesson, " + fmtShort(c.first) + ".\n" + feePayLine(s, studio, no)
     + "\nInvoice " + no + " · " + studio.business + (studio.abn ? " · ABN " + studio.abn : "")
-    + (link ? "\nIf " + first + " can't come to a lesson, it can be online at the usual time: " + link : "");
+    + (link ? (pbNewPol() ? "\nIf " + first + " can't come to a lesson, it can be online at the usual time: " : "\nLesson changes and cancellations (2 days' notice): ") + link : "");
 }
 const feeSms = (s, text) => "sms:" + String(s.mobile || "").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(text);
 const feeMail = (s, subject, text) => "mailto:" + encodeURIComponent(s.email || "") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
@@ -4523,7 +4528,7 @@ function feeOpenInvoice(s, c, key, studio, no, fam) {
     + '<table><thead><tr><th>Item</th><th class="r">Lessons</th><th class="r">Per lesson</th><th class="r">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + (paid ? '<div class="box"><b>Paid ' + e(fmtDate(paid)) + '</b>' + (c.inv.paidBy ? ' · ' + e(c.inv.paidBy === "cash" ? "cash" : "bank transfer") : '') + '. Thank you.</div>'
             : '<div class="box"><b>Due before the first lesson, ' + e(fmtDate(c.first)) + '.</b><br>' + e(feePayLine(s, studio, no)) + '</div>')
-    + '<p class="pol">Studio policy: fees are paid once a ' + (c.kind === "month" ? 'month' : 'term') + ', in full, before the ' + (c.kind === "month" ? 'month' : 'term') + '’s first lesson. A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students. A lesson the teacher cancels ' + (c.kind === "month" ? 'is not charged' : 'comes off the next term’s invoice') + '. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
+    + '<p class="pol">Studio policy: fees are paid once a ' + (c.kind === "month" ? 'month' : 'term') + ', in full, before the ' + (c.kind === "month" ? 'month' : 'term') + '’s first lesson. ' + (pbNewPol() ? 'A lesson your child misses is not made up, refunded or carried over; instead it can be online at the usual time (ask through your lesson link by 2 hours before), and every term has one studio class for all students.' : 'Changes and cancellations need 2 days’ notice (48 hours): then another time or an online lesson is arranged. With less notice the full lesson fee applies and there is no make-up lesson; it can still be online at the usual time.') + '  A lesson the teacher cancels ' + (c.kind === "month" ? 'is not charged' : 'comes off the next term’s invoice') + '. To stop lessons, tell the teacher at least 2 weeks before the next term.</p>'
     + '</div></body></html>');
   w.document.close();
 }
@@ -4780,17 +4785,18 @@ function RequestsInbox({ userId, students, logs, overrides, onSkip, onNoLesson }
           const ov = overrides[wk + "/" + r.student_id + "/" + slot];
           const skipped = !!(ov && ov.skip);
           const logged = logs.some(l => String(l.studentId) === String(r.student_id) && l.date === p.ymd);
-          const isDone = r.status === "done", late = r.kind === "online" && +r.hours_before < 2;
+          const isDone = r.status === "done", np = pbNewPol(), late = np ? r.kind === "online" && +r.hours_before < 2 : !r.in_time;
           return (
             <div key={r.id} className="py-3" style={{borderTop:"1px solid #ecebf3",opacity:isDone ? .55 : 1}} data-testid="request-row" data-in-time={r.in_time ? "1" : "0"} data-status={r.status}>
               <div className="flex flex-wrap items-center gap-2">
                 <b style={{color:"#26296b"}}>{s ? s.name : "A student"}</b>
                 <span className="text-sm" style={{color:"#26296b"}}>{reqWhen(r.lesson_at)}</span>
-                <span style={{fontSize:11,fontWeight:800,letterSpacing:".05em",textTransform:"uppercase",borderRadius:99,padding:"2px 9px",background:late ? "#fdece5" : r.kind === "online" ? "#e8f4ee" : "#eeeef6",color:late ? "#b8421f" : r.kind === "online" ? "#2e8a6e" : "#26296b"}} data-testid="request-tag">{late ? "Under 2 hours" : r.kind === "online" ? "Online" : "No make-up"}</span>
+                <span style={{fontSize:11,fontWeight:800,letterSpacing:".05em",textTransform:"uppercase",borderRadius:99,padding:"2px 9px",background:late ? "#fdece5" : r.kind === "online" ? "#e8f4ee" : "#eeeef6",color:late ? "#b8421f" : r.kind === "online" ? "#2e8a6e" : "#26296b"}} data-testid="request-tag">{np ? (late ? "Under 2 hours" : r.kind === "online" ? "Online" : "No make-up") : (late ? "Under 2 days" : "In time")}</span>
               </div>
               <div className="text-sm mt-0.5" style={{color:"#4a4d86"}}>
                 <b>{REQ_KIND[r.kind] || r.kind}</b>
-                {r.kind === "online" ? (late ? " · under 2 hours’ notice: message them if it can still be online" : " · send the video link") : r.kind === "move" ? " · times change only from a new term (2027 policy)" : " · not made up, refunded or carried over; send the home plan"}
+                {np ? (r.kind === "online" ? (late ? " · under 2 hours’ notice: message them if it can still be online" : " · send the video link") : r.kind === "move" ? " · times change only from a new term (2027 policy)" : " · not made up, refunded or carried over; send the home plan")
+                  : (r.kind === "online" ? " · send the video link" : late ? " · under 2 days: full fee, no make-up (online still possible)" : r.kind === "move" ? " · offer another time (their times are in the note)" : " · offer another time or online")}
               </div>
               {r.note ? <div className="text-sm mt-1" style={{color:"#26296b",background:"#f6f6fb",borderRadius:8,padding:"6px 10px"}} data-testid="request-note">“{r.note}”</div> : null}
               <div className="text-xs mt-1" style={{color:"#9a9cc0"}}>Sent {reqAgo(r.created_at)} · {Math.floor(+r.hours_before)} hours before the lesson</div>

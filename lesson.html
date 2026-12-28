@@ -102,7 +102,13 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 <p class="sub">Tell me here instead of by text. It keeps a dated record for both of us.</p>
 <a class="tlink" id="tlink" href="#times" hidden>Planning the next term? Mark the times that suit you ↓</a>
 
-<div class="policy"><b>Studio policy</b><ul>
+<div class="policy" id="polOld"><b>Studio policy</b><ul>
+  <li>Changes and cancellations need <strong>2 days’ notice (48 hours)</strong>.</li>
+  <li>With 2 days’ notice: we arrange another time or an online lesson.</li>
+  <li>Less than 2 days: the full lesson fee applies and there is no make-up lesson. You can still have the lesson <strong>online at the usual time</strong>.</li>
+</ul></div>
+
+<div class="policy" id="polNew" hidden><b>Studio policy</b><ul>
   <li>Your lesson time is kept for you all term, so a missed lesson is <strong>not made up, refunded or carried over</strong>.</li>
   <li>Instead, the lesson can be <strong>online at the usual time</strong>. Ask here by 2 hours before the lesson.</li>
   <li>If you miss a lesson, a Piano Butler home pack for the week keeps practice going, and every term has one studio class for all students.</li>
@@ -126,6 +132,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   <h2>What do you need?</h2>
   <div class="opts">
     <button type="button" class="opt" id="o-online" aria-pressed="false"><b>Have it online at the usual time</b><span>Same day and time, by video call.</span></button>
+    <button type="button" class="opt" id="o-move" aria-pressed="false"><b>Change the time</b><span>We can’t come at the usual time.</span></button>
     <button type="button" class="opt" id="o-miss" aria-pressed="false"><b>We will miss this lesson</b><span>Illness, holiday or anything else.</span></button>
   </div>
   <div class="answer" id="answer" hidden></div>
@@ -168,8 +175,12 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   var SHOW = 4;            // upcoming lessons listed
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-  var KINDS = ['online','miss'];
-  var token = '', info = null, skew = 0, notice = 2 /* hours: online at the usual time */, demo = false, lessons = [], pick = null, choice = null, sending = false;
+  // The 2027 policy (no make-up; online by 2 hours) starts on this Sydney date, 'YYYY-MM-DD'. Empty: her current policy
+  // (2 days' notice: another time or online; under 2 days full fee, no make-up). Her 28 Dec: change it next year, after notice.
+  var NEW_POLICY_FROM = '';
+  var NEWPOL = false;   // set in start() from the server's clock
+  var KINDS = ['online','move','miss'];
+  var token = '', info = null, skew = 0, notice = 48 /* hours */, demo = false, lessons = [], pick = null, choice = null, sending = false;
 
   function serverNow(){ return new Date(Date.now() + skew); }
 
@@ -179,7 +190,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
       ? { ok: true, data: { name: 'Clara', lessons: [{ day: 'Monday', time: '16:00' }, null], minutes: 30, server_time: new Date().toISOString(), off: demoOff() } }
       : fn === 'pb_avail_get' ? { ok: true, data: { ok: true, from: 'none', avail: { cells: ['Tuesday 16:00', 'Tuesday 16:30', 'Thursday 15:30', 'Thursday 16:00'], pref: [{ day: 'Thursday', time: '15:30' }], note: '' } } }
       : fn === 'pb_save_avail' ? { ok: true, data: { ok: true, at: new Date().toISOString() } }
-      : { ok: true, data: { ok: true, hours_before: Math.round((new Date(args.p_lesson_at) - Date.now()) / 36e4) / 10 } };
+      : { ok: true, data: { ok: true, hours_before: Math.round((new Date(args.p_lesson_at) - Date.now()) / 36e4) / 10, in_time: new Date(args.p_lesson_at) - Date.now() >= 48 * 36e5 } };
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e) {} }, 8000);
     try {
@@ -275,8 +286,9 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
       var ok = hoursLeft(t) >= notice, p = syd(t);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'les'; b.setAttribute('aria-pressed', String(pick === i));
       b.innerHTML = '<span class="d"><small>' + DAYS[p.wd] + '</small><b>' + p.d + '</b><small>' + MONTHS[p.mo - 1] + '</small></span>'
-        + '<span class="t"><b>' + clock(p) + ' · ' + esc(info.minutes) + ' min</b><span>' + (ok ? 'Online possible: ask by ' + longDate(deadline(t)) : 'Starts in less than 2 hours') + '</span></span>'
-        + (ok ? '' : '<span class="tag late">Under 2 hours</span>');
+        + '<span class="t"><b>' + clock(p) + ' · ' + esc(info.minutes) + ' min</b><span>' + (NEWPOL ? (ok ? 'Online possible: ask by ' + longDate(deadline(t)) : 'Starts in less than 2 hours')
+            : (ok ? 'Changes possible until ' + longDate(deadline(t)) : 'Less than 2 days away')) + '</span></span>'
+        + (NEWPOL ? (ok ? '' : '<span class="tag late">Under 2 hours</span>') : '<span class="tag ' + (ok ? 'ok' : 'late') + '">' + (ok ? '2 days’ notice' : 'Under 2 days') + '</span>');
       b.onclick = function(){ pick = i; choice = null; drawLessons(); $('step2').hidden = false; drawChoice(); };
       box.appendChild(b);
     });
@@ -286,6 +298,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     var a = $('answer'), f = $('form'); $('err').hidden = true;
     if (pick === null || !choice) { a.hidden = true; f.hidden = true; return; }
     var t = lessons[pick], ok = hoursLeft(t) >= notice, when = longDate(t), html;
+    if (!NEWPOL) return drawChoiceOld(t, ok, when);
     if (choice === 'online' && ok) {
       html = '<h3>Online at the usual time</h3><p>Your lesson on ' + when + ' will be online. The video link will be sent before the lesson.</p><p>It is already part of the term’s fees.</p>';
       a.className = 'answer ok';
@@ -302,6 +315,28 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     $('noteLabel').textContent = 'Anything I should know? (optional)';
     $('note').placeholder = 'For example: ' + info.name + ' has a cold.';
     $('send').textContent = choice === 'online' ? 'Ask for an online lesson' : 'Tell the teacher we will miss it';
+  }
+  // her current policy: the answers of 5 Dec (b59534c)
+  function drawChoiceOld(t, ok, when){
+    var a = $('answer'), f = $('form'), html;
+    if (choice === 'online') {
+      html = '<h3>Online at the usual time</h3><p>Your lesson on ' + when + ' will be online. The video link will be sent before the lesson.</p><p>The lesson fee is the same as usual.</p>';
+      a.className = 'answer ok';
+    } else if (ok) {
+      html = choice === 'move'
+        ? '<h3>That’s in time</h3><p>You are giving 2 days’ notice or more, so we can look for another time this week or next, or have it online.</p><p>Tell me the times that suit you below. I will confirm one.</p>'
+        : '<h3>That’s in time</h3><p>You are giving 2 days’ notice or more. I will offer another time or an online lesson for ' + when + '.</p>';
+      a.className = 'answer ok';
+    } else {
+      html = '<h3>This lesson is less than 2 days away</h3><p>As in the studio policy, the full lesson fee applies and there is no make-up lesson for ' + when + '.</p>'
+        + '<p><strong>The lesson can still go ahead online at the usual time.</strong> Choose “Have it online” above if that works.</p>';
+      a.className = 'answer late';
+    }
+    a.innerHTML = html; a.hidden = false; f.hidden = false;
+    var moveOk = choice === 'move' && ok;
+    $('noteLabel').textContent = moveOk ? 'Times that suit you' : 'Anything I should know? (optional)';
+    $('note').placeholder = moveOk ? 'For example: Tuesday after 4, or Wednesday 5 pm.' : 'For example: ' + info.name + ' has a cold.';
+    $('send').textContent = choice === 'online' ? 'Ask for an online lesson' : (ok ? 'Send' : (choice === 'miss' ? 'Tell the teacher we will miss it' : 'Send anyway'));
   }
   KINDS.forEach(function(k){ $('o-' + k).onclick = function(){ choice = k; drawChoice(); }; });
 
@@ -325,9 +360,12 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
       $('err').textContent = j && REASONS[j.reason] ? REASONS[j.reason] : 'It could not be sent. Check the internet connection and try again.';
       $('err').hidden = false; return;
     }
-    var h = Math.floor(+j.hours_before), ok = +j.hours_before >= notice;
-    var what = choice === 'online' ? 'Online at the usual time' : 'Will miss the lesson';
-    var result = choice === 'online'
+    var h = Math.floor(+j.hours_before), ok = NEWPOL ? +j.hours_before >= notice : !!j.in_time;
+    var what = choice === 'online' ? 'Online at the usual time' : choice === 'move' ? 'Change the time' : 'Will miss the lesson';
+    var result = !NEWPOL ? (choice === 'online' ? 'Online lesson at the usual time. Usual fee.'
+        : ok ? 'In time (2 days’ notice or more). The teacher will offer another time or an online lesson.'
+        : 'Less than 2 days’ notice. Full fee, no make-up. Online at the usual time is still possible.')
+      : choice === 'online'
       ? (ok ? 'Online lesson at the usual time. The video link will be sent before the lesson.' : 'Asked with less than 2 hours’ notice. I will message you if the lesson can still be online.')
       : 'Not made up, refunded or carried over, as in the studio policy. A home plan for the week will be sent.';
     $('done').innerHTML = '<h3>Sent. Thank you.</h3><p>' + result + '</p>'
@@ -429,6 +467,10 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     info = r.data;
     if (!info || !info.name) { showMsg('This link is not active', 'Please ask me for a new link.'); return; }
     var st = Date.parse(info.server_time); if (!isNaN(st)) skew = st - Date.now();
+    // which policy: today's Sydney date against NEW_POLICY_FROM (?policy=new|old for a look before the day)
+    var pq = /[?&]policy=(new|old)\b/.exec(location.search || ''), sp = syd(serverNow());
+    NEWPOL = pq ? pq[1] === 'new' : (YMD.test(NEW_POLICY_FROM) && ymdUTC(new Date(Date.UTC(sp.y, sp.mo - 1, sp.d))) >= NEW_POLICY_FROM);
+    if (NEWPOL) { KINDS = ['online','miss']; notice = 2; $('o-move').hidden = true; $('polOld').hidden = true; $('polNew').hidden = false; }
     $('sname').textContent = info.name;
     try { if (Intl.DateTimeFormat().resolvedOptions().timeZone !== TZ) $('tz').hidden = false; } catch (e) {}
     lessons = nextLessons(serverNow());
