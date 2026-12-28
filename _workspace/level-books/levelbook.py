@@ -32,6 +32,14 @@ for _e in json.load(open(os.path.join(HERE, 'byhand.json'), encoding='utf8')):
     for _lv in ([_e['level']] if isinstance(_e['level'], str) else _e['level']):       # a page may stand in one level today and another after a change of the house's order
         OVERRIDES.setdefault((_lv, _e['book'], _e['page']), []).append(
             (_e['find'].replace('{sp}', '[' + SP + ']?'), _e['put'], _e.get('hb_page'), _e.get('its_level'), _e.get('next_room'), _e.get('else') == 'rule'))
+LEAN_NOW = {}                                                            # the slanted letters of the whole book's page in hand (lean.py)
+LEANS = {}
+def lean_now(doc, src):
+    if doc.name not in LEANS:
+        from lean import lean_map; LEANS[doc.name] = lean_map(doc.name)
+    LEAN_NOW.clear(); LEAN_NOW.update(LEANS[doc.name].get(src, {}))
+
+
 LEVEL_KEYS = {'Beginner': 'beginner', 'Prelim': 'prelim'}
 
 
@@ -51,7 +59,7 @@ class Seg:
         for s in spans:
             k = fkey(s)
             for c in s['chars']:
-                sk = (lean or {}).get((round(c['origin'][0], 1), round(c['origin'][1], 1)), 0.0)
+                sk = (lean or {}).get((round(c['origin'][0], 1), round(c['origin'][1], 1)), 0.0) or next((v for (a, b), v in LEAN_NOW.items() if abs(a - c['origin'][0]) < 0.12 and abs(b - c['origin'][1]) < 0.12), 0.0)
                 self.chars.append((c['c'], c['origin'][0], k, s['size'], s['color'], 0.25 if s['flags'] & 2 and not sk else sk))
         self.y = spans[0]['origin'][1]
         self.x0 = self.chars[0][1]
@@ -203,9 +211,12 @@ class Book:
             src = seg.chars[a] if a < len(seg.chars) else seg.chars[-1]
             new += [(c,) + src[1:] for c in rep]; i = b
         new += seg.chars[i:]
-        for c in seg.chars[a0:]:
+        stop = next((k for k in range(edits[-1][1], len(seg.chars)) if seg.chars[k][2] is None), None)
+        if stop is not None:                                         # a drawn sign (F♮) stands later in the line: only the words before it are written again
+            new = new[:len(new) - (len(seg.chars) - stop)]; goes_on = True
+        for c in seg.chars[a0:stop]:
             assert c[2] is not None and (not c[5] or c[2] == 'R' and '0' not in c[0]), f'p{newp}: a letter this script cannot write again: {seg.text!r}'
-        strike(page, [strip(seg, a0)])
+        strike(page, [strip(seg, a0, stop)])
         x = seg.chars[a0][1]; runs = []
         for c in new:
             att = (c[2], c[3], c[4], c[5])
@@ -213,12 +224,13 @@ class Book:
             else: runs.append([att, c[0]])
         xs = x; ws = 0.0
         if goes_on:
-            slack = (seg.x1 - xs) - sum(T.width(txt, k, size) for (k, size, col, sk), txt in runs)
+            slack = ((seg.x1 if stop is None else seg.chars[stop][1]) - xs) - sum(T.width(txt, k, size) for (k, size, col, sk), txt in runs)
             gaps = sum(txt.count(' ') for _, txt in runs)
-            if gaps and 0.05 < abs(slack) and abs(slack / gaps) <= 1.2: ws = slack / gaps
+            if gaps and 0.05 < abs(slack) and abs(slack / gaps) <= (1.2 if stop is None else 2.5): ws = slack / gaps
         for (k, size, col, sk), txt in runs:
             _, x = T.write(page, x, seg.y, txt, k, size, T.rgb(col), ws=ws, skew=sk)
-        old = seg.text; newtext = seg.text[:a0] + ''.join(c[0] for c in new)
+        old = seg.text; newtext = seg.text[:a0] + ''.join(c[0] for c in new) + ('' if stop is None else seg.text[stop:])
+        if stop is not None: assert abs(x - seg.chars[stop][1]) < 1.5, (newp, newtext, x, seg.chars[stop][1])
         assert x <= max(limit, seg.x1) + 0.5, f'p{newp}: {newtext!r} runs to x {x:.1f}, past {limit:.1f} (the line was {seg.x1:.1f} long)'
         self.note(newp, kind, old, newtext, [box(seg), box((xs, seg.y, x), seg.size)])
         return newtext, x
@@ -231,6 +243,7 @@ class Book:
 
     # ---- a lesson page (from the Handbook) -------------------------------------------------------------------
     def lesson(self, page, newp, src, room):
+        lean_now(self.hb, src)
         segs = segments(page); pw = page.rect.width
         head = [g for g in segs if g.y < 45 and abs(g.size - 7.125) < 0.05]
         assert len(head) == 2 and head[0].text == 'THE PIANO BUTLER HANDBOOK', (src, head)
@@ -250,12 +263,12 @@ class Book:
             if lab[0].x0 + T.layout(long, 'B', LABEL_SIZE, LS_LABEL * LABEL_SIZE)[1] <= 548: new = long
         self.spaced(page, newp, lab[0], new, LS_LABEL, 'L', 'label', size=LABEL_SIZE)
         if first:                                                    # the page's title is the room's name
-            title = ' '.join(g.text for g in segs if g.key == 'P' and g.y < 175 and g.size > 20)
+            title = ' '.join(g.text for g in segs if g.key == 'P' and g.y < 200 and g.size > 20)
             assert norm(title) == norm(room['name']), (src, title, room['name'])
         self.foot(page, newp, segs, pw)
         # SEE ALSO and PRACTISE IT: the words after the tag are written again. Where the new words need a line more
         # than the page gave them (a level's name is longer than a page number), the lines under them move down a line.
-        tags = sorted([g for g in segs if g.key == 'B' and g.text in TAGS and g.y > 600], key=lambda g: (g.y, g.x0))
+        tags = sorted([g for g in segs if g.key == 'B' and g.text in TAGS and g.y > 500], key=lambda g: (g.y, g.x0))
         done = set(); moved = {}; jobs = []                          # moved: the column's left edge -> how far its next lines go down
         for t in tags:
             col_right = min([o.x0 - 14 for o in tags if abs(o.y - t.y) < 1 and o.x0 > t.x0] + [552.0])
@@ -281,7 +294,7 @@ class Book:
             jobs.append((t, dy, lines, new, col_right, (pitch, t.x0, extra)))
             if extra:
                 moved[ck] = dy + extra * pitch
-                low = max([g.y for g in segs if g.key in ('R', 'B') and 600 < g.y < 803 and t.x0 - 1 <= g.x0 < col_right] + [t.y])
+                low = max([g.y for g in segs if g.key in ('R', 'B') and 500 < g.y < 803 and t.x0 - 1 <= g.x0 < col_right] + [t.y])
                 assert low + moved[ck] <= 792.5, f'p{newp} (Handbook p. {src}): no room under the foot lines for {new!r}'
         for t, dy, lines, new, col_right, grow in jobs:              # first everything old goes ...
             if dy: strike(page, [strip(t)])
@@ -313,7 +326,8 @@ class Book:
     def practise(self, old, src, room):
         m = re.fullmatch(r'Workbook · (.+?) · (.+?)( · drills in the app)?', old)
         assert m and norm(m.group(2)) == norm(room['name']), (src, old)
-        w = room['write']; assert w, (src, 'no practice pages')
+        w = room['write']
+        if not w: return 'the drill in the app'                      # Non-chord notes: the Workbook has no page for it
         return 'p.\u00a0%d' % w[0] if len(w) == 1 else 'pp.\u00a0%d–%d' % (w[0], w[-1])     # the pages only ('drills in the app' stood on one page of eleven)
 
     def block(self, page, newp, lines, new, right, kind, dy=0.0, grow=None, part='both'):
@@ -382,6 +396,7 @@ class Book:
 
     # ---- a practice page (from the Workbook) -----------------------------------------------------------------
     def practice(self, page, newp, src, room):
+        lean_now(self.wb, src)
         segs = segments(page); pw = page.rect.width
         head = [g for g in segs if g.y < 45 and abs(g.size - 7.125) < 0.05]
         assert len(head) == 2 and head[0].text == 'THE PIANO BUTLER WORKBOOK', (src, head)
@@ -604,12 +619,12 @@ def contents(B, out, who, answers_at=None):
     c_read, c_write = 448.0, 552.0
     spaced_new(pg, x + 6, y, 'ROOM', 7.5, HEADGREY, 0.16); spaced_new(pg, c_read - 0.16 * 7.5, y, 'READ', 7.5, HEADGREY, 0.16, 'R'); spaced_new(pg, c_write - 6 - 0.16 * 7.5, y, 'WRITE', 7.5, HEADGREY, 0.16, 'R')
     rule(pg, x, right, y + 5.25, T.rgb(NAVY)); y += 5.25
-    rows = [(str(r['n']), r['name'], span_txt(r['read']), span_txt(r['write']) if r['hb'] else None) for r in B.plan]
+    rows = [(str(r['n']), r['name'], span_txt(r['read']), (span_txt(r['write']) or 'in the app') if r['hb'] else None) for r in B.plan]
     pitch = min(37.5, (742.0 - y) / (len(rows) + (1 if answers_at else 0)))
     for n, name, rd, wr in rows:
         yb = y + pitch * 0.64
         T.write(pg, x + 6, yb, n, 'B', 12.0, T.rgb(CORAL))
-        T.write(pg, x + 44, yb, name, 'R', 12.0, T.rgb(NAVY))
+        T.write(pg, x + 44, yb, name.split(':')[0] if T.width(name, 'R', 12.0) > 330 else name, 'R', 12.0, T.rgb(NAVY))
         if wr is None: T.write(pg, c_write - 6, yb, 'online', 'R', 11.0, T.rgb(GREY), align='R')      # the same word as the how-to page
         else:
             T.write(pg, c_read, yb, rd, 'R', 12.0, T.rgb(GREY), align='R'); T.write(pg, c_write - 6, yb, wr, 'R', 12.0, T.rgb(GREY), align='R')
@@ -682,6 +697,7 @@ def build(hb, wb, house, level, outdir, who='student', selftest=False):
             out.insert_pdf(hb, from_page=src - 1, to_page=src - 1, final=False); B.lesson(out[-1], newp, src, room)
         elif kind == 'wb':
             out.insert_pdf(wb, from_page=src - 1, to_page=src - 1, final=False); B.practice(out[-1], newp, src, room)
+        LEAN_NOW.clear()
         assert len(out) == newp, (len(out), newp)
     apages = answers(B, out) if who == 'teacher' else []
     toc = [[1, 'How it works', 2], [1, 'The rooms of this book', 3]]

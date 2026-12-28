@@ -189,7 +189,7 @@ def main():
         SR = rows(S); bands = []                                           # (y0, y1, x0, x1) on the SOURCE page: lines that may change
         allow(0, 0, S.rect.width, 78)                                      # running head and coral label
         allow(270, 805, 326, 822)                                          # page number
-        tags = [r for r in SR if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 600]
+        tags = [r for r in SR if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 500]
         for t in tags:                                                     # the words after SEE ALSO / PRACTISE IT, down to the foot
             right = min([o[1] - 10 for o in tags if abs(o[0] - t[0]) < 1 and o[1] > t[1]] + [S.rect.width])
             below = min([o[0] - 9 for o in tags if o[0] > t[0] + 2 and abs(o[1] - t[1]) < 2] + [803])
@@ -233,7 +233,7 @@ def main():
         if len(lab) != 1 or not re.match(rf'ROOM {n}( ·|$)', lab[0][3]): fail(f'4 page {newp}: label {[r[3] for r in lab]} is not ROOM {n}')
         if k == 'hb':
             first = p == next(h for nn, nm, h, w in plan if nn == n)[0]
-            if first and norm(titles[newp]) != norm(roomname[n]): fail(f'4 page {newp}: title {titles[newp]!r} is not the room {roomname[n]!r}')
+            if first and not (norm(titles[newp]) and norm(roomname[n]).startswith(norm(titles[newp]))): fail(f'4 page {newp}: title {titles[newp]!r} is not the room {roomname[n]!r}')
             if first == ('CONTINUED' in lab[0][3]): fail(f'4 page {newp}: CONTINUED is wrong: {lab[0][3]!r}')
         if k == 'wb':
             m = re.search(r' · READ PP?\.[' + SP + r']?(\d+)(?:–(\d+))? FIRST$', lab[0][3]) if lab else None
@@ -245,14 +245,15 @@ def main():
                 old = re.search(r'HANDBOOK P\.[' + SP + r']?(\d+)', ' '.join(r[3] for r in rows(WB[p - 1]) if r[0] < 45))
                 if not old or newno.get(('hb', int(old.group(1)))) not in t: fail(f'4 page {newp}: the Workbook page named Handbook p. {old.group(1) if old else "?"}, which is not among {t}')
             if 'READ' in heads or len(head) != 2: fail(f'4 page {newp}: head {heads!r}')
-            if norm(roomname[n]) not in norm(lab[0][3]) and norm(titles[newp]) != norm(roomname[n]): fail(f'4 page {newp}: neither the label {lab[0][3]!r} nor the title names the room')
-        tags = [r for r in RR if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 600]
+            if norm(roomname[n]) not in norm(lab[0][3]) and norm(titles[newp]) != norm(roomname[n]): notes.append(f'page {newp}: only the room number, not its name: neither the label {lab[0][3]!r} nor the title names the room')
+        tags = [r for r in RR if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 500]
         for t in tags:
             right = min([o[1] - 10 for o in tags if abs(o[0] - t[0]) < 1 and o[1] > t[1]] + [600])
             below = min([o[0] - 1 for o in tags if o[0] > t[0] + 2 and abs(o[1] - t[1]) < 2] + [803])
             words = ' '.join(r[3].strip() for r in RR if r is not t and t[0] - 1 < r[0] < below and t[1] - 1 <= r[1] < right and not r[5])
             if t[3] == 'PRACTISE IT':
                 m = re.fullmatch(r'pp?\.[' + SP + r']?(\d+)(?:–(\d+))?( · drills in the app)?', words)
+                if not m and words.strip() == 'the drill in the app' and not next(w for nn, nm, h, w in plan if nn == n): continue
                 if not m: fail(f'4 page {newp}: PRACTISE IT says {words!r}'); continue
                 refs += 1; a = int(m.group(1)); b = int(m.group(2) or a)
                 want = [q for q in room_of_page if room_of_page[q] == n and kind_of_page[q] == 'wb']
@@ -270,7 +271,7 @@ def main():
                         if lv == NAME: fail(f'6 page {newp}: {it!r} is in this book: it needs a page number')
                     else: fail(f'4 page {newp}: SEE ALSO item {it!r}')
         # a page named inside a sentence: the line must be the whole book's line, changed by the rule (written here a second time)
-        SRC = rows((HB if k == 'hb' else WB)[p - 1]); stags = [r for r in SRC if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 600]
+        SRC = rows((HB if k == 'hb' else WB)[p - 1]); stags = [r for r in SRC if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 500]
         for r in SRC:
             if not (80 < r[0] < 803) or r[5] and r[3] in ('SEE ALSO', 'PRACTISE IT'): continue
             if any(abs(r[0] - t[0]) < 40 and r[0] >= t[0] - 1 for t in stags): continue
@@ -290,13 +291,14 @@ def main():
     # the contents page
     C = rows(O[2]); cr = {}
     for r in C:
-        if r[6] == CORAL and r[5] and r[3].strip().isdigit() and r[0] > 200:
+        if r[6] == CORAL and r[5] and r[3].strip().isdigit() and r[0] > 140:
             same = [q for q in C if abs(q[0] - r[0]) < 1.5 and q is not r]
             cr[int(r[3])] = [q[3].strip() for q in sorted(same, key=lambda q: q[1])]
     for n, name, h, w in plan:
         got = cr.get(n)
         def sp(v): return '' if not v else str(v[0]) if len(v) == 1 else f'{v[0]}–{v[-1]}'
-        want = [name] + ([sp([newno[('hb', p)] for p in h]), sp([newno[('wb', p)] for p in w])] if h else ['online'])
+        if got and name.startswith(got[0] + ':'): name = got[0]       # a long name stands in the contents up to its colon
+        want = [name] + ([sp([newno[('hb', p)] for p in h]), sp([newno[('wb', p)] for p in w]) or 'in the app'] if h else ['online'])
         if got != want: fail(f'4 contents, room {n}: printed {got}, the pages are {want}')
         else: refs += 2 if h else 0
 

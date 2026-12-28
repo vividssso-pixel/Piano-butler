@@ -512,3 +512,11 @@ Her 21:13, on the First Keys sample: "건반 너무 긴거 즐 정돈좀 이게 
 real piano) and p. 22 (the second keyboard: 4.3, now 3.1). No word changed; the marks, names and captions follow. Into 6 live PDFs, the two Beginner level books (rebuilt and
 checked), learn/print hb-p1 and hb-p2, the Read & listen pictures p022 and p024 and 53 lights (`keys_1226.py --rl … --go`). Checks: 192 shelf files, strict 0, pdf.js no error,
 check_read.py no problems. Looked at by the builder only. What was there: `Claude outputs/_books-1226k/before/`. Rule for a new drawing: a white key about 3 times as long as wide.
+
+## 29 Dec 2026: every level, and one book of all of them (Director; her "2. 레벨별로 하고 한권 합친 버젼 만들면 두개 다 가능해지는거지?")
+- `levelbook.py … grade3 … grade8`: six more level books (student and teacher), `check_levelbook.py` 12 x ALL OK. Beginner to Grade 2 build pixel for pixel as they were.
+- `allbook.py <hb> <wb> house_books.json <out.pdf>`: **The Piano Butler, All in one**, 262 pages, one numbering, answers at the back: every room Beginner to Grade 8 (How to practise
+  too, at the end of Prelim), the Workbook's reviews and progress pages, glossary and index with this book's page numbers. `check_all.py <out.pdf> <hb> <wb>`: every page once, the
+  picture unchanged outside the number lines, 528 page references right (its three "REF extra" lines, pp. 8, 229, 231, are "keep." and "up." before a number, not references).
+- Then `glyphs.py` and `strict.py`, as always. `byhand_all.json`: this book's own lines. `lean.py`: slanted words (some MuPDF builds do not report them).
+- Non-chord notes has no Workbook page, though Handbook p. 140 says PRACTISE IT: Workbook. The level books say "the drill in the app". Fix the Handbook line, or write the page.
