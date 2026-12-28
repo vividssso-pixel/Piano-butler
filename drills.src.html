@@ -18627,7 +18627,7 @@ const AURAL_PADS = {   // id: [practice pad, mock pad with new material]; mock p
   home: [(cb) => <LwHomePad onResult={cb}/>, (cb, x) => <LwHomePad fixed={x} onResult={cb}/>, () => ({ pos: Math.random() < 0.5 ? 'C' : 'G', i: rnd(LW_HOME.length) })],
   clap: [(cb) => <LwClapPad onResult={cb}/>, (cb, x) => <LwClapPad fixed={x} onResult={cb}/>, () => rnd(LW_CLAP_X.length)],
   sing: [(cb) => <LwPhrasePad onResult={cb}/>, (cb, x) => <LwPhrasePad fixed={x} onResult={cb}/>, () => 1 + rnd(LW_PH_X.length - 1)],
-  pbeat: [(cb) => <LsBeatPad onResult={cb}/>, (cb, x) => <EarBeatKeep m={x.m} sp={x.sp} onResult={cb}/>, () => ({ m: Math.random() < 0.5 ? 2 : 3, sp: ['slow', 'moderate', 'quick'][rnd(3)] })],
+  pbeat: [(cb) => <LsBeatPad onResult={cb}/>, (cb, x) => <EarBeatKeep {...x} onResult={cb}/>, () => ebkNew()],
   pecho: [(cb) => <LsEchoPad onResult={cb}/>, (cb, x) => <LsEchoPad fixed={x} onResult={cb}/>, () => LS_ECHO_X[rnd(LS_ECHO_X.length)]],
   psing: [(cb) => <LsSingPad len0={5} onResult={cb}/>, (cb, x) => <LsSingPad fixed={x} onResult={cb}/>, () => { const L = Math.random() < 0.5 ? 5 : 6; return EAR_SING[L][rnd(EAR_SING[L].length)]; }],
   phl: [(cb) => <LsUpDownPad onResult={cb}/>, (cb, x) => <AuralQuiz key={'phl' + x} drill="listen-sing" level={1} once onResult={cb}/>, () => Math.random()],
@@ -18635,11 +18635,11 @@ const AURAL_PADS = {   // id: [practice pad, mock pad with new material]; mock p
 // a test practised with its own drill's questions (the games are built to the syllabus): one question at a time, new each time
 function AuralQuiz({ drill, level, onResult, once }) {
   const C = (DRILLS.find(d => d.id === drill) || {}).concept, lv = C && (C.levels.find(l => l.n === level) || C.levels[0]);
-  const [q, setQ] = useState(() => C && C.generate(lv, null)), [given, setGiven] = useState(null), cx = React.useContext(PbEarCx);
+  const [q, setQ] = useState(() => C && earFreshQ(C, lv, null)), [given, setGiven] = useState(null), cx = React.useContext(PbEarCx);
   if (!C || !q) return null;
   const Q = C.Question, own = cx && q.answer === 'ok';   // these pages show their own result
   const onAnswer = (ans) => { if (given) return; let ok = false; try { ok = ans !== null && ans !== undefined && !!C.check(q, ans); } catch (e) {} setGiven({ ans, ok, timedOut: false }); if (onResult) onResult({ ok }); };
-  const next = () => { setGiven(null); setQ(C.generate(lv, q)); };
+  const next = () => { setGiven(null); setQ(earFreshQ(C, lv, q)); };
   let lab = ''; try { lab = C.answerLabel ? C.answerLabel(q) : ''; } catch (e) {}
   return <div style={{margin:'4px 0 0'}} data-aural-quiz={drill + ':' + level}>
     <Q key={q.uid || q.key} q={q} level={lv} given={given} locked={!!given} onAnswer={onAnswer}/>
@@ -18649,7 +18649,7 @@ function AuralQuiz({ drill, level, onResult, once }) {
 }
 const auralPad = (id, fixed, onResult) => { if (id.startsWith('q:')) { const [, d, l] = id.split(':'); return <AuralQuiz key={id + String(fixed)} drill={d} level={+l} once={fixed !== undefined} onResult={onResult}/>; }
   return fixed === undefined ? AURAL_PADS[id][0](onResult) : AURAL_PADS[id][1](onResult, fixed); };
-const auralFixed = (id) => id.startsWith('q:') ? Math.random() : AURAL_PADS[id][2]();
+const auralFixed = (id) => id.startsWith('q:') || id === 'phl' ? Math.random() : earFreshQ({ id: 'mock', generate: () => ({ v: AURAL_PADS[id][2]() }) }, { n: id }, null).v;   // p79: not one it asked before
 function AuralPractice({ id, onResult }) {   // p42: as the mock exam asks it, with new music each time
   const [n, setN] = useState(0), [got, setGot] = useState(false), fx = useMemo(() => auralFixed(id), [id, n]);
   return <div data-aural-practice={id}>
@@ -43442,7 +43442,7 @@ function genEarX(lv, prev) {
   const uid = Math.random(), mine = prev && prev.x === lv.x ? prev : null, base = { x: lv.x, kind: lv.kind, answer: 'ok', choices: [], uid };
   const fresh = (f) => { let v, k, g = 0; do { v = f(); k = JSON.stringify(v); } while (mine && mine.key === k && g++ < 12); return { fx: v, key: k }; };
   if (lv.kind === 'xwhich') return { ...base, ...genWhich(lv.wg, mine) };
-  if (lv.x === 'pbeat') return { ...base, ...fresh(() => ({ m: pick([2, 3]), sp: pick(['slow', 'moderate', 'quick']) })) };
+  if (lv.x === 'pbeat') return { ...base, ...fresh(ebkNew) };
   if (lv.x === 'pecho') return { ...base, ...fresh(() => pick(LS_ECHO_X)) };
   if (lv.x === 'psing3') return { ...base, ...fresh(() => pick(EAR_SING[3])) };
   if (lv.x === 'psing') return { ...base, ...fresh(() => pick(EAR_SING[pick([5, 6])])) };
@@ -43450,14 +43450,16 @@ function genEarX(lv, prev) {
 }
 // Tap every beat, and keep going when the music stops: two bars of music, two quiet bars, two bars of music again (the
 // Prelim room's chords and speeds). The big pad, a two-bar count-in, ✓ / ✗ under each beat at the tap, as the other beat steps.
-const EBK_PLAN = ['C', 'G', null, null, 'G', 'C'];
-function EarBeatKeep({ m = 2, sp = 'moderate', onResult }) {
-  const T = usePlTimers(), live = useLiveTap(), n = EBK_PLAN.length * m, lead = cueBars(m) * m, nQuiet = 2 * m;
+const EBK_PLAN = [['C', 'G', 'G', 'C'], ['C', 'F', 'G', 'C'], ['C', 'Am', 'G', 'C'], ['C', 'Dm', 'G', 'C'], ['C', 'Em', 'F', 'C'], ['C', 'C', 'G', 'C']].map(p => [p[0], p[1], null, null, p[2], p[3]]);   // p79
+const EBK_CH = { C: [21, 25, 28, 30], G: [18, 22, 27, 29], F: [17, 24, 26, 28], Am: [19, 23, 26, 28], Dm: [22, 26, 29, 31], Em: [16, 23, 25, 27] };
+const ebkNew = () => ({ m: pick([2, 3]), sp: pick(['slow', 'moderate', 'quick']), p: rnd(EBK_PLAN.length), f: rnd(2) });   // f 1: the bass on beat 1, the chord on the others
+function EarBeatKeep({ m = 2, sp = 'moderate', p = 0, f = 0, onResult }) {
+  const T = usePlTimers(), live = useLiveTap(), plan = EBK_PLAN[p], n = plan.length * m, lead = cueBars(m) * m, nQuiet = 2 * m;
   const [phase, setPhase] = useState('ready'), [res, setRes] = useState(null), [beat, setBeat] = useState(-1), [left, setLeft] = useState(0);
   const run = useRef(null), taps = useRef([]), sent = useRef(false);
-  const quiet = (i) => !EBK_PLAN[Math.floor(i / m)];
-  const music = (clicks) => plRun(lead + n, { lead, top: m, bpm: LS_SPEEDS[sp], silentFrom: clicks ? null : lead, noVoice: true, vol: 0.22, extra: (ctx, tm, i, spb) => { if (i < lead) return; const b = i - lead, ch = EBK_PLAN[Math.floor(b / m)];
-    if (ch) LS_CHORD[ch].forEach(d => lsNote(ctx, tm, d, spb * 0.6, b % m === 0 ? 0.1 : 0.06)); } });
+  const quiet = (i) => !plan[Math.floor(i / m)];
+  const music = (clicks) => plRun(lead + n, { lead, top: m, bpm: LS_SPEEDS[sp], silentFrom: clicks ? null : lead, noVoice: true, vol: 0.22, extra: (ctx, tm, i, spb) => { if (i < lead) return; const b = i - lead, ch = EBK_CH[plan[Math.floor(b / m)]], one = b % m === 0;
+    if (ch) (f ? (one ? ch.slice(0, 2) : ch.slice(1)) : ch).forEach(d => lsNote(ctx, tm, d, spb * 0.6, one ? (f ? 0.16 : 0.1) : 0.06)); } });
   const listen = () => { T.clear(); stopClicks(); live.clear(); setRes(null); setBeat(-1); const r = music(true); if (!r) return;
     setPhase('lcount'); setLeft(r.lead); cueCount(T, r, setLeft); const g = r.at[r.lead]; T.at(r, g - 0.15, () => setPhase('listen')); clapBeats(T, r, n, setBeat); T.at(r, g + n * r.spb + 0.2, () => setPhase('ready')); };
   const go = () => { T.clear(); stopClicks(); setRes(null); setBeat(-1); taps.current = []; const r = music(false); if (!r) return; run.current = r;
@@ -43476,7 +43478,7 @@ function EarBeatKeep({ m = 2, sp = 'moderate', onResult }) {
     : res ? { big: res.hits + ' / ' + n + (res.ok ? ' ✓' : ''), small: res.ok ? t('With the beat, all the way', '끝까지 박에 맞았어요') : res.extra > 1 ? t(res.extra + ' taps too many', res.extra + '번 더 쳤어요') : res.quiet < nQuiet - 1 ? t('Keep going when the music stops', '음악이 멈춰도 계속 쳐요') : t('Some taps were off the beat', '박에서 벗어난 때가 있었어요'), tone: res.ok ? 'ok' : 'no' }
     : {};
   const onEar = !!React.useContext(EarPlayCx);   // there Next is the way on, so the pad offers no second go
-  return <div className="try-box" style={actBox} data-ebk={m + ':' + sp} data-ebk-phase={phase}>
+  return <div className="try-box" style={actBox} data-ebk={m + ':' + sp} data-ebk-music={p + ':' + f} data-ebk-phase={phase}>
     <div style={{...actTitle,textAlign:'center'}}>{t('Tap every beat', '모든 박을 쳐요')}</div>
     <div style={{textAlign:'center',fontSize:16,fontWeight:700,color:'var(--muted)',margin:'0 0 20px'}}>{t('The music stops. You keep going.', '음악이 멈춰도 계속 쳐요.')}</div>
     <PbBigPad {...pad} drum press={busy || (res && (res.ok || onEar)) ? null : go} cta={padCta(res)} goAttr={{ 'data-beat-go': '' }} onTap={tap} onRelease={() => {}} flash={phase === 'play' ? live.fb : null}/>
@@ -43488,7 +43490,7 @@ function EarBeatKeep({ m = 2, sp = 'moderate', onResult }) {
 function EarXQ({ q, given, locked, onAnswer }) {
   const res = (r) => { if (locked || given) return; onAnswer(r && r.ok ? 'ok' : 'no'); };
   if (q.kind === 'xwhich') return <EarWhichQ q={q} given={given} locked={locked} onAnswer={onAnswer}/>;
-  return q.x === 'pbeat' ? <EarBeatKeep key={q.uid} m={q.fx.m} sp={q.fx.sp} onResult={res}/> : q.x === 'pecho' ? <LsEchoPad key={q.uid} fixed={q.fx} onResult={res}/>
+  return q.x === 'pbeat' ? <EarBeatKeep key={q.uid} {...q.fx} onResult={res}/> : q.x === 'pecho' ? <LsEchoPad key={q.uid} fixed={q.fx} onResult={res}/>
     : q.x === 'phrase' ? <LwPhrasePad key={q.uid} fixed={q.fx} onResult={res}/> : <LsSingPad key={q.uid} fixed={q.fx} onResult={res}/>;
 }
 [LISTEN_DRILL, LISTEN_WRITE_DRILL].forEach(C => { const gen0 = C.generate, Q0 = C.Question, lab0 = C.answerLabel;
