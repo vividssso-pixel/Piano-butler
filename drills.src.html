@@ -5677,10 +5677,14 @@ function playCard(card, bpm, opts) {
   if (!o.silent) cardEvents(card).forEach(e => { if (!e.rest) blip(ctx, bar + e.onset * beat, 523, Math.min(e.dur * beat * 0.85, 0.5), 0.3, 'triangle'); });
   return { ctx, start, bar, beat };
 }
+// iPhone: with the phone on silent, Safari mutes Web Audio unless the page says it is playback (Safari 16.4 on). Ear training pages only:
+// it also stops another app's music, which the drills' metronome must not do
+function earPlayback() { try { if (window.PB_EAR && navigator.audioSession && navigator.audioSession.type === 'auto') navigator.audioSession.type = 'playback'; } catch (e) {} }
 function getAudio() {
   try {
+    earPlayback();
     if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (_audioCtx.state === 'suspended') _audioCtx.resume();
+    if (_audioCtx.state === 'suspended' || _audioCtx.state === 'interrupted') _audioCtx.resume();   // interrupted: Safari after a phone call or a locked screen
     window.__pbAudio = _audioCtx; // exposed for automated timing tests only
     loadPiano(_audioCtx); loadCount(_audioCtx); loadMyVoiceBufs(_audioCtx);
     return _audioCtx;
@@ -43641,8 +43645,13 @@ function earWho(sl) {   // 'student' | 'teacher' | 'visitor'
 }
 const earSend = (name, p) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p || {}); } catch (e) {} };   // counts only: never a name or a link
 function EarLock({ size = 15 }) { return <svg data-ear-lock width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M4.6 7V5.1a3.4 3.4 0 0 1 6.8 0V7" fill="none" stroke="currentColor" strokeWidth="1.6"/><rect x="2.8" y="7" width="10.4" height="7.2" rx="1.6" fill="currentColor"/></svg>; }
-function EarSoon({ what }) {   // opens only on a tap, so each one counted is someone who wanted it
+const earFreeAt = (d, n) => EAR_GRADES.find(g => ((earGradeTests(g)[0] || {}).path || []).some(q => q.d === d && q.n === n));   // the grade whose first test has this step
+function EarSoon({ what, at }) {   // opens only on a tap, so each one counted is someone who wanted it
   useEffect(() => { earSend('ear_locked', { what }); }, [what]);
+  if (at) return <div data-ear-soon={what} data-free-at={at} style={{border:'1.5px solid var(--navy-line)',borderRadius:12,background:'#fff',padding:'14px 16px',margin:'0 0 10px',color:'var(--navy)'}}>
+    <div style={{fontSize:17,fontWeight:900}}>{t('Free in ' + at + ', test 1', at + ' 1번 시험에서 무료')}</div>
+    <div style={{fontSize:14.5,lineHeight:1.5,marginTop:5}}>{t('Choose ' + at + ' under “For your exam”.', '“시험 준비”에서 ' + at + '을(를) 골라요.')}</div>
+  </div>;
   return <div data-ear-soon={what} style={{border:'1.5px solid var(--navy-line)',borderRadius:12,background:'#fff',padding:'14px 16px',margin:'0 0 10px',color:'var(--navy)'}}>
     <div style={{display:'flex',alignItems:'center',gap:8,fontSize:17,fontWeight:900}}><EarLock/>{t('Opening soon', '곧 열려요')}</div>
     <div style={{fontSize:14.5,lineHeight:1.5,marginTop:5}}>{t('Free now: the ear check, the first test of every grade, step 1 of every skill, and Rhythm reading levels 1 and 2.', '지금 무료: 청음 진단, 모든 급수의 첫 번째 시험, 모든 기술의 1단계, 리듬 읽기 1, 2단계.')}</div>
@@ -43792,7 +43801,7 @@ function EarStepList({ id, steps, c0 = 0, fromCheck, openNext, examLast, onDone,
           <span style={{fontSize:14.5,fontWeight:800,lineHeight:1.3}}>{s.name}{s.tag ? <span data-step-tag style={{fontSize:12,fontWeight:700,color:'var(--muted)'}}> · {s.tag}</span> : null}</span>
           <span style={{fontSize:12.5,fontWeight:900,color:here ? 'var(--coral)' : 'var(--muted)',whiteSpace:'nowrap'}}>{b != null ? earOf5(b) + '/5' : ''}{here ? (b != null ? ' · ' : '') + (fromCheck && j === c0 && !(b >= 8) ? t('start here', '여기부터') : t('next', '다음')) : ''}{no ? <span style={{display:'inline-block',verticalAlign:'-2px',marginLeft:7,color:'var(--muted)'}}><EarLock/></span> : null}</span>
         </button>
-        {on && no && <EarSoon what={'step ' + key}/>}
+        {on && no && <EarSoon what={'step ' + key} at={earFreeAt(s.d, s.n)}/>}
       </React.Fragment>; })}
   </div>;
 }

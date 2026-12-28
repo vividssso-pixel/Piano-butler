@@ -110,3 +110,9 @@ Today), run3.js (a visitor plays Grade 3's first test to its end), t50.js.
   test to practise it". No step, lock or record changed.
 - p69 (first-test steps open in the skill ladders too) was tried and dropped: Rhythm would have been 6 of 7 free with one hole.
 Tests: rest.js (right, on the rests, late on a rest, twice on a note; LV=1 3 7), house70.js (the count-in of six pads), t50.js (brought up to p62-p68).
+
+## p71: sound on a silenced iPhone, and "Free in Grade 3, test 1" (28 Dec, her 14:40 "더 보완할건")
+Safari mutes Web Audio while an iPhone is on silent unless the page calls itself playback (WebKit bugs 237322, 251532; Safari 16.4 on). The
+ear training pages now do (`earPlayback`); drills.html does not, because playback also stops another app's music under the metronome. A sound
+context "interrupted" by a call or a locked screen is started again. A closed step that is free on a grade's first test says so. Tested with a
+stand-in for Safari's audio session (tests/loud.js), NOT on an iPhone.
