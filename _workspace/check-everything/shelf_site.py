@@ -23,10 +23,10 @@ chap = sorted((f for f in os.listdir('learn') if re.fullmatch(r'[a-z]\d+\.html',
 pieces = [f for f in sorted(os.listdir('analysis')) if f.endswith('.html') and 'preview' not in f and f != 'index.html']
 TOOLS = {'drills.html?tool=scale-finder': 'Scale finder', 'drills.html?tool=metronome': 'Metronome', 'musicbox.html': 'Music Box, listen', 'music-lab.html': 'Music Lab', 'ear-training/grade-4/': 'Ear training, Grade 4', 'drills.html': 'Dollhouse, a student\'s view', 'teacher-dashboard.html': 'Teacher dashboard (sign in)'}
 names = {'learn/' + f: f'{PARTS[f[0]]} {f[1:-5]}: {title("learn/" + f)}' for f in chap}
-site = f'''<!--site:start--><h3 class="shl" id="waiting"><span>Waiting for your yes</span><em>Built and online, but hidden: not linked, not in Google</em></h3>
+site = f'''<!--site:start--><h3 class="shl" id="waiting"><span>Hidden · 비공개</span><em>On the site, but only someone with the link can see it. Waiting for your yes</em></h3>
 <div class="wait">{''.join(f'<a href="{WEB}{u}" target="_blank"><b>{n}</b><span>{s}</span></a>' for u, n, s in WAIT)}</div>
 <div class="sboxes">{box('Learn, chapter by chapter', ['learn/' + f for f in chap], names)}{box('Pieces, one by one', ['analysis/' + f for f in pieces])}{box('Tools and my dashboard', list(TOOLS), TOOLS)}</div>
-<h3 class="shl" id="live"><span>On the site now</span><em>{len(loc)} pages that visitors and Google can see</em></h3>
+<h3 class="shl" id="live"><span>Public · 공개</span><em>{len(loc)} pages, open to visitors and Google</em></h3>
 <div class="sboxes">{box('Main pages', main, {'': 'Home'})}{box('Repertoire lists', lists)}{box('Free sheets, Scales book, Practice Diary', sheets)}{box('Technical work checklists', tech)}{box('Scales, one page per key', key)}</div>
 <p class="upd">Updated {time.strftime('%-d %B %Y')}</p>
 <style>.wait{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}}.wait a{{display:flex;flex-direction:column;text-decoration:none;color:var(--navy);background:#fffefa;border:1.5px solid var(--navy);border-radius:10px;padding:12px 16px}}.wait a:hover{{border-color:var(--coral)}}.wait span{{font-size:12.5px;color:var(--muted);font-weight:600}}
@@ -34,7 +34,7 @@ site = f'''<!--site:start--><h3 class="shl" id="waiting"><span>Waiting for your 
 .sbox div{{columns:2;column-gap:28px;padding:4px 16px 16px;border-top:1px solid var(--line)}}.sbox div a{{display:block;break-inside:avoid;padding:6px 0;font-size:14px;color:var(--navy);text-decoration:none}}.sbox div a:hover{{color:var(--coral)}}.sbox div a:visited{{color:#8a8bb0}}.upd{{font-size:12.5px;color:var(--muted);margin:14px 0 0}}
 .jump{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}}.jump a{{text-decoration:none;font-weight:700;font-size:14px;border:1.5px solid var(--navy);border-radius:999px;padding:6px 14px;background:#fffefa;color:var(--navy)}}
 @media(max-width:700px){{.wait{{grid-template-columns:repeat(2,minmax(0,1fr))}}.sboxes{{grid-template-columns:1fr}}.sbox div{{columns:1}}}}</style><!--site:end-->'''
-jump = '<!--jump:start--><nav class="jump"><a href="#lesson-books">Lesson books</a><a href="#all-in-one">Level books</a><a href="#waiting">Waiting for your yes</a><a href="#live">On the site now</a></nav><!--jump:end-->'
+jump = '<!--jump:start--><nav class="jump"><a href="#lesson-books">Lesson books</a><a href="#all-in-one">Level books</a><a href="#live">Public · 공개</a><a href="#waiting">Hidden · 비공개</a></nav><!--jump:end-->'
 s = open(SHELF, encoding='utf8').read()
 def put(s, tag, new, before):
     m = re.search(f'<!--{tag}:start-->.*?<!--{tag}:end-->', s, re.S)
