@@ -2378,6 +2378,7 @@ const studentLinkUrl = (token) => new URL("drills.html", window.location.href).h
 // Studio F4: the parents' lesson-change page, lesson.html#k=<the same token> (migrations/2026-12-04_phaseF_lesson-requests.sql)
 const lessonLinkUrl = (token) => new URL("lesson.html", window.location.href).href.split("#")[0] + "#k=" + token;
 const LESSON_LINK_MSG = (url) => "Hi! For lesson changes or cancellations, please use this link instead of texting:\n" + url + "\nIf your child can't come, the lesson can be online at the usual time: ask there by 2 hours before. It shows the studio policy and keeps a record for both of us.";
+const TIMES_LINK_MSG = (url) => "Hi! To plan next term's lessons, please tap every time your child could come each week, mark your best times if you have them, and press Save:\n" + url + "&times\nIt does not change your lesson time now. I will confirm a time with you.";   // Studio K4
 function LessonLinkBox({ token, active, noTime }) {   // Studio K3: noTime = no lesson time yet, so no link
   const [ready, setReady] = useState(undefined);   // undefined checking, true the page works, false the migration is not run
   const [copied, setCopied] = useState("");
@@ -2395,7 +2396,7 @@ function LessonLinkBox({ token, active, noTime }) {   // Studio K3: noTime = no 
   );
   const url = lessonLinkUrl(token);
   const copy = (what) => {
-    const text = what === "msg" ? LESSON_LINK_MSG(url) : url;
+    const text = what === "msg" ? LESSON_LINK_MSG(url) : what === "times" ? TIMES_LINK_MSG(url) : url;
     const done = () => { setCopied(what); setTimeout(() => setCopied(""), 1600); };
     try { navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy:", text)); } catch (e) { window.prompt("Copy:", text); }
   };
@@ -2408,6 +2409,7 @@ function LessonLinkBox({ token, active, noTime }) {   // Studio K3: noTime = no 
         <input readOnly className="input" style={{flex:"1 1 280px",fontSize:12,opacity:active && ready ? 1 : 0.55}} value={url} onFocus={e=>e.target.select()} aria-label="Lesson changes link"/>
         <button onClick={() => copy("url")} className="btn-ghost text-xs py-2 px-3" data-testid="lesson-link-copy">{copied === "url" ? "Copied" : "Copy link"}</button>
         <button onClick={() => copy("msg")} className="btn-primary text-xs py-2 px-3" data-testid="lesson-link-msg">{copied === "msg" ? "Copied" : "Copy message"}</button>
+        <button onClick={() => copy("times")} className="btn-ghost text-xs py-2 px-3" data-testid="lesson-link-times">{copied === "times" ? "Copied" : "Copy times message"}</button>
       </div>
       {!active && <p className="text-xs mt-2" style={{color:"#9a9cc0"}}>The student link is paused, so this page is paused too.</p>}
     </div>
@@ -3024,7 +3026,7 @@ function DrillStartChecks({ studentId }) {
   );
 }
 
-function StudentLinkPanel({ student, logs, onRow }) {
+function StudentLinkPanel({ student, logs, onRow, parentsOnly }) {   // Studio K4: parentsOnly = drills off
   const [row, setRow] = useState(undefined);      // undefined = loading, null = no link yet
   const [name, setName] = useState(firstNameOf(student.name));
   const [busy, setBusy] = useState(false);
@@ -3075,9 +3077,9 @@ function StudentLinkPanel({ student, logs, onRow }) {
   return (
     <>
       <section className="no-print mb-6">
-      <SecHead title="Student link" right={row ? <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={active ? navyPill : coralPill}>{active ? "Active" : "Paused"}</span> : null}/>
+      <SecHead title={parentsOnly ? "Link for parents" : "Student link"} right={row ? <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={active ? navyPill : coralPill}>{active ? "Active" : "Paused"}</span> : null}/>
       <div className="card p-5">
-        <p className="text-sm text-slate-600 mb-4">A private link that opens the drills as {row ? row.display_name : (cleanName || "this student")} and with a Today page: your homework, the pieces they are working on, a daily practice check-in and a record of their drill practice.</p>
+        {parentsOnly ? <p className="text-sm text-slate-600 mb-4" data-testid="parents-link-intro">One private link for this family: lesson changes and cancellations (the page explains the studio policy every time) and the times that suit them.</p> : <p className="text-sm text-slate-600 mb-4">A private link that opens the drills as {row ? row.display_name : (cleanName || "this student")} and with a Today page: your homework, the pieces they are working on, a daily practice check-in and a record of their drill practice.</p>}
 
         {row === undefined && <p className="text-xs text-slate-400">Loading…</p>}
 
@@ -3087,17 +3089,17 @@ function StudentLinkPanel({ student, logs, onRow }) {
               <label className="field-label text-slate-400" htmlFor="student-link-name">Name the student sees</label>
               <input id="student-link-name" className="input" value={name} maxLength={40} onChange={e=>setName(e.target.value)} placeholder="First name or nickname"/>
             </div>
-            <button onClick={create} disabled={busy} className="btn-primary text-xs py-2 px-4">{busy ? "Creating…" : "Create student link"}</button>
+            <button onClick={create} disabled={busy} className="btn-primary text-xs py-2 px-4" data-testid="link-create">{busy ? "Creating…" : parentsOnly ? "Make the link" : "Create student link"}</button>
           </div>
         )}
 
         {row && (
           <>
-            <div className="flex gap-2 items-center flex-wrap mb-3">
+            {!parentsOnly && <div className="flex gap-2 items-center flex-wrap mb-3">
               <input id="student-link-url" readOnly className="input" style={{flex:"1 1 280px",fontSize:12,opacity:active?1:0.55}}
                 value={studentLinkUrl(row.token)} onFocus={e=>e.target.select()}/>
               <button onClick={copy} className="btn-primary text-xs py-2 px-4">{copied ? "Copied" : "Copy link"}</button>
-            </div>
+            </div>}
             <div className="flex gap-2 flex-wrap items-center">
               {active
                 ? <button disabled={busy} onClick={()=>change({active:false, revoked_at:new Date().toISOString()})} className="btn-ghost text-xs py-1.5 px-3">Pause link</button>
@@ -3122,7 +3124,7 @@ function StudentLinkPanel({ student, logs, onRow }) {
                 )}
             </div>
             <LessonLinkBox token={row.token} active={active} noTime={!student.lessonDay}/>
-            <div className="mt-4" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12}}>
+            {!parentsOnly && <div className="mt-4" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12}}>
               <div className="rounded-xl p-3 text-xs leading-relaxed" style={{background:"#faf6ec",border:"1px solid rgba(228,87,46,0.35)",color:"#26296b"}}>
                 <p className="font-bold mb-1" style={{color:"#c0431f"}}>Keep it private</p>
                 <p>Anyone with this link can open this student's practice record, so send it to the student or parent only. A new link stops the old one.</p>
@@ -3131,7 +3133,7 @@ function StudentLinkPanel({ student, logs, onRow }) {
                 <p className="font-bold mb-1">Trying it yourself</p>
                 <p>Anything practised through this link is saved to this student’s progress, so use it only to look, and open it in a private window. Trying it in a normal window switches that browser to the student view. To switch back, open the drills with <span style={{fontFamily:"monospace"}}>?teacher=1</span> added to the address.</p>
               </div>
-            </div>
+            </div>}
           </>
         )}
 
@@ -3442,6 +3444,7 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
         </div>) : null; })()}
       {drillsOn && <ThisWeekCard studentId={student.id} logs={studentLogs} compact/>}
       {drillsOn && linkRow && <PracticeWeek studentId={student.id}/>}
+      {!drillsOn && <StudentLinkPanel student={student} logs={studentLogs} onRow={setLinkRow} parentsOnly/>}
       {(() => { const last = lastAttended(studentLogs); return (
         <div className="card p-4 mb-3" data-testid="last-lesson">
           <SimpleHead title="Last lesson" right={last ? fmtShort(last.date) : null}/>
