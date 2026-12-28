@@ -1,5 +1,5 @@
 """One cover for every printed book (Sohyun, 28 Dec 2026: 'no pictures, minimal, like the Handbook', 'everything unified',
-no 'Lesson book' line above 'Book 1'). The geometry is the Practice Diary's and the Handbook's own cover.
+the title itself says 'Lesson Book 1'). The geometry is the Practice Diary's and the Handbook's own cover.
 Only page 1 changes; run it again after a book is rebuilt:   python3 covers.py            (safe to repeat)"""
 import io, os, shutil, sys
 import pikepdf
@@ -38,10 +38,10 @@ def cover(title, lines):
     for i, s in enumerate(lines): line(c, H - 523 - 19 * i, s, 13)
     c.setFillColor(SOFT); spaced(c, H - 772, 'THEPIANOBUTLER.COM', 7.6, 0, 130); c.save(); b.seek(0); return b
 L, N = '5 Lesson books/', '6 Note Writer/'
-BOOKS = [(L + 'First Keys.pdf', 'First Keys', ['Colour, find and play. No notes to read yet.']),
-         (L + 'Book 1.pdf', 'Book 1', ['From the first keys to reading notes']),
-         (L + 'Book 2.pdf', 'Book 2', ['Two hands together, scales, a first real piece']),
-         (L + 'Book 3.pdf', 'Book 3', ['Eighteen great tunes for two hands']),
+BOOKS = [(L + 'First Keys.pdf', 'First Keys', ['The very first lesson book', 'Colour, find and play. No notes to read yet.']),
+         (L + 'Book 1.pdf', 'Lesson Book 1', ['From the first keys to reading notes']),
+         (L + 'Book 2.pdf', 'Lesson Book 2', ['Two hands together, scales, a first real piece']),
+         (L + 'Book 3.pdf', 'Lesson Book 3', ['Eighteen great tunes for two hands']),
          ('2 Workbook/The Piano Butler Workbook (whole).pdf', 'Workbook', ['Written practice for the Handbook,', 'one chapter at a time'])]
 for i, s in enumerate(('Around middle C', 'The whole staff', 'Sharps, flats and keys', 'Ledger lines', 'D, A, B♭ and E♭ major', 'E, B, A♭, D♭ and F♯ major', 'A, E, D, B, G and C minor',
                        'F♯, C♯, G♯, F, B♭, E♭ minor and the melodic minor'), 1):
