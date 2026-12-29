@@ -10,6 +10,12 @@ window.PBLineLit=function(P){var e=$('.lp[data-p="'+P+'"]');$$('.ls').forEach(fu
 var WN=$('#win');function bye(){if(WN.dataset.end!=null){delete WN.dataset.end;WN.hidden=true;WN.classList.remove('atop')}}
 /* the line's window on a short screen (Gymnopédie at 1280 x 650, a phone held sideways): if its score line is taller than the room left under the line, or than the window's own
    score box, the line draws smaller (as the talk's window does), so the beat box stays in view and the chip just tapped stays free */
+/* on a wide screen (her 29 Dec 18:58) the window stands right under the line, by the chip just tapped, and goes with it; at the foot only when it would cover the button just tapped, or when there is no room */
+var seatY=-1;function seat(){if(innerWidth<1100||WN.hidden)return;var y=Math.round(M.getBoundingClientRect().bottom)+8,ft=WN.pbFoot||y<8||innerHeight-8-y<200;WN.classList.toggle('foot',!!ft);if(y!==seatY){seatY=y;document.documentElement.style.setProperty('--wt',y+'px');wsoon()}}
+var place0=window.PBPlace,settle0=window.PBSettle;window.PBPlace=function(w,el){place0(w,el);if(w===WN){WN.pbFoot=false;WN.pbEl=el;seat()}};
+window.PBSettle=function(w){var e=w.pbTap||w.pbEl;if(w!==WN||innerWidth<1100){settle0(w);return}w.pbTap=null;w.pbEl=null;seat();if(e&&!M.contains(e)){var a=e.getBoundingClientRect(),b=w.getBoundingClientRect();WN.pbFoot=a.bottom>b.top-4&&a.top<b.bottom}seat()};
+$('.fwl',WN).addEventListener('click',function(){WN.pbFoot=true;seat()},true);   /* reading about the piece: the window leaves the heading free */
+new MutationObserver(seat).observe(WN,{attributes:true,attributeFilter:['hidden']});addEventListener('scroll',seat,{passive:true});addEventListener('resize',seat);
 var wq=0,wbusy=0;function fitWin(){wq=0;if(WN.hidden)return;wbusy=1;WN.classList.remove('wfit');WN.style.removeProperty('--wmax');var H=innerHeight,top=8,mr=M.getBoundingClientRect(),S=$$('.sl',WN).filter(function(e){return e.offsetParent}),e=S[0],sc=$('.score',WN);
  if((innerWidth>=1100||M.classList.contains('stuck'))&&mr.bottom>0&&mr.top<H)top=mr.bottom+8;var mh=sc&&sc.style.minHeight;if(sc)sc.style.minHeight='';var need=WN.classList.contains('atop')?0:WN.offsetHeight-(H-8-top);if(e&&sc)need=Math.max(need,e.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(e).marginBottom)||0)-sc.getBoundingClientRect().bottom);/* the bar numbers stand in the line's bottom margin: count them too */
  if(sc){if(need>0){delete sc.dataset.mh}else sc.style.minHeight=mh}

@@ -122,7 +122,8 @@ html{scroll-padding-top:0}.piece,h2.band,#talks{scroll-margin-top:74px}
 #win,#twin{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:min(820px,calc(100vw - 20px));margin:0;z-index:16}#win.atop{top:8px;bottom:auto}#win .score,#twin .score{max-height:46vh;overflow:hidden}
 .twl{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:start;height:54px;overflow:hidden;margin:4px 0 2px;padding:3px 8px;border-left:4px solid var(--coral);background:var(--tint);font-size:17px;line-height:24px}.twl b{font-size:14.5px;color:var(--soft)}.twl.M span{font-style:italic;color:var(--soft)}
 #twin.up{bottom:auto}#twin.fit .score .sl{max-width:var(--twmax)!important}#twin.fit .score{min-height:0!important}#twin .bar{pointer-events:none}#twin .score{pointer-events:none}
-body:has(#win:not([hidden]):not(.atop)) #sheet,body:has(#twin:not([hidden]):not(.up)) #sheet{bottom:auto;top:66px}
+@media (min-width:1100px){#win:not(.foot){top:var(--wt,74px);bottom:auto}#win.foot{top:auto;bottom:8px}}
+body:has(#win:not([hidden]):not(.atop)) #sheet,body:has(#twin:not([hidden]):not(.up)) #sheet{bottom:auto;top:66px}@media (min-width:1100px){body:has(#win:not([hidden]):not(.foot)) #sheet{top:auto;bottom:14px}}
 @media (max-width:350px){.lrow .btn{font-size:14.5px;padding:8px 9px}}
 @media (max-width:640px){.tkr{grid-template-columns:1fr;gap:8px}.tkb{min-height:66px;padding:8px 12px}.tkb i{width:44px;height:44px;line-height:44px}.tkb b{font-size:19px}.twl{font-size:15.5px;line-height:21px;height:69px;grid-template-columns:50px 1fr;margin:2px 0 0}#twin{padding-top:5px;bottom:5px}#twin .fwh{min-height:38px}#twin .fwX,#twin .twX{min-height:38px}#talks{margin:14px 0 16px}}
 @media (max-width:350px){.twl{font-size:14px;line-height:19px;height:63px}}
@@ -406,6 +407,12 @@ window.PBLineLit=function(P){var e=$('.lp[data-p="'+P+'"]');$$('.ls').forEach(fu
 
 var WN=$('#win');function bye(){if(WN.dataset.end!=null){delete WN.dataset.end;WN.hidden=true;WN.classList.remove('atop')}}
 
+/* on a wide screen (her 29 Dec 18:58) the window stands right under the line, by the chip just tapped, and goes with it; at the foot only when it would cover the button just tapped, or when there is no room */
+var seatY=-1;function seat(){if(innerWidth<1100||WN.hidden)return;var y=Math.round(M.getBoundingClientRect().bottom)+8,ft=WN.pbFoot||y<8||innerHeight-8-y<200;WN.classList.toggle('foot',!!ft);if(y!==seatY){seatY=y;document.documentElement.style.setProperty('--wt',y+'px');wsoon()}}
+var place0=window.PBPlace,settle0=window.PBSettle;window.PBPlace=function(w,el){place0(w,el);if(w===WN){WN.pbFoot=false;WN.pbEl=el;seat()}};
+window.PBSettle=function(w){var e=w.pbTap||w.pbEl;if(w!==WN||innerWidth<1100){settle0(w);return}w.pbTap=null;w.pbEl=null;seat();if(e&&!M.contains(e)){var a=e.getBoundingClientRect(),b=w.getBoundingClientRect();WN.pbFoot=a.bottom>b.top-4&&a.top<b.bottom}seat()};
+$('.fwl',WN).addEventListener('click',function(){WN.pbFoot=true;seat()},true);   /* reading about the piece: the window leaves the heading free */
+new MutationObserver(seat).observe(WN,{attributes:true,attributeFilter:['hidden']});addEventListener('scroll',seat,{passive:true});addEventListener('resize',seat);
 var wq=0,wbusy=0;function fitWin(){wq=0;if(WN.hidden)return;wbusy=1;WN.classList.remove('wfit');WN.style.removeProperty('--wmax');var H=innerHeight,top=8,mr=M.getBoundingClientRect(),S=$$('.sl',WN).filter(function(e){return e.offsetParent}),e=S[0],sc=$('.score',WN);
  if((innerWidth>=1100||M.classList.contains('stuck'))&&mr.bottom>0&&mr.top<H)top=mr.bottom+8;var mh=sc&&sc.style.minHeight;if(sc)sc.style.minHeight='';var need=WN.classList.contains('atop')?0:WN.offsetHeight-(H-8-top);if(e&&sc)need=Math.max(need,e.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(e).marginBottom)||0)-sc.getBoundingClientRect().bottom);
  if(sc){if(need>0){delete sc.dataset.mh}else sc.style.minHeight=mh}
