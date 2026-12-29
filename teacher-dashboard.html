@@ -784,16 +784,17 @@ function ConfirmView({ students, overrides, onPatch }) {
       {view === "cal" ? (() => {
         const items = [];
         rows.forEach(r => [1, 2].forEach(idx => {
+          if (r.s.test) return;   // a test student (e.g. at 12 am) would stretch the day; it sits under the calendar
           if (idx === 2 && !(r.s.lessonsPerWeek == 2 || r.s.lessonsPerWeek === "2")) return;
           const a = cfSlot(r.s, overrides, term.start, idx); if (!a || !a.time) return;
           const dur = (idx === 2 ? +r.s.lessonDuration2 : 0) || +r.s.lessonDuration || 45;
           items.push({ key: r.s.id + "/" + idx, sid: r.s.id, name: r.s.name, day: a.day, m: fitMin(a.time), dur, g: r.g });
         }));
-        const noTime = rows.filter(r => !r.s.lessonDay), picked = rows.find(r => r.s.id === pick);
+        const noTime = rows.filter(r => !r.s.lessonDay || r.s.test), picked = rows.find(r => r.s.id === pick);
         return <>
           <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>The first week of {cfTermName(tk)}. Tap a lesson to confirm it or mark it to move.</p>
           <CfCalendar items={items} pick={pick} onPick={setPick}/>
-          {noTime.length ? <div className="card p-4 mb-4" data-testid="cf-notime"><b style={{fontSize:13.5, color:"#26296b"}}>No lesson time yet ({noTime.length})</b>
+          {noTime.length ? <div className="card p-4 mb-4" data-testid="cf-notime"><b style={{fontSize:13.5, color:"#26296b"}}>Not on the calendar ({noTime.length})</b><span style={{fontSize:12, color:"#6d6f9c"}}> · no lesson time yet, or a test student</span>
             <div className="flex flex-wrap gap-2 mt-2">{noTime.map(r => <button key={r.s.id} className="pb-act" onClick={() => setPick(r.s.id)} data-testid="cf-notime-chip" style={{borderColor: CF_STYLE[r.g][1].split(" ").slice(2).join(" ")}}>{firstNameOf(r.s.name)}</button>)}</div></div> : null}
           {picked ? <div className="card p-4" data-testid="cf-picked" style={{position:"sticky", bottom:12, zIndex:5, boxShadow:"0 6px 24px rgba(38,41,107,0.18)"}}>
             <div className="flex items-center"><b style={{fontSize:13, color:"#6d6f9c"}}>{(CF_GROUPS.find(x => x[0] === picked.g) || [])[1]}</b>

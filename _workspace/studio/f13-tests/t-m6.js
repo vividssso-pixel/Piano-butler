@@ -8,6 +8,7 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const d = db();
   const ex = (id) => JSON.parse(d.students.find(s => s.id === id).extra), put = (id, o) => { const s = d.students.find(x => x.id === id); s.extra = JSON.stringify({ ...JSON.parse(s.extra), ...o }); };
+  d.students.push({ ...d.students[0], id: 's9', name: 'Test (me)', lesson_time: '00:00', lesson_dur: 30, extra: JSON.stringify({ test: true, startDate: '2026-11-01' }) });
   put('s1', { mobile: '0400 000 001', payer: 'Parent R' });
   put('s7', { confirm: { '2027-T1': { st: 'move', at: '2027-01-02', asked: '2027-01-02' } }, notConfirmed: true,
               avail: { cells: ['Thursday 16:00', 'Thursday 16:30'], pref: [], note: '', at: '2027-01-04T02:00:00Z', from: 'family' } });
@@ -26,9 +27,10 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   ok(await p.getAttribute('[data-testid=cf-view-' + def + ']', 'aria-selected') === 'true', 'opens on ' + def + ' at ' + W);
   if (def === 'list') await p.click('[data-testid=cf-view-cal]'), await p.waitForTimeout(400);
   const blocks = await p.$$eval('[data-testid=cf-cal-block]', x => x.map(e => [e.dataset.student, e.dataset.group, e.closest('[data-testid=cf-cal] > div > div') ? 1 : 0]));
-  ok(blocks.length === 6 && !blocks.some(b => b[0] === 's6') && await n(p, '[data-testid=cf-notime-chip]') === 1, 'calendar: 6 lessons; Zoe (no time) as a chip below ' + JSON.stringify(blocks));
+  ok(blocks.length === 6 && !blocks.some(b => b[0] === 's6') && await n(p, '[data-testid=cf-notime-chip]') === 2, 'calendar: 6 lessons; Zoe (no time) and the test student as chips below ' + JSON.stringify(blocks));
   const ivyDay = await p.evaluate(() => { const b = document.querySelector('[data-testid=cf-cal-block][data-student=s7]'); const col = b.parentElement, cols = [...col.parentElement.children]; const i = cols.indexOf(col); const ndays = cols.length / 2 - 1; return cols[i - ndays - 1] ? cols[i - ndays - 1].textContent : ''; });
   ok(ivyDay === 'Thu', 'Ivy sits on Thursday (her move from the term\'s first week): ' + ivyDay);
+  ok(!/12am/.test(await p.textContent('[data-testid=cf-cal]')), 'the test student at 12 am does not stretch the day');
   const cg = await p.$$eval('[data-testid=cf-cal-block]', x => Object.fromEntries(x.map(e => [e.dataset.student, e.dataset.group])));
   ok(cg.s4 === 'set' && cg.s3 === 'wait' && cg.s1 === 'check', 'blocks coloured by group ' + JSON.stringify(cg));
   await p.click('[data-testid=cf-cal-block][data-student=s1]'); await p.waitForTimeout(300);
