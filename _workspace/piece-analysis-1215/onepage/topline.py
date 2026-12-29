@@ -35,7 +35,7 @@ def line(c, spans, NH, total, SC):
     g += f'<a class="lpr" href="{c["slug"]}-practice.html">Practice →</a>'      # on a phone, at the end of the line once the big button has scrolled away
     assert first[0][0] == 0 and max(last.values()) == NH
     return f'''<section id="map" aria-label="The piece on one line"><div class="lrow"><button class="btn" id="listenFirst">▶ Whole piece ({total})</button><a class="btn ghost" id="toP" href="{c['slug']}-practice.html">Practice →</a></div>
-<div class="lline"><button id="lineGo" aria-label="Play the whole piece">▶</button><div class="lscr">{g}</div></div></section>
+<div class="lline"><button id="lineGo" aria-label="Play the whole piece">▶</button><div class="lscr{' long' if len(P) > 22 else ''}">{g}</div></div></section>
 <p class="lhint">Tap a letter or a number: that part plays, and its score shows in a small window.</p>'''
 def whole(c, M, total):
     return f'''<p>Here is the whole piece again, in the order you hear it, with its keys. {c['maptext']} Tap a letter or a number to play it.</p><div class="mwrap">{M}</div><div class="row"><button class="btn" id="playWhole">▶ Play the whole piece ({total})</button><a class="btn ghost" href="{c['slug']}-practice.html">Practise it →</a></div>'''

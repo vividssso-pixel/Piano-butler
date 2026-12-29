@@ -1,0 +1,30 @@
+# Mozart, Rondo in D, K. 485: analysis and practice, HELD (Library room, 29 Dec 2026)
+
+Her ask, 29 Dec 16:30: her scan (Acrobat link) + "make the analysis and practice"; 16:43: a clean score, not the dark one.
+Pages: `analysis/mozart-rondo-d-major-k485.html` and `-practice.html` (noindex, nofollow; no link; no sitemap line). Nothing of her scan is in git or on the page: it is a modern edition.
+
+## Sources
+- Her scan (modern copy, 7 pages): every note, slur and dot typed from it. Left out: its fingering and its small italic loudness signs. Kept: the large ones (f 60, 64; p 66, 156, 158, 162; cresc. 157, 161; calando 164; pp 166).
+- Cotta, Stuttgart 1871, ed. Lebert (public domain; Bayerische Staatsbibliothek bsb11134704, scans 5-11): looked at page by page beside ours, not note by note.
+- Henle HN 895, preface and comments (PDF links in content.py SOURCES): all the history.
+- The autograph (Morgan, Heineman MS 154): NOT compared. Henle: bar 41, last left-hand note, has no sign in the autograph (Henle reads F natural; her copy and 1871 print F sharp; ours F sharp). Bar 166: the place of pp is unclear.
+
+## Our choices
+- Small notes on the beat, quick (as the little staff over bar 1 of her copy). 1871 writes them out as even quavers; the page says so.
+- Speed 132, both times of the repeat, the slowings (`page.py` stretch), loudness (`notes.py` V), trills from the written note (21 notes).
+- Bars 16, 53, 78, 90, 148 are cut after beat 1. Plan: A 1-20, B 21-59, Middle 60-94, A' 95-148, Closing 148-167.
+- No royal talks.
+
+## Build
+`python3 engrave.py full && python3 engrave.py && python3 notes.py && python3 page.py <site>` (cloud: pip lilypond, mido). Tests: `../k545i/t-onepage.js`, `../onepage/t-line.js` with `order.json`.
+Shared files changed, small and for long pieces: `onepage/lib.py` (own width on a phone and for joins, only when a page gives `maxw` / `maxj`), `onepage/topline.css` (`safe center`: a line longer than the screen starts at its left end),
+`onepage/practice.css` (a long row of numbers wraps). Other pages are unchanged until they are rebuilt.
+
+## Checks
+- 2406 noteheads; LilyPond's MIDI = the table. Two proofreaders compared ours with the scan at 2.5x or more (bars 1-94 forwards, 167-80 backwards): no wrong note, octave or rhythm; slurs, dots and reminder signs corrected.
+- Fresh reviewer on the words against `eng/heads.json`: 22 points, all changed (five C sharps in bar 155, eight-note pattern in 86-87, the chords of 22 and 24, Wrbna, bar 41, where the triplets start ...). The changed words were NOT reviewed again.
+- t-onepage.js and t-line.js with real playback: see the commit message. t-line.js expects a one-row sticky line (62 px); on a wide screen this piece has two rows (100 px) on purpose, because 27 pieces do not fit in one.
+- Not checked: anyone's ear, a real phone or iPad, Safari.
+
+## Her call
+1. Bar 41 last left-hand note: F sharp (now) or F natural (Henle). 2. Small notes quick (now) or as even quavers. 3. Royal talks: none now.

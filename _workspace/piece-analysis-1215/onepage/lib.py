@@ -63,14 +63,14 @@ def build(SITE, c):
         return dict(svg=s, w=min(100, round(100 * v[2] / maxw, 1)), bars=Bx)
     allw = {k: sorted({vb(n)[2] for p in pieces for n, _ in meta[f"{p['id']}-{k}"]}) for k in 'wn'}; MX = {k: v[-1] for k, v in allw.items()}
     LASTMAX.update(MX); mxw = c.get('maxw', lambda p, k: MX[k])
-    L = [dict(wide=[line(n, b, mxw(p, 'w') or allw['w'][-2] * 1.02) for n, b in meta[p['id'] + '-w']], narrow=[line(n, b, MX['n']) for n, b in meta[p['id'] + '-n']]) for p in pieces]
+    L = [dict(wide=[line(n, b, mxw(p, 'w') or allw['w'][-2] * 1.02) for n, b in meta[p['id'] + '-w']], narrow=[line(n, b, c['maxw'](p, 'n') if 'maxw' in c else MX['n']) for n, b in meta[p['id'] + '-n']]) for p in pieces]
     pieceOf = {b: i for i, p in enumerate(pieces) for b in p['show']}
     lab = lambda b: say[b] or '1'
     J, jl, N = [], {}, len(pieces)
     for i, p in enumerate(pieces):
         J.append([p['play'], str(i + 1), f'Piece {i+1}: {p["t"]} ({p["span"]})', i, p['sec']])
         if i < N - 1:
-            jb = joins[i]; jw = [b for b in jb if b not in head]; J.append([jb, f'{i+1}+{i+2}', f'Join {i+1} and {i+2}: bars {" and ".join(map(lab, jw)) if len(jw) < 3 else lab(jw[0]) + "-" + lab(jw[-1])}', f'j{i}', p['sec']]); jl[f'j{i}'] = [line(f'j{i}', jb, 46)]
+            jb = joins[i]; jw = [b for b in jb if b not in head]; J.append([jb, f'{i+1}+{i+2}', f'Join {i+1} and {i+2}: bars {" and ".join(map(lab, jw)) if len(jw) < 3 else lab(jw[0]) + "-" + lab(jw[-1])}', f'j{i}', p['sec']]); jl[f'j{i}'] = [line(n, b, c.get('maxj', 46)) for n, b in meta[f'j{i}']]
     for k, bs in c.get('pics', {}).items(): jl['c-' + k] = [line('c-' + k, bs, 46)]
     D = dict(ev=c['ev'], page=c['slug'], notes=notes, bpm=c['bpm'], slow=c['rates'][1], tmin=c.get('tmin', min(30, round(c['bpm'] * .3))), tmax=round(c['bpm'] * 1.2), bar=c['bar'], cstart={str(k): v for k, v in c.get('cstart', {}).items()}, len={str(b): BL[b] for b in order}, label={str(b): label[b] for b in order}, say={str(t): say[t] for t in head}, stretch=stretch,
              order=order, next={str(a): b for a, b in zip(order, order[1:])} | {str(k): v for k, v in c.get('next', {}).items()}, show=[p['show'] for p in pieces], play=[p['play'] for p in pieces], titles=[p['t'] for p in pieces], pieceOf=pieceOf, heard=heard, home={str(k): v for k, v in c['home'].items()}, phrases=J)
