@@ -11,7 +11,7 @@ PIECES = [('hot-cross-buns', 'Ready'), ('mary-had-a-little-lamb', 'Ready'), ('tw
           ('mozart-rondo-d-major-k485', 'Ready'), ('bach-sinfonia-13-a-minor-bwv-799', 'Ready')]
 NOTE = {}
 PARKED = {'villa-lobos-moda-da-carranquinha-guide', 'bach-fantasia-c-minor-bwv-906', 'chopin-nouvelle-etude-1-f-minor',
-          'burgmuller-arabesque-op100-2-preview'}   # the preview: a sample for her, in the line at the foot
+          'mozart-rondo-sonata-c-major-k545-steps', 'burgmuller-arabesque-op100-2-preview'}   # the preview: a sample for her, in the line at the foot
 A = 'analysis/'
 have = {os.path.basename(f)[:-5] for f in glob.glob(A + '*.html')} - {'index'}
 known = {p for p, _ in PIECES} | PARKED
