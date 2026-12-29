@@ -1102,6 +1102,7 @@ function DrillEngine({ drill, level, mode }) {
   if (ep && ep.next) return (
     <EarScope turn={turn} base={ep} ok={!!(given && given.ok)}>
       <EarTop cx={gid && !pendingNext ? { ...ep, right: <EarHelp onClick={() => { stopClicks(); setQ(gen(q)); setTurn(x => x + 1); setHelp(true); }}/> } : ep}><EarDots marks={marks} total={TOTAL}/><EarCount k={Math.min(TOTAL, marks.length + (pendingNext ? 0 : 1))} n={TOTAL}/></EarTop>
+      {gid && !pendingNext && !marks.length && <EarHelpFirst id={gid} onClick={() => { stopClicks(); setQ(gen(q)); setTurn(x => x + 1); setHelp(true); }}/>}
       <EarStage turn={turn} attr={{ 'data-ep-q': turn }}>
         <Q q={q} level={lv} given={given} locked={phase !== 'ask'} onAnswer={answer} pixel={false} stats={{ correct, asked, streak }} />
       </EarStage>
@@ -42982,7 +42983,7 @@ const L4_TESTS = [
 const L4_LADDER_OF = { 'Grade 4': { 4: 'clap', 1: 'iv', 2: 'two', 3: 'mid' } };
 // the first k bars of a passage, closed with a final bar line
 const l4Bars = (items, k) => { const out = []; let bars = 0; for (const it of items) { if (it[0] === '||') break; if (it[0] === '|') { bars++; if (bars >= k) break; } out.push(it); } return out.concat([['||']]); };
-const l4Dur = (items) => (srhTop(items) + srhBeats(items)) * 60 / L4_CLAP_BPM;   // the quiet lead + the passage, in seconds
+const l4Dur = (items) => srhBeats(items) * 60 / L4_CLAP_BPM;   // the passage, in seconds
 function genL4Step(lv, prev) {
   const uid = Math.random(), mine = prev && prev.step === lv.n ? prev : null;
   if (lv.exam) { const q = genL4Question({ kind: lv.kind }, mine && mine.kind === lv.kind ? mine : null); return { ...q, step: lv.n, exam: true }; }
@@ -43785,7 +43786,7 @@ function EarStepPage({ s, cap, back, next, auto }) {
   const nxRef = useRef(next); nxRef.current = next;
   const cx = useMemo(() => ({ auto: !!auto, key: s.d + ':' + s.n, cap, back, next: (pass) => nxRef.current(pass), reward: EAR_REWARD[s.d + ':' + s.n] || null }), [s.d, s.n, cap]);
   useEffect(() => { try { window.scrollTo(0, 0); } catch (e) {} }, [s.d, s.n]);
-  const gid = EAR_GUIDE_OF[s.d + ':' + s.n], [first, setFirst] = useState(() => !!gid && !guideSeen(gid));
+  const gid = EAR_GUIDE_OF[s.d + ':' + s.n], [first, setFirst] = useState(() => !!gid && earGuideNew());
   if (first) return <div data-step-open={s.d + ':' + s.n} style={{maxWidth:560,margin:'0 auto'}}><EarGuide id={gid} onBack={cx.back} onStart={() => setFirst(false)}/></div>;
   return <div data-step-open={s.d + ':' + s.n} style={{maxWidth:560,margin:'0 auto'}}><EarPlayCx.Provider value={cx}><EarLean><ConceptView key={cx.key} concept={s.conc} tab="drill" level={s.n} mode="lesson" locked={true} drillOnly={true} onChange={() => {}}/></EarLean></EarPlayCx.Provider></div>;
 }
@@ -43819,7 +43820,7 @@ function EarStepList({ id, steps, c0 = 0, fromCheck, openNext, examLast, onDone,
         <button type="button" data-step={key} data-best={b == null ? '' : b} data-next={here ? '1' : '0'} data-exam={exam ? '1' : '0'} data-shut={no ? '1' : '0'} onClick={() => setOpen(on ? null : j)}
           style={{display:'grid',gridTemplateColumns:'30px minmax(0, 1fr) auto',gap:10,alignItems:'center',width:'100%',textAlign:'left',padding:'9px 10px',margin:'0 0 6px',borderRadius:12,cursor:'pointer',font:'inherit',scrollMarginTop:10,
             border:'1.5px solid ' + (on || here ? 'var(--coral)' : 'var(--navy-line)'),background:on ? '#fbe3da' : '#fff',color:'var(--navy)'}}>
-          <span style={{width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:900,fontSize:14,background:ok ? 'var(--navy)' : exam ? 'var(--coral)' : '#fff',color:ok || exam ? '#fff' : 'var(--navy)',border:'1.5px solid ' + (exam && !ok ? 'var(--coral)' : 'var(--navy)')}}>{ok ? '✓' : j + 1}</span>
+          <span style={{width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:900,fontSize:14,background:ok ? 'var(--navy)' : here ? 'var(--coral)' : '#fff',color:ok || here ? '#fff' : 'var(--navy)',border:'1.5px solid ' + (here && !ok ? 'var(--coral)' : 'var(--navy)')}}>{ok ? '✓' : j + 1}</span>
           <span style={{fontSize:14.5,fontWeight:800,lineHeight:1.3}}>{s.name}{s.tag ? <span data-step-tag style={{fontSize:12,fontWeight:700,color:'var(--muted)'}}> · {s.tag}</span> : null}</span>
           <span style={{fontSize:12.5,fontWeight:900,color:here ? 'var(--coral)' : 'var(--muted)',whiteSpace:'nowrap'}}>{b != null ? earOf5(b) + '/5' : ''}{here ? (b != null ? ' · ' : '') + (fromCheck && j === c0 && !(b >= 8) ? t('start here', '여기부터') : t('next', '다음')) : ''}{no ? <span style={{display:'inline-block',verticalAlign:'-2px',marginLeft:7,color:'var(--muted)'}}><EarLock/></span> : null}</span>
         </button>
@@ -43919,6 +43920,7 @@ const EAR_GUIDE_OF = { 'listen-sing:11': 'beat', 'listen-3:3': 'count3', 'listen
 const earGuide = (key) => EG[EAR_GUIDE_OF[key]] || null;
 const EAR_GUIDE_KEY = 'pb_ear_guide_v1';
 const guideSeen = (id) => { try { if (JSON.parse(localStorage.getItem(EAR_GUIDE_KEY) || '{}')[id]) return true; } catch (e) {} return Object.keys(EAR_GUIDE_OF).some(k => EAR_GUIDE_OF[k] === id && earBest(k.split(':')[0], +k.split(':')[1]) != null); };   // seen, or a step of this kind already played
+const earGuideNew = () => { try { if (Object.keys(JSON.parse(localStorage.getItem(EAR_GUIDE_KEY) || '{}')).length) return false; } catch (e) {} return !Object.keys(EAR_GUIDE_OF).some(k => earBest(k.split(':')[0], +k.split(':')[1]) != null); };   // nothing seen and nothing played: the one time a guide opens by itself
 const guideMark = (id) => { try { const a = JSON.parse(localStorage.getItem(EAR_GUIDE_KEY) || '{}'); a[id] = 1; localStorage.setItem(EAR_GUIDE_KEY, JSON.stringify(a)); } catch (e) {} };
 // one lane: the notes as bars in time, high notes high; a clap is a dot; a count is a number in a ring. upTo: how many are out yet
 const egKeys = (k) => (k == null ? [] : Array.isArray(k) ? k : [k]);
@@ -43997,9 +43999,10 @@ function EarShow({ list, exam, kinds, onBack, onTry, onDone, auto }) {
 }
 // one guide on the page in place of the question; the question comes back fresh, so nothing is missed or marked while it is open
 function EarGuide({ id, auto, onBack, onStart }) {
-  const out = (fn) => () => { stopClicks(); fn(); };
-  return <div data-ep-guide={id}><EarShow list={[EG[id]]} exam={null} auto={auto} onBack={out(onBack)} onDone={() => { guideMark(id); out(onStart)(); }}/></div>;
+  const out = (fn) => () => { guideMark(id); stopClicks(); fn(); };
+  return <div data-ep-guide={id}><EarShow list={[EG[id]]} exam={null} auto={auto} onBack={out(onBack)} onDone={out(onStart)}/></div>;
 }
+const EarHelpFirst = ({ id, onClick }) => id && !guideSeen(id) ? <div style={{textAlign:'center',margin:'0 0 4px'}}><button type="button" data-ep-help-first={id} onClick={onClick} style={{minHeight:44,padding:'6px 14px',border:'none',background:'none',font:'inherit',fontSize:15.5,fontWeight:800,color:'#c0431f',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer'}}>New to this? See how it goes</button></div> : null;
 const EarHelp = ({ onClick }) => <button type="button" data-ep-help="" aria-label="How it goes" onClick={onClick} style={{width:48,height:48,borderRadius:'50%',border:'1.5px solid var(--navy-line)',background:'#fff',color:'var(--navy)',fontSize:20,fontWeight:900,cursor:'pointer',font:'inherit',padding:0}}><span style={{fontSize:20,fontWeight:900}}>?</span></button>;
 function EarGrade({ g, r, onBack }) {
   const tests = useMemo(() => earGradeTests(g), [g]), cfg = auralCfg(r), N = tests.length;
@@ -44019,7 +44022,10 @@ function EarGrade({ g, r, onBack }) {
   if (open != null && tests[open]) { const T = tests[open];
     return <div data-ear-grade-page={g} data-ear-grade-mode="test" data-ear-test={T.x.id}>
       {!pl && <>{back('← ' + gn, () => setOpen(null))}
-      {cap(gn + ' · ' + t('test ' + (open + 1) + ' of ' + N, N + '개 중 ' + (open + 1) + '번째') + ' · ' + earKind(g, open))}
+      <div data-ear-tabs="" role="group" aria-label={t(gn + ' tests', gn + ' 시험')} style={{display:'grid',gridTemplateColumns:'repeat(' + N + ', minmax(0, 1fr))',gap:6,margin:'2px 0 16px'}}>{tests.map((X, i) => { const no = !full && !earTestOpen(X, i), me = i === open;
+        return <button key={X.x.id} type="button" data-ear-tab={i + 1} aria-current={me ? 'true' : undefined} onClick={() => { if (me) return; if (no) { setSoon(X.x.id); setOpen(null); } else setOpen(i); }} style={{minHeight:54,padding:'6px 2px',borderRadius:12,border:'1.5px solid ' + (me ? 'var(--navy)' : 'var(--navy-line)'),background:me ? 'var(--navy)' : '#fff',color:me ? '#fff' : no ? 'var(--muted)' : 'var(--navy)',font:'inherit',cursor:me ? 'default' : 'pointer',lineHeight:1.25}}>
+          <span style={{display:'flex',alignItems:'center',justifyContent:'center',gap:4,height:17,fontSize:13,fontWeight:900}}>{i + 1}{ready[i] && !no ? ' ✓' : ''}{no ? <EarLock/> : null}</span><span style={{display:'block',fontSize:13.5,fontWeight:800}}>{earKind(g, i)}</span></button>; })}</div>
+      {cap(gn)}
       {H1(t(T.x.en, T.x.ko))}
       <div style={{fontSize:14.5,color:'#4a4d86',lineHeight:1.5,margin:'0 0 12px'}}><b style={{color:'var(--navy)'}}>{t('In the exam: ', '시험에서: ')}</b>{t(T.x.exam, T.x.examko)}</div></>}
       <EarStepList id={'g:' + g + ':' + T.x.id} steps={T.path} openNext examLast allOpen={earTestOpen(T, open)} onDone={() => setOpen(null)} doneLabel={t(gn + ' tests ›', gn + ' 시험 ›')} capName={gn} onPlaying={setPl}/>
@@ -44036,7 +44042,7 @@ function EarGrade({ g, r, onBack }) {
           style={{display:'grid',gridTemplateColumns:'30px 1fr auto',gap:12,alignItems:'center',width:'100%',textAlign:'left',padding:'13px 14px',border:'none',borderTop:i ? '1px solid var(--navy-line)' : 'none',background:'#fff',cursor:'pointer',font:'inherit',color:'var(--navy)'}}>
           <span style={{width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:900,fontSize:14,boxSizing:'border-box',border:no ? '1.5px solid var(--navy-line)' : 'none',background:no ? '#fff' : ok ? 'var(--navy)' : 'var(--coral)',color:no ? 'var(--muted)' : '#fff'}}>{ok ? '✓' : i + 1}</span>
           <span style={{minWidth:0}}><span data-ear-kind="" style={{display:'block',fontSize:12,fontWeight:900,letterSpacing:'0.08em',textTransform:'uppercase',color:'#c0431f',lineHeight:1.3}}>{earKind(g, i)}</span><span style={{display:'block',fontSize:16,fontWeight:800,lineHeight:1.3}}>{t(T.x.en, T.x.ko)}</span>
-            {no ? <span style={{display:'block',fontSize:12.5,fontWeight:700,color:'var(--muted)',marginTop:4}}>{L > 0 ? t((L + 1) + ' steps', (L + 1) + '단계') : t('the test', '시험')}</span> : <span style={{display:'flex',gap:4,alignItems:'center',marginTop:6,flexWrap:'wrap'}}>{T.path.map((q, j) => <span key={j} style={{width:j === L ? 11 : 8,height:j === L ? 11 : 8,borderRadius:'50%',boxSizing:'border-box',border:'1.5px solid ' + (j === L ? 'var(--coral)' : 'var(--navy)'),background:bests[j] >= 8 ? (j === L ? 'var(--coral)' : 'var(--navy)') : '#fff'}}/>)}
+            {no ? <span style={{display:'block',fontSize:12.5,fontWeight:700,color:'var(--muted)',marginTop:4}}>{L > 0 ? t((L + 1) + ' steps', (L + 1) + '단계') : t('the test', '시험')}</span> : <span style={{display:'flex',gap:4,alignItems:'center',marginTop:6,flexWrap:'wrap'}}>{T.path.map((q, j) => <span key={j} style={{width:j === nxt ? 12 : 9,height:j === nxt ? 12 : 9,borderRadius:'50%',boxSizing:'border-box',border:(j === nxt ? '2.5px solid var(--coral)' : '1.5px solid var(--navy)'),background:bests[j] >= 8 ? 'var(--navy)' : '#fff'}}/>)}
               <span style={{fontSize:12.5,fontWeight:700,color:'var(--muted)',marginLeft:4}}>{ok ? t('ready', '준비됨') + ' · ' + earOf5(lastB) + '/5' : L > 0 ? t('step ' + (nxt + 1) + ' of ' + (L + 1), (L + 1) + '단계 중 ' + (nxt + 1)) : lastB != null ? earOf5(lastB) + '/5' : t('the test', '시험')}</span></span>}</span>
           {no ? <span style={{color:'var(--muted)'}}><EarLock/></span> : <span style={{fontSize:22,fontWeight:900}}>›</span>}
         </button>{no && soon === T.x.id && <div style={{padding:'0 12px 2px'}}><EarSoon what={'test ' + g + ' ' + (i + 1)}/></div>}</React.Fragment>; })}
@@ -44313,7 +44319,7 @@ function EarSkillsHome({ onGrade, onInner }) {
     <EarDo id="own" title={t('Choose for myself', '직접 고르기')} line={t('Nine skills, easy to hard.', '아홉 가지 기술, 쉬운 것부터.')} go={() => go('skills')}/>
     {!first && (() => { const known = !!ear && ear.v === 2; return <div style={{textAlign:'center',margin:'34px 0 0'}}>
       {!known && <div style={{fontSize:15,fontWeight:600,color:'var(--muted)',margin:'0 0 8px'}}>{t('Not sure where you are?', '어느 단계인지 모르겠다면')}</div>}
-      <button type="button" className="ghost-btn" data-ear-level-pill={known ? 'known' : 'new'} data-ear-do={known ? 'level' : 'test'} {...(known ? {} : { 'data-ear-check-start': '' })} style={{minHeight:48,padding:'8px 24px',fontSize:16}} onClick={() => go(known ? 'result' : 'check')}>
+      <button type="button" className="ghost-btn" data-ear-level-pill={known ? 'known' : 'new'} data-ear-do={known ? 'level' : 'test'} {...(known ? {} : { 'data-ear-check-start': '' })} style={{minHeight:50,padding:'8px 26px',fontSize:17,fontWeight:900,background:'#c0431f',borderColor:'#c0431f',color:'#fff'}} onClick={() => go(known ? 'result' : 'check')}>
         {!known ? t('Find my level', '내 단계 찾기') : ear.lvl < 0 ? t('My level: the start', '내 단계: 시작') : t('My level: about ' + EAR_GRADES[ear.lvl], '내 단계: ' + earGradeName(EAR_GRADES[ear.lvl]) + '쯤')} ›</button></div>; })()}
   </div>;
 }
@@ -44367,6 +44373,7 @@ function EarCheck({ onCancel, onDone }) {
   return <div data-ear-check={cur.sk.id} data-ear-check-step={step.d + ':' + step.n} data-ear-check-no={no} style={{maxWidth:560,margin:'0 auto'}}>
     <EarTop cx={{ right: gid && !given ? <EarHelp onClick={() => { stopClicks(); setQ(earFreshQ(step.conc, step.lv, q)); setHelp(true); }}/> : null, back: onCancel, cap: t('Question ' + no + ', ' + EAR_CHECK_MAX + ' at most', no + '번째 문제, 많아야 ' + EAR_CHECK_MAX + '개') }}>
       <div style={{height:8,borderRadius:4,background:'var(--navy-line)',overflow:'hidden',margin:'6px 14px 3px'}}><div style={{height:'100%',width:Math.round((given && !nx ? 1 : ans.length / EAR_CHECK_MAX) * 100) + '%',background:'var(--navy)',transition:'width 0.3s'}}/></div></EarTop>
+    {!given && <EarHelpFirst id={gid} onClick={() => { stopClicks(); setQ(earFreshQ(step.conc, step.lv, q)); setHelp(true); }}/>}
     <EarScope turn={no}>
       <EarStage turn={no}><EarLean noHow={!!gid}><Q key={q.uid || q.key || String(no)} q={q} level={step.lv} given={given} locked={!!given} onAnswer={answer}/></EarLean></EarStage>
       <div data-ep-foot="">{given ? <button type="button" className="primary-btn" style={{minHeight:56,fontSize:18}} data-ear-check-next onClick={next}>{nx ? t('Next →', '다음 →') : t('See your level →', '내 단계 보기 →')}</button>
@@ -83379,7 +83386,7 @@ const rqTied = (items, ties) => { const snd = srhSounds(items), skip = new Set((
   return keep.map(([s, i]) => { const tie = (ties || []).find(([a]) => a === s.j); if (!tie) return { ...s, orig: i }; const t2 = snd.find(x => x.j === tie[1]); return { ...s, d: s.d + (t2 ? t2.d : 0), orig: i }; }); };
 // srhRun with ties: the tied-to notes are not struck
 function rqRunS(items, o = {}) {
-  const u = o.unit || 1, top = o.clicks || srhTop(items), from = Math.round(o.from || 0), cl = top * (o.leadBars || 1), lead = cl + from, n = Math.ceil(srhBeats(items) / u - 1e-6), snd = rqTied(items, o.ties);
+  const u = o.unit || 1, top = o.clicks || srhTop(items), from = Math.round(o.from || 0), cl = top * (o.leadBars || (o.quiet && !o.leadClicks ? 0 : 1)), lead = cl + from, n = Math.ceil(srhBeats(items) / u - 1e-6), snd = rqTied(items, o.ties);
   const vol = 0.24, voice = SOUND.count === 'voice' && u === 1, acc = (pos) => !!o.accent && (o.accentAt ? o.accentAt.includes(pos) : pos === 0);
   const sw = (b) => o.swing && Math.abs(b % 1 - 0.5) < 1e-6 ? b + 1 / 6 : b;   // swing: the + comes two-thirds of the way through the beat
   const r = plRun(lead + n, { bpm: (o.bpm || SRH_BPM) / u, vol, silentFrom: 0, extra: (ctx, tm, i, spb) => {
