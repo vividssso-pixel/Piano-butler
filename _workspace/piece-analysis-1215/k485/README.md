@@ -28,4 +28,5 @@ Shared files changed, small and for long pieces: `onepage/lib.py` (own width on 
 - Not checked: anyone's ear, a real phone or iPad, Safari.
 
 ## Her call
-1. Bar 41 last left-hand note: F sharp (now) or F natural (Henle). 2. Small notes quick (now) or as even quavers. 3. Royal talks: none now.
+- DECIDED, her 29 Dec 22:21 "as in the score" (her copy): bar 41, last left-hand note, is F sharp; the theme's small notes are quick, on the beat. Nothing to change: the page already plays both.
+- Open: royal talks (none now).
