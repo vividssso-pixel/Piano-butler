@@ -13,7 +13,7 @@ async function open(b, { offers = 'one', terms = true, answer, noSlot = false } 
     const m = /\/rest\/v1\/rpc\/(\w+)/.exec(u);
     if (m) { const body = JSON.parse(r.request().postData() || '{}'); calls.push({ fn: m[1], body });
       if (m[1] === 'pb_lesson_info') return r.fulfill({ json: { name: 'Mia', no_slot: noSlot, lessons: noSlot ? [] : [{ day: 'Monday', time: '16:00' }], minutes: 30, server_time: new Date().toISOString(),
-        off: terms ? { terms: [{ start: '2027-01-28', end: '2027-04-09', name: 'Term 1, 2027' }, { start: '2027-04-27', end: '2027-07-02', name: 'Term 2, 2027' }], days: [], closed: [] } : undefined } });
+        off: terms ? { terms: [{ start: '2027-01-28', end: '2027-04-09' }, { start: '2027-04-27', end: '2027-07-02' }], days: [], closed: [] } : undefined } });
       if (m[1] === 'pb_avail_get') return r.fulfill({ json: { ok: true, from: 'family', avail: { cells: ['Tuesday 16:00'], pref: [], note: '', from: '' } } });
       if (m[1] === 'pb_save_avail') return r.fulfill({ json: { ok: true, at: new Date().toISOString(), avail: body.p_avail } });
       if (m[1] === 'pb_offer_get') { if (offers === 'missing') return r.fulfill({ status: 404, json: { code: 'PGRST202' } });
@@ -37,7 +37,7 @@ async function open(b, { offers = 'one', terms = true, answer, noSlot = false } 
   // times: from when
   ok((await o.p.textContent('#tnog')).includes('not guaranteed'), 'times: "not guaranteed" line');
   const chips = await o.p.$$eval('#tfrom button', x => x.map(e => e.textContent));
-  ok(chips.length === 2 && chips[1] === 'Term 2, 2027 · Tue 27 Apr', 'times: coming terms as quick choices (' + chips.join(' | ') + ')');
+  ok(chips.length === 2 && chips[0] === 'Term 1 · Thu 28 Jan' && chips[1] === 'Term 2 · Tue 27 Apr', 'times: coming terms as quick choices (' + chips.join(' | ') + ')');
   await o.p.click('#tfrom button >> nth=1'); ok(await o.p.inputValue('#tfromd') === '2027-04-27', 'a term choice fills the date');
   await o.p.click('#tsave'); await o.p.waitForTimeout(300);
   const sv = o.calls.find(c => c.fn === 'pb_save_avail');

@@ -54,13 +54,13 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - in
   ok(!(await pressed(o.p)).includes('Tuesday 16:00'), 'mouse click unpaints one cell');
   await o.p.focus('[data-k="Friday 17:00"]'); await o.p.keyboard.press('Enter');
   ok((await pressed(o.p)).includes('Friday 17:00'), 'keyboard Enter paints a cell');
-  await o.p.selectOption('[data-pd="1"]', 'Wednesday'); await o.p.selectOption('[data-pt="1"]', '15:30');
+  await o.p.selectOption('[data-pd="1"]', 'Wednesday'); await o.p.fill('[data-pt="1"]', '15:10');   // any minute (her 29 Dec 18:13)
   await o.p.selectOption('[data-pd="2"]', 'Friday');   // no time: dropped
   await o.p.fill('#tnote', '  After school only  ');
   await o.p.click('#tsave'); await o.p.waitForTimeout(300);
   const sv = o.calls.filter(c => c.fn === 'pb_save_avail').pop();
   ok(sv && sv.body.p_token === TOK && sv.body.p_avail.cells.length === 6 && sv.body.p_avail.cells.includes('Friday 17:00') && !sv.body.p_avail.cells.includes('Tuesday 16:00'), 'save sends the painted cells');
-  ok(sv && JSON.stringify(sv.body.p_avail.pref) === JSON.stringify([{ day: 'Tuesday', time: '16:00' }, { day: 'Wednesday', time: '15:30' }]) && sv.body.p_avail.note === 'After school only', 'save sends two whole choices and the trimmed note');
+  ok(sv && JSON.stringify(sv.body.p_avail.pref) === JSON.stringify([{ day: 'Tuesday', time: '16:00' }, { day: 'Wednesday', time: '15:10' }]) && sv.body.p_avail.note === 'After school only', 'save sends two whole choices and the trimmed note');
   ok(Object.keys(sv.body.p_avail).sort().join() === 'cells,from,note,pref', 'save sends nothing else (from since phase L)');
   ok(await o.p.isVisible('#tsaved') && (await o.p.textContent('#tsaved')).startsWith('Saved, '), 'Saved line shown');
   await o.p.screenshot({ path: OUT + '/03-times-1280.png', fullPage: true });

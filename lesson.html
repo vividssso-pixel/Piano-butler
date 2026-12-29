@@ -84,7 +84,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
 .prefs{margin-top:14px}
 .prow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .prow b{width:30px;font-size:13px}
-.prow select{flex:1;min-width:0;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
+.prow select,.prow input{flex:1;min-width:0;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
 .offer{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:16px;margin:0 0 22px}
 .offer small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
 .offer h3{margin:0 0 4px;font-size:19px}.offer p{margin:0 0 10px;font-size:14.5px;color:var(--soft)}
@@ -418,8 +418,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
       var p = pr[i] || {}, row = document.createElement('div'); row.className = 'prow';
       row.innerHTML = '<b>' + T_ORD[i] + '</b><select data-pd="' + i + '" aria-label="' + T_ORD[i] + ' best day"><option value="">Day</option>'
         + T_DAYS.map(function(d){ return '<option' + (p.day === d ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select>'
-        + '<select data-pt="' + i + '" aria-label="' + T_ORD[i] + ' best time"><option value="">Time</option>'
-        + opts.map(function(t){ return '<option value="' + t + '"' + (p.time === t ? ' selected' : '') + '>' + tClock(t) + '</option>'; }).join('') + '</select>';
+        + '<input type="time" step="300" data-pt="' + i + '" aria-label="' + T_ORD[i] + ' best time (any minute)" value="' + (/^\d{2}:\d{2}$/.test(p.time || '') ? p.time : '') + '">';
       box.appendChild(row);
     }
     $('tnote').value = (av && av.note) || '';
@@ -432,8 +431,10 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.remove(); });
     var terms = (info && info.off && Array.isArray(info.off.terms) ? info.off.terms : []).filter(function(t){ return t && YMD.test(t.start) && t.start > today; })
       .sort(function(a, b){ return a.start < b.start ? -1 : 1; }).slice(0, 4);
+    var all = (info && info.off && Array.isArray(info.off.terms) ? info.off.terms : []).filter(function(t){ return t && YMD.test(t.start); }).map(function(t){ return t.start; }).sort();
+    var termNo = function(st){ var y = st.slice(0, 4); return all.filter(function(x){ return x.slice(0, 4) === y && x <= st; }).length; };   // the 1st, 2nd... term starting in that year
     terms.forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-from', t.start);
-      var c = new Date(t.start + 'T12:00:00Z'); b.textContent = (t.name || t.label ? (t.name || t.label) + ' · ' : 'Term from ') + DAYS[c.getUTCDay()] + ' ' + c.getUTCDate() + ' ' + MONTHS[c.getUTCMonth()];
+      var c = new Date(t.start + 'T12:00:00Z'); b.textContent = (t.name || t.label ? (t.name || t.label) : 'Term ' + termNo(t.start)) + ' · ' + DAYS[c.getUTCDay()] + ' ' + c.getUTCDate() + ' ' + MONTHS[c.getUTCMonth()];
       b.onclick = function(){ inp.value = t.start; tFromMark(); $('tsaved').hidden = true; }; box.insertBefore(b, inp); });
     inp.oninput = function(){ tFromMark(); $('tsaved').hidden = true; }; tFromMark();
   }

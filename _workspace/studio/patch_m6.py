@@ -90,12 +90,57 @@ function cfState(s, tk, offers, since) {
   if (c && c.asked) return { g: "wait", c, ask: true, line: "Asked on " + fmtShort(c.asked) + " if this time still works" };
   return { g: "check", c, line: s.notConfirmed ? "Marked not confirmed" : "Not checked yet" };
 }
+const CF_STYLE = { ok: ["#e8f4ee", "1.5px solid #2e8a6e", "#1f6b53"], check: ["#ffffff", "1.5px solid rgba(38,41,107,0.35)", "#26296b"], contact: ["#fdece5", "1.5px solid #e4572e", "#b8421f"],
+  set: ["#26296b", "1.5px solid #26296b", "#ffffff"], wait: ["#f2f2f8", "1.5px dashed #9a9cc0", "#4a4d86"] };
+const CF_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+// the term's first week as a calendar, each lesson coloured by where its family stands
+function CfCalendar({ items, pick, onPick }) {
+  const days = CF_DAYS.filter(d => items.some(i => i.day === d));
+  if (!items.length) return <div className="card p-5 mb-4"><p className="text-sm" style={{color:"#6d6f9c"}}>No lesson times yet.</p></div>;
+  const start = Math.floor(Math.min(...items.map(i => i.m)) / 60) * 60, end = Math.ceil(Math.max(...items.map(i => i.m + i.dur)) / 60) * 60;
+  const PX = 1.3, H = (end - start) * PX;
+  const placed = [];
+  days.forEach(d => {   // side by side when two lessons overlap
+    const list = items.filter(i => i.day === d).sort((a, b) => a.m - b.m || a.name.localeCompare(b.name));
+    let group = [], gEnd = -1;
+    const flush = () => { const lanes = []; group.forEach(it => { let k = lanes.findIndex(e => e <= it.m); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = it.m + it.dur; it.lane = k; }); group.forEach(it => { it.lanes = lanes.length; placed.push(it); }); group = []; };
+    list.forEach(it => { if (group.length && it.m >= gEnd) flush(); group.push({ ...it }); gEnd = Math.max(gEnd, it.m + it.dur); });
+    flush();
+  });
+  const hours = []; for (let h = start; h < end; h += 60) hours.push(h);
+  return (
+    <div className="card mb-4" data-testid="cf-cal" style={{padding:"12px 8px 12px 4px", overflowX:"auto"}}>
+      <div style={{display:"grid", gridTemplateColumns:"44px repeat(" + days.length + ", minmax(104px, 1fr))", minWidth: 44 + days.length * 104}}>
+        <div/>
+        {days.map(d => <div key={d} style={{textAlign:"center", fontWeight:800, fontSize:13, color:"#26296b", paddingBottom:6}}>{d.slice(0, 3)}</div>)}
+        <div style={{position:"relative", height:H}}>
+          {hours.map(h => <div key={h} style={{position:"absolute", top:(h - start) * PX - 6, right:6, fontSize:10.5, color:"#9a9cc0"}}>{l2Clock(fitHHMM(h)).replace(" ", "")}</div>)}
+        </div>
+        {days.map(d => (
+          <div key={d} style={{position:"relative", height:H, borderLeft:"1px solid #ecebf3"}}>
+            {hours.map(h => <div key={h} style={{position:"absolute", left:0, right:0, top:(h - start) * PX, borderTop:"1px solid #f2f2f8"}}/>)}
+            {placed.filter(it => it.day === d).map(it => { const [bg, bd, fg] = CF_STYLE[it.g] || CF_STYLE.check, h = Math.max(it.dur * PX - 2, 22), on = pick === it.sid; return (
+              <button key={it.key} onClick={() => onPick(on ? null : it.sid)} data-testid="cf-cal-block" data-student={it.sid} data-group={it.g} title={it.name + " · " + l2Clock(fitHHMM(it.m))}
+                style={{position:"absolute", top:(it.m - start) * PX + 1, height:h, left:"calc(" + (it.lane * 100 / it.lanes) + "% + 2px)", width:"calc(" + (100 / it.lanes) + "% - 4px)",
+                  background:bg, border:bd, color:fg, borderRadius:7, padding:"2px 5px", textAlign:"left", overflow:"hidden", cursor:"pointer", lineHeight:1.15,
+                  boxShadow: on ? "0 0 0 2.5px #e4572e" : "none", zIndex: on ? 2 : 1}}>
+                <b style={{fontSize:12, display:"block", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis"}}>{it.name}</b>
+                {h >= 34 ? <span style={{fontSize:10.5, opacity:0.85, whiteSpace:"nowrap"}}>{l2Clock(fitHHMM(it.m))}</span> : null}
+              </button>); })}
+          </div>))}
+      </div>
+    </div>
+  );
+}
 function ConfirmView({ students, overrides, onPatch }) {
   const studio = useStudioSettings();
   const today = ymdLocal(new Date());
   const term = cfNextTerm(studio, today);
   const [offers, setOffers] = React.useState(null), [links, setLinks] = React.useState({});
   const [copied, setCopied] = React.useState(""), [busy, setBusy] = React.useState(""), [showOk, setShowOk] = React.useState(false), [err, setErr] = React.useState("");
+  const [view, setViewRaw] = React.useState(() => { try { return localStorage.getItem("pb_cf_view") || (window.innerWidth < 640 ? "list" : "cal"); } catch (e) { return "cal"; } });
+  const setView = (v) => { setViewRaw(v); try { localStorage.setItem("pb_cf_view", v); } catch (e) {} };
+  const [pick, setPick] = React.useState(null);
   const load = React.useCallback(() => {
     _supabase.from("time_offers").select("id,student_id,day,time,from_date,status,done,answered_at,created_at").order("created_at", { ascending: false }).limit(500)
       .then(({ data, error }) => setOffers(error ? [] : (data || [])), () => setOffers([]));
@@ -180,8 +225,37 @@ function ConfirmView({ students, overrides, onPatch }) {
           {CF_GROUPS.map(([g, label]) => { const k = real.filter(r => r.g === g).length; return <span key={g} data-testid={"cf-count-" + g} style={{fontSize:12.5, fontWeight:700, padding:"3px 10px", borderRadius:99, background: g === "contact" && k ? "#e4572e" : "#f2f2f8", color: g === "contact" && k ? "#fff" : "#26296b"}}>{label} {k}</span>; })}
         </div>
         {err ? <p className="text-sm mt-2" style={{color:"#b8421f"}}>{err}</p> : null}
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <div role="tablist" aria-label="Confirm view" style={{display:"inline-flex", border:"1.5px solid rgba(38,41,107,0.25)", borderRadius:99, overflow:"hidden"}}>
+            {[["cal", "Calendar"], ["list", "List"]].map(([k, label]) => <button key={k} role="tab" aria-selected={view === k ? "true" : "false"} onClick={() => setView(k)} data-testid={"cf-view-" + k}
+              style={{padding:"6px 16px", fontSize:13, fontWeight:700, border:"none", cursor:"pointer", background: view === k ? "#26296b" : "transparent", color: view === k ? "#fff" : "#26296b"}}>{label}</button>)}
+          </div>
+          {view === "cal" ? <span className="flex flex-wrap gap-2" data-testid="cf-legend" style={{fontSize:11.5, color:"#4a4d86"}}>
+            {CF_GROUPS.map(([g, label]) => <span key={g} style={{display:"inline-flex", alignItems:"center", gap:4}}><span style={{width:12, height:12, borderRadius:3, background:CF_STYLE[g][0], border:CF_STYLE[g][1]}}/>{label}</span>)}
+          </span> : null}
+        </div>
       </div>
-      {CF_GROUPS.map(([g, label, help]) => {
+      {view === "cal" ? (() => {
+        const items = [];
+        rows.forEach(r => [1, 2].forEach(idx => {
+          if (idx === 2 && !(r.s.lessonsPerWeek == 2 || r.s.lessonsPerWeek === "2")) return;
+          const a = cfSlot(r.s, overrides, term.start, idx); if (!a || !a.time) return;
+          const dur = (idx === 2 ? +r.s.lessonDuration2 : 0) || +r.s.lessonDuration || 45;
+          items.push({ key: r.s.id + "/" + idx, sid: r.s.id, name: r.s.name, day: a.day, m: fitMin(a.time), dur, g: r.g });
+        }));
+        const noTime = rows.filter(r => !r.s.lessonDay), picked = rows.find(r => r.s.id === pick);
+        return <>
+          <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>The first week of {cfTermName(tk)}. Tap a lesson to confirm it or mark it to move.</p>
+          <CfCalendar items={items} pick={pick} onPick={setPick}/>
+          {noTime.length ? <div className="card p-4 mb-4" data-testid="cf-notime"><b style={{fontSize:13.5, color:"#26296b"}}>No lesson time yet ({noTime.length})</b>
+            <div className="flex flex-wrap gap-2 mt-2">{noTime.map(r => <button key={r.s.id} className="pb-act" onClick={() => setPick(r.s.id)} data-testid="cf-notime-chip" style={{borderColor: CF_STYLE[r.g][1].split(" ").slice(2).join(" ")}}>{firstNameOf(r.s.name)}</button>)}</div></div> : null}
+          {picked ? <div className="card p-4" data-testid="cf-picked" style={{position:"sticky", bottom:12, zIndex:5, boxShadow:"0 6px 24px rgba(38,41,107,0.18)"}}>
+            <div className="flex items-center"><b style={{fontSize:13, color:"#6d6f9c"}}>{(CF_GROUPS.find(x => x[0] === picked.g) || [])[1]}</b>
+              <button className="pb-act quiet" style={{marginLeft:"auto", padding:"2px 10px"}} onClick={() => setPick(null)} data-testid="cf-picked-close" aria-label="Close">✕</button></div>
+            {row(picked)}</div> : null}
+        </>;
+      })() : null}
+      {view === "list" && CF_GROUPS.map(([g, label, help]) => {
         const list = by[g]; if (!list.length) return null;
         const folded = g === "ok" && !showOk;
         return (
