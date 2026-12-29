@@ -37,7 +37,7 @@ def cover(title, lines, dark=False):   # dark: the Handbook's navy, for the Less
     z = 58
     while pdfmetrics.stringWidth(title, 'T', z) > 470: z -= 1
     c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - (308 if red else 463), title)
-    if not red: c.setFillColor(CORAL); c.rect(264, H - 489, 67, 2, stroke=0, fill=1)
+    c.setFillColor(white if red else CORAL); c.rect(264, H - (336 if red else 489), 67, 2, stroke=0, fill=1)
     c.setFillColor(ink)
     if red: b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 452, b1); line(c, H - 486, nm, 16)
     else:
