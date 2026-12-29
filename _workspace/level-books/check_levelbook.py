@@ -245,7 +245,7 @@ def main():
                 old = re.search(r'HANDBOOK P\.[' + SP + r']?(\d+)', ' '.join(r[3] for r in rows(WB[p - 1]) if r[0] < 45))
                 if not old or newno.get(('hb', int(old.group(1)))) not in t: fail(f'4 page {newp}: the Workbook page named Handbook p. {old.group(1) if old else "?"}, which is not among {t}')
             if 'READ' in heads or len(head) != 2: fail(f'4 page {newp}: head {heads!r}')
-            if norm(roomname[n]) not in norm(lab[0][3]) and norm(titles[newp]) != norm(roomname[n]): notes.append(f'page {newp}: only the room number, not its name: neither the label {lab[0][3]!r} nor the title names the room')
+            if norm(roomname[n].split(':')[0]) not in norm(lab[0][3]) + norm(titles[newp]): notes.append(f'page {newp}: only the room number, not its name: neither the label {lab[0][3]!r} nor the title names the room')
         tags = [r for r in RR if r[3] in ('SEE ALSO', 'PRACTISE IT') and r[0] > 500]
         for t in tags:
             right = min([o[1] - 10 for o in tags if abs(o[0] - t[0]) < 1 and o[1] > t[1]] + [600])

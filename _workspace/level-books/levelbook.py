@@ -408,12 +408,12 @@ class Book:
         lab = [g for g in segs if 55 < g.y < 80 and g.color == CORAL and g.key == 'B']
         assert len(lab) == 1, (src, lab)
         m = re.fullmatch(r'(.+?) · (.+) · (LEARN|USE)', lab[0].text)
-        assert m and m.group(1) == room['area'].upper() and norm(m.group(2)) == norm(room['name']), (src, lab[0].text)
+        assert m and m.group(1) == room['area'].upper() and norm(m.group(2)) in (norm(room['name']), norm(room['name'].split(':')[0])), (src, lab[0].text)
         # which pages to read first: the room's whole lesson, said in the coral line above the title (where the eye starts)
         rd = room['read']; read = ('READ P.\u00a0%d FIRST' % rd[0]) if len(rd) == 1 else ('READ PP.\u00a0%d–%d FIRST' % (rd[0], rd[-1]))
         title = ' '.join(g.text for g in segs if g.key == 'P' and g.y < 175 and g.size > 17)
         new = f"ROOM {room['n']} · {m.group(2)} · {m.group(3)} · {read}"
-        if norm(title) == norm(room['name']) or lab[0].x0 + T.layout(new, 'B', lab[0].size, LS_LABEL * lab[0].size)[1] > 548:
+        if norm(title) in (norm(room['name']), norm(room['name'].split(':')[0])) or lab[0].x0 + T.layout(new, 'B', lab[0].size, LS_LABEL * lab[0].size)[1] > 548:
             new = f"ROOM {room['n']} · {m.group(3)} · {read}"                       # the title under it is the room's name: not twice
         self.spaced(page, newp, lab[0], new, LS_LABEL, 'L', 'label')
         self.foot(page, newp, segs, pw)

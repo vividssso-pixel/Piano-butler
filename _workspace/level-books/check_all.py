@@ -31,5 +31,5 @@ for i, (k, p) in enumerate(seq):
         else: print('REF missing', i + 1, k, p, x, 'have', pr); bad += 1
     left = [x for x in left if not (k == 'hb' and x in room)]
     if left: print('REF extra', i + 1, k, p, left); bad += 1
-miss = [('H', p) for p in range(18, 148) if ('h', p) not in new and p not in (21, 38, 47, 58, 74, 84, 103, 114, 126, 138)] + [('W', p) for p in range(5, 145) if ('w', p) not in new and p not in (27, 28, 42, 56, 72, 81, 112, 113, 129, 144)]
+miss = [('H', p) for p in range(18, 148) if ('h', p) not in new and p not in (21, 38, 47, 58, 74, 84, 103, 114, 126, 138)] + [('W', p) for p in range(5, len(W) + 1) if ('w', p) not in new and p not in (27, 28, 42, 56, 72, 81, 112, 113, 129, 144)]
 print(len(O), 'pages', refs, 'references right', 'missing', miss, 'problems', bad)

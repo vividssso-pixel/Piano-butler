@@ -17,4 +17,9 @@ for f in h['floors']:
         f['en'][1] = f['en'][1].replace('touch, slurs and mood words, tones', 'touch and slurs, tones'); f['ko'][1] = f['ko'][1].replace('터치, 이음줄과 나타냄말, 온음', '터치와 이음줄, 온음')
         g = next(q for q in h['floors'] if q['en'][0] == 'Grade 2'); names = {r['id']: r['en'] for r in h['rooms']}; k = next(i for i, x in enumerate(g['ids']) if names[x] == 'The pedals'); g['ids'].insert(k, 'hbr-n-E7')
         assert 'the pedals' in g['en'][1], g['en'][1]; g['en'][1] = g['en'][1].replace('the pedals', 'mood words, the pedals'); g['ko'][1] = g['ko'][1].replace('페달', '나타냄말, 페달'); print('Mood words: Prelim -> Grade 2, before The pedals')
+for r in h['rooms']:                                          # 29 Dec 2026: the Workbook has its pages for Non-chord notes now (nonchord_1229.py)
+    if r['id'] == 'hbr-G1' and not r['wb'][1]: r['wb'][1] = 'pp. 145–146'
+for f in h['floors']:                                         # what these two books hold, no promise of more
+    if f['en'][0] == 'Grade 7': f['en'][1], f['ko'][1] = 'Sus chords and added-note chords.', 'sus 화음과 음을 더한 화음.'
+    if f['en'][0] == 'Grade 8': f['en'][1], f['ko'][1] = 'Tall chords: the 9th, 11th and 13th.', '높은 화음 9·11·13.'
 json.dump(h, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
