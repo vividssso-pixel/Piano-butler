@@ -191,3 +191,9 @@ Her 29 Dec 00:22: it is for people who do not know where they are, so the more i
 - A visitor whose first step is closed is sent to their grade's first test, which is open.
 - An older check (no v: 2) is not shown as a level: the day page offers Find my level again.
 Tests: level81-ui.js (W, WHO=s/v, UI=no/rnd plays it; without UI five levels' results), sim81.js.
+
+# p82 (29 Dec 2026): Find my level is no fourth card
+
+Her 29 Dec 16:17: a button of another design, by itself; among the three it does not belong, it is mostly done once.
+Under the three cards, set apart: "Not sure where you are? Find my level". With a level found: "My level: about Grade 3", which opens the result (Find my level again is there).
+On a first visit it stays the dark first button: that is the one time it is needed. Tests: pill82.js, home82.js (home73 for the new home).

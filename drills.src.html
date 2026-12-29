@@ -44311,7 +44311,10 @@ function EarSkillsHome({ onGrade, onInner }) {
       : <EarDo id="day" main title={t('Practise for today', '오늘 연습하기')} line={!plan.next.length ? t('Done for today ✓', '오늘은 끝 ✓') : plan.done.length ? t((EAR_TODAY - plan.done.length) + ' to go', EAR_TODAY - plan.done.length + '개 남았어요') : t('Three short rounds, chosen for you.', '골라 드리는 짧은 세 판.')} go={() => go('day')}/>}
     <EarDo id="exam" title={t('Get ready for an exam', '시험 준비하기')} line={ex ? t('Your grade: ' + (ex === 'Prelim' ? 'Prelim' : ex), '내 급수: ' + earGradeName(ex)) : t('Choose your grade.', '급수를 골라요.')} go={() => go('exam')}/>
     <EarDo id="own" title={t('Choose for myself', '직접 고르기')} line={t('Nine skills, easy to hard.', '아홉 가지 기술, 쉬운 것부터.')} go={() => go('skills')}/>
-    {!first && <EarDo id="test" attr={{ 'data-ear-check-start': '' }} title={t('Find my level', '내 단계 찾기')} line={t('Not sure? 14 questions at most.', '잘 모르겠다면, 많아야 14문제.')} go={() => go('check')}/>}
+    {!first && (() => { const known = !!ear && ear.v === 2; return <div style={{textAlign:'center',margin:'34px 0 0'}}>
+      {!known && <div style={{fontSize:15,fontWeight:600,color:'var(--muted)',margin:'0 0 8px'}}>{t('Not sure where you are?', '어느 단계인지 모르겠다면')}</div>}
+      <button type="button" className="ghost-btn" data-ear-level-pill={known ? 'known' : 'new'} data-ear-do={known ? 'level' : 'test'} {...(known ? {} : { 'data-ear-check-start': '' })} style={{minHeight:48,padding:'8px 24px',fontSize:16}} onClick={() => go(known ? 'result' : 'check')}>
+        {!known ? t('Find my level', '내 단계 찾기') : ear.lvl < 0 ? t('My level: the start', '내 단계: 시작') : t('My level: about ' + EAR_GRADES[ear.lvl], '내 단계: ' + earGradeName(EAR_GRADES[ear.lvl]) + '쯤')} ›</button></div>; })()}
   </div>;
 }
 // ─── Find my level (p81, her 29 Dec 00:22 "모르겠는 사람한테 너는 여기쯤이야 알려주는거니까 자세하게 가르쳐줄 수록 좋지") ───
