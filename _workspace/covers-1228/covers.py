@@ -44,6 +44,11 @@ def cover(title, lines, dark=False):   # dark: the Handbook's navy, for the Less
     else:
         for i, s in enumerate(lines): line(c, H - 523 - 19 * i, s, 13)
     c.setFillColor(ink if fam else soft); spaced(c, H - 772, 'THEPIANOBUTLER.COM', *((10.5, 0, 180) if fam else (7.6, 0, 130))); c.save(); b.seek(0); return b
+def back(kind='white'):   # the back of a white book: the same frame, the bow tie and the site's name (her 29 Dec: one frame line, white)
+    b = io.BytesIO(); c = canvas.Canvas(b, pagesize=(W, H)); c.setFillColor(white); c.rect(0, 0, W, H, stroke=0, fill=1); c.setStrokeColor(NAVY); c.setLineWidth(2.8); c.rect(22, H - 820, 551, 798); c.setLineWidth(3); y = H - 400
+    for x1, x2 in ((269, 294.5), (326, 300.5)):
+        q = c.beginPath(); q.moveTo(x1, y + 14); q.lineTo(x2, y); q.lineTo(x1, y - 14); q.close(); c.drawPath(q, stroke=1, fill=0)
+    c.setFillColor(CORAL); c.circle(W / 2, y, 4, stroke=0, fill=1); c.setFillColor(NAVY); spaced(c, H - 448, 'THEPIANOBUTLER.COM', 10.5, 0, 180); c.save(); b.seek(0); return b
 L, N = '5 Lesson books/', '6 Note Writer/'
 BOOKS = [(L + 'First Keys.pdf', 'First Keys', ['The very first lesson book', 'Colour, find and play. No notes to read yet.']),
          (L + 'Book 1.pdf', 'Lesson Book 1', ['From the first keys to reading notes']),
