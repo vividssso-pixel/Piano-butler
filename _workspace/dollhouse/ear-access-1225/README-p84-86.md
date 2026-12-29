@@ -28,3 +28,15 @@ Korean, before and after), and the old ones: mock.js (nine grades), home82, toda
 - Hearing the right answer again after an error is what the one controlled study at hand did (220 adults, intervals; mixed order beat blocked order, d = .34). Our rounds already mix the intervals.
 - Short daily sessions with days between them: teachers' practice and general learning research; there is no randomised trial of ear-training teaching itself.
 Not checked: real sound by ear, a real iPhone or iPad, a real child.
+
+# p87 (29 Dec 2026, her 18:16 to 18:21), on p86 (md5 31c28d8ad4cb)
+
+1. "Can I see this again later?" (the result page): My level on the home opens it any time; it moves with practice. New: each skill's level stands in Choose for myself too.
+   Her own result was wrong: Grade 2 and 3 answers right, one Prelim slip, and "You are at the start". The weighing allowed for a slip in 3 % of answers and took the one highest point; now 8 % and
+   the middle of what is likely, and the level shown is the middle of the skills met so far (the check, or practice since). A level found before is weighed again from its own answers.
+   Simulated players (tests/sim87.js), within one grade: even players 85 to 88 %, players whose skills differ 76 to 80 %; no real child yet.
+2. "Always show me what is next and what to work on": two lines under the cards, Next and Work on (or Then); after the three rounds, Tomorrow; Tomorrow on the last page too.
+3. "Upright buttons, like the site's first page / like Learn": three cards side by side in the Learn card's own look (cream, double line, number in the corner); today's three notes turn red as rounds are done.
+4. "Why does this not work?" (Sing and see): her Mac listens to "External Microphone", the headphone socket (seen in Chrome's device list; the microphone was not opened). The page now shows a bar that
+   moves with the voice, says "I cannot hear you yet" after 3.5 s, names the microphone and lets another be chosen; quiet microphones are read (gain control on, floor 0.006 to 0.0015).
+Tests: deck87.js (five states, four widths, the real Playfair), sing87.js (silence, then a quiet voice from another microphone), sim87.js; lad.js now loads the real title font.
