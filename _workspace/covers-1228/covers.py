@@ -23,18 +23,19 @@ def spaced(c, y, s, z, k, w0):
     k = (w0 - pdfmetrics.stringWidth(s, 'R', z)) / (len(s) - 1)   # spread to the Diary's width
     w = pdfmetrics.stringWidth(s, 'R', z) + k * (len(s) - 1); o = c.beginText(W / 2 - w / 2, y); o.setFont('R', z); o.setCharSpace(k); o.textOut(s); o.setCharSpace(0); c.drawText(o)
 def cover(title, lines, dark=False):   # dark: the Handbook's navy, for the Lesson books (her 28 Dec)
-    ink, soft, frame = (white, HexColor('#c3c4dc'), HexColor('#a5a6c6')) if dark else (NAVY, SOFT, NAVY)
-    b = io.BytesIO(); c = canvas.Canvas(b, pagesize=(W, H)); c.setFillColor(NAVY if dark else white); c.rect(0, 0, W, H, stroke=0, fill=1)
+    # dark='coral': the Note Writer (her 29 Dec: 'a red cover, surely?'), as on the shelf
+    red = dark == 'coral'; ink, soft, frame = (white, HexColor('#fde3da'), HexColor('#f7c4b3')) if red else (white, HexColor('#c3c4dc'), HexColor('#a5a6c6')) if dark else (NAVY, SOFT, NAVY)
+    b = io.BytesIO(); c = canvas.Canvas(b, pagesize=(W, H)); c.setFillColor(CORAL if red else NAVY if dark else white); c.rect(0, 0, W, H, stroke=0, fill=1)
     c.setStrokeColor(frame); c.setLineWidth(2.8); c.rect(22, H - 820, 551, 798)
     c.setFillColor(ink); spaced(c, H - 318, 'THE PIANO BUTLER', 9.6, 0, 157)
     c.setStrokeColor(ink); c.setLineWidth(3.8); c.setLineJoin(0); y = H - 368.2
     for x1, x2 in ((257.8, 293), (337.4, 302.4)):
         p = c.beginPath(); p.moveTo(x1, y + 19); p.lineTo(x2, y); p.lineTo(x1, y - 19); p.close(); c.drawPath(p, stroke=1, fill=0)
-    c.setFillColor(CORAL); c.circle(W / 2 + .2, y, 5.2, stroke=0, fill=1)
+    c.setFillColor(NAVY if red else CORAL); c.circle(W / 2 + .2, y, 5.2, stroke=0, fill=1)
     z = 58
     while pdfmetrics.stringWidth(title, 'T', z) > 470: z -= 1
     c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - 463, title)
-    c.setFillColor(CORAL); c.rect(264, H - 489, 67, 2, stroke=0, fill=1)
+    c.setFillColor(white if red else CORAL); c.rect(264, H - 489, 67, 2, stroke=0, fill=1)
     c.setFillColor(ink)
     for i, s in enumerate(lines): line(c, H - 523 - 19 * i, s, 13)
     c.setFillColor(soft); spaced(c, H - 772, 'THEPIANOBUTLER.COM', 7.6, 0, 130); c.save(); b.seek(0); return b
@@ -46,12 +47,14 @@ BOOKS = [(L + 'First Keys.pdf', 'First Keys', ['The very first lesson book', 'Co
          ('2 Workbook/The Piano Butler Workbook (whole).pdf', 'Workbook', ['Written practice for the Handbook,', 'one chapter at a time'])]
 for i, s in enumerate(('Around middle C', 'The whole staff', 'Sharps, flats and keys', 'Ledger lines', 'D, A, B♭ and E♭ major', 'E, B, A♭, D♭ and F♯ major', 'A, E, D, B, G and C minor',
                        'F♯, C♯, G♯, F, B♭, E♭ minor and the melodic minor'), 1):
-    for f in (f'Note Writer Book {i} (letters).pdf', f'nw-b{i}-00.pdf'): BOOKS.append((f'{N}Book {i} (new)/{f}', 'Note Writer', [f'Book {i}  ·  {s}', '12 weeks']))
+    for f in (f'Note Writer Book {i} (letters).pdf', f'nw-b{i}-00.pdf'): BOOKS.append((f'{N}Book {i} (new)/{f}', 'Note Writer', [f'Book {i}  ·  {s}']))
 for i, s in enumerate(('Half a beat to four beats', 'Ties, dots and semiquavers', 'Syncopation, triplets and compound time'), 1): BOOKS.append((f'{N}Rhythm Writer Book {i} (whole).pdf', 'Rhythm Writer', [f'Book {i}  ·  {s}', '10 weeks']))
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else None   # a folder: write copies there instead
+    only = os.environ.get('ONLY')                       # ONLY='Note Writer': just the books with this title
     for path, title, lines in BOOKS:
-        src = os.path.join(SHELF, path); d = pikepdf.open(src, allow_overwriting_input=True); new = pikepdf.open(cover(title, lines, path.startswith(L))); q = d.copy_foreign(new.pages[0].obj); p = d.pages[0]
+        if only and title != only: continue
+        src = os.path.join(SHELF, path); d = pikepdf.open(src, allow_overwriting_input=True); new = pikepdf.open(cover(title, lines, True if path.startswith(L) else 'coral' if title == 'Note Writer' else False)); q = d.copy_foreign(new.pages[0].obj); p = d.pages[0]
         n = len(d.pages); p.obj['/Contents'] = q['/Contents']; p.obj['/Resources'] = q['/Resources']; p.obj['/MediaBox'] = q['/MediaBox']
         for k in ('/Annots', '/StructParents', '/CropBox'):
             if k in p.obj: del p.obj[k]
