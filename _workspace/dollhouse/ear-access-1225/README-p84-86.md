@@ -47,3 +47,8 @@ Start over, a quiet line at the foot of My level, asked once more before it clea
 link: the level only; the practice is saved with the link and would come back anyway. The cleared level leaves its date behind, so another device cannot bring the old one back; between two devices the later
 level wins (before, the older could). Figures in the serif titles are lining (the "1" of Grade 1 looked like a small letter). One sentence no longer pushes the 320 px page sideways (p87's).
 Test: over88.js.
+
+# p89 (29 Dec 2026, her 22:22 yes to layout B), on p88 (md5 742185e80ae3)
+
+The home's cards: on a phone Practise for today (or Find my level) is wide on top, the other two under it (before, three cards of 114 px); on a computer the three upright cards stay. "Next: Rhythm / 1 to go"
+stands inside the card that starts it, so the lines under the cards are Work on (or Then, or Tomorrow) and My level. No numbers in the corners: they read as an order. Test: deck87.js (changed).
