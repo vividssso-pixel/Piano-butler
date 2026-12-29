@@ -40,3 +40,10 @@ Not checked: real sound by ear, a real iPhone or iPad, a real child.
 4. "Why does this not work?" (Sing and see): her Mac listens to "External Microphone", the headphone socket (seen in Chrome's device list; the microphone was not opened). The page now shows a bar that
    moves with the voice, says "I cannot hear you yet" after 3.5 s, names the microphone and lets another be chosen; quiet microphones are read (gain control on, floor 0.006 to 0.0015).
 Tests: deck87.js (five states, four widths, the real Playfair), sing87.js (silence, then a quiet voice from another microphone), sim87.js; lad.js now loads the real title font.
+
+# p88 (29 Dec 2026, her 18:50 "an option to put what I checked back to default?"), on p87 (md5 fd3b519d7f65)
+
+Start over, a quiet line at the foot of My level, asked once more before it clears. Teacher or visitor: the level, the exam grade and every ear round in this browser (other drills stay). A student's own
+link: the level only; the practice is saved with the link and would come back anyway. The cleared level leaves its date behind, so another device cannot bring the old one back; between two devices the later
+level wins (before, the older could). Figures in the serif titles are lining (the "1" of Grade 1 looked like a small letter). One sentence no longer pushes the 320 px page sideways (p87's).
+Test: over88.js.
