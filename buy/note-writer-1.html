@@ -85,7 +85,7 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
   var SB_URL = 'https://icefqxaccclwasnfzgnp.supabase.co';
   // The PUBLIC anon key, the same one every Piano Butler page already carries (lesson.html, drills). Not a secret.
   var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljZWZxeGFjY2Nsd2FzbmZ6Z25wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjgzMTgsImV4cCI6MjA5MjY0NDMxOH0.lZ8BO_L8iOtET8RtUuk9trkf9bQbLqR8K6rKEfPtmtQ';
-  var GROUP = ['note-writer-1'];   // her 29 Dec 2026: one price, no studio licence, no crossed-out price
+  var GROUP = ['note-writer-1', 'note-writer-set'], SET_BOOKS = 8;   // her 29 Dec 2026: no studio licence, no crossed-out price; the set (shown once it is on sale) says what it saves
   var $ = function(id){ return document.getElementById(id); };
   function money(c){ return 'A$' + (c % 100 ? (c / 100).toFixed(2) : c / 100); }
   function showErr(t){ $('err').textContent = t; $('err').hidden = !t; }
@@ -105,8 +105,9 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
     mine.forEach(function(p){
       var d = document.createElement('div'); d.className = 'opt';
       d.innerHTML = '<div class="t"><b></b><span></span></div><div class="price"><b></b></div><button type="button" class="buy">Buy</button>';
-      d.querySelector('.t b').textContent = 'PDF download';
-      d.querySelector('.t span').textContent = 'For your own family';
+      d.querySelector('.t b').textContent = p.id === 'note-writer-set' ? 'The set: Books 1 to 8' : 'Book 1';
+      var one = mine.filter(function(x){ return x.id === 'note-writer-1'; })[0], save = p.id === 'note-writer-set' && one ? one.price_cents * SET_BOOKS - p.price_cents : 0;
+      d.querySelector('.t span').textContent = save > 0 ? 'Save ' + money(save) + ': one by one they are ' + money(one.price_cents * SET_BOOKS) : 'PDF, for your own family';
       d.querySelector('.price b').textContent = money(p.price_cents);
       var btn = d.querySelector('.buy');
       btn.setAttribute('aria-label', 'Buy ' + p.title + ' for ' + money(p.price_cents));
