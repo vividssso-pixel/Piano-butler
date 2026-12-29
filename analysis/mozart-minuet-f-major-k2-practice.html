@@ -207,7 +207,7 @@ function ensure(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContex
 function load(ms){var need={};ms.forEach(function(m){var f=near(m);need[f.n]=f});return Promise.all(Object.keys(need).map(function(k){if(bufs[k])return bufs[k];
  return bufs[k]=fetch('../audio/piano/'+k+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject()}).then(function(ab){return new Promise(function(a,b){ctx.decodeAudioData(ab,a,b)})}).then(function(b){return{b:b,on:onset(b),m:need[k].m}}).catch(function(){bufs[k]=null;return null})}))}
 function voice(m,t,len,vel,nodes){Promise.resolve(bufs[near(m).n]).then(function(x){if(!x)return;var g=ctx.createGain(),v=.08+.6*vel*vel+.12*vel;g.connect(out);var t1=Math.max(t,ctx.currentTime);g.gain.setValueAtTime(v,t1);g.gain.setValueAtTime(v,t1+len);g.gain.exponentialRampToValueAtTime(.0008,t1+len+.16);
- var s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t1,x.on);s.stop(t1+len+.2);nodes.push(s)})}
+ var s=ctx.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(m-x.m)/12);s.connect(g);s.start(t1,x.on);s.stop(t1+len+.2);nodes.push(s);s.onended=function(){g.disconnect();var i=nodes.indexOf(s);if(i>=0)nodes.splice(i,1)}})}
 function click(t,acc,nodes){if(t<ctx.currentTime)return;var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1500:1100;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.2:.11,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.06);nodes.push(o)}
 function lat(){try{return ctx.outputLatency||ctx.baseLatency||0}catch(e){return 0}}
 
@@ -241,7 +241,8 @@ function play(bars,o){o=o||{};stopAll(o.btn);ensure();var me=cur={nodes:[],raf:0
   var q=60/BPM/(o.rate||1),ci=o.countin&&!o.at?BB+(D.cstart[bars[0]]||0):0,x0=o.at?L.T(o.at[0],o.at[1]):0,t0=ctx.currentTime+(o.at?.06:.2)+ci*q-x0;me.t0=t0;me.x0=x0;
   for(var c0=0;c0<ci;c0++)click(t0-(ci-c0)*q,c0%BB===0,me.nodes);
   if(o.clicks)L.seq.forEach(function(s){var c=D.cstart[s.b]||0;s.p.forEach(function(p,k){if(p<s.n&&(p+c)%1===0)click(t0+s.at[k],p+c===0,me.nodes)})});
-  if(!o.mute)L.ev.forEach(function(e){if(e.strike&&e.t0>=x0-1e-4){me.log.push([e.n[0],e.n[8]]);voice(e.n[3],t0+e.t0,Math.max(.05,e.s1-e.t0-.01),e.n[5],me.nodes)}});
+  if(!o.mute){var Q=L.ev.filter(function(e){return e.strike&&e.t0>=x0-1e-4}).sort(function(a,b){return a.t0-b.t0}),qi=0,feed=function(){if(cur!==me){clearInterval(iv);return}var h=ctx.currentTime-t0+4;   /* only the next four seconds: a long piece asked for all at once (3,400 notes) is too much for the sound card, and nothing is heard */
+   for(;qi<Q.length&&Q[qi].t0<h;qi++){var e=Q[qi];me.log.push([e.n[0],e.n[8]]);voice(e.n[3],t0+e.t0,Math.max(.05,e.s1-e.t0-.01),e.n[5],me.nodes)}if(qi>=Q.length)clearInterval(iv)},iv=setInterval(feed,400);feed()}
   var last=-1,lit={},W=o.whole?fwOf(o.btn):null,root=W||o.scope||document.createElement('i'),hosts=$$('.score',root),turn=-1;L.seq.forEach(function(s,i){if(i&&turn<0&&ordOf(s.b)<=ordOf(L.seq[i-1].b))turn=i});
   if(o.follow)o.follow(bars[0]);
   (function tick(){if(cur!==me)return;var x=ctx.currentTime-lat()-t0,k=-1;L.seq.forEach(function(s,i){if(x>=s.t)k=i});if(o.at&&x<x0){me.raf=requestAnimationFrame(tick);return}me.x=x;

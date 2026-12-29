@@ -24,6 +24,7 @@ Shared files changed, small and for long pieces: `onepage/lib.py` (own width on 
 - 2406 noteheads; LilyPond's MIDI = the table. Two proofreaders compared ours with the scan at 2.5x or more (bars 1-94 forwards, 167-80 backwards): no wrong note, octave or rhythm; slurs, dots and reminder signs corrected.
 - Fresh reviewer on the words against `eng/heads.json`: 22 points, all changed (five C sharps in bar 155, eight-note pattern in 86-87, the chords of 22 and 24, Wrbna, bar 41, where the triplets start ...). The changed words were NOT reviewed again.
 - t-onepage.js and t-line.js with real playback: see the commit message. t-line.js expects a one-row sticky line (62 px); on a wide screen this piece has two rows (100 px) on purpose, because 27 pieces do not fit in one.
+- 29 Dec 18:24, her ear: "Whole piece" was silent on her Mac, one piece played. Cause: 3,400 notes were asked for at once (166 % of real time, measured in her Chrome). Now only the next four seconds (`onepage/engine.js`); test browser: sound in every second to the end.
 - Not checked: anyone's ear, a real phone or iPad, Safari.
 
 ## Her call
