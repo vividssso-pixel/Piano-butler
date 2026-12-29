@@ -107,3 +107,13 @@ tool (550 KB, its main Babel block at the size note) and its 20 test suites stay
 8. Push (the held pages go up). Then the room tests in her Chrome: thepianobutler.com/buy/note-writer-1.html with
    4242 4242 4242 4242 (paid), 4000 0000 0000 0002 (declined), 4000 0027 6000 3184 (3-D Secure), any future date, any CVC;
    then thepianobutler.com/admin-shop.html.
+
+## Who can open what (Phase N, 29 Dec 2026; Director room)
+Her calls, 29 Dec: buy once and keep it (no subscription); sold one by one; a free account keeps the record and opens a little more. One system for PDFs and online parts.
+- `migrations/2026-12-29_phaseN_who-opens-what.sql`, run after Phase J. Tests: `_workspace/sql-tests/phaseN-sqltest.mjs`, 71 / 71. NOT run in Supabase yet; no page asks it yet.
+- `pb_content`: a line a part, level everyone / account / bought / held; `ear/*` is the rule for the rest of an area. `pb_opens`: which product opens it. Changing a level needs no deploy.
+- A purchase belongs to the email paid with; signing in by email link proves the email. Her students' links open all but `held`.
+- `pb_shop_settings.test_opens`: set to false on the day real sales start. Also then: the test card is public knowledge, so switch the product OFF in admin-shop.html between tests.
+- Still to build: (1) a "Who can open what" list in admin-shop.html; (2) ear-training asks `pb_my_access` (Dollhouse; its own `earWho` stays as the fallback offline); (3) join.html opens to visitors
+  (check Supabase's email sending first: its built-in sender is for testing; privacy.html; parents sign up for children); (4) paid online content in a private bucket behind an Edge Function that asks
+  `pb_can_open`; (5) Learn, with the chapters she picks. Learn is NOT opened whole (her 27 Dec 18:21).
