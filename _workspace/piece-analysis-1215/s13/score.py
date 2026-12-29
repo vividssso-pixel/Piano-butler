@@ -1,0 +1,23 @@
+"""Bach, Sinfonia 13 in A minor, BWV 799: every note in one table -> the engraving (LilyPond), the sound (notes.json) and the lights.
+Started from the Mutopia encoding no. 206 (Olivier Vermersch, CC0), then every bar laid beside the Bach-Gesellschaft edition of 1853 (README: what differs elsewhere).
+Unit: the quaver. Tokens as in k485/score.py: pitch + duration (sticky); r rest, s nothing printed, R empty bar; ~ tie; P short trill; ' | ' a second voice on the staff; clefT / clefB.
+No fingering, slurs, tempo word or loud and soft: the edition of 1853 has none. The middle voice changes staff where the edition of 1853 changes it (bar 14: two notes earlier, C and B). Rests of the middle voice: printed in bars 1-4."""
+S = {
+ 1: ("a'4 b'8 | R", "clefB a,8 a gis"), 2: ("c''4 d''8 | R", "a8 e f"), 3: ("c''8 b'4 | R", "d8 e e,"), 4: ("a'16 b' c'' d'' e'' fis'' | R", "a,8 a16 b c' a"),
+ 5: ("g''16 fis'' g'' a'' b'' c''' | e'4 fis'8", "e'8 e dis'"), 6: ("b''16 a'' g'' fis'' e'' dis'' | g'4 a'8", "e'8 b c'"), 7: ("e''16 fis'' dis''8. e''16 | g'8 fis'4", "a8 b b,"), 8: ("e''4 g''8~ | e'16 fis' g' a' b' cis''", "e4 r8"),
+ 9: ("g''16 bes'' a'' g'' f''! e'' | d''4.~", "R"), 10: ("f''4.~ | d''16 e'' d'' c''! b'! a'", "R"), 11: ("f''16 f'' e'' d'' c'' b' | gis'4.", "R"), 12: ("c''16 d'' c'' b' a' gis' | a'16 f' e' d' c' b", "R"),
+ 13: ("a'4.~ | c'16 b c' d' e' f'", "a,4 b,8"), 14: ("a'8. b'16 c'' d'' | e'16 d' s4", "s8 c'16 b a gis | c4 d8"), 15: ("e''16 f'' e'' d'' c'' b'", "a16 b gis4P | c8 b,4"), 16: ("c''4. | s8 e' a'~", "a8 s4 | a,16 b, c d e fis"),
+ 17: ("b'4. | a'8 d' g'~", "g16 a b c' d' e'"), 18: ("a'16 g' a' b' c'' d'' | g'8 f'16 g' a' b'", "f'4."), 19: ("e''16 f'' g'' a'' b'' c''' | c''8 e'16 f' g' a'", "e'4."), 20: ("f''16 a'' g'' f'' e'' d'' | b'8 a' b'", "d'4."),
+ 21: ("e''8 c'' d'' | c''8 e' f'", "c16 e g c'8 b16"), 22: ("e''4 f''8 | g'4 a'8", "c'16 g e c8 b,16"), 23: ("e''8 d''4 | g'8 f'4", "c16 e g c' b c'"), 24: ("c''16 g' a' b' c'' d'' | e'8 r r", "c8 c' b"),
+ 25: ("e''4 f''8 | r8 c'' d''", "clefT a16 a' g' f' e' d'"), 26: ("g''4 a''8 | e''4 f''8", "c'16 e' g' c''8 b'16"), 27: ("g''8 f''4 | e''8 d''4~", "c''16 c' c'' b' a' b'"), 28: ("e''4.~ | d''16 d'' c'' bes' a' g'", "c''8 c' cis'"),
+ 29: ("e''8 d'' e'' | f'8 a'4~", "d'16 g' f' e' d' cis'"), 30: ("f''4 g''8 | a'8 a' cis''", "clefB d'16 e' d' c'! bes a"), 31: ("f''8 e''4 | d''4 cis''8", "g16 f g bes a g"), 32: ("d''16 a' b'! cis'' d'' e'' | d''8 r r", "f16 g f e d cis"),
+ 33: ("f''4 g''8 | r8 d'' e''", "d16 f a d'8 cis'16"), 34: ("a''4 bes''8 | f''4 g''8", "d'16 a f d8 cis16"), 35: ("a''8 g''4P | f''8 e''4~", "d16 f a d' cis' d'"), 36: ("f''16 a''32 g'' f''16 a'' e'' a'' | e''8 d'' cis''", "d8 f a"),
+ 37: ("f''4.~ | d''16 d''32 c''! b'16 d'' a' d''", "d16 f32 e d16 f c f"), 38: ("f''16 g''32 f'' e''16 g'' d'' g'' | g'8 c'' b'", "b,8 c g"), 39: ("e''4.~ | c''16 c''32 b' a'16 c'' g' c''", "c'16 e'32 d' c'16 e' b e'"), 40: ("e''16 d''32 c'' b'16 d'' a' d'' | fis'8 g' fis'", "a8 b d'"),
+ 41: ("b'16 b' d'' g''8 fis''16 | g'4 r8", "g8 g, a,"), 42: ("g''16 d'' b' g'8 fis'16", "r8 g a | b,4 c8"), 43: ("g'16 d' e' d' e' fis' | s4 c'8", "b4 s8 | b,8 a,4"), 44: ("g'16 d'' c'' b' c'' d'' | b8 s4", "s8 a4~ | g,8 g fis"),
+ 45: ("b'8 c'' d''", "a16 g a g a b | g4 f!8"), 46: ("g'8 a' b' | c'16 g' f' e' f' g'", "e4 d8"), 47: ("c''4 b'8~ | e'8 d'4", "c16 e fis e fis gis"), 48: ("b'16 a'8 a' gis'16 | c'8 b b", "a16 e d c d e"),
+ 49: ("a'16 c'' e'' a''8 gis''16", "e8 a b | c4 e8"), 50: ("a''16 e'' c'' a'8 gis'16", "c'4 d'8 | a8 g! f"), 51: ("a'16 c'' e'' a'' gis'' b''", "c'8 b4~ | e4 d8"), 52: ("e''8 a' b'", "b16 e fis gis a gis | c4 b,8"),
+ 53: ("c''4 d''8 | s16 c' e' a'8 gis'16", "a16 s8 s8. | a,4 b,8"), 54: ("e''4 f''8 | a'16 e' c' s s8", "s8. a8 gis16 | c4 d8"), 55: ("e''8 d''4 | s16 c' e' a' gis' a'", "a16 s8 s8. | c8 b,4"), 56: ("c''8 e''4~ | s16 c''32 b' a'16 c'' g'! c''", "a16 s8 s8. | a,8 c a,"),
+ 57: ("e''8 d''4~ | fis'16 b'32 a' gis'16 b' fis' b'", "d8 b, a,"), 58: ("d''16 e''32 d'' c''16 e'' b' e'' | e'4.~", "gis,8 a, g,!"), 59: ("a'16 d''32 c'' b'16 d'' a' d'' | e'8 d'4~", "fis,8 f,! f"),
+ 60: ("gis'8 a' b' | d'16 e'32 d' c'16 e' b e'", "s4. | e4.~"), 61: ("c''4 d''8 | s8 a' gis'", "a8 s4 | e16 e32 d c16 e b, e"), 62: ("c''8 b'4~ | a'8 d'4~", "a,16 b32 a gis16 b e gis"), 63: ("b'8 a'' gis'' | d'16 e''32 d'' c''16 e'' b' e''", "c8 d e"), 64: ("a''4.F | cis''4.", "a,4.F")}
+DYN = {}; ORDER = list(range(1, 65)); LAST = 64; BL = {b: 3 for b in ORDER}; LABEL = {b: str(b) for b in ORDER}; REP_END = set(); REP_START = set(); CUT = {}; TAIL = {}; BASE = {}
+SORDER = ORDER; SBL = BL; SLABEL = LABEL; SHEARD = ORDER
