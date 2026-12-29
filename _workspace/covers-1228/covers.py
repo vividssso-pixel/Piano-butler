@@ -24,25 +24,26 @@ def spaced(c, y, s, z, k, w0):
     w = pdfmetrics.stringWidth(s, 'R', z) + k * (len(s) - 1); o = c.beginText(W / 2 - w / 2, y); o.setFont('R', z); o.setCharSpace(k); o.textOut(s); o.setCharSpace(0); c.drawText(o)
 def cover(title, lines, dark=False):   # dark: the Handbook's navy, for the Lesson books (her 28 Dec)
     # dark='coral': the Note Writer (her 29 Dec: 'a red cover, surely?'), as on the shelf
-    red = dark == 'coral'; ink, soft, frame = (white, HexColor('#fde3da'), HexColor('#f7c4b3')) if red else (white, HexColor('#c3c4dc'), HexColor('#a5a6c6')) if dark else (NAVY, SOFT, NAVY)
+    # dark='white': the same layout on white, for the free practice books: Scales, Chords, Practice Diary (her 29 Dec 18:53)
+    fam = dark in ('coral', 'white'); wh = dark == 'white'; red = dark == 'coral'; dark = dark and not wh; ink, soft, frame = (white, HexColor('#fde3da'), HexColor('#f7c4b3')) if red else (white, HexColor('#c3c4dc'), HexColor('#a5a6c6')) if dark else (NAVY, SOFT, NAVY)
     b = io.BytesIO(); c = canvas.Canvas(b, pagesize=(W, H)); c.setFillColor(CORAL if red else NAVY if dark else white); c.rect(0, 0, W, H, stroke=0, fill=1)
     c.setStrokeColor(frame); c.setLineWidth(2.8); c.rect(22, H - 820, 551, 798)
     # the Note Writer (her 29 Dec): the bow tie on top, the title under it (no 'The Piano Butler': the site's name is at the foot), 'Book 1' in the middle, its name under it
     c.setFillColor(ink)
-    if not red: spaced(c, H - 318, 'THE PIANO BUTLER', 9.6, 0, 157)
-    c.setStrokeColor(ink); c.setLineWidth(3.8); c.setLineJoin(0); y = H - (208 if red else 368.2)
+    if not fam: spaced(c, H - 318, 'THE PIANO BUTLER', 9.6, 0, 157)
+    c.setStrokeColor(ink); c.setLineWidth(3.8); c.setLineJoin(0); y = H - (208 if fam else 368.2)
     for x1, x2 in ((257.8, 293), (337.4, 302.4)):
         p = c.beginPath(); p.moveTo(x1, y + 19); p.lineTo(x2, y); p.lineTo(x1, y - 19); p.close(); c.drawPath(p, stroke=1, fill=0)
     c.setFillColor(NAVY if red else CORAL); c.circle(W / 2 + .2, y, 5.2, stroke=0, fill=1)
     z = 58
     while pdfmetrics.stringWidth(title, 'T', z) > 470: z -= 1
-    c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - (308 if red else 463), title)
-    c.setFillColor(NAVY if red else CORAL); c.rect(264, H - (336 if red else 489), 67, 2, stroke=0, fill=1)
+    c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - (308 if fam else 463), title)
+    c.setFillColor(NAVY if red else CORAL); c.rect(264, H - (336 if fam else 489), 67, 2, stroke=0, fill=1)
     c.setFillColor(ink)
-    if red: c.setFillColor(NAVY); b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 496, b1); line(c, H - 530, nm, 16)
+    if fam: c.setFillColor(NAVY if red else CORAL); b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 496, b1); c.setFillColor(NAVY); line(c, H - 530, nm, 16)
     else:
         for i, s in enumerate(lines): line(c, H - 523 - 19 * i, s, 13)
-    c.setFillColor(soft); spaced(c, H - 772, 'THEPIANOBUTLER.COM', 7.6, 0, 130); c.save(); b.seek(0); return b
+    c.setFillColor(ink if fam else soft); spaced(c, H - 772, 'THEPIANOBUTLER.COM', *((10.5, 0, 180) if fam else (7.6, 0, 130))); c.save(); b.seek(0); return b
 L, N = '5 Lesson books/', '6 Note Writer/'
 BOOKS = [(L + 'First Keys.pdf', 'First Keys', ['The very first lesson book', 'Colour, find and play. No notes to read yet.']),
          (L + 'Book 1.pdf', 'Lesson Book 1', ['From the first keys to reading notes']),
