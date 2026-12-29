@@ -26,7 +26,7 @@ const pw = require('playwright'); const { mk } = require('../lad.js'); const W =
     if (id === 'rhythm') ok(!(await p.$('[data-rr]')), 'Rhythm reading still on the skill page');
     await p.click('[data-skill-back]'); await p.waitForTimeout(250); }
   await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250);
-  await p.click('[data-ear-read]'); await p.waitForTimeout(400); { for (const [lv, free] of [[1, 1], [2, 1], [3, 0], [8, 0]]) { if (!(await p.$('[data-rr-level]'))) { await p.click('[data-ep-back]'); await p.waitForTimeout(200); } await p.click(`[data-rr-level="${lv}"]`); await p.waitForTimeout(200); const cur = await p.$('[data-rr]') ? await p.getAttribute('[data-rr]', 'data-rr') : 'list'; ok(free ? cur == lv : cur === 'list', 'rhythm level ' + lv + ' -> ' + cur); } } await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250);
+  await p.click('[data-ear-read]'); await p.waitForTimeout(400); { for (const [lv, free] of [[1, 1], [2, 1], [3, 0], [8, 0]]) { if (!(await p.$('[data-rr-level]'))) { await p.click('[data-ep-back]'); await p.waitForTimeout(200); } await p.click(`[data-rr-level="${lv}"]`); await p.waitForTimeout(200); const cur = await p.$('[data-rr]') ? await p.getAttribute('[data-rr]', 'data-rr') : 'list'; ok(free ? cur == lv : cur === 'list', 'rhythm level ' + lv + ' -> ' + cur); } } await p.click('[data-rr-home]');await p.waitForTimeout(200);await p.click('[data-ear-back]'); await p.waitForTimeout(250);
   ok(!(await p.$('[data-ear-play]')) && !/Ode to Joy/.test(await p.innerText('[data-ear-home]')), 'Ode still there');
   const gs = await p.$$eval('[data-ear-grade]', x => x.map(e => e.getAttribute('data-ear-grade'))); let nTests = 0, freeSeen = 0;
   for (const g of gs) { await p.click(`[data-ear-grade="${g}"]`); await p.waitForTimeout(300); await p.click('[data-aural="mock-start"]'); await p.waitForTimeout(150); ok(await p.$('[data-ear-soon]') && !(await p.$('[data-ear-grade-mode="mock"]')), g + ' mock opens');
@@ -36,7 +36,7 @@ const pw = require('playwright'); const { mk } = require('../lad.js'); const W =
     await p.click('button:has-text("← Ear training")'); await p.waitForTimeout(250); }
   console.log('tests', nTests, 'free steps met there', freeSeen);
   // the ear check, answered 'I don't know', then a result with everything reachable
-  await p.click('[data-ear-check-start]'); for (let i = 0; i < 9; i++) { await p.waitForTimeout(250); await p.click('[data-ear-check-dunno]'); await p.waitForTimeout(200); await p.click('[data-ear-check-next]'); }
+  await p.click('[data-ear-check-start]'); for (let i = 0; i < 14 && !(await p.$("[data-ear-result]")); i++) { await p.waitForTimeout(700); await p.click('[data-ear-check-dunno]'); }
   await p.waitForTimeout(500); ok(await p.$('[data-ear-result]'), 'no ear check result'); await p.screenshot({ path: `ea/result-${W}.png`, fullPage: true });
   console.log('ear_open', await ga(p, 'ear_open'), 'locked', (await ga(p, 'ear_locked')).length, (await ga(p, 'ear_locked')).slice(0, 3), 'check', await ga(p, 'ear_check_done')); await fin(o, 'visitor'); await o.ctx.close();
   // every free step done: the home says so
