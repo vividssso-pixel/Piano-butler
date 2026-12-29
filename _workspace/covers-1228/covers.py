@@ -37,9 +37,9 @@ def cover(title, lines, dark=False):   # dark: the Handbook's navy, for the Less
     z = 58
     while pdfmetrics.stringWidth(title, 'T', z) > 470: z -= 1
     c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - (308 if red else 463), title)
-    c.setFillColor(white if red else CORAL); c.rect(264, H - (336 if red else 489), 67, 2, stroke=0, fill=1)
+    c.setFillColor(NAVY if red else CORAL); c.rect(264, H - (336 if red else 489), 67, 2, stroke=0, fill=1)
     c.setFillColor(ink)
-    if red: b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 452, b1); line(c, H - 486, nm, 16)
+    if red: c.setFillColor(NAVY); b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 496, b1); line(c, H - 530, nm, 16)
     else:
         for i, s in enumerate(lines): line(c, H - 523 - 19 * i, s, 13)
     c.setFillColor(soft); spaced(c, H - 772, 'THEPIANOBUTLER.COM', 7.6, 0, 130); c.save(); b.seek(0); return b
