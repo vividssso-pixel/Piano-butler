@@ -27,19 +27,19 @@ def cover(title, lines, dark=False):   # dark: the Handbook's navy, for the Less
     red = dark == 'coral'; ink, soft, frame = (white, HexColor('#fde3da'), HexColor('#f7c4b3')) if red else (white, HexColor('#c3c4dc'), HexColor('#a5a6c6')) if dark else (NAVY, SOFT, NAVY)
     b = io.BytesIO(); c = canvas.Canvas(b, pagesize=(W, H)); c.setFillColor(CORAL if red else NAVY if dark else white); c.rect(0, 0, W, H, stroke=0, fill=1)
     c.setStrokeColor(frame); c.setLineWidth(2.8); c.rect(22, H - 820, 551, 798)
-    # the Note Writer (her 29 Dec): the title on top, the bow tie under it (no 'The Piano Butler': the site's name is at the foot), 'Book 1' in the middle, its name under it
+    # the Note Writer (her 29 Dec): the bow tie on top, the title under it (no 'The Piano Butler': the site's name is at the foot), 'Book 1' in the middle, its name under it
     c.setFillColor(ink)
     if not red: spaced(c, H - 318, 'THE PIANO BUTLER', 9.6, 0, 157)
-    c.setStrokeColor(ink); c.setLineWidth(3.8); c.setLineJoin(0); y = H - (272 if red else 368.2)
+    c.setStrokeColor(ink); c.setLineWidth(3.8); c.setLineJoin(0); y = H - (208 if red else 368.2)
     for x1, x2 in ((257.8, 293), (337.4, 302.4)):
         p = c.beginPath(); p.moveTo(x1, y + 19); p.lineTo(x2, y); p.lineTo(x1, y - 19); p.close(); c.drawPath(p, stroke=1, fill=0)
     c.setFillColor(NAVY if red else CORAL); c.circle(W / 2 + .2, y, 5.2, stroke=0, fill=1)
     z = 58
     while pdfmetrics.stringWidth(title, 'T', z) > 470: z -= 1
-    c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - (222 if red else 463), title)
+    c.setFillColor(ink); c.setFont('T', z); c.drawCentredString(W / 2, H - (308 if red else 463), title)
     if not red: c.setFillColor(CORAL); c.rect(264, H - 489, 67, 2, stroke=0, fill=1)
     c.setFillColor(ink)
-    if red: b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 440, b1); line(c, H - 473, nm, 16)
+    if red: b1, nm = lines[0].split('  ·  '); c.setFont('T', 34); c.drawCentredString(W / 2, H - 452, b1); line(c, H - 486, nm, 16)
     else:
         for i, s in enumerate(lines): line(c, H - 523 - 19 * i, s, 13)
     c.setFillColor(soft); spaced(c, H - 772, 'THEPIANOBUTLER.COM', 7.6, 0, 130); c.save(); b.seek(0); return b
