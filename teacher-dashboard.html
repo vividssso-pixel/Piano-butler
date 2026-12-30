@@ -575,7 +575,7 @@ function FitList({ people, byDay, onPick }) {
    asked = the day she texted the family or tapped "Asked", so the family moves to "Waiting".
    The time shown is the regular time at the term's first week (a "from this week on" move counts). */
 const CF_GROUPS = [
-  ["contact", "Contact", "Ask these families for their free times."],
+  ["contact", "Contact", "Ask for their free times, or tell them their new time."],
   ["set", "Ready to set", "Their free times or their Yes are in: set it in New times."],
   ["check", "To check", "Does the lesson time still work? Tap Keeps time or Must move."],
   ["wait", "Waiting for families", "Asked already. Tap their answer when it comes."],
@@ -632,6 +632,10 @@ function cfState(s, tk, offers, since) {
     if (c && c.asked) return { g: "wait", c, line: what + " · asked for free times on " + fmtShort(c.asked) };
     return { g: "contact", c, line: !s.lessonDay ? "Ask for their free times" : "Must move · ask for their free times" };
   }
+  if (c && c.st === "moved") {   // Studio M9: she dragged it to a new time
+    const [md, mt] = String(c.movedTo || "").split(" "), txt = md ? md + "s " + l2Clock(mt) : "a new time";
+    return c.told ? { g: "ok", c, line: "Moved to " + txt + " · family told" } : { g: "contact", c, tell: true, txt: md ? md + "s at " + l2Clock(mt) : txt, line: "Moved to " + txt + " · let the family know" };
+  }
   if (c && c.st === "keep") return { g: "ok", c, line: "Keeps this time" };
   if (c && c.asked) return { g: "wait", c, ask: true, line: "Asked on " + fmtShort(c.asked) + " if this time still works" };
   return { g: "check", c, line: s.notConfirmed ? "Marked not confirmed" : "Not checked yet" };
@@ -640,45 +644,146 @@ const CF_STYLE = { ok: ["#e8f4ee", "1.5px solid #2e8a6e", "#1f6b53"], check: ["#
   set: ["#26296b", "1.5px solid #26296b", "#ffffff"], wait: ["#f2f2f8", "1.5px dashed #9a9cc0", "#4a4d86"] };
 const CF_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 // the term's first week as a calendar, each lesson coloured by where its family stands
-function CfCalendar({ items, pick, onPick }) {
-  const days = CF_DAYS.filter(d => items.some(i => i.day === d));
+/* ═══ Studio M9 (her 30 Dec 16:13): stopped lessons keep the record ═══
+   extra: left, endDate (their last lesson day), leftNote, leftAt, linkPausedByStop; breaks [{from, to}] after a restart.
+   Until endDate they stay everywhere; after it they leave Today, the Schedule, Families and Confirm and no lesson
+   after it is billed (one-offs too). The parents' link is paused when the last day has passed (or when she taps it). */
+async function pbLinkActive(studentId, on) {
+  const { error } = await _supabase.from("student_links").update({ active: on }).eq("student_id", studentId);
+  return !error;
+}
+function StopLessons({ student, logs, onPatch }) {
+  const mine = (logs || []).filter(l => String(l.studentId) === String(student.id)).map(l => l.date).sort();
+  const today = cfToday();
+  const [open, setOpen] = React.useState(false), [d, setD] = React.useState(mine.length ? mine[mine.length - 1] : today), [note, setNote] = React.useState("");
+  const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
+  const save = async () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { setErr("Pick the last lesson day."); return; }
+    setBusy(true); setErr("");
+    const pause = d <= today, paused = pause ? await pbLinkActive(student.id, false) : false;
+    await onPatch(student, { left: true, endDate: d, leftNote: note.trim().slice(0, 300), leftAt: today, linkPausedByStop: paused });
+    setBusy(false); setOpen(false);
+  };
+  if (!open) return <div className="mb-3"><button className="btn-ghost text-xs py-1.5 px-3 font-semibold" onClick={() => setOpen(true)} data-testid="stop-open">Stopped lessons (keep the record)</button></div>;
+  return (
+    <div className="card p-4 mb-3" data-testid="stop-form" style={{background:"#fbfaf6"}}>
+      <p className="text-sm font-bold" style={{color:"#26296b"}}>{firstNameOf(student.name)} stops lessons</p>
+      <p className="text-xs mt-1" style={{color:"#6d6f9c"}}>Their lesson record stays. After the last lesson they leave Today, the Schedule, Families and Confirm, nothing after it goes on an invoice, and their parents' link is paused. You can start them again later.</p>
+      <label className="block text-xs font-bold mt-3" style={{color:"#4a4d86"}}>Last lesson</label>
+      <input type="date" className="input mt-1" value={d} onChange={e => setD(e.target.value)} data-testid="stop-date" style={{maxWidth:200}}/>
+      <label className="block text-xs font-bold mt-3" style={{color:"#4a4d86"}}>Note (optional)</label>
+      <input className="input mt-1" value={note} onChange={e => setNote(e.target.value)} placeholder="For example: moved to another city" data-testid="stop-note"/>
+      {err ? <p className="text-xs mt-2" style={{color:"#b8421f"}}>{err}</p> : null}
+      <div className="flex gap-2 mt-3">
+        <button className="pb-act primary" disabled={busy} onClick={save} data-testid="stop-save">Save: stops lessons</button>
+        <button className="pb-act quiet" onClick={() => setOpen(false)}>Cancel</button>
+      </div>
+    </div>);
+}
+const cfDayShift = (ymd, n) => { const d = new Date(ymd + "T12:00:00"); d.setDate(d.getDate() + n); return ymdLocal(d); };
+function LeftBanner({ student, logs, onPatch }) {
+  const today = cfToday(), ahead = student.endDate && student.endDate >= today;
+  const n = (logs || []).filter(l => String(l.studentId) === String(student.id) && l.type !== "absent" && l.type !== "cancelled").length;
+  const [busy, setBusy] = React.useState(false), [msg, setMsg] = React.useState(""), [back, setBack] = React.useState(null);
+  const yr = (d) => fmtShort(d) + " " + d.slice(0, 4);
+  const pauseNow = async () => { setBusy(true); const ok = await pbLinkActive(student.id, false); if (ok) await onPatch(student, { linkPausedByStop: true }); setMsg(ok ? "Their link is paused." : "Could not pause the link. Try again."); setBusy(false); };
+  const restart = async () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(back || "")) { setMsg("Pick the first lesson back."); return; }
+    setBusy(true); setMsg("");
+    if (student.linkPausedByStop && !(await pbLinkActive(student.id, true))) { setMsg("Could not switch their link back on. Try again."); setBusy(false); return; }
+    const gap = student.endDate && back > cfDayShift(student.endDate, 1) ? [{ from: cfDayShift(student.endDate, 1), to: cfDayShift(back, -1) }] : [];
+    await onPatch(student, { left: false, endDate: "", leftNote: "", leftAt: "", linkPausedByStop: false, lastStopped: student.endDate || "", breaks: (Array.isArray(student.breaks) ? student.breaks : []).concat(gap) });
+    setBusy(false);
+  };
+  return (
+    <div className="card p-4 mt-2 mb-2" data-testid="left-banner" style={{background:"#f2f2f8", border:"1px solid #dcdcec"}}>
+      <p className="text-sm" style={{color:"#26296b"}}><b>{ahead ? "Stops lessons" : "Stopped lessons"}</b>{student.endDate ? " · last lesson " + yr(student.endDate) : ""}</p>
+      <p className="text-xs mt-1" style={{color:"#4a4d86"}} data-testid="left-span">{student.startDate ? "With you from " + yr(student.startDate) + (student.endDate ? " to " + yr(student.endDate) : "") + " · " : ""}{n} lesson{n === 1 ? "" : "s"} logged{student.leftNote ? " · " + student.leftNote : ""}</p>
+      {ahead ? <p className="text-xs mt-1" style={{color:"#6d6f9c"}}>Lessons go on until then, and their parents' link stays on.</p> : null}
+      <div className="flex flex-wrap gap-2 mt-2" style={{alignItems:"center"}}>
+        {ahead && !student.linkPausedByStop ? <button className="pb-act" disabled={busy} onClick={pauseNow} data-testid="left-pause-link">Pause their link now</button> : null}
+        {back === null ? <button className="pb-act" disabled={busy} onClick={() => setBack(today)} data-testid="left-back">Start lessons again</button> : <>
+          <span className="text-xs font-bold" style={{color:"#4a4d86"}}>First lesson back</span>
+          <input type="date" className="input" value={back} onChange={e => setBack(e.target.value)} data-testid="left-back-date" style={{maxWidth:170}}/>
+          <button className="pb-act primary" disabled={busy} onClick={restart} data-testid="left-back-save">Start again</button>
+          <button className="pb-act quiet" onClick={() => setBack(null)}>Cancel</button></>}
+      </div>
+      {msg ? <p className="text-xs mt-2" style={{color: /Could not|Pick/.test(msg) ? "#b8421f" : "#2e8a6e"}}>{msg}</p> : null}
+    </div>);
+}
+function CfCalendar({ items, pick, onPick, onDrop, ghost }) {
+  const days = CF_DAYS;   // every day, so a lesson can be dragged to an empty one
+  const gridRef = React.useRef(null), bodyRef = React.useRef(null), dragRef = React.useRef(null);
+  const [drag, setDrag] = React.useState(null);
   if (!items.length) return <div className="card p-5 mb-4"><p className="text-sm" style={{color:"#6d6f9c"}}>No lesson times yet.</p></div>;
-  const start = Math.floor(Math.min(...items.map(i => i.m)) / 60) * 60, end = Math.ceil(Math.max(...items.map(i => i.m + i.dur)) / 60) * 60;
+  const start = Math.max(0, Math.floor(Math.min(...items.map(i => i.m)) / 60) * 60 - 60), end = Math.min(24 * 60, Math.ceil(Math.max(...items.map(i => i.m + i.dur)) / 60) * 60 + 60);
   const PX = 1.3, H = (end - start) * PX;
+  const at = drag || ghost;   // the dragged lesson's place while dragging, then while she decides
+  const shown = items.map(it => at && at.key === it.key ? { ...it, day: at.day, m: at.m, moving: true } : it);
   const placed = [];
   days.forEach(d => {   // side by side when two lessons overlap
-    const list = items.filter(i => i.day === d).sort((a, b) => a.m - b.m || a.name.localeCompare(b.name));
+    const list = shown.filter(i => i.day === d).sort((x, y) => x.m - y.m || x.name.localeCompare(y.name));
     let group = [], gEnd = -1;
     const flush = () => { const lanes = []; group.forEach(it => { let k = lanes.findIndex(e => e <= it.m); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = it.m + it.dur; it.lane = k; }); group.forEach(it => { it.lanes = lanes.length; placed.push(it); }); group = []; };
     list.forEach(it => { if (group.length && it.m >= gEnd) flush(); group.push({ ...it }); gEnd = Math.max(gEnd, it.m + it.dur); });
     flush();
   });
   const hours = []; for (let h = start; h < end; h += 60) hours.push(h);
+  const where = (e, st) => {
+    const g = gridRef.current.getBoundingClientRect(), top = bodyRef.current.getBoundingClientRect().top;
+    const colW = (g.width - 44) / 7, ci = Math.max(0, Math.min(6, Math.floor((e.clientX - g.left - 44) / colW)));
+    let m = start + (e.clientY - top - st.grabY) / PX;
+    m = Math.max(start, Math.min(end - st.dur, Math.round(m / 5) * 5));
+    return { key: st.key, day: days[ci], m };
+  };
+  const down = (e, it) => {
+    if (e.button || e.pointerType === "touch") return;   // a finger scrolls the page and taps; drag with a mouse or trackpad
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect();
+    const st = { key: it.key, it, x0: e.clientX, y0: e.clientY, grabY: e.clientY - r.top, dur: it.dur, moved: false };
+    dragRef.current = st;
+    // on the window: the block moves into another day's column while dragging, so its own events stop
+    const mv = (ev) => { if (!st.moved && Math.hypot(ev.clientX - st.x0, ev.clientY - st.y0) < 6) return; st.moved = true; setDrag(where(ev, st)); };
+    const stop = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", upw); window.removeEventListener("pointercancel", cancel); window.removeEventListener("keydown", esc); dragRef.current = null; };
+    const cancel = () => { stop(); setDrag(null); };
+    const esc = (ev) => { if (ev.key === "Escape") cancel(); };
+    const upw = (ev) => {
+      stop();
+      if (!st.moved) { onPick(pick === it.sid ? null : it.sid); setDrag(null); return; }
+      const g = gridRef.current && gridRef.current.getBoundingClientRect();
+      if (!g || ev.clientX < g.left || ev.clientX > g.right || ev.clientY < g.top || ev.clientY > g.bottom) { setDrag(null); return; }   // let go outside the calendar: nothing moves
+      const w = where(ev, st); setDrag(null);
+      if (w.day !== it.day || w.m !== it.m) onDrop(it, w.day, w.m); else onPick(it.sid);
+    };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", upw); window.addEventListener("pointercancel", cancel); window.addEventListener("keydown", esc);
+  };
+  const tap = (e, it) => { if (e.pointerType === "touch") onPick(pick === it.sid ? null : it.sid); };
   return (
     <div className="card mb-4" data-testid="cf-cal" style={{padding:"12px 8px 12px 4px", overflowX:"auto"}}>
-      <div style={{display:"grid", gridTemplateColumns:"44px repeat(" + days.length + ", minmax(104px, 1fr))", minWidth: 44 + days.length * 104}}>
+      <div ref={gridRef} style={{display:"grid", gridTemplateColumns:"44px repeat(7, minmax(96px, 1fr))", minWidth: 44 + 7 * 96}}>
         <div/>
         {days.map(d => <div key={d} style={{textAlign:"center", fontWeight:800, fontSize:13, color:"#26296b", paddingBottom:6}}>{d.slice(0, 3)}</div>)}
-        <div style={{position:"relative", height:H}}>
+        <div ref={bodyRef} style={{position:"relative", height:H}}>
           {hours.map(h => <div key={h} style={{position:"absolute", top:(h - start) * PX - 6, right:6, fontSize:10.5, color:"#9a9cc0"}}>{l2Clock(fitHHMM(h)).replace(" ", "")}</div>)}
         </div>
         {days.map(d => (
-          <div key={d} style={{position:"relative", height:H, borderLeft:"1px solid #ecebf3"}}>
+          <div key={d} data-day={d} style={{position:"relative", height:H, borderLeft:"1px solid #ecebf3"}}>
             {hours.map(h => <div key={h} style={{position:"absolute", left:0, right:0, top:(h - start) * PX, borderTop:"1px solid #f2f2f8"}}/>)}
             {placed.filter(it => it.day === d).map(it => { const [bg, bd, fg] = CF_STYLE[it.g] || CF_STYLE.check, h = Math.max(it.dur * PX - 2, 22), on = pick === it.sid; return (
-              <button key={it.key} onClick={() => onPick(on ? null : it.sid)} data-testid="cf-cal-block" data-student={it.sid} data-group={it.g} title={it.name + " · " + l2Clock(fitHHMM(it.m))}
+              <button key={it.key} onPointerDown={e => down(e, it)} onPointerUp={e => tap(e, it)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(pick === it.sid ? null : it.sid); } }}
+                data-testid="cf-cal-block" data-student={it.sid} data-group={it.g} data-moving={it.moving ? "1" : "0"} title={it.name + " · " + l2Clock(fitHHMM(it.m)) + " · drag to move"}
                 style={{position:"absolute", top:(it.m - start) * PX + 1, height:h, left:"calc(" + (it.lane * 100 / it.lanes) + "% + 2px)", width:"calc(" + (100 / it.lanes) + "% - 4px)",
-                  background:bg, border:bd, color:fg, borderRadius:7, padding:"2px 5px", textAlign:"left", overflow:"hidden", cursor:"pointer", lineHeight:1.15,
-                  boxShadow: on ? "0 0 0 2.5px #e4572e" : "none", zIndex: on ? 2 : 1}}>
+                  background:bg, border: it.moving ? "2px dashed #e4572e" : bd, color:fg, borderRadius:7, padding:"2px 5px", textAlign:"left", overflow:"hidden", cursor: drag ? "grabbing" : "grab", lineHeight:1.15,
+                  boxShadow: it.moving ? "0 6px 18px rgba(38,41,107,0.25)" : on ? "0 0 0 2.5px #e4572e" : "none", zIndex: it.moving ? 4 : on ? 2 : 1, touchAction:"manipulation", userSelect:"none"}}>
                 <b style={{fontSize:12, display:"block", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis"}}>{it.name}</b>
-                {h >= 34 ? <span style={{fontSize:10.5, opacity:0.85, whiteSpace:"nowrap"}}>{l2Clock(fitHHMM(it.m))}</span> : null}
+                {h >= 34 || it.moving ? <span style={{fontSize:10.5, opacity:0.85, whiteSpace:"nowrap"}} data-testid={it.moving ? "cf-drag-time" : undefined}>{l2Clock(fitHHMM(it.m))}</span> : null}
               </button>); })}
           </div>))}
       </div>
     </div>
   );
 }
-function ConfirmView({ students, overrides, onPatch }) {
+function ConfirmView({ students, overrides, onPatch, onMove, onUnmove }) {
   const studio = useStudioSettings();
   const today = ymdLocal(new Date());
   const term = cfNextTerm(studio, today);
@@ -686,7 +791,7 @@ function ConfirmView({ students, overrides, onPatch }) {
   const [copied, setCopied] = React.useState(""), [busy, setBusy] = React.useState(""), [showOk, setShowOk] = React.useState(false), [err, setErr] = React.useState("");
   const [view, setViewRaw] = React.useState(() => { try { return localStorage.getItem("pb_cf_view") || (window.innerWidth < 640 ? "list" : "cal"); } catch (e) { return "cal"; } });
   const setView = (v) => { setViewRaw(v); try { localStorage.setItem("pb_cf_view", v); } catch (e) {} };
-  const [pick, setPick] = React.useState(null);
+  const [pick, setPick] = React.useState(null), [pend, setPend] = React.useState(null);   // Studio M9: a dragged lesson waiting for Move / Cancel
   const load = React.useCallback(() => {
     _supabase.from("time_offers").select("id,student_id,day,time,from_date,status,done,answered_at,created_at").order("created_at", { ascending: false }).limit(500)
       .then(({ data, error }) => setOffers(error ? [] : (data || [])), () => setOffers([]));
@@ -722,6 +827,24 @@ function ConfirmView({ students, overrides, onPatch }) {
     const { error } = await _supabase.from("student_links").insert([{ student_id: s.id, display_name: firstNameOf(s.name).slice(0, 40), token: makeToken() }]);
     setBusy(""); if (error) { setErr("Could not make the link: " + error.message); return; } load();
   };
+  const doMove = async () => {
+    const p = pend; if (!p || !onMove) return;
+    const s = students.find(x => String(x.id) === String(p.it.sid)); if (!s) { setPend(null); return; }
+    const idx = +String(p.it.key).split("/")[1] || 1, hhmm = fitHHMM(p.m), c = (s.confirm || {})[tk], wk = cfMonday(term.start);
+    const had = (overrides || {})["from/" + wk + "/" + s.id + "/" + idx], prevOv = had && had.day ? { day: had.day, time: had.time } : null;   // to undo it exactly
+    setBusy(s.id); setErr("");
+    const ok = await onMove(s, idx, p.day, hhmm, wk);
+    if (ok === false) { setErr("Could not move the lesson. Nothing changed."); setBusy(""); return; }
+    await save(s, { st: "moved", at: today, movedTo: p.day + " " + hhmm, movedIdx: idx, prevOv: (c && c.st === "moved" && c.prevOv !== undefined) ? c.prevOv : prevOv, told: "", asked: "", prevNC: prevNC(s, c) }, { notConfirmed: false });
+    setPend(null); setPick(s.id);
+  };
+  const undoMove = async (s, c) => {
+    const idx = c.movedIdx || 1, wk = cfMonday(term.start);
+    setBusy(s.id); setErr("");
+    const ok = c.prevOv && c.prevOv.day ? await onMove(s, idx, c.prevOv.day, c.prevOv.time, wk) : (onUnmove ? await onUnmove(s, idx, wk) : false);
+    if (ok === false) { setErr("Could not undo the move. Nothing changed."); setBusy(""); return; }
+    await save(s, null, { notConfirmed: prevNC(s, c) || undefined });
+  };
   const goTimes = () => window.dispatchEvent(new CustomEvent("pb-go", { detail: { tab: "schedule", part: "times" } }));
   const contactLine = (s) => { const c = [s.payer, s.mobile, s.email].filter(x => x && String(x).trim()); return c.length ? c.join(" · ") : "No mobile or email saved"; };
   const row = (r) => {
@@ -730,6 +853,7 @@ function ConfirmView({ students, overrides, onPatch }) {
     const askMsg = !url ? "" : !s.lessonDay ? TIMES_LINK_MSG(url, true) : CF_MOVE_MSG(s, term, url);
     const keepMsg = s.lessonDay ? CF_KEEP_MSG(s, term, url, timeText) : "";
     const isMove = c && c.st === "move";
+    const tellMsg = r.tell ? "Hi! From " + cfTermName(term.key) + " (starts " + cfLong(term.start) + ") " + firstNameOf(s.name) + "'s lesson will be on " + r.txt + ". Please reply yes to confirm, or let me know if that does not work." : "";
     return (
       <div key={s.id} className="cf-row" data-testid="cf-row" data-student={s.id} data-group={r.g} style={{display:"flex", flexWrap:"wrap", alignItems:"center", gap:"6px 10px", padding:"10px 0", borderTop:"1px solid #ecebf3"}}>
         <div style={{flex:"1 1 220px", minWidth:0}}>
@@ -738,7 +862,13 @@ function ConfirmView({ students, overrides, onPatch }) {
           {r.g === "contact" || r.g === "check" || r.ask ? <div data-testid="cf-contact" style={{fontSize:11.5, color:"#8a8cb0"}}>{contactLine(s)}</div> : null}
         </div>
         <div className="flex flex-wrap gap-2" style={{alignItems:"center"}}>
-          {r.g === "contact" ? (!url ? <button className="pb-act primary" disabled={b} onClick={() => makeLink(s)} data-testid="cf-make">Make their link</button> : <>
+          {r.tell ? <>
+            {s.mobile ? <a className="pb-act primary" href={feeSms(s, tellMsg)} data-testid="cf-text-tell">Text: new time</a> : null}
+            <button className={"pb-act" + (s.mobile ? "" : " primary")} onClick={() => copy("n" + s.id, tellMsg)} data-testid="cf-copy-tell">{copied === "n" + s.id ? "Copied" : "Copy message"}</button>
+            <button className="pb-act" disabled={b} onClick={() => save(s, { told: today })} data-testid="cf-told">Told ✓</button>
+          </> : null}
+          {(c && c.st === "moved") ? <button className="pb-act quiet" disabled={b} onClick={() => undoMove(s, c)} data-testid="cf-undo-move">Undo move</button> : null}
+          {r.g === "contact" && !r.tell ? (!url ? <button className="pb-act primary" disabled={b} onClick={() => makeLink(s)} data-testid="cf-make">Make their link</button> : <>
             {s.mobile ? <a className="pb-act primary" href={feeSms(s, askMsg)} onClick={() => asked(s)} data-testid="cf-text-times">Text: free times</a> : null}
             <button className={"pb-act" + (s.mobile ? "" : " primary")} onClick={() => copy("t" + s.id, askMsg)} data-testid="cf-copy-times">{copied === "t" + s.id ? "Copied" : "Copy message"}</button>
             <button className="pb-act" disabled={b} onClick={() => asked(s)} data-testid="cf-asked">Asked ✓</button>
@@ -757,7 +887,7 @@ function ConfirmView({ students, overrides, onPatch }) {
             <button className="pb-act" disabled={b} onClick={() => keep(s, c)} data-testid="cf-keep">Keeps time after all</button>
           </> : null}
           {r.g === "contact" && isMove ? <button className="pb-act" disabled={b} onClick={() => keep(s, c)} data-testid="cf-keep">Keeps time after all</button> : null}
-          {c && (c.st || c.asked) && !r.moved ? <button className="pb-act quiet" disabled={b} onClick={() => undo(s, c)} data-testid="cf-undo">{c.st === "keep" ? "Undo Keeps time" : c.st === "move" ? "Undo Must move" : "Undo Asked"}</button> : null}
+          {c && (c.st || c.asked) && !r.moved && c.st !== "moved" ? <button className="pb-act quiet" disabled={b} onClick={() => undo(s, c)} data-testid="cf-undo">{c.st === "keep" ? "Undo Keeps time" : c.st === "move" ? "Undo Must move" : "Undo Asked"}</button> : null}
         </div>
       </div>);
   };
@@ -792,11 +922,16 @@ function ConfirmView({ students, overrides, onPatch }) {
         }));
         const noTime = rows.filter(r => !r.s.lessonDay || r.s.test), picked = rows.find(r => r.s.id === pick);
         return <>
-          <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>The first week of {cfTermName(tk)}. Tap a lesson to confirm it or mark it to move.</p>
-          <CfCalendar items={items} pick={pick} onPick={setPick}/>
+          <p className="text-xs mb-2" style={{color:"#6d6f9c"}}>The first week of {cfTermName(tk)}. Tap a lesson to confirm it or mark it to move. Drag a lesson to give it a new time from {fmtShort(term.start)}.</p>
+          <CfCalendar items={items} pick={pick} onPick={(id) => { setPend(null); setPick(id); }} onDrop={(it, day, m) => { setPend({ it, day, m, key: it.key }); setPick(null); }} ghost={pend ? { key: pend.key, day: pend.day, m: pend.m } : null}/>
           {noTime.length ? <div className="card p-4 mb-4" data-testid="cf-notime"><b style={{fontSize:13.5, color:"#26296b"}}>Not on the calendar ({noTime.length})</b><span style={{fontSize:12, color:"#6d6f9c"}}> · no lesson time yet, or a test student</span>
             <div className="flex flex-wrap gap-2 mt-2">{noTime.map(r => <button key={r.s.id} className="pb-act" onClick={() => setPick(r.s.id)} data-testid="cf-notime-chip" style={{borderColor: CF_STYLE[r.g][1].split(" ").slice(2).join(" ")}}>{firstNameOf(r.s.name)}</button>)}</div></div> : null}
-          {picked ? <div className="card p-4" data-testid="cf-picked" style={{position:"sticky", bottom:12, zIndex:5, boxShadow:"0 6px 24px rgba(38,41,107,0.18)"}}>
+          {pend ? <div className="card p-4" data-testid="cf-pending" style={{position:"sticky", bottom:12, zIndex:6, boxShadow:"0 6px 24px rgba(38,41,107,0.18)"}}>
+            <p className="text-sm" style={{color:"#26296b"}}>Move <b>{pend.it.name}</b> to <b data-testid="cf-pending-to">{pend.day}s {l2Clock(fitHHMM(pend.m))}</b> from {cfLong(term.start)}?</p>
+            <p className="text-xs mt-1" style={{color:"#6d6f9c"}}>Their regular time changes from the term's first week. Then let the family know.</p>
+            <div className="flex gap-2 mt-2"><button className="pb-act primary" disabled={!!busy} onClick={doMove} data-testid="cf-pending-move">Move</button>
+              <button className="pb-act" onClick={() => setPend(null)} data-testid="cf-pending-cancel">Cancel</button></div></div> : null}
+          {picked && !pend ? <div className="card p-4" data-testid="cf-picked" style={{position:"sticky", bottom:12, zIndex:5, boxShadow:"0 6px 24px rgba(38,41,107,0.18)"}}>
             <div className="flex items-center"><b style={{fontSize:13, color:"#6d6f9c"}}>{(CF_GROUPS.find(x => x[0] === picked.g) || [])[1]}</b>
               <button className="pb-act quiet" style={{marginLeft:"auto", padding:"2px 10px"}} onClick={() => setPick(null)} data-testid="cf-picked-close" aria-label="Close">✕</button></div>
             {row(picked)}</div> : null}
@@ -998,7 +1133,7 @@ function FeeMonthPick({ studio, ym, setYm, label }) {
 }
 
 function FeesByMonth({ students, studio, overrides, ym, setYm }) {
-  const real = students.filter(s => !s.test);
+  const real = students.filter(s => !s.test && !leftAfter(s, ym + "-01"));   // Studio M9
   const oneoffIn = (s) => sxAdds(s).some(a => a.kind !== "makeup" && a.date.slice(0, 7) === ym);   // Studio F11: a Waiting student with a one-off lesson
   const active = real.filter(s => !s.paused && (s.lessonDay || oneoffIn(s))).map(s => ({ s, r: feeMonthRow(s, ym, studio, overrides), c: feeCalcMonth(s, ym, studio, overrides) }))
     .sort((a, b) => a.s.name.localeCompare(b.s.name));
@@ -1124,7 +1259,7 @@ function FeesView({ students, logs, onPatch, overrides }) {
     setSaved(error ? "Could not save: " + error.message : "Saved"); setTimeout(() => setSaved(""), 2500);
     if (!error) { try { window.dispatchEvent(new CustomEvent("pb-studio", { detail: next })); } catch (e) {} }
   };
-  const list = students.filter(s => !s.paused);
+  const list = students.filter(s => !s.paused && !leftAfter(s, byMonth ? cur + "-01" : ((studio.terms[cur] || {}).start || "")));   // Studio M9
   const rows = list.map(s => ({ s, c: byMonth ? feeCalcMonth(s, cur, studio, overrides) : feeCalc(s, cur, studio, logs) }));
   const real = rows.filter(r => !r.s.test && r.c.fee > 0);
   const fams = feeFamilies(rows), famOf = {}; fams.forEach(g => g.kids.forEach(r => { famOf[r.s.id] = g; }));   // Studio F15
@@ -2729,7 +2864,7 @@ function StudentCard({ student, logs, act, onLog, onSelect }) {
   return (
     <div className="card overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer fade-in flex flex-col"
       data-testid="student-card" data-status={st ? st.tone : "paused"}
-      style={student.paused ? {opacity:0.55, filter:"grayscale(40%)"} : {}}
+      style={student.paused || (student.left && leftAfter(student, cfToday())) ? {opacity:0.55, filter:"grayscale(40%)"} : {}}
       onClick={()=>onSelect(student)}>
       <div className="h-1.5" style={{background: tone ? tone.bar : "#e3e2ee"}}/>
       <div className="p-5 flex-1 flex flex-col">
@@ -2739,8 +2874,9 @@ function StudentCard({ student, logs, act, onLog, onSelect }) {
             <p className="font-bold text-slate-800 text-sm leading-tight">{student.name}</p>
             <p className="text-xs text-slate-400 mt-0.5">{metaJoin([ageSchoolLabel(student), gradeLabel(student), student.lessonDuration + "m"])}</p>
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-              {student.paused && <span style={pillS("#ecebf5","#4a4d86")}>Paused</span>}
-              {!student.paused && !student.test && nextLessonDays !== null && <span style={isToday ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>{isToday ? "Today " + fmtTime(student.lessonTime) : "Next: " + (student.lessonDay||"").slice(0,3) + (nextLessonDays === 1 ? " (tomorrow)" : " in " + nextLessonDays + "d")}</span>}
+              {student.left && <span style={pillS("#ecebf5","#4a4d86")} data-testid="card-left">{student.endDate && student.endDate >= cfToday() ? "Stops after " + fmtShort(student.endDate) : "Stopped" + (student.endDate ? " · last lesson " + fmtShort(student.endDate) : "")}</span>}
+              {student.paused && !student.left && <span style={pillS("#ecebf5","#4a4d86")}>Paused</span>}
+              {!student.paused && !(student.left && leftAfter(student, cfToday())) && !student.test && nextLessonDays !== null && <span style={isToday ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>{isToday ? "Today " + fmtTime(student.lessonTime) : "Next: " + (student.lessonDay||"").slice(0,3) + (nextLessonDays === 1 ? " (tomorrow)" : " in " + nextLessonDays + "d")}</span>}
               {examDays !== null && examDays >= 0 && <span style={examDays <= 14 ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>Exam in {examDays}d</span>}
               {st && <span style={pillS(tone.bg, tone.fg)} data-testid="card-status">{st.text}</span>}
             </div>
@@ -3897,12 +4033,13 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
               {student.avail && student.avail.wantFrom ? <span data-testid="detail-avail-wantfrom" style={{fontWeight:600, color:"#26296b"}}>wants it from {fmtShort(student.avail.wantFrom)}</span> : null}
               {onPatch ? <button onClick={() => setAvailEd(true)} className="pb-act no-print" style={{padding:"2px 10px",fontSize:12}} data-testid="detail-avail-edit">{fitHas(student) ? "Edit times" : "Mark times"}</button> : null}
             </div>
+            {student.left ? <LeftBanner student={student} logs={logs} onPatch={onPatch}/> : null}
             <TimeOffers student={student} listOnly={!student.lessonDay}/>
             {availEd && onPatch ? <AvailEditor student={student} onClose={() => setAvailEd(false)} onSave={(av) => { onPatch(student, { avail: av }); setAvailEd(false); }}/> : null}
             <div className="flex gap-1.5 flex-wrap mt-1.5">
               {cardSt && <span style={pillS(TONE[cardSt.tone].bg, TONE[cardSt.tone].fg)} data-testid="detail-status">{cardSt.text}</span>}
               {student.paused && <span style={pillS("#ecebf5","#4a4d86")}>Paused{student.pauseUntil ? " until " + fmtShort(student.pauseUntil) : ""}</span>}
-              {!student.paused && (() => { const nd = daysUntilNext(student.lessonDay); return nd === null ? null : <span style={nd === 0 ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>{nd === 0 ? "Next: today" : nd === 1 ? "Next: tomorrow" : "Next: in " + nd + " days"}</span>; })()}
+              {!student.paused && !(student.left && leftAfter(student, cfToday())) && (() => { const nd = daysUntilNext(student.lessonDay); return nd === null ? null : <span style={nd === 0 ? pillS("#fbe3da","#c0431f") : pillS("#faf6ec","#62649a")}>{nd === 0 ? "Next: today" : nd === 1 ? "Next: tomorrow" : "Next: in " + nd + " days"}</span>; })()}
             </div>
           </div>
         </div>
@@ -4327,9 +4464,10 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
               {student.paused ? <button onClick={()=>onResume(student)} className="btn-ghost text-xs py-1.5 px-3 font-semibold">Resume lessons</button>
                 : <button onClick={()=>onPause(student)} className="btn-ghost text-xs py-1.5 px-3 font-semibold">Pause lessons</button>}
             </div>
+            {onPatch && !student.left ? <StopLessons student={student} logs={logs} onPatch={onPatch}/> : null}
         {onDelete && (
           <div className="no-print card p-4 mb-6 flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-xs text-slate-500">Delete this student and all their lesson logs. It cannot be undone.</p>
+            <p className="text-xs text-slate-500">Delete this student and all their lesson logs. It cannot be undone.{!student.left ? <b> To keep their record, use Stopped lessons above.</b> : null}</p>
             <button onClick={()=>onDelete(student.id)} className="btn-ghost text-xs py-1.5 px-3" style={{color:"#c0431f",borderColor:"rgba(228,87,46,0.35)"}} data-testid="delete-student">Delete student</button>
           </div>
         )}
@@ -4391,6 +4529,9 @@ const feeWithGst = (s, sub) => {
 };
 const feeGstNote = (c) => c.gstMode === "add" ? "+ GST " + feeMoney(c.gst) : c.gstMode === "incl" ? "includes GST " + feeMoney(c.gst) : "";
 const feeMonday = (d) => { const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return m; };
+// Studio M9 (her 30 Dec 16:13): a student who stopped keeps the record; no lesson counts after their last day
+const leftAfter = (s, ymd) => !!(s && ((s.left && (!s.endDate || ymd > s.endDate)) || (Array.isArray(s.breaks) && s.breaks.some(b => b && b.from && b.to && ymd >= b.from && ymd <= b.to))));
+const cfToday = () => ymdLocal(new Date());
 function feeLessonDates(s, term, holidays) {
   if (!term || !term.start || !term.end || term.end < term.start) return [];
   const out = [], from = s.startDate && s.startDate > term.start ? s.startDate : term.start;
@@ -4399,6 +4540,7 @@ function feeLessonDates(s, term, holidays) {
   for (let d = new Date(from + "T12:00:00"), n = 0; ymdLocal(d) <= term.end && n < 200; d.setDate(d.getDate() + 1), n++) {
     const ymd = ymdLocal(d), dn = FEE_DAYS[d.getDay()];
     if ((holidays || []).includes(ymd)) continue;
+    if (leftAfter(s, ymd)) continue;   // Studio M9
     const hit1 = s.lessonDay === dn, hit2 = twice && s.lessonDay2 === dn;
     if (!hit1 && !hit2) continue;
     if (fort && startMon && Math.round((feeMonday(d) - startMon) / 6048e5) % 2 !== 0) continue;
@@ -4434,7 +4576,7 @@ const sxDur = (s, wk, slot) => {
   const f = ((sxOf(s).durFrom || {})[slot] || []).filter(x => x && x[0] <= wk).sort((a, b) => b[0].localeCompare(a[0]))[0];
   return f && +f[1] ? +f[1] : sxBaseDur(s, slot);
 };
-const sxAdds = (s) => (sxOf(s).add || []).filter(a => a && a.date && a.time);
+const sxAdds = (s) => (sxOf(s).add || []).filter(a => a && a.date && a.time && !leftAfter(s, a.date));   // Studio M9: none after the last lesson
 const sxClosed = (studio, ymd) => !!(studio && ymd && stClosedDays(studio).includes(ymd));   // Studio F19: closed ranges too
 const sxSetW = (s, wk, slot, patch) => {
   const sc = sxOf(s), w = { ...(sc.w || {}) }, k = wk + "/" + slot, v = { ...(w[k] || {}), ...patch };
@@ -4811,6 +4953,7 @@ function feeMonthSlotW(s, slot, ym, studio, overrides) {
     const reg = new Date(mon); reg.setDate(mon.getDate() + ((FEE_DAYS.indexOf(day) + 6) % 7));
     const regYmd = ymdLocal(reg);
     if (s.startDate && regYmd < s.startDate) continue;
+    if (leftAfter(s, regYmd)) continue;   // Studio M9
     if (!inTerm(regYmd) && !(stOutTerm(studio, regYmd) && (sxW(s, wk, slot) || {}).st === "anyway")) continue;   // Studio F19: outside the terms, unless "Lesson anyway"
     if (fort && startMon && Math.round((feeMonday(reg) - startMon) / 6048e5) % 2 !== 0) continue;
     const ov = feeOverride(overrides, s.id, slot, wk);
@@ -4938,6 +5081,7 @@ function feeSlotDates(s, term, holidays) {
   for (let d = new Date(from + "T12:00:00"), n = 0; ymdLocal(d) <= term.end && n < 200; d.setDate(d.getDate() + 1), n++) {
     const ymd = ymdLocal(d), dn = FEE_DAYS[d.getDay()];
     if ((holidays || []).includes(ymd)) continue;
+    if (leftAfter(s, ymd)) continue;   // Studio M9
     const hit1 = s.lessonDay === dn, hit2 = twice && s.lessonDay2 === dn;
     if (!hit1 && !hit2) continue;
     if (fort && startMon && Math.round((feeMonday(d) - startMon) / 6048e5) % 2 !== 0) continue;
@@ -5167,7 +5311,7 @@ function StudioOffice({ students, logs, onOpenFees }) {
   const cur = keys.find(k => studio.terms[k].end >= today); if (!cur) return null;
   const term = studio.terms[cur], days = Math.round((new Date(term.start + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
   if (days > 35) return null;   // nothing to do yet: the term is more than five weeks away
-  const rows = students.filter(s => !s.paused && !s.test).map(s => ({ s, c: feeCalc(s, cur, studio, logs) }));
+  const rows = students.filter(s => !s.paused && !s.test && !leftAfter(s, term.start)).map(s => ({ s, c: feeCalc(s, cur, studio, logs) }));
   const cn = sxChipNames(students), names = (list) => list.slice(0, 6).map(r => cn[r.s.id]).join(", ") + (list.length > 6 ? " and " + (list.length - 6) + " more" : "");
   const noFee = rows.filter(r => !r.c.fee), noContact = rows.filter(r => r.c.fee && !r.s.mobile && !r.s.email);
   const toSend = rows.filter(r => r.c.fee && r.c.lessons > 0 && !r.c.inv.sentAt && !r.c.inv.paidAt);
@@ -7253,11 +7397,11 @@ function App() {
       const row = { user_id: userId, student_id: studentId, week_key: null, from_week: fromWeek, slot_idx: slotIdx, day: dbDay, time: dbTime };
       if (existing) {
         const { data, error } = await _supabase.from("lesson_overrides").update({ day: dbDay, time: dbTime }).eq("id", existing.id).select().single();
-        if (error) { alert("Could not save override: " + error.message); return; }
+        if (error) { alert("Could not save override: " + error.message); return false; }
         setOverrides(prev => ({ ...prev, [key]: { ...localVal, id: data.id } }));
       } else {
         const { data, error } = await _supabase.from("lesson_overrides").insert(row).select().single();
-        if (error) { alert("Could not save override: " + error.message); return; }
+        if (error) { alert("Could not save override: " + error.message); return false; }
         setOverrides(prev => ({ ...prev, [key]: { ...localVal, id: data.id } }));
       }
     } else {
@@ -7267,13 +7411,13 @@ function App() {
       const localVal = skip ? { skip: true } : { day, time };
       if (existing) {
         const { data, error } = await _supabase.from("lesson_overrides").update({ day: dbDay, time: dbTime }).eq("id", existing.id).select().single();
-        if (error) { alert("Could not save override: " + error.message); return; }
+        if (error) { alert("Could not save override: " + error.message); return false; }
         setOverrides(prev => ({ ...prev, [key]: { ...localVal, id: data.id } }));
       } else {
         const { data, error } = await _supabase.from("lesson_overrides")
           .insert({ user_id: userId, student_id: studentId, week_key: weekKey, from_week: null, slot_idx: slotIdx, day: dbDay, time: dbTime })
           .select().single();
-        if (error) { alert("Could not save override: " + error.message); return; }
+        if (error) { alert("Could not save override: " + error.message); return false; }
         setOverrides(prev => ({ ...prev, [key]: { ...localVal, id: data.id } }));
       }
     }
@@ -7287,9 +7431,12 @@ function App() {
     setOverrides(prev => { const n = {...prev}; delete n[key]; return n; });
   };
 
+  const current = useMemo(() => students.filter(s => !(s.left && leftAfter(s, cfToday()))), [students]);   // a last day still ahead: they stay until then   // Studio M9: stopped students keep their record, out of the working lists
+  const [showLeft, setShowLeft] = useState(false);
   const filtered = useMemo(()=>{
     const q = search.toLowerCase();
     let list = students.filter(s => {
+      if (!showLeft && s.left && leftAfter(s, cfToday())) return false;
       if (!showPaused && s.paused) return false;
       const matchSearch = s.name.toLowerCase().includes(q) || (s.grade || "").toLowerCase().includes(q);
       const matchGrade  = filterGrade === "All" || (filterGrade === "__none" ? !s.grade : s.grade === filterGrade);
@@ -7325,9 +7472,9 @@ function App() {
       return 0;
     });
     return list;
-  },[students, search, filterGrade, filterTrack, sortBy, logs]);
+  },[students, search, filterGrade, filterTrack, sortBy, logs, showPaused, showLeft]);
 
-  const urgent = students.filter(s=>isExamStudent(s) && weeksUntil(s.examDate)!==null && weeksUntil(s.examDate)<=4);
+  const urgent = current.filter(s=>isExamStudent(s) && weeksUntil(s.examDate)!==null && weeksUntil(s.examDate)<=4);
 
   // ── CRUD: Students ────────────────────────────────────────────────────────
   const addStudent = async (f) => {
@@ -7694,13 +7841,13 @@ function App() {
             onDiscard={() => { if (!confirm("Discard this lesson? Nothing is saved.")) return; lessonSet(null); setLesson(null); setEndOpen(false); clearEndParam(); lsClear(userId); }}/>
         ) : null; })()}
         {tab==="today" && <TodayTodo counts={todo} onGo={(k) => { setSchedPart(k); setTab("schedule"); }}/>}
-        {(tab==="today" || (tab==="students" && view==="list")) && <NameChips students={students} logs={logs} overrides={overrides} current={null} onPick={(s) => { setSelected(s); setView("detail"); setTab("students"); }}/>}
+        {(tab==="today" || (tab==="students" && view==="list")) && <NameChips students={current} logs={logs} overrides={overrides} current={null} onPick={(s) => { setSelected(s); setView("detail"); setTab("students"); }}/>}
 
         {/* Today tab */}
-        {tab==="today" && <StudioOffice students={students} logs={logs} onOpenFees={() => setTab("fees")}/>}
+        {tab==="today" && <StudioOffice students={current} logs={logs} onOpenFees={() => setTab("fees")}/>}
         {tab==="today" && (
           <TodayView
-            students={students}
+            students={current}
             logs={logs}
             roster={roster}
             onLog={setLogging}
@@ -7714,14 +7861,14 @@ function App() {
         )}
 
         {/* Families tab (Studio M2) */}
-        {tab==="families" && <FamiliesView students={students}/>}
+        {tab==="families" && <FamiliesView students={current}/>}
 
         {/* Fees tab (Studio F5) */}
         {tab==="fees" && <FeesView students={students} logs={logs} onPatch={patchStudent} overrides={overrides}/>}
 
         {/* Schedule tab: Week / New times / Requests (Studio M1) */}
         {tab==="schedule" && <SchedParts part={schedPart} setPart={(k) => { setSchedPart(k); setTodoTick(x => x + 1); }} counts={todo}/>}
-        {tab==="schedule" && schedPart==="times" && <OffersInbox students={students} onOpen={s=>{setSelected(s);setView("detail");setTab("students");}} onChange={() => setTodoTick(x => x + 1)}
+        {tab==="schedule" && schedPart==="times" && <OffersInbox students={current} onOpen={s=>{setSelected(s);setView("detail");setTab("students");}} onChange={() => setTodoTick(x => x + 1)}
           onApply={async (s, o) => {   // Studio M5: a Yes becomes the regular time (from that week on), nothing else
             if (!s.lessonDay) {
               const merged = { ...s, lessonDay: o.day, lessonTime: o.time, ...(o.minutes ? { lessonDuration: o.minutes } : {}), notConfirmed: false };
@@ -7735,7 +7882,11 @@ function App() {
             await saveOverride({ studentId: s.id, slotIdx: 1, day: o.day, time: o.time, fromWeek: ymdLocal(t) });
             if (s.notConfirmed) await patchStudent(s, { notConfirmed: false });
             return true; }}/>}
-        {tab==="schedule" && schedPart==="confirm" && <ConfirmView students={students} overrides={overrides} onPatch={patchStudent}/>}
+        {tab==="schedule" && schedPart==="confirm" && <ConfirmView students={current} overrides={overrides} onPatch={patchStudent}
+          onMove={(s, idx, day, time, fromWeek) => saveOverride({ studentId: s.id, slotIdx: idx, day, time, fromWeek })}
+          onUnmove={async (s, idx, fromWeek) => { const key = "from/" + fromWeek + "/" + s.id + "/" + idx, ex = overrides[key]; if (!ex || !ex.id) return true;
+            const { error } = await _supabase.from("lesson_overrides").delete().eq("id", ex.id); if (error) return false;
+            setOverrides(prev => { const n = { ...prev }; delete n[key]; return n; }); return true; }}/>}
         {tab==="schedule" && schedPart==="requests" && (
           <RequestsInbox userId={userId} students={students} logs={logs} overrides={overrides}
             onSkip={(s, slotIdx, weekKey, when) => { if (confirm("Take " + firstNameOf(s.name) + "'s lesson on " + when + " off the schedule for that week?")) saveOverride({ weekKey, studentId: s.id, slotIdx, skip: true }); }}
@@ -7743,7 +7894,7 @@ function App() {
         )}
         {tab==="schedule" && (schedPart==="week" || schedPart==="times") && (
           <ScheduleView key={schedPart + ":" + weekJump} mode={schedPart}
-            students={students}
+            students={current}
             logs={logs}
             overrides={overrides}
             onLog={setLogging}
@@ -7818,6 +7969,13 @@ function App() {
                   </span>
                 )}
 
+                {students.some(s=>s.left && leftAfter(s, cfToday())) && (
+                  <button onClick={()=>setShowLeft(p=>!p)} data-testid="show-left"
+                    style={{fontSize:"11px",fontWeight:700,padding:"3px 10px",borderRadius:"99px",cursor:"pointer",border:"1px solid",
+                      background:showLeft?"#ecebf5":"white", color:showLeft?"#26296b":"#7a7ca6", borderColor:showLeft?"#b8b9d9":"#e9e2d2"}}>
+                    {students.filter(s=>s.left && leftAfter(s, cfToday())).length} stopped
+                  </button>
+                )}
                 {/* Show paused toggle */}
                 {students.some(s=>s.paused) && (
                   <button onClick={()=>setShowPaused(p=>!p)}
@@ -7846,7 +8004,7 @@ function App() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filtered.filter(s => s.lessonDay || s.test || s.paused).map(s=>(
+                {filtered.filter(s => s.lessonDay || s.test || s.paused || s.left).map(s=>(
                   <StudentCard key={s.id} student={s} logs={logs} act={roster[s.id]}
                     onLog={setLogging} onSelect={selectStudent}/>
                 ))}
@@ -7869,7 +8027,7 @@ function App() {
               </div>
             )}
             {/* Studio F11: students with no lesson time yet, together under Waiting; a time in Edit moves them up */}
-            {(() => { const waiting = filtered.filter(s => !s.lessonDay && !s.test && !s.paused); return waiting.length ? (
+            {(() => { const waiting = filtered.filter(s => !s.lessonDay && !s.test && !s.paused && !s.left); return waiting.length ? (
               <div className="mt-7" data-testid="waiting">
                 <p className="text-sm font-bold mb-2" style={{color:"#26296b"}}>Waiting <span style={{fontWeight:500,color:"#6d6f9c"}}>· no lesson time yet ({waiting.length}). Give a time in Edit and they move up.</span></p>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
