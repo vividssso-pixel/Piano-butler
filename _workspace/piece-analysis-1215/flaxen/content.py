@@ -1,0 +1,68 @@
+"""Words for analysis/debussy-la-fille-aux-cheveux-de-lin.html. Every bar and note named here was read from eng/heads.json; history: README.md, Sources."""
+W = lambda k, t: f'<button class="w" data-t="{k}">{t}</button>'
+NM = lambda k, t: f'<b class="nm">{W(k, t)}</b>'          # a thing is named: the term in bold, its card opens (MODEL.md section 13)
+PIECES = [
+ dict(t='The tune alone', line='The right hand plays alone. Nothing holds it up, so it sounds free.',
+  words=['The tune goes down and comes up again: D♭ B♭ G♭ E♭ G♭ B♭. In bars 1 and 2 it uses only black keys.', f'“Sans rigueur” means not strictly. Do not count too hard here, but keep the long D♭ long.', f'At the end of bar 2 the first chord comes: C♭ major. Then G♭ major, home. This step home is {NM("plagal","a plagal cadence")}.', 'Play the chord very softly. The tune is still the most important.'],
+  more='The rhythm is one quaver and two semiquavers, again and again. In bar 3 the tune has its first white key: F. The chord of bar 3 is held through beat 2 of bar 4.'),
+ dict(t='An answer in chords', line='Now both hands move together, in full chords.',
+  words=['The tune is the top note: A♭ D♭ B♭ G♭ B♭, then A♭ D♭ B♭ E♭.', 'Bring out the top with the outside of the right hand. The other notes stay soft.', 'The last chord of bar 6 has G♮. It is E♭ major, a bright surprise.', 'In bar 7 the tune is alone again, with only B♭ and C♭. It leads back to the start.'],
+  more='The chord on beat 2 of bar 6 has D♮: B♭ major. It leads to E♭ major. The low E♭ is the lowest note so far. If a left-hand chord is too wide, play its lowest note first, catch it with the pedal, then play the rest.'),
+ dict(t='The tune again, with an echo', line='The first tune comes back. This time there are chords under it.',
+  words=['In bars 8 and 9 the left hand has close chords. The one on beat 3 of bar 8 has C♮. It gives new colour to the same tune.', 'The tune ends on D♭ in bar 10. Then a lower voice in the right hand goes on: D♭ C♭ B♭ A♭.', 'In bar 11 the line comes once more, an octave lower: G♭ F E♭ D♭, D♭ C♭ B♭ A♭. After the first G♭ it is all in the left hand.', '“Cédez” means give way: slow down a little.'],
+  more='The echo in bar 11 begins on G♭ in the right-hand staff and goes on in the left hand. The bass in bars 9 and 10 goes D♭ to G♭.'),
+ dict(t='The climb', line='“Mouvᵗ” is short for “Mouvement”: back to the first speed. The tune climbs.',
+  words=[f'Bar 12 begins with {W("rolled","a rolled chord")}. Start from the lowest note and catch it with the pedal.', 'The right hand goes up: E♭ G♭ A♭ C♭ D♭ E♭ G♭. Get a little louder, only a little.', 'Then it comes down: G♭ F E♭ D♭, D♭ C♭ B♭ A♭. You know this line from bar 10. Now it is an octave higher.', f'The low G♭ stays under everything. A bass note that stays is {NM("pedalpoint","a pedal point")}.'],
+  more='The low G♭ is the lowest note of the piece. It is held from bar 12 into bar 13, then played again on beat 3 of bar 13, and once more in bar 15. In bar 13 the bass is far from the chord: play the chord while the pedal holds the G♭.'),
+ dict(t='Quick, quick, long', line='A new pattern: two quick notes, then a longer one.',
+  words=['The right hand has two lines. The top has the quick notes. The line below has long and very short notes.', 'Practise the two lines of the right hand one at a time. The left hand moves together with the lower one.', 'In bar 15 the tune climbs from a low C♭ to a high A♭, with F♭. “Più p” means softer, so stay soft here.', 'Bar 16 lands on a high C♭. The small note in the bass comes first, and the chord follows.'],
+  more='The longer note is held over into the next beat each time. The climb in bar 15: C♭ D♭ F♭ A♭ C♭ D♭ F♭ A♭. The words “très peu” in the first edition ask for only a very small crescendo.'),
+ dict(t='Down the steps', line='The same shape comes twice: high, then an octave lower.',
+  words=['Bar 17 starts B♭ A♭ G♭ E♭. Bar 18 starts B♭ A♭ G♭ E♭ too, an octave lower.', 'On beat 2 of bar 18 there is a low B♭ and a chord above it. That is too wide for one hand, so let the right hand take the upper notes.', 'Bar 18 ends on C♮. This one note opens the door to a new key.', 'Each bar begins p and gets softer at the end.'],
+  more='Chords: A♭ minor with G♭, then D♭ (bar 17); A♭ minor with G♭, then B♭ with E♭ still above it (bar 18). That B♭ chord leads to E♭ major. On beat 2 of bar 18 the first edition has a bracket that joins the upper notes of the left-hand staff to the E♭ of the right hand.'),
+ dict(t='A little livelier', line='“Un peu animé” means a little livelier. The music is in E♭ major and starts to grow.',
+  words=['The left hand runs up: B♭ C E♭ F G B♭. All of these are in E♭ major, so C and G are natural.', 'In bar 20 both hands run together, an octave apart. In bar 21 they do it again, an octave higher.', 'In bars 19 and 20 a short answer follows the run: C E♭ C. In bar 21 the run goes to a big chord.', 'The loudest chord of the piece is on beat 3 of bar 21: C♭ major, mf. Here mf is the top. Do not play f.'],
+  more='After so many naturals, the C♭ and G♭ in the big chord of bar 21 are a surprise. The E♭ on top is the highest note up to here.'),
+ dict(t='From loud to soft', line='The top line comes twice. The second time it is an octave lower and soft, with a new ending.',
+  words=[f'The top line: E♭, then D♭ E♭ D♭ as {W("triplet","a triplet")}, B♭ and A♭. In bar 23 these notes are an octave lower.', 'Under the top line both hands move in chords. The tune must still sing.', 'The big mf chord rings into bar 22. Bar 23 starts p. Let the sound go down in between.', '“Cédez” again, in the middle of bar 23. Take time before the next piece.'],
+  more='The three chords move in the same way in both hands: C♭ major, D♭ major, E♭ minor. The chord after them, in bar 22, is A♭ major with C♮.'),
+ dict(t='Chords in a line', line='Very soft. Both hands move together like one big voice.',
+  words=[f'All the notes of a chord move the same way at the same time. That is {NM("parallel","parallel movement")}.', '“Sans lourdeur” means without heaviness. Keep your arms light.', 'The right hand mostly plays an octave with a note inside. In bars 24, 25 and the start of 26 its lower notes are written on the left-hand staff.', 'Bar 24 says the pattern, and bar 26 starts it again and climbs to a high B♭ in bar 27. Then “Cédez”.'],
+  more='Bars 24 and 26 use only four notes, all black keys: G♭ B♭ D♭ E♭. The left hand has 5ths and 4ths.'),
+ dict(t='The tune, high and far', line='The first tune comes back, an octave higher. It is very soft now.',
+  words=['Both hands put down a wide chord of C♭ major and hold it with the pedal. The tune comes in alone on top of it.', '“Très doux” means very soft and sweet.', 'Compare bar 29 with bar 1. The notes are the same, an octave higher.', 'In bars 31 and 32 the tune walks down in slow steps: G♭ F E♭ D♭ C♭ B♭ A♭. It is the line of bar 10 once more.'],
+  more='Bar 28 has rests in the tune for two and a half beats. The D♭ comes on the + of beat 3 and is held into bar 29. In bar 32 the bass is home on G♭. The left-hand chords of bars 31 and 32 are wide: play the low note first and catch it with the pedal.'),
+ dict(t='A whisper', line='The quick, quick, long pattern comes back, as soft as a whisper.',
+  words=['Bar 33 has the same notes as bar 14. Now it is pp, and it slows down little by little.', 'In bar 34 the top goes only E♭ D♭ E♭, three times. The music almost stands still.', 'In bar 35 the right hand climbs in two-note chords. Dots under a slur mean: lift gently, and let the pedal join the notes.', '“Perdendo” means dying away.'],
+  more='Most of the two-note chords in bar 35 are 4ths. The last three are a triplet of quavers.'),
+ dict(t='The last chord', line='One G♭ major chord, held to the end.',
+  words=['Bar 36: both hands play the chord, pp. The left hand rolls it from the bottom.', 'In bar 37 the left hand plays its two D♭s again, softly. In bar 38 the right hand plays its two G♭s again.', 'The high G♭ is the highest note of the piece.', 'Listen until the sound is gone. Count the rests in bar 39 too.'],
+  more='All the other notes have ties: do not play them again. The pedal holds them.'),
+]
+KNOW = [
+ ('Who and when', ['Claude Debussy wrote it. He was French, and he lived from 1862 to 1918.', 'He finished it in the middle of January 1910. It was printed in Paris in April of the same year.'],
+  'His manuscript has the date 15-16 January 1910. The publisher was Durand.'),
+ ('What is a prelude?', ['Long ago a prelude was a short piece before another one. Debussy’s preludes stand alone.', 'He wrote two books of twelve. This is number 8 of the first book.'],
+  'The second book came out in 1913. Twelve and twelve make 24, the number of preludes in Chopin’s Op. 28.'),
+ ('Who is the girl?', ['She comes from a French poem of 1852 by Leconte de Lisle. The girl sings early in the morning.', 'Flax is a plant with pale yellow fibres. So flaxen hair is light blond hair.'],
+  'The poem is one of his “Scottish songs”. They follow songs by the Scottish poet Robert Burns. Debussy had already set this poem for voice and piano when he was about nineteen.'),
+ ('Where is the title?', ['In the first edition the title is not at the top. It stands at the end, small, in brackets, after three dots.', 'Debussy did this in all his preludes. You hear the music first, and then you read the name.'],
+  'At the top there is only the number VIII. At the foot of the last page: (... La fille aux cheveux de lin).'),
+ ('How it is made', ['Part I has the tune, twice. Part II travels: it climbs, goes to E♭ major, grows to one mf, and becomes soft again. In Part III the tune comes back high above, and the piece dies away.', f'The tune is made mostly from five notes: G♭ A♭ B♭ D♭ E♭. That is {W("pentatonic","a pentatonic scale")}. F and C♭ come in between now and then.'],
+  'Part I: bars 1-11. Part II: bars 12-27. Part III: bars 28-39. Debussy wrote no parts. This is our way to look at the piece.'),
+]
+T = {
+ 'plagal': ('Plagal cadence', 'Chord IV, then chord I. It sounds soft, like the “Amen” at the end of a hymn.', 'C♭ major to G♭ major, bars 2-3', [2, 3]),
+ 'rolled': ('Rolled chord', 'A wavy line before a chord. Play the notes quickly one after the other, from the lowest to the highest.', 'bars 12, 36, 37 and 38', [12, 12]),
+ 'pedalpoint': ('Pedal point', 'A bass note that is held or repeated while the music above it changes.', 'the low G♭ in bars 12-13', [12, 13]),
+ 'triplet': ('Triplet', 'Three notes in the time of two.', 'bars 22, 23 and 35', [22, 22]),
+ 'parallel': ('Parallel movement', 'Two or more notes move in the same direction by about the same step, and keep their distance.', 'bars 24-26', [24, 25]),
+ 'pentatonic': ('Pentatonic scale', 'A scale of five notes. The five black keys make one.', 'the top line in bars 5-6', [5, 6]),
+}
+PICS = {k: list(range(h[0], h[1] + 1)) for k, (_, _, _, h) in T.items() if h}
+CHECK = [('Which hand starts, and what does the other hand do?', 'The right hand starts alone. The left hand has rests until the end of bar 2.'), ('What does “Cédez” mean, and what comes after it?', 'Give way: slow down a little. After it, “Mouvement” means back to the first speed.'),
+ ('Where is the loudest place, and how loud is it?', 'Beat 3 of bar 21. It is only mf.'), ('Which key is the music in at “Un peu animé”?', 'E♭ major, in bar 19.'),
+ ('Where does the first tune come back, an octave higher?', 'At the end of bar 28 and in bar 29.'), ('Which notes do you play again in bars 37 and 38?', 'Two D♭s in the left hand (bar 37) and two G♭s in the right hand (bar 38). All the other notes are held.')]
+SOURCES = ['The notes: C. Debussy, <i>La fille aux cheveux de lin</i>, first edition, Paris: Durand, 1910, plate D. &amp; F. 7687 (Internet Archive, lafilleauxcheveu00debu).',
+ 'History: E.-G. Heinemann, preface to <i>La Fille aux cheveux de lin</i>, G. Henle Verlag (HN 1319), 2016.',
+ 'Dates of the first book: Bibliothèque nationale de France, catalogue note on <i>Préludes, livre 1</i>.']
