@@ -55,7 +55,7 @@ BOOKS = [(L + 'First Keys.pdf', 'First Keys', ['The very first lesson book', 'Co
          (L + 'Book 2.pdf', 'Lesson Book 2', ['Two hands together, scales, a first real piece']),
          (L + 'Book 3.pdf', 'Lesson Book 3', ['Eighteen great tunes for two hands']),
          ('2 Workbook/The Piano Butler Workbook (whole).pdf', 'Workbook', ['Written practice for the Handbook,', 'one chapter at a time'])]
-for i, s in enumerate(('Around middle C', 'The whole staff', 'Accidentals and ledger lines', 'Ledger lines', 'D, A, B♭ and E♭ major', 'E, B, A♭, D♭ and F♯ major', 'A, E, D, B, G and C minor',
+for i, s in enumerate(('Around middle C', 'The whole staff', 'Accidentals and ledger lines', 'Scales and key signatures', 'D, A, B♭ and E♭ major', 'E, B, A♭, D♭ and F♯ major', 'A, E, D, B, G and C minor',
                        'F♯, C♯, G♯, F, B♭, E♭ minor and the melodic minor'), 1):
     for f in (f'Note Writer Book {i} (letters).pdf', f'nw-b{i}-00.pdf'): BOOKS.append((f'{N}Book {i} (new)/{f}', 'Note Writer', [f'Book {i}  ·  {s}']))
 for i, s in enumerate(('Half a beat to four beats', 'Ties, dots and semiquavers', 'Syncopation, triplets and compound time'), 1): BOOKS.append((f'{N}Rhythm Writer Book {i} (whole).pdf', 'Rhythm Writer', [f'Book {i}  ·  {s}', '10 weeks']))
