@@ -52,3 +52,15 @@ Test: over88.js.
 
 The home's cards: on a phone Practise for today (or Find my level) is wide on top, the other two under it (before, three cards of 114 px); on a computer the three upright cards stay. "Next: Rhythm / 1 to go"
 stands inside the card that starts it, so the lines under the cards are Work on (or Then, or Tomorrow) and My level. No numbers in the corners: they read as an order. Test: deck87.js (changed).
+
+# p90 (30 Dec 2026, her 16:52 "what do these mean?"), on p89 (md5 fa8823922194)
+
+The small words of the ear home: "Practising as Mina" is "Hello, Mina" (home only, in the middle); "Then: ..." is gone (the card says what is next, its page lists the three); "Work on" is "Needs practice";
+"My level" is "My ear level" (it is not the piano grade). Her own Chrome holds the student link of "Test", so what she practises there is kept as Test's.
+
+# p91 (30 Dec 2026, her 16:55 "a long note does not sustain, it is cut off"), on p90 (md5 fa3f47871378)
+
+Rhythm reading: a tap sounded for 0.3 s whatever the note; now a caught tap rings to the end of the written note (a minim at 72: 1.55 s), the next tap ends it, a tap on nothing is short.
+Every piano sound of the app (pianoNote): the files from F sharp 4 up die away far faster than a piano (G4 26 dB down after one second, C4 11 dB). A note longer than 0.45 s is now held up along a curve
+measured from its own file, so that it fades like the files round middle C; at most 20 dB, never above its own start; notes of 0.45 s and less are unchanged. G4, a minim: 30 dB down at its end before, 13 now.
+Test: hold91.js (12 pitches, 4 lengths, the real files rendered offline; four rhythms tapped). Measured, not heard by a person yet.

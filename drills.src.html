@@ -3098,6 +3098,14 @@ function loadPiano(ctx) {
       .then(b => { _piano.on[f.midi] = onsetOf(b, 0.05); _piano.buf[f.midi] = b; }).catch(() => {});
   });
 }
+// p91: how each file fades (dB under its loudest, every 0.1 s from its start), and how far a long note is held up so that it fades as the files round middle C do:
+// about 10 dB in the first second. At most 20 dB, and never above the note's own start
+const _pianoFade = {}, PIANO_FADE = [0, -1, -2.4, -3.6, -4.6, -5.6, -6.6, -7.6, -8.6, -9.6, -10.5, -11.3, -12.1, -12.9, -13.7, -14.5, -15.3, -16.1, -16.9, -17.7, -18.5, -19.4, -20.3, -21.2, -22.1, -23];
+function pianoFade(m) { if (_pianoFade[m]) return _pianoFade[m]; const b = _piano.buf[m], d = b.getChannelData(0), sr = b.sampleRate, w = Math.round(sr * 0.1), i0 = Math.round((_piano.on[m] || 0) * sr), e = [];
+  for (let i = i0; i + w <= d.length; i += w) { let x = 0; for (let j = i; j < i + w; j += 3) x += d[j] * d[j]; e.push(Math.sqrt(x / (w / 3)) + 1e-6); }
+  const top = Math.max(1e-6, ...e.slice(0, 4)), db = e.map(x => 20 * Math.log10(x / top)); return (_pianoFade[m] = db.map((x, i) => i ? (db[i - 1] + x + (db[i + 1] == null ? x : db[i + 1])) / 3 : x)); }
+function pianoHold(m, rate, sec) { const a = pianoFade(m), at = (l, k) => { const i = Math.floor(k), y = l[Math.min(i, l.length - 1)], z = l[Math.min(i + 1, l.length - 1)]; return y + (z - y) * (k - i); }, k = Math.max(0, sec * 10 - 0.5);   // the middle of its tenth
+  return Math.pow(10, Math.max(0, Math.min(20, at(PIANO_FADE, k) - at(a, k * rate))) / 20); }
 function pianoNote(ctx, t, freq, len, vol) {
   const midi = 69 + 12 * Math.log2(freq / 440);
   const loaded = Object.keys(_piano.buf).map(Number);
@@ -3106,12 +3114,14 @@ function pianoNote(ctx, t, freq, len, vol) {
   filt.type = 'lowpass'; filt.frequency.value = 900 + vel * vel * 9000; filt.Q.value = 0.3;
   filt.connect(out); out.connect(pbOut(ctx));
   const end = t + Math.max(len, 0.08), stops = [];
-  const release = () => { const now = ctx.currentTime; if (now >= end) return; try { out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(0.9 * vel, now); out.gain.exponentialRampToValueAtTime(0.0008, now + 0.16); stops.forEach(n => n.stop(now + 0.2)); } catch (e) {} };
+  let hold = () => 1; const release = () => { const now = ctx.currentTime; if (now >= end) return; try { out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(0.9 * vel * hold(now - t), now); out.gain.exponentialRampToValueAtTime(0.0008, now + 0.16); stops.forEach(n => n.stop(now + 0.2)); } catch (e) {} };
+  const near = loaded.length ? loaded.reduce((b, m) => Math.abs(m - midi) < Math.abs(b - midi) ? m : b, loaded[0]) : null, L = end - t;
   out.gain.setValueAtTime(0.9 * vel, t);
-  out.gain.setValueAtTime(0.9 * vel, end);
+  if (near != null && L > 0.45) { const rate = Math.pow(2, (midi - near) / 12), g = (x) => pianoHold(near, rate, Math.max(0, x)); hold = g; out.gain.setValueAtTime(0.9 * vel, t + 0.2);
+    for (let x = 0.3; x < L - 0.02; x += 0.1) out.gain.linearRampToValueAtTime(0.9 * vel * g(x), t + x); out.gain.linearRampToValueAtTime(0.9 * vel * g(L), end); }
+  else out.gain.setValueAtTime(0.9 * vel, end);
   out.gain.exponentialRampToValueAtTime(0.0008, end + 0.28); // damper
   if (loaded.length) {
-    const near = loaded.reduce((b, m) => Math.abs(m - midi) < Math.abs(b - midi) ? m : b, loaded[0]);
     const src = ctx.createBufferSource();
     src.buffer = _piano.buf[near]; src.playbackRate.value = Math.pow(2, (midi - near) / 12);
     src.connect(filt); src.start(t, _piano.on[near] || 0); src.stop(end + 0.3);
@@ -43602,7 +43612,7 @@ function RhythmRead({ onHome }) {
   const [page, setPage] = useState('play');   // play (one rhythm), end (after five), list (the eight levels, behind Back)
   const [k, setK] = useState(0), [wins, setWins] = useState([]), [pat, setPat] = useState(() => rrMake(RR_LEVELS[Math.min((rrLoad().open || 0), topLv)], null));
   const [phase, setPhase] = useState('ready'), [left, setLeft] = useState(0), [lit, setLit] = useState(-1), [res, setRes] = useState(null);
-  const run = useRef(null), taps = useRef([]);
+  const run = useRef(null), taps = useRef([]), ring = useRef(null);
   const L = RR_LEVELS[lv], items = pat.items, snd = srhSounds(items), notes = snd.map((x, i) => [x, i]).filter(([x]) => !x.rest);
   const busy = phase === 'lcount' || phase === 'listen' || phase === 'count' || phase === 'play';
   const stop = () => { T.clear(); stopClicks(); live.clear(); setLit(-1); run.current = null; };
@@ -43620,7 +43630,8 @@ function RhythmRead({ onHome }) {
       setRes({ ...mt, ok }); setPhase('done'); run.current = null;
       const w = wins.slice(); w[k] = w[k] || ok; setWins(w);
       if (w.filter(Boolean).length >= RR_ROUND - 1) { const s2 = { ...st, open: Math.max(st.open || 0, Math.min(lv + 1, RR_LEVELS.length - 1)), done: { ...(st.done || {}), [lv]: true } }; setSt(s2); rrSave(s2); } }); };
-  const tap = React.useCallback(() => { const r = run.current; if (!r || phase !== 'play') return; const tp = r.now(); taps.current.push(tp); const ctx = getAudio(); if (ctx) blip(ctx, ctx.currentTime, SRH_HZ, 0.3, 0.22, 'triangle'); live.hit(tp); }, [phase]);
+  const tap = React.useCallback(() => { const r = run.current; if (!r || phase !== 'play') return; const tp = r.now(); taps.current.push(tp); const j = live.hit(tp), x = j == null ? null : snd[j], ctx = getAudio(); if (ring.current) ring.current();
+    ring.current = ctx ? blip(ctx, ctx.currentTime, SRH_HZ, x ? Math.max(0.2, r.at[r.lead] + (x.b + x.d) * r.spb - tp - Math.min(0.12, x.d * r.spb * 0.15)) : 0.2, 0.22, 'triangle') : null; }, [phase, pat]);   // a caught note rings to its written end
   const next = () => { stop(); setRes(null); setPhase('ready'); if (k + 1 < RR_ROUND) { setK(k + 1); setPat(rrMake(L, pat.key)); } else setPage('end'); };
   const toList = () => { stop(); setRes(null); setPhase('ready'); setPage('list'); try { window.scrollTo(0, 0); } catch (e) {} };
   useEarNav('play', page !== 'list', toList);
@@ -44347,7 +44358,7 @@ function EarSkillsHome({ onGrade, onInner }) {
   </div>;
   const plan = earPlan(pickArgs()), first = !ear && !EAR_SKILLS.some(x => earSteps(x).some(q => earHist(q).length));
   const go = (m) => { setMode(m); top(); };
-  const known = !!ear && ear.v === 2, L0 = known ? earLevelNow(ear) : null, nxt = plan.next[0] || earPick({ ...pickArgs(), used: plan.done }), work = first ? [] : earWorkOn(ear, nxt && nxt.x.id), then = plan.next.slice(1, 3).map(c => c.x), tmr = plan.next.length ? [] : earPlan({ ...pickArgs(), now: Date.now() + EAR_DAY }).next.map(c => c.x), left = EAR_TODAY - plan.done.length;
+  const known = !!ear && ear.v === 2, L0 = known ? earLevelNow(ear) : null, nxt = plan.next[0] || earPick({ ...pickArgs(), used: plan.done }), work = first ? [] : earWorkOn(ear, nxt && nxt.x.id), tmr = plan.next.length ? [] : earPlan({ ...pickArgs(), now: Date.now() + EAR_DAY }).next.map(c => c.x), left = EAR_TODAY - plan.done.length;
   const line = (id, w, l) => <div data-ear-way-line={id} data-skills={l.map(x => x.id).join()} style={{fontSize:17,fontWeight:600,color:'#4a4d86',lineHeight:1.5,textWrap:'balance'}}>{w}{l.map((x, k) => <b key={x.id} style={{color:'var(--navy)',fontWeight:900,whiteSpace:'nowrap'}}>{t(x.en, x.ko)}{k < l.length - 1 ? ', ' : ''}</b>).reduce((a, b) => a.concat(a.length ? [' ', b] : [b]), [])}</div>;
   return <div data-ear-home="8" style={{maxWidth:760,margin:'0 auto'}}>
     <EarAsk>{t('What would you like to do?', '무엇을 할까요?')}</EarAsk>
@@ -44358,10 +44369,10 @@ function EarSkillsHome({ onGrade, onInner }) {
       { id: 'own', title: t('Choose for myself', '직접 고르기'), line: t('Nine skills, easy to hard.', '아홉 가지 기술, 쉬운 것부터.'), word: t('9 skills', '아홉 기술'), go: () => go('skills') }]}/>
     {!first && <div data-ear-way="" style={{textAlign:'center',margin:'clamp(18px, 3vw, 28px) auto 0',maxWidth:520}}>
       {tmr.length ? line('tomorrow', t('Tomorrow: ', '내일: '), tmr) : null}
-      {tmr.length ? null : work.length ? line('work', t('Work on: ', '보충할 것: '), work) : then.length ? line('then', t('Then: ', '그다음: '), then) : null}
+      {!tmr.length && work.length ? line('work', t('Needs practice: ', '더 연습할 것: '), work) : null}
       {!known && <div style={{fontSize:15,fontWeight:600,color:'var(--muted)',margin:'12px 0 0'}}>{t('Not sure where you are?', '어느 단계인지 모르겠다면')}</div>}
-      <button type="button" className="ghost-btn" data-ear-level-pill={known ? 'known' : 'new'} data-ear-do={known ? 'level' : 'test'} {...(known ? {} : { 'data-ear-check-start': '' })} style={{minHeight:50,padding:'8px 26px',marginTop:known ? 14 : 8,fontSize:17,fontWeight:900,background:'#c0431f',borderColor:'#c0431f',color:'#fff'}} onClick={() => go(known ? 'result' : 'check')}>
-        {!known ? t('Find my level', '내 단계 찾기') : L0 < 0 ? t('My level: the start', '내 단계: 시작') : t('My level: about ' + EAR_GRADES[L0], '내 단계: ' + earGradeName(EAR_GRADES[L0]) + '쯤')} ›</button></div>}
+      <button type="button" className="ghost-btn" data-ear-level-pill={known ? 'known' : 'new'} data-ear-do={known ? 'level' : 'test'} {...(known ? {} : { 'data-ear-check-start': '' })} style={{minHeight:50,padding:'8px clamp(14px, 5vw, 26px)',marginTop:known ? 14 : 8,fontSize:17,fontWeight:900,background:'#c0431f',borderColor:'#c0431f',color:'#fff'}} onClick={() => go(known ? 'result' : 'check')}>
+        {!known ? t('Find my level', '내 단계 찾기') : L0 < 0 ? t('My ear level: the start', '내 청음 단계: 시작') : t('My ear level: about ' + EAR_GRADES[L0], '내 청음 단계: ' + earGradeName(EAR_GRADES[L0]) + '쯤')} ›</button></div>}
   </div>;
 }
 // ─── Find my level (p81, her 29 Dec 00:22 "모르겠는 사람한테 너는 여기쯤이야 알려주는거니까 자세하게 가르쳐줄 수록 좋지") ───
@@ -44493,7 +44504,7 @@ function EarCheckResult({ ear, onGrade, onSkill, onStart, onAgain, onOver }) {
     <EarLevelLine at={L}/>
     <div data-ear-level-why="" style={{textAlign:'center',fontSize:16,fontWeight:600,color:'#4a4d86',lineHeight:1.5,margin:'8px 0 0',textWrap:'balance'}}>
       {okOf(A) + ' of ' + A.length + ' right. '}<span>{L < 0 ? 'Everyone begins here.' : 'Each right answer brought a harder one.'}</span>
-      {strong.length ? <><br/>{'Strong: '}<b style={{color:'var(--navy)'}}>{names(strong)}</b>{'.'}</> : null}{weak.length ? <>{strong.length ? ' ' : <br/>}{'Work on: '}<b style={{color:'#c0431f'}}>{names(weak)}</b>{'.'}</> : null}</div>
+      {strong.length ? <><br/>{'Strong: '}<b style={{color:'var(--navy)'}}>{names(strong)}</b>{'.'}</> : null}{weak.length ? <>{strong.length ? ' ' : <br/>}{'Needs practice: '}<b style={{color:'#c0431f'}}>{names(weak)}</b>{'.'}</> : null}</div>
     {P && <div data-ear-start-with={P.x.id} style={{textAlign:'center',border:'2px solid var(--navy)',borderRadius:18,padding:'16px 18px 18px',margin:'22px 0 0'}}>
       <div style={{fontFamily:serif,fontSize:26,fontWeight:900,color:'var(--navy)',lineHeight:1.15,textWrap:'balance'}}>{'Start with ' + (shut ? earShort(near) : EAR_WITH[P.x.id])}</div>
       <div data-ear-start-why="" style={{fontSize:16,fontWeight:600,color:'#4a4d86',lineHeight:1.45,margin:'6px 0 14px',textWrap:'balance'}}>{shut ? 'Its first test is open, every step of it.' : 'Learn to ' + EAR_CAN[P.q.d + ':' + P.q.n] + '.'}</div>
@@ -44535,7 +44546,7 @@ function EarOnly() {
     <a href="/ear-training/" style={{textDecoration:'none',color:'var(--navy)'}}><h1 style={{fontFamily:"'Playfair Display', Georgia, serif",fontSize:'clamp(38px, 6vw, 58px)',fontWeight:900,lineHeight:1.04,margin:0}}>{t('Ear training', '청음')}</h1></a>
     <div style={{borderTop:'1.5px solid var(--navy)',margin:'22px 0 22px',position:'relative'}}><div style={{position:'absolute',left:0,right:0,top:3,borderTop:'1px solid var(--navy)'}}/></div></>}
     {small && cfg.grade ? <a href="/ear-training/" data-ear-sign-small="" style={{display:'inline-block',textDecoration:'none',color:'var(--navy)',fontFamily:"'Playfair Display', Georgia, serif",fontSize:20,fontWeight:900,margin:'0 0 10px'}}>{t('← Ear training', '← 청음')}</a> : null}
-    {!focus && sl && sl.link && sl.link.name ? <div style={{fontSize:13,color:'var(--muted)',margin:'0 0 8px'}}>{t('Practising as ' + sl.link.name, sl.link.name + '(으)로 연습 중')}</div> : null}
+    {!focus && !small && sl && sl.link && sl.link.name ? <div data-ear-hello="" style={{fontSize:15.5,fontWeight:600,color:'#4a4d86',textAlign:'center',lineHeight:1.4,margin:'0 0 12px'}}>{t('Hello, ' + sl.link.name, sl.link.name + ', 안녕!')}</div> : null}
     {sl && sl.state === 'invalid' && who === 'visitor' ? <div data-ear-badlink style={{fontSize:14,fontWeight:700,color:'var(--navy)',border:'1.5px solid var(--coral)',borderRadius:12,padding:'9px 12px',margin:'0 0 12px'}}>{t('This student link is not active. Ask your teacher for a new one.', '이 학생 링크는 지금 쓸 수 없어요. 선생님께 새 링크를 부탁하세요.')}</div> : null}
     {r ? <EarGrade key={r.id + full} g={g} r={r} onBack={cfg.grade ? null : () => setG(null)}/> : <EarSkillsHome key={String(full)} onGrade={setG} onInner={setInner}/>}
     </div>
