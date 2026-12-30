@@ -50,7 +50,7 @@ def build(SITE, c):
             co = {}; off = [0, BL[it[0]]][:len(it)]; P = lambda x: round(100 * (x - v[0]) / v[2], 2)
             for x in notes:
                 if x[0] not in it or x[8] not in hx: continue
-                k = round(x[1] if x[7] != 3 else -(-x[1] // 1) if x[1] > -.6 else 0, 4) + off[it.index(x[0])]; h = hx[x[8]]; l = h - (1.1 if x[9][1:] else 0); o = co.setdefault(k, [l, h + 1.3]); o[0] = min(o[0], l); o[1] = max(o[1], h + 1.3)
+                k = round(c['col'][x[8]] if x[8] in c.get('col', {}) else x[1] if x[7] != 3 else -(-x[1] // 1) if x[1] > -.6 else 0, 4) + off[it.index(x[0])]; h = hx[x[8]]; l = h - (1.1 if x[9][1:] else 0); o = co.setdefault(k, [l, h + 1.3]); o[0] = min(o[0], l); o[1] = max(o[1], h + 1.3)
             want = [f + k for b, f in zip(it, off) for k in segs(b)]
             ed = edges([(k, *y) for k, y in co.items()], want, edges_[i], edges_[i + 1], 1.1, off[-1] + BL[it[-1]])
             for b, f in zip(it, off):
