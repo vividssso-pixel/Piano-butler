@@ -117,3 +117,11 @@ Her calls, 29 Dec: buy once and keep it (no subscription); sold one by one; a fr
 - Still to build: (1) a "Who can open what" list in admin-shop.html; (2) ear-training asks `pb_my_access` (Dollhouse; its own `earWho` stays as the fallback offline); (3) join.html opens to visitors
   (check Supabase's email sending first: its built-in sender is for testing; privacy.html; parents sign up for children); (4) paid online content in a private bucket behind an Edge Function that asks
   `pb_can_open`; (5) Learn, with the chapters she picks. Learn is NOT opened whole (her 27 Dec 18:21).
+
+## Coupons: Stripe's own (30 Dec 2026, her "그냥 사이트 다운로드로 가자", after "복잡하게 하지말자"; Director room)
+- create-checkout asks for `allow_promotion_codes`; a session that a code takes to A$0 counts as paid (`no_payment_required`, mode payment, total 0; Stripe's no-cost orders, API 2023-08-16 or later, ours is 2024-06-20). No table and no admin page of our own. t-functions.mjs 58 / 58.
+- **Make the coupon an amount, A$12 off, not 100% off.** Our checkout names each product on the fly, so Stripe cannot tie a coupon to one book: a 100% code would also open the A$79 set.
+- Each code: used once (max redemptions 1) and with an end date. Test mode and live mode have separate coupons.
+- Books are downloaded on the site only; no email with the file or a link.
+- To take effect she deploys again: `supabase functions deploy create-checkout --no-verify-jwt && supabase functions deploy verify-session --no-verify-jwt && supabase functions deploy stripe-webhook --no-verify-jwt`
+- Not tested: a real code on Stripe's test page.

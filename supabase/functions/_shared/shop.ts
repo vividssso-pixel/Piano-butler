@@ -88,6 +88,7 @@ export async function handleCreateCheckout(req: Request, d: Deps): Promise<Respo
   f.set('metadata[product_id]', p.id);
   f.set('payment_intent_data[metadata][product_id]', p.id);
   f.set('customer_creation', 'if_required');
+  f.set('allow_promotion_codes', 'true');   // Stripe's own coupons: she makes the codes in Stripe (her 30 Dec 2026)
   const s = await stripe(d, 'POST', '/checkout/sessions', f);
   if (s.status !== 200 || !s.body || typeof s.body.url !== 'string') {
     d.log?.('create-checkout: stripe', s.status, s.body && s.body.error && s.body.error.type);
@@ -97,8 +98,10 @@ export async function handleCreateCheckout(req: Request, d: Deps): Promise<Respo
 }
 
 // Records a Checkout Session if (and only if) Stripe says it is complete and paid. Used by both functions below.
+// A coupon that takes the price to A$0 leaves nothing to pay: Stripe then says no_payment_required, with no PaymentIntent.
 export function sessionPaid(s: any): boolean {
-  return !!s && s.object === 'checkout.session' && s.status === 'complete' && s.payment_status === 'paid'
+  return !!s && s.object === 'checkout.session' && s.status === 'complete'
+    && (s.payment_status === 'paid' || (s.payment_status === 'no_payment_required' && s.mode === 'payment' && s.amount_total === 0))
     && s.metadata && typeof s.metadata.product_id === 'string';
 }
 async function record(d: Deps, s: any, source: 'checkout' | 'webhook') {

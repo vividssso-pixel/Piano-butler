@@ -45,7 +45,7 @@ const fakeFetch = async (url, init) => {
   if (init.method === 'POST' && u.pathname === '/v1/checkout/sessions') {
     const f = new URLSearchParams(init.body);
     const id = 'cs_test_' + String(nextId++).padStart(4, '0') + 'AbCdEfGhIjKlMnOp';
-    const s = { id, object: 'checkout.session', status: 'open', payment_status: 'unpaid', livemode: false,
+    const s = { id, object: 'checkout.session', mode: f.get('mode'), status: 'open', payment_status: 'unpaid', livemode: false,
       amount_total: Number(f.get('line_items[0][price_data][unit_amount]')), currency: f.get('line_items[0][price_data][currency]'),
       metadata: { product_id: f.get('metadata[product_id]') }, customer_details: null, payment_intent: null,
       url: 'https://checkout.stripe.com/c/pay/' + id, _form: f };
@@ -127,6 +127,17 @@ const T = (await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-
 x = await call(shop.handleVerifySession, req({ session_id: T })); ok(x.b.reason === 'unpaid', '3-D Secure not yet confirmed: no file');
 pay(T, 'teacher@example.test');
 x = await call(shop.handleVerifySession, req({ session_id: T })); ok(x.b.ok && x.b.title.includes('studio licence'), '3-D Secure confirmed (card 4000 0027 6000 3184): studio licence file');
+// Stripe's own coupons
+ok(form1.get('allow_promotion_codes') === 'true', 'the payment page has a place for a promotion code');
+const gift = (id, o = {}) => Object.assign(sessions.get(id), { status: 'complete', payment_status: 'no_payment_required', amount_total: 0, customer_details: { email: 'student@example.test' }, payment_intent: null }, o);
+const mk = async () => (await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-1' }))).b.url.split('/').pop();
+const G = await mk(); gift(G);
+x = await call(shop.handleVerifySession, req({ session_id: G })); ok(x.b.ok && x.b.url.includes('book-1.pdf'), 'a coupon to A$0: the file, with no card');
+row = (await q(`select * from purchases where stripe_session_id='${G}'`))[0]; ok(row.amount_cents === 0 && row.payment_intent === null && row.buyer_email === 'student@example.test', 'row: A$0, the email, no payment');
+const G2 = await mk(); gift(G2, { status: 'open' }); x = await call(shop.handleVerifySession, req({ session_id: G2 })); ok(x.b.reason === 'unpaid', 'A$0 but not finished: no file');
+const G3 = await mk(); gift(G3, { amount_total: 499 }); x = await call(shop.handleVerifySession, req({ session_id: G3 })); ok(x.b.reason === 'unpaid', 'nothing taken yet but money is owed: no file');
+const G4 = await mk(); pay(G4); sessions.get(G4).amount_total = 249; x = await call(shop.handleVerifySession, req({ session_id: G4 })); ok(x.b.ok && (await q(`select amount_cents c from purchases where stripe_session_id='${G4}'`))[0].c === 249, 'half price: the file, and what was really paid');
+await db.exec(`delete from purchases where stripe_session_id in ('${G}','${G4}')`);
 // expired and limit
 await db.exec(`update purchases set expires_at = now() - interval '1 minute' where stripe_session_id='${A}'`);
 x = await call(shop.handleVerifySession, req({ session_id: A })); ok(x.s === 403 && x.b.reason === 'expired' && !x.b.url, 'expired link: no file');
