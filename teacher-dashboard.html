@@ -4562,6 +4562,7 @@ function feeLessonDates(s, term, holidays) {
    red, make-up green). */
 const SX_LOOK = {
   moved:   { bg: "#fff4cc", line: "#c99a06", ink: "#5f4700", word: "Moved" },
+  newtime: { bg: "#e2effa", line: "#2f6fb0", ink: "#1e4f80", word: "New time" },   // Studio M10: the first lesson at a new regular time
   cant:    { bg: "#fde3dd", line: "#d4472a", ink: "#9e2b14", word: "No lesson" },
   makeup:  { bg: "#dff2e8", line: "#2e8a6e", ink: "#1c5e49", word: "Make-up" },
   oneoff:  { bg: "#e9e8f6", line: "#5b5ea6", ink: "#34377b", word: "One-off" },
@@ -4620,10 +4621,19 @@ function sxWeekLessons(students, overrides, studio, weekKey, dateOf, weekOffset)
       const day = moved ? ov.day : regDay, time = moved ? ov.time : ((slot === 2 ? s.lessonTime2 : s.lessonTime) || "09:00");
       const date = dateOf(day), w = sxW(s, weekKey, slot), closed = sxClosed(studio, date) || stOutTerm(studio, date);   // Studio F19: outside every term
       const fortnightly = slot === 1 && s.lessonsPerWeek === "fortnightly";
-      const st = closed && !(w && w.st === "anyway") ? "holiday" : w && w.st === "cant" ? "cant" : moved ? "moved" : closed ? "anyway" : "";
-      out.push({ student: s, slotIdx: slot, kind: "regular", day, date, time, dur: sxDur(s, weekKey, slot),
+      // Studio M10: a new regular time (from a week on): "New time" on its first lesson that is not a closed day, then plain
+      let first = "";
+      if (moved && ov.fromWeek && !o[wkKey] && FEE_DAYS.includes(ov.day)) {
+        const d = new Date(ov.fromWeek + "T12:00:00"); d.setDate(d.getDate() + ((FEE_DAYS.indexOf(ov.day) + 6) % 7));
+        for (let i = 0; i < 30 && (sxClosed(studio, ymdLocal(d)) || stOutTerm(studio, ymdLocal(d))); i++) d.setDate(d.getDate() + 7);
+        first = ymdLocal(d);
+      }
+      const settled = !!first && date > first;
+      const st0 = closed && !(w && w.st === "anyway") ? "holiday" : w && w.st === "cant" ? "cant" : moved ? "moved" : closed ? "anyway" : "";
+      const st = st0 === "moved" && first ? (date === first ? "newtime" : settled ? "" : st0) : st0;
+      out.push({ student: s, slotIdx: slot, kind: "regular", day, date, time, dur: sxDur(s, weekKey, slot), newFirst: first,
         overrideKey: wkKey, effKey: ov && ov.fromWeek ? "from/" + ov.fromWeek + "/" + s.id + "/" + slot : wkKey, exact: !!o[wkKey],
-        isOverridden: moved, skipped: !!(ov && ov.skip), fortnightly, fortActive: !fortnightly || isFortnightWeek(s.startDate, weekOffset || 0),
+        isOverridden: moved && !settled, skipped: !!(ov && ov.skip), fortnightly, fortActive: !fortnightly || isFortnightWeek(s.startDate, weekOffset || 0),
         st, why: closed ? stOffWhy(studio, date) : "", notConf: !!s.notConfirmed, durSet: !!(w && +w.dur), wk: weekKey, visit: fvOn(s, w), visitFee: fvFee(s, w), visitSet: !!(w && (w.visit || (w.visitFee !== undefined && w.visitFee !== null && w.visitFee !== ""))) });
     });
     sxAdds(s).forEach(a => {
@@ -6630,12 +6640,8 @@ function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onSel
     const studentName  = slot.student.name;
     const origDay      = slot.day;
     const dur          = slot.dur || 45;
-    const fromDay      = slot.isOverridden
-      ? (weekOverrides[overrideKey]?.day  || origDay)
-      : (slot.student[slotIdx===2 ? "lessonDay2"  : "lessonDay"]  || origDay);
-    const fromTime     = slot.isOverridden
-      ? (weekOverrides[overrideKey]?.time || "09:00")
-      : (slot.student[slotIdx===2 ? "lessonTime2" : "lessonTime"] || "09:00");
+    const fromDay      = slot.day || origDay;   // Studio M10: the time the slot shows (a new regular time included)
+    const fromTime     = slot.time || "09:00";
     const startX = e.clientX, startY = e.clientY;
 
     let active = false; // true once drag threshold crossed
@@ -7007,8 +7013,7 @@ function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onSel
                           onClick={e=>{
                             e.stopPropagation();
                             const rect = e.currentTarget.closest("[data-slot]").getBoundingClientRect();
-                            const fromD = slot.isOverridden ? weekOverrides[slot.overrideKey]?.day  : s[slot.slotIdx===2?"lessonDay2":"lessonDay"];
-                            const fromT = slot.isOverridden ? weekOverrides[slot.overrideKey]?.time : (s[slot.slotIdx===2?"lessonTime2":"lessonTime"] || "09:00");
+                            const fromD = slot.day, fromT = slot.time || "09:00";   // Studio M10
                             setActivePopover(prev =>
                               prev?.overrideKey === slot.overrideKey ? null :
                               { overrideKey: slot.overrideKey, slot, fromDay: fromD, fromTime: fromT, calendarWeekOffset: weekOffset, anchorRect: rect }
