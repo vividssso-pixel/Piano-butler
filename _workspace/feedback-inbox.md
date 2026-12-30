@@ -765,4 +765,4 @@ Text search for "©" / "rights reserved" in the committed PDFs; Director changed
 - [ ] none found: `printables/pdf/sheets/every-scale.pdf`, `scales-and-intervals.pdf`, `scales-seven-white-keys.pdf`, and `Claude outputs/Workbook chapters/Scales and keys/workbook-s1-major-scales.pdf`
 - has it: `printables/pdf/sheets/scale-fingering-chart.pdf`. The words on the other pages: "© 2026 Piano Butler. All rights reserved."
 
-- [ ] (Library, 30 Dec, from the Director room) `printables/note-writer.html`: Note Writer Book 3 is now called **Accidentals and key signatures** (was "Sharps, flats and keys"); change its line in "Books 2 to 8" and in `_workspace/note-writer/site-page/build_page.py`.
+- [ ] (Library, 30 Dec, from the Director room) `printables/note-writer.html`: Note Writer Book 3 is now called **Accidentals and ledger lines** (was "Sharps, flats and keys"); change its line in "Books 2 to 8" and in `_workspace/note-writer/site-page/build_page.py`.
