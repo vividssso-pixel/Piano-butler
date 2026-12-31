@@ -40,10 +40,10 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   ok(!(await names()).some(t => t.includes('Mia R')) && await n(p, '[data-testid=show-left]') === 1, 'Students: Mia R hidden, "1 stopped" to show her');
   await p.click('[data-testid=show-left]'); await p.waitForTimeout(300);
   ok((await names()).some(t => t.includes('Mia R') && t.includes('Stopped')), 'shown: her card says Stopped · last lesson');
-  await p.click('.pb-tab:has-text("Families")'); await p.waitForTimeout(500);
+  await p.click('.pb-tab:has-text("Students")'); await p.waitForTimeout(300); await p.click('[data-testid=stu-part-families]');   // Studio M11: Families is Students › Family links await p.waitForTimeout(500);
   ok(!/Mia R/.test(await p.textContent('main, body')), 'Families: not listed');
-  await p.click('.pb-tab:has-text("Today")'); await p.waitForTimeout(400);
-  ok(!(await p.$$eval('[data-testid=name-chip], .name-chip', x => x.map(e => e.textContent))).some(t => /Mia R/.test(t)), 'Today: no chip');
+  await p.click('.pb-tab:has-text("Schedule")'); await p.waitForTimeout(400); await p.click('[data-testid=sched-part-week]'); await p.waitForTimeout(400);   // Studio M11: no Today tab
+  ok(!(await p.$$eval('[data-slot]', x => x.map(e => e.textContent))).some(t => /Mia R/.test(t)), 'Week: not on the calendar');
   // back
   await student('Mia R'); await p.click('[data-testid=left-back]'); await p.waitForTimeout(200);
   await p.fill('[data-testid=left-back-date]', '2027-02-01'); await p.click('[data-testid=left-back-save]'); await p.waitForTimeout(600);
@@ -55,14 +55,13 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   await p.evaluate(() => { const m = document.querySelector('[data-testid=more-actions]'); if (m) m.open = true; }); await p.waitForTimeout(200);
   await p.click('[data-testid=stop-open]'); await p.fill('[data-testid=stop-date]', '2027-02-20'); await p.click('[data-testid=stop-save]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => window.__DB.student_links.find(l => l.student_id === 's2').active) === true && /Lessons go on until then/.test(await p.textContent('[data-testid=left-banner]')), 'a last day ahead (20 Feb): link stays on, "Lessons go on until then"');
-  await p.click('.pb-tab:has-text("Families")'); await p.waitForTimeout(500);
+  await p.click('.pb-tab:has-text("Students")'); await p.waitForTimeout(300); await p.click('[data-testid=stu-part-families]');   // Studio M11: Families is Students › Family links await p.waitForTimeout(500);
   ok(/Mia T/.test(await p.textContent('body')), 'and she is still in Families until then');
   await student('Mia T'); await p.click('[data-testid=left-back]'); await p.waitForTimeout(200); await p.click('[data-testid=left-back-save]'); await p.waitForTimeout(500);
   ok(!(await ex('s2')).left, 'started again (no gap: no break)');
   // B. drag in Confirm's calendar
   await p.click('.pb-tab:has-text("Schedule")'); await p.waitForTimeout(400);
   await p.click('[data-testid=sched-part-confirm]'); await p.waitForTimeout(700);
-  if (W < 640) await p.click('[data-testid=cf-view-cal]'), await p.waitForTimeout(400);
   const bb = await p.locator('[data-testid=cf-cal-block][data-student=s2]').boundingBox();
   const colW = (await p.locator('[data-day=Tuesday]').boundingBox()).width;
   const before = await p.textContent('[data-testid=cf-cal-block][data-student=s2]');

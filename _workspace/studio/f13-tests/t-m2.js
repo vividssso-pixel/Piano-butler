@@ -9,8 +9,8 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   const d = db(); d.student_links = [{ id: 'l1', student_id: 's1', token: 'tok1aaaa'.padEnd(40, 'x'), active: true, display_name: 'Mia' }];
   const { p, errs } = await open(b, file, { w: W, db: d, studio, init: [clip] });
   const tabs = await p.$$eval('.pb-tab', x => x.map(e => e.textContent.trim()));
-  ok(tabs.join('|') === 'Today|Students|Schedule|Families|Fees', 'tabs: ' + tabs.join(' | '));
-  await p.click('.pb-tab:has-text("Families")'); await p.waitForTimeout(700);
+  ok(tabs.join('|') === 'Schedule|Students|Fees', 'tabs: ' + tabs.join(' | '));
+  await p.click('.pb-tab:has-text("Students")'); await p.waitForTimeout(300); await p.click('[data-testid=stu-part-families]');   // Studio M11: Families is Students › Family links await p.waitForTimeout(700);
   const rows = await n(p, '[data-testid=fam-row]');
   ok(rows >= 5, 'a row per family (' + rows + ')');
   const withTime = await p.evaluate(() => window.__DB.students.filter(s => s.lesson_day && !s.paused).length);

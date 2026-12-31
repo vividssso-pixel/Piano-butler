@@ -711,6 +711,14 @@ function LeftBanner({ student, logs, onPatch }) {
       {msg ? <p className="text-xs mt-2" style={{color: /Could not|Pick/.test(msg) ? "#b8421f" : "#2e8a6e"}}>{msg}</p> : null}
     </div>);
 }
+/* ═══ Studio M11 (her 30 Dec 17:24): Students › Students / Family links ═══ */
+function StuParts({ part, setPart }) {
+  return <div className="flex gap-2 mb-4" role="tablist" aria-label="Students" data-testid="stu-parts">
+    {[["list", "Students"], ["families", "Family links"]].map(([k, t]) =>
+      <button key={k} role="tab" aria-selected={part === k ? "true" : "false"} className="pb-act" onClick={() => setPart(k)} data-testid={"stu-part-" + k}
+        style={part === k ? {background:"#26296b", color:"#fff", borderColor:"#26296b"} : null}>{t}</button>)}
+  </div>;
+}
 function CfCalendar({ items, pick, onPick, onDrop, ghost }) {
   const days = CF_DAYS;   // every day, so a lesson can be dragged to an empty one
   const gridRef = React.useRef(null), bodyRef = React.useRef(null), dragRef = React.useRef(null);
@@ -789,8 +797,7 @@ function ConfirmView({ students, overrides, onPatch, onMove, onUnmove }) {
   const term = cfNextTerm(studio, today);
   const [offers, setOffers] = React.useState(null), [links, setLinks] = React.useState({});
   const [copied, setCopied] = React.useState(""), [busy, setBusy] = React.useState(""), [showOk, setShowOk] = React.useState(false), [err, setErr] = React.useState("");
-  const [view, setViewRaw] = React.useState(() => { try { return localStorage.getItem("pb_cf_view") || (window.innerWidth < 640 ? "list" : "cal"); } catch (e) { return "cal"; } });
-  const setView = (v) => { setViewRaw(v); try { localStorage.setItem("pb_cf_view", v); } catch (e) {} };
+  const view = "cal";   // Studio M11: the calendar only
   const [pick, setPick] = React.useState(null), [pend, setPend] = React.useState(null);   // Studio M9: a dragged lesson waiting for Move / Cancel
   const load = React.useCallback(() => {
     _supabase.from("time_offers").select("id,student_id,day,time,from_date,status,done,answered_at,created_at").order("created_at", { ascending: false }).limit(500)
@@ -902,10 +909,6 @@ function ConfirmView({ students, overrides, onPatch, onMove, onUnmove }) {
         </div>
         {err ? <p className="text-sm mt-2" style={{color:"#b8421f"}}>{err}</p> : null}
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <div role="tablist" aria-label="Confirm view" style={{display:"inline-flex", border:"1.5px solid rgba(38,41,107,0.25)", borderRadius:99, overflow:"hidden"}}>
-            {[["cal", "Calendar"], ["list", "List"]].map(([k, label]) => <button key={k} role="tab" aria-selected={view === k ? "true" : "false"} onClick={() => setView(k)} data-testid={"cf-view-" + k}
-              style={{padding:"6px 16px", fontSize:13, fontWeight:700, border:"none", cursor:"pointer", background: view === k ? "#26296b" : "transparent", color: view === k ? "#fff" : "#26296b"}}>{label}</button>)}
-          </div>
           {view === "cal" ? <span className="flex flex-wrap gap-2" data-testid="cf-legend" style={{fontSize:11.5, color:"#4a4d86"}}>
             {CF_GROUPS.map(([g, label]) => <span key={g} style={{display:"inline-flex", alignItems:"center", gap:4}}><span style={{width:12, height:12, borderRadius:3, background:CF_STYLE[g][0], border:CF_STYLE[g][1]}}/>{label}</span>)}
           </span> : null}
@@ -1114,7 +1117,7 @@ function StAddTerm({ terms, onAdd }) {
 const FEES_TAB_KEY = "pb_fees_tab_v1";
 function FeesTabs({ tab, setTab, byMonth }) {
   return <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Fees and notices" data-testid="fees-tabs" style={{borderBottom:"1.5px solid rgba(38,41,107,.14)",paddingBottom:10}}>
-    {[["month", byMonth ? "This month" : "This term"], ["lessons", "Lessons by student"], ["settings", "Settings"]].map(([k, t]) =>
+    {[["month", byMonth ? "This month" : "This term"], ["settings", "Settings"]].map(([k, t]) =>
       <button key={k} role="tab" aria-selected={tab === k} className="pb-act" style={tab === k ? {background:ST_INK,color:"#fff",borderColor:ST_INK} : null} onClick={() => setTab(k)} data-testid={"fees-tab-" + k}>{t}</button>)}
   </div>;
 }
@@ -1234,12 +1237,12 @@ function FeesView({ students, logs, onPatch, overrides }) {
   const [copied, setCopied] = useState(null);
   const [kidsOpen, setKidsOpen] = useState({});   // Studio F15: a family's children's own cards shown
   // Studio F17: By day (the default), A-Z or the cards as before; the choice is kept on this device only
-  const [tView, setTView] = useState(() => { try { const v = localStorage.getItem(FT_VIEW_KEY); return v === "az" || v === "cards" ? v : "day"; } catch (e) { return "day"; } });
+  const [tView, setTView] = useState(() => { try { const v = localStorage.getItem(FT_VIEW_KEY); return v === "day" || v === "cards" ? v : "az"; } catch (e) { return "az"; } });   // Studio M11: A-Z, the other views out of sight
   const [tFilter, setTFilter] = useState("all");
   const [tOpen, setTOpen] = useState(null);
   const pickView = (v) => { setTView(v); setTOpen(null); try { localStorage.setItem(FT_VIEW_KEY, v); } catch (e) {} };
   // Studio F19: one part at a time; the last one opened is kept on this device
-  const [fTab, setFTab] = useState(() => { try { const v = localStorage.getItem(FEES_TAB_KEY); return v === "lessons" || v === "settings" ? v : "month"; } catch (e) { return "month"; } });
+  const [fTab, setFTab] = useState(() => { try { const v = localStorage.getItem(FEES_TAB_KEY); return v === "settings" ? v : "month"; } catch (e) { return "month"; } });   // Studio M11: "lessons" is gone
   const pickTab = (v) => { setFTab(v); try { localStorage.setItem(FEES_TAB_KEY, v); } catch (e) {} };
   useEffect(() => { const f = (e) => setStudio(x => x ? { ...x, closed: (e.detail || {}).closed, drillsOn: (e.detail || {}).drillsOn } : x); window.addEventListener("pb-studio", f); return () => window.removeEventListener("pb-studio", f); }, []);
   useEffect(() => {
@@ -1398,13 +1401,13 @@ function FeesView({ students, logs, onPatch, overrides }) {
     <div data-testid="fees">
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <b style={{color:"#26296b"}}>Invoices</b>
-        <div className="flex" role="tablist" aria-label="Invoices by month or by term" style={{border:"1.5px solid rgba(38,41,107,.14)",borderRadius:999,padding:2}} data-testid="fees-mode">
-          {[["month", "By month"], ["term", "By term"]].map(([m, t]) => <button key={m} role="tab" aria-selected={mode === m} className="pb-act" style={mode === m ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : {borderColor:"transparent"}} onClick={() => setMode(m)} data-testid={"fees-mode-" + m}>{t}</button>)}
-        </div>
       </div>
       <FeesTabs tab={fTab} setTab={pickTab} byMonth={byMonth}/>
       {fTab === "lessons" ? <FeesByMonth students={students} studio={studio} overrides={overrides} ym={curYm} setYm={setYm}/> : null}
       {fTab === "settings" ? <>
+      <div className="card p-4 mb-5" data-testid="fees-mode-set"><b style={{color:"#26296b"}}>Invoices</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· by month (usual) or by term</span>
+        <div className="flex gap-2 mt-2">{[["month", "By month"], ["term", "By term"]].map(([m, t]) => <button key={m} className="pb-act" aria-pressed={mode === m ? "true" : "false"} data-testid={"fees-mode-" + m}
+          style={mode === m ? {background:"#26296b",color:"#fff",borderColor:"#26296b"} : null} onClick={() => { setMode(m); pickTab("month"); }}>{t}</button>)}</div></div>
       <StudioDetails studio={studio} onSave={saveStudio} saved={saved}/>
       <DrillsSwitch/>
       <div className="card p-4 mb-5" data-testid="closed-card"><b style={{color:"#26296b"}}>Closed days</b> <span className="text-xs" style={{color:"#6d6f9c"}}>· made with Close days on the Schedule; every lesson in them is off and not on any invoice</span><StClosedRanges studio={studio}/></div>
@@ -2705,8 +2708,8 @@ const parseItems = (text, rating, withLinks) => {
 };
 const joinItems = (items, rating) => items.map(it => ({ t: it.t.trim() || (it.k ? linkLabel(it.k) : ""), r: it.r, b: it.b, f: it.f, k: it.k })).filter(it => it.t).map(it => (rating && (+it.r || it.f) ? "[s" + (+it.r || 5) + (it.b ? " ♩" + it.b : "") + (it.f ? " ✓" : "") + "] " : "") + it.t + (it.k ? " [" + it.k + "]" : "")).join("\n");
 
-function LogModal({ student, existingLog, currentMonth, lastLog, keysNow, onSave, onClose }) {
-  const blank = { date:todayStr(), repertoire:"", technical:"", srAural:"", gk:"", notes:"", homework:"", mood:"", pieceRating:"" };
+function LogModal({ student, existingLog, currentMonth, lastLog, keysNow, onSave, onClose, defaultDate }) {
+  const blank = { date:defaultDate || todayStr(), repertoire:"", technical:"", srAural:"", gk:"", notes:"", homework:"", mood:"", pieceRating:"" };
   const [f, setF] = useState(existingLog ?? blank);
   const [lists, setLists] = useState(() => { const src = existingLog ?? blank; const carry = existingLog ? src.repertoire : String((lastLog && lastLog.repertoire) || "").split("\n").filter(x => x.trim() && !parsePiece(x).f).join("\n");   /* m47b: last lesson's pieces carry on until finished */
     const carrySc = existingLog ? src.technical : String((lastLog && lastLog.technical) || "").split("\n").filter(x => x.trim() && !parsePiece(x).f).join("\n");   /* m49: scales carry on too */
@@ -4183,276 +4186,8 @@ function StudentDetail({ student, logs, onLog, onEditLog, onDeleteLog, onMarkAtt
           {drillsOn && linkRow && <MoreItem title="Practice, last 14 days" testid="more-practice"><PracticeStrip studentId={student.id}/></MoreItem>}
           {drillsOn && linkRow && <MoreItem title="Drill progress and best scores" testid="more-drills"><DrillProgress studentId={student.id}/></MoreItem>}
           {drillsOn && linkRow && <MoreItem title="Where to start and chapter checks" testid="more-checks"><DrillStartChecks studentId={student.id}/></MoreItem>}
-          <MoreItem title="Teaching guide and plan" testid="more-guide">
-      {/* AI Guide */}
-      <section className="mb-6">
-      <SecHead title="Teaching guide"/>
-      <div className="card p-5">
-        <p className="text-xs font-bold uppercase tracking-wide mb-3"
-          style={{color:guide.status==="urgent"||guide.status==="warning"?"#e4572e":"#26296b"}}>
-          {guide.status==="urgent"?"Action needed":guide.status==="warning"?"Check these":"✓ Looking good"}
-        </p>
-        {guide.alerts.length > 0 && (
-          <ul className="space-y-1.5 mb-3">
-            {guide.alerts.map((a,i)=>(
-              <li key={i} className="text-sm text-slate-700 flex gap-2">
-                <span className="shrink-0" style={{color:"#e4572e"}}>•</span>{a}
-              </li>
-            ))}
-          </ul>
-        )}
-        {guide.tips.length > 0 && (
-          <ul className="space-y-1.5">
-            {guide.tips.map((t,i)=>(
-              <li key={i} className="text-sm text-slate-500 flex gap-2">
-                <span className="text-slate-300 shrink-0">→</span>{t}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      </section>
-
-      {/* This month plan — exam students only */}
-      {isExamStudent(student) && currentPlanMonth && (
-        <section className="mb-6">
-        <SecHead title={"This month · " + currentPlanMonth.label}/>
-        <div className="card p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={navyPill}>{pm.name}</span>
-          </div>
-          <p className="text-sm text-slate-700 leading-relaxed mb-4">{currentPlanMonth.focus}</p>
-          <div className="flex flex-wrap gap-2">
-            {[["Repertoire",alloc.repertoire,"#ecebf5","#26296b"]].map(([label,mins,bg,col])=>(
-              <div key={label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold"
-                style={{background:bg,color:col}}>
-                {label} <span className="font-normal opacity-70">{mins}m</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        </section>
-      )}
-
-      {/* General plan panel — shown when no exam date set */}
-      {!isExamStudent(student) && (
-        <GeneralPlanPanel student={student} logs={studentLogs} alloc={alloc} />
-      )}
-      {/* Full plan timeline — exam students only */}
-      {isExamStudent(student) && plan.length > 0 && (
-        <div className="mt-8" style={{breakBefore:"auto"}}>
-          <SecHead title={"Full plan · " + plan.length + " months"}/>
-          <div className="space-y-1.5">
-            {plan.map((m,i)=>{
-              const pm2 = PHASE_META[m.phase]||PHASE_META.foundation;
-              const isCurrent = m.monthStr === curMonthStr;
-              const isPast    = m.monthStr < curMonthStr;
-              const hasLog    = studentLogs.some(l=>l.monthStr===m.monthStr);
-              return (
-                <div key={i} className="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all"
-                  style={{
-                    background: isCurrent ? "#fbe3da" : isPast ? "#faf6ec" : "transparent",
-                    border: isCurrent ? "1px solid rgba(228,87,46,0.35)" : "1px solid transparent",
-                    breakInside: "avoid",
-                  }}>
-                  <span className="text-xs font-bold text-slate-500 w-16 shrink-0">{m.label}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-semibold shrink-0" style={navyPill}>{pm2.name}</span>
-                  <span className="text-xs text-slate-500 flex-1 truncate">{m.focus}</span>
-                  {isCurrent && <span className="text-xs font-bold shrink-0" style={{color:"#e4572e"}}>← now</span>}
-                  {hasLog && !isCurrent && <span className="text-xs font-bold shrink-0" style={{color:"#26296b"}}>✓</span>}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-          </MoreItem>
-          <MoreItem title="Progress passport (for parents)" testid="more-passport">
-      <StatementButton student={student} logs={studentLogs}/>   {/* m46 */}
-      {/* ── Progress Passport ── */}
-      {(() => {
-        // Period filter
-        const now = new Date();
-        const periodStart = passportPeriod === "month"
-          ? new Date(now.getFullYear(), now.getMonth(), 1)
-          : passportPeriod === "quarter"
-            ? new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1)
-            : null;
-        const filteredLogs = periodStart
-          ? studentLogs.filter(l => new Date(l.date + "T12:00:00") >= periodStart)
-          : studentLogs;
-
-        const totalLogs    = filteredLogs.filter(l => !noLesson(l));
-        const absentLogs   = filteredLogs.filter(l => l.type === "absent");   // D5: 'cancelled' (teacher, holiday…) is neither a lesson nor an absence
-        const attendanceTotal = studentLogs.length;
-        const attendanceRate  = attendanceTotal > 0
-          ? Math.round(((attendanceTotal - absentLogs.length) / attendanceTotal) * 100)
-          : null;
-
-        // Section coverage — how many logs have each section filled
-        const coverageOf = (key) => totalLogs.length === 0 ? 0
-          : Math.round((totalLogs.filter(l => l[key]?.trim()).length / totalLogs.length) * 100);
-
-        const repCov  = coverageOf("repertoire");
-        const techCov = coverageOf("technical");
-        const srCov   = coverageOf("srAural");
-        const gkCov   = coverageOf("gk");
-        // Technical work, Sight-reading & aural and General knowledge are no longer in the Log lesson form (Phases 340, 344): show their numbers only when old logs have them
-        const hasTech = totalLogs.some(l => l.technical?.trim());
-        const hasSR = totalLogs.some(l => l.srAural?.trim());
-        const hasGK = totalLogs.some(l => l.gk?.trim());
-
-        // Repertoire keyword scan — look for List A/B/C mentions in repertoire logs
-        const allRepText = totalLogs.map(l => (l.repertoire || "").toLowerCase()).join(" ");
-        const listAMentions = (allRepText.match(/\blist a\b|\b\ba piece\b/g) || []).length;
-        const listBMentions = (allRepText.match(/\blist b\b|\b\bb piece\b/g) || []).length;
-        const listCMentions = (allRepText.match(/\blist c\b|\b\bc piece\b/g) || []).length;
-
-        // Streak — consecutive weeks with at least 1 lesson logged
-        const logDates = totalLogs.map(l => new Date(l.date)).sort((a,b) => b-a);
-        let streak = 0;
-        if (logDates.length > 0) {
-          const msPerWeek = 7*24*60*60*1000;
-          let ref = logDates[0];
-          streak = 1;
-          for (let i = 1; i < logDates.length; i++) {
-            if ((ref - logDates[i]) <= msPerWeek * 1.5) { streak++; ref = logDates[i]; }
-            else break;
-          }
-        }
-
-        // Parent-facing summary
-        const summaryParts = [];
-        if (attendanceRate !== null) summaryParts.push(`${attendanceRate}% attendance`);
-        if (repCov >= 80)  summaryParts.push("consistent repertoire work");
-        if (techCov >= 80) summaryParts.push("strong technical focus");
-        if (srCov >= 60)   summaryParts.push("regular sight-reading practice");
-        if (gkCov >= 40)   summaryParts.push("general knowledge included");
-        const summary = summaryParts.length > 0
-          ? `${student.name.split(" ")[0]} is showing ${summaryParts.join(", ")}.`
-          : `${student.name.split(" ")[0]}'s passport will fill in as more lessons are logged.`;
-
-        const Bar = ({ pct, color }) => (
-          <div style={{height:"6px",borderRadius:"99px",background:"#f1ebdb",overflow:"hidden",marginTop:"6px"}}>
-            <div style={{height:"100%",width:`${pct}%`,background:color,borderRadius:"99px",transition:"width 0.6s ease"}} />
-          </div>
-        );
-
-        const PassportStat = ({ label, value, sub, color }) => (
-          <div className="text-center px-3 py-3 rounded-xl" style={{background:"#faf6ec",border:"1px solid #efe9d9"}}>
-            <p className="text-2xl font-black" style={{color}}>{value}</p>
-            <p className="text-xs font-bold text-slate-600 mt-0.5">{label}</p>
-            {sub && <p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>}
-          </div>
-        );
-
-        const periodLabel = passportPeriod === "month"
-          ? now.toLocaleString("en-AU", { month: "long", year: "numeric" })
-          : passportPeriod === "quarter"
-            ? `Q${Math.floor(now.getMonth()/3)+1} ${now.getFullYear()}`
-            : "All time";
-
-        return (
-          <section className="mb-6">
-          <SecHead title="Progress Passport" right={<span className="text-xs font-bold" style={{color:"#e4572e"}}>{totalLogs.length} {totalLogs.length === 1 ? "lesson" : "lessons"}</span>}/>
-          <div className="card p-5">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-              <div className="flex items-center gap-2"></div>
-              {/* Period selector */}
-              <div className="flex gap-1 no-print">
-                {[["month","Month"],["quarter","Quarter"],["all","All time"]].map(([val,label])=>(
-                  <button key={val} onClick={()=>setPassportPeriod(val)}
-                    className="text-[11px] px-3 py-1 rounded-full border font-semibold transition-all"
-                    style={passportPeriod===val
-                      ? {background:"#26296b",color:"white",borderColor:"#26296b"}
-                      : {background:"white",color:"#7a7ca6",borderColor:"#e9e2d2"}}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <p className="text-[11px] text-slate-400 mb-4">{periodLabel} · {filteredLogs.length} of {studentLogs.length} lessons</p>
-
-            {totalLogs.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-4">
-                {studentLogs.length === 0 ? "No lessons logged yet — passport will appear here." : `No lessons logged in ${periodLabel}.`}
-              </p>
-            ) : (
-              <>
-                {/* Top stats row */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-5">
-                  <PassportStat
-                    label="Attendance"
-                    value={attendanceRate !== null ? `${attendanceRate}%` : "—"}
-                    sub={`${absentLogs.length} absent`}
-                    color={attendanceRate >= 80 ? "#26296b" : "#e4572e"}
-                  />
-                  <PassportStat
-                    label="Lessons logged"
-                    value={totalLogs.length}
-                    sub={`${absentLogs.length} absences`}
-                    color="#26296b"
-                  />
-                  <PassportStat
-                    label="Lesson streak"
-                    value={streak}
-                    sub="consecutive weeks"
-                    color="#26296b"
-                  />
-                </div>
-
-                {/* Section coverage bars */}
-                <div className="mb-5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-3">Lesson section coverage</p>
-                  <div className="space-y-3">
-                    {[
-                      { label:"Repertoire",       pct:repCov,  color:"#26296b" },
-                      ...(hasTech ? [{ label:"Technical",        pct:techCov, color:"#26296b" }] : []),
-                      ...(hasSR ? [{ label:"SR & Aural",       pct:srCov,   color:"#26296b" }] : []),
-                      ...(hasGK ? [{ label:"General Knowledge",pct:gkCov,   color:"#26296b" }] : []),
-                    ].map(({ label, pct, color }) => (
-                      <div key={label}>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs font-semibold text-slate-600">{label}</span>
-                          <span className="text-xs font-bold" style={{color}}>{pct}%</span>
-                        </div>
-                        <Bar pct={pct} color={color} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Repertoire list mentions (exam track) */}
-                {isExamStudent(student) && (listAMentions + listBMentions + listCMentions > 0) && (
-                  <div className="mb-5">
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-3">Repertoire list mentions in logs</p>
-                    <div className="flex gap-3 flex-wrap">
-                      {[["List A", listAMentions,"#26296b","#ecebf5"],
-                        ["List B", listBMentions,"#26296b","#ecebf5"],
-                        ["List C", listCMentions,"#26296b","#ecebf5"]].map(([label,count,color,bg])=>(
-                        <div key={label} className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{background:bg}}>
-                          <span className="text-xs font-bold" style={{color}}>{label}</span>
-                          <span className="text-xs font-black" style={{color}}>{count}×</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Parent summary */}
-                <div className="rounded-xl p-4" style={{background:"#faf6ec",border:"1px solid rgba(38,41,107,0.14)"}}>
-                  <p className="text-[10px] font-bold uppercase tracking-wide mb-1" style={{color:"#e4572e"}}>Parent summary</p>
-                  <p className="text-sm text-slate-700 leading-relaxed">{summary}</p>
-                </div>
-              </>
-            )}
-          </div>
-          </section>
-        );
-      })()}
-
+          <MoreItem title="Statement for parents" testid="more-statement">
+            <StatementButton student={student} logs={studentLogs}/>
           </MoreItem>
           {drillsOn && <MoreItem title="Student link settings" testid="more-link" open={linkOpen} onToggle={e=>setLinkOpen(e.currentTarget.open)}>
             <StudentLinkPanel student={student} logs={studentLogs} onRow={setLinkRow}/>
@@ -4853,7 +4588,7 @@ function sxApplyMove(mode, item, v, h) {
   }
 }
 // One menu for a lesson on the Schedule and on Today (her 21:28): move, can't come, make-up, lesson anyway; each undoable.
-function SlotMenu({ item, studio, onClose, onOpenStudent, onMove, onPatch, onDeleteOverride }) {
+function SlotMenu({ item, studio, onClose, onOpenStudent, onMove, onPatch, onDeleteOverride, onLogAt, onNoLessonAt, onEditStudent, logs, onEditLog }) {
   const [form, setForm] = React.useState(null);   // null | "makeup" | "edit"
   const [fd, setFd] = React.useState({});
   React.useEffect(() => { setForm(null); }, [item && item.overrideKey]);
@@ -4912,7 +4647,11 @@ function SlotMenu({ item, studio, onClose, onOpenStudent, onMove, onPatch, onDel
           </div>
         ) : (
           <div style={{marginTop:6}}>
+            {(() => { const lg = (logs || []).find(l => String(l.studentId) === String(item.student.id) && l.date === item.date); return lg && onEditLog ? <button style={btn} onClick={() => { onClose(); onEditLog(item.student, lg); }} data-testid="sm-editlog">Edit the log for this day<span style={sub}>{lg.type && lg.type !== "regular" ? "Recorded as no lesson" : "Logged"}</span></button> : null; })()}
+            {onLogAt && !(logs || []).some(l => String(l.studentId) === String(item.student.id) && l.date === item.date) && item.st !== "holiday" && item.st !== "cant" && item.date <= ymdLocal(new Date()) ? <button style={{ ...btn, background:"#26296b", color:"#fff", borderColor:"#26296b" }} onClick={() => { onClose(); onLogAt(s, item.date); }} data-testid="sm-log">Log this lesson<span style={{ ...sub, color:"#d9daf0" }}>What you did, homework, notes</span></button> : null}
+            {onNoLessonAt && !(logs || []).some(l => String(l.studentId) === String(item.student.id) && l.date === item.date) && item.st !== "holiday" && item.date <= ymdLocal(new Date()) ? <button style={btn} onClick={() => { onClose(); onNoLessonAt(s, item.date); }} data-testid="sm-nolesson">No lesson<span style={sub}>Absent, sick, you cancelled, or moved</span></button> : null}
             <button style={btn} onClick={() => { onClose(); onOpenStudent(s); }} data-testid="sm-open">Open {firstNameOf(name)}’s page</button>
+            {onEditStudent ? <button style={btn} onClick={() => { onClose(); onEditStudent(s); }} data-testid="sm-edit-student">Edit details<span style={sub}>Name, birthday, lesson time, fee</span></button> : null}
             {item.kind === "regular" ? <>
               {item.st !== "holiday" && <button style={btn} onClick={() => { onClose(); onMove(item); }} data-testid="sm-move">Move or change length…<span style={sub}>This week only, or from now on</span></button>}
               {item.isOverridden && <button style={btn} data-testid="sm-undo-move" onClick={() => { onDeleteOverride(item.exact ? item.overrideKey : item.effKey); onClose(); }}>Undo move<span style={sub}>{item.exact ? "Back to the usual time this week" : "Back to the usual time (the move from " + fmtShort(item.effKey.split("/")[1]) + " on is removed)"}</span></button>}
@@ -5250,7 +4989,7 @@ function FeeViewBar({ view, setView, filter, setFilter, items }) {
   return (
     <div className="flex flex-wrap items-center gap-2 mb-3" data-testid="ft-bar">
       <div className="flex" role="tablist" aria-label="Show the invoices" style={{border:"1.5px solid rgba(38,41,107,.14)",borderRadius:999,padding:2}}>
-        {[["day", "By day"], ["az", "A-Z"], ["cards", "Cards"]].map(([v, t]) => <button key={v} role="tab" aria-selected={view === v} className="pb-act" style={view === v ? on : {borderColor:"transparent"}} onClick={() => setView(v)} data-testid={"ft-view-" + v}>{t}</button>)}
+        {[].map(([v, t]) => <button key={v} role="tab" aria-selected={view === v} className="pb-act" style={view === v ? on : {borderColor:"transparent"}} onClick={() => setView(v)} data-testid={"ft-view-" + v}>{t}</button>)}
       </div>
       {view !== "cards" ? <div className="flex flex-wrap gap-2" role="group" aria-label="Which invoices">
         {[["all", "All"], ["not", "Not sent"], ["sent", "Sent, not paid"], ["paid", "Paid"]].map(([k, t]) => <button key={k} className="pb-act quiet" aria-pressed={filter === k} style={filter === k ? on : null} onClick={() => setFilter(k)} data-testid={"ft-filter-" + k}>{t} <span style={{opacity:.75}}>{n[k]}</span></button>)}
@@ -5339,7 +5078,7 @@ function StudioOffice({ students, logs, onOpenFees }) {
     <div className="card p-5 mb-6 fade-in" data-testid="office">
       <div className="flex items-center justify-between gap-3 mb-1">
         <h2 className="font-bold" style={{fontSize:15,color:"#26296b"}}>Studio office <span className="text-xs font-normal" style={{color:"#6d6f9c"}}>· {feeTermLabel(cur)} {days > 0 ? "starts in " + days + " day" + (days === 1 ? "" : "s") : "is on"}</span></h2>
-        <button className="pb-act primary" onClick={onOpenFees} data-testid="office-open">Open Fees</button>
+        {onOpenFees ? <button className="pb-act primary" onClick={onOpenFees} data-testid="office-open">Open Fees</button> : null}
       </div>
       {items.map(([t, d], i) => <div key={i} className="py-1.5 text-sm" style={{borderTop: i ? "1px solid #ecebf3" : "none", color:"#26296b"}} data-testid="office-item"><b>{t}</b>{d ? <span style={{color:"#6d6f9c"}}> · {d}</span> : null}</div>)}
     </div>
@@ -6456,7 +6195,7 @@ function FitPick({ pick, students, byDay, onClose, onOpenStudent, onAddHere }) {
   );
 }
 
-function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent, onPatch, onSetLength }) {
+function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onEdit, onEditLog, onSelect, onAdd, onSaveOverride, onDeleteOverride, onPermanentReschedule, onCreateSlot, onDeleteSlot, onCreateNewStudent, onDeleteStudent, onPatch, onSetLength }) {
   const [weekOffset, setWeekOffset] = React.useState(() => {   // Studio M5: opened from a request: that lesson's week
     const d = window.__pbWeekDate; window.__pbWeekDate = null;
     if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return 0;
@@ -7096,12 +6835,7 @@ function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onSel
                         {todayStatus === "absent" && (
                           <span className="pb-slot-btn" style={{background:"#fbe3da",color:"#c0431f",cursor:"default"}}>{offLabel(todayLog)}</span>
                         )}
-                        {todayStatus === "pending" && (
-                          <>
-                            <button onClick={()=>onLog(s)} className="pb-slot-btn" style={{background:"#26296b",color:"#fff"}}>+ Log</button>
-                            <button onClick={()=>onAbsence(s)} className="pb-slot-btn" style={{background:"transparent",color:"#6d6f9c"}}>No lesson</button>
-                          </>
-                        )}
+                        {/* Studio M11: Log / No lesson are in the lesson's menu (tap it); the small buttons stuck out of short blocks */}
                       </div>
                     )}
                   </div>
@@ -7173,6 +6907,7 @@ function ScheduleView({ mode, students, logs, overrides, onLog, onAbsence, onSel
 
       {/* ── Studio F11: the lesson menu ── */}
       <SlotMenu item={menu} studio={studio} onClose={() => setMenu(null)} onOpenStudent={onSelect} onPatch={onPatch} onDeleteOverride={onDeleteOverride}
+        onLogAt={onLog} onNoLessonAt={onAbsence} onEditStudent={onEdit} logs={logs} onEditLog={onEditLog}
         onMove={(it) => setActivePopover({ overrideKey: it.overrideKey, slot: it, fromDay: it.day, fromTime: it.time, calendarWeekOffset: weekOffset,
           anchorRect: { left: Math.max(8, innerWidth / 2 - 160) + 328, right: Math.max(8, innerWidth / 2 - 160) - 8, top: 70 } })}/>
 
@@ -7282,13 +7017,15 @@ function App() {
   const [students, setStudents] = useState([]);
   const [logs,     setLogs]     = useState([]);
   const [view,     setView]     = useState("list");
-  const [tab,      setTab]      = useState("today");
+  const [tab,      setTab]      = useState("schedule");   // Studio M11: the Week first
   const [schedPart, setSchedPart] = useState("week");   // Studio M1
   const [weekJump, setWeekJump] = useState(0);   // Studio M5: a request's "Move it in the Week" re-opens the Week at its date
   const [todoTick, setTodoTick] = useState(0);
   const [selected, setSelected] = useState(null);
   const [showAdd,  setShowAdd]  = useState(false);
   const [editing,  setEditing]  = useState(null);
+  const [stuPart, setStuPart] = useState("list");   // Studio M11: Students › Students / Family links
+  const [logDate, setLogDate] = useState(null);     // Studio M11: a lesson logged from the Week keeps its own date
   const [logging,  setLogging]  = useState(null);
   const [editLog,  setEditLog]  = useState(null);
   const [search,         setSearch]        = useState("");
@@ -7301,8 +7038,8 @@ function App() {
   const [absencePreset, setAbsencePreset] = useState(null); // Studio F3: date, reason and notes from a parent request
   const [pauseTarget,   setPauseTarget]   = useState(null); // student to pause (shows modal)
   const [userId,   setUserId]   = useState(null);
-  const todo = useStudioTodo(userId, todoTick + (tab === "today" ? 1000 : 0));   // Studio M1
-  useEffect(() => { const go = (e) => { const d = (e && e.detail) || {}; if (d.date) { window.__pbWeekDate = d.date; setWeekJump(x => x + 1); } if (d.part) setSchedPart(d.part); if (d.tab) { setTab(d.tab); setView("list"); } setTodoTick(x => x + 1); }; window.addEventListener("pb-go", go); return () => window.removeEventListener("pb-go", go); }, []);
+  const todo = useStudioTodo(userId, todoTick + (tab === "schedule" ? 1000 : 0));   // Studio M1
+  useEffect(() => { const go = (e) => { const d = (e && e.detail) || {}; if (d.date) { window.__pbWeekDate = d.date; setWeekJump(x => x + 1); } if (d.part) setSchedPart(d.part); if (d.tab === "families") { setStuPart("families"); d.tab = "students"; } if (d.tab === "today") d.tab = "schedule"; if (d.tab) { setTab(d.tab); setView("list"); } setTodoTick(x => x + 1); }; window.addEventListener("pb-go", go); return () => window.removeEventListener("pb-go", go); }, []);
   const [userEmail, setUserEmail] = useState("");   // shown in the header so it is clear which account is signed in
   const [loading,  setLoading]  = useState(true);
   const [dbError,  setDbError]  = useState("");
@@ -7638,7 +7375,7 @@ function App() {
       if (error) { alert("Could not save log: " + error.message); return; }
       setLogs(p => [rowToLog(data), ...p]);
     }
-    setLogging(null);
+    setLogging(null); setLogDate(null); setEditLog(null);   // Studio M11: the next log starts on today again
   };
 
 
@@ -7811,9 +7548,6 @@ function App() {
                 <>
                   <div className="fixed inset-0 z-40" onClick={()=>setShowExportMenu(false)}/>
                   <div className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden min-w-[170px]">
-                    <button onClick={exportPDF} className="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Download PDF</button>
-                    <button onClick={exportExcel} className="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Download Excel</button>
-                    <div className="border-t border-slate-100"/>
                     <button onClick={()=>{exportJSON();setShowExportMenu(false);}} className="w-full text-left px-4 py-2.5 text-xs text-slate-500 hover:bg-slate-50">Backup (JSON)</button>
                   </div>
                 </>
@@ -7825,9 +7559,9 @@ function App() {
         </div>
         <div className="pb-rule" aria-hidden="true"/>
         <nav className="pb-tabs no-print" role="tablist" aria-label="Dashboard">
-          {[["today","Today"],["students","Students"],["schedule","Schedule"],["families","Families"],["fees","Fees"]].map(([key,label])=>(
+          {[["schedule","Schedule"],["students","Students"],["fees","Fees"]].map(([key,label])=>(
             <button key={key} role="tab" aria-selected={tab===key} className="pb-tab"
-              onClick={()=>{setTab(key);if(view==="detail"){setView("list");setSelected(null);}}}>
+              onClick={()=>{setTab(key);if(key==="students")setStuPart("list");if(view==="detail"){setView("list");setSelected(null);}}}>
               {label}
             </button>
           ))}
@@ -7845,30 +7579,13 @@ function App() {
             onBack={() => {}}
             onDiscard={() => { if (!confirm("Discard this lesson? Nothing is saved.")) return; lessonSet(null); setLesson(null); setEndOpen(false); clearEndParam(); lsClear(userId); }}/>
         ) : null; })()}
-        {tab==="today" && <TodayTodo counts={todo} onGo={(k) => { setSchedPart(k); setTab("schedule"); }}/>}
-        {(tab==="today" || (tab==="students" && view==="list")) && <NameChips students={current} logs={logs} overrides={overrides} current={null} onPick={(s) => { setSelected(s); setView("detail"); setTab("students"); }}/>}
-
-        {/* Today tab */}
-        {tab==="today" && <StudioOffice students={current} logs={logs} onOpenFees={() => setTab("fees")}/>}
-        {tab==="today" && (
-          <TodayView
-            students={current}
-            logs={logs}
-            roster={roster}
-            onLog={setLogging}
-            onAbsence={setAbsenceTarget}
-            onSelect={s=>{setSelected(s);setView("detail");setTab("students");}}
-            onDeleteLog={deleteLog}
-            onMarkAttended={markAttended}
-            overrides={overrides} onSaveOverride={saveOverride} onDeleteOverride={deleteOverride}
-            onPatch={patchStudent} onPermanentReschedule={handlePermanentReschedule} onSetLength={setLength}
-          />
-        )}
-
+        {tab==="schedule" && <TodayTodo counts={todo} onGo={(k) => { setSchedPart(k); }}/>}
         {/* Families tab (Studio M2) */}
-        {tab==="families" && <FamiliesView students={current}/>}
+        {tab==="students" && view==="list" && <StuParts part={stuPart} setPart={setStuPart}/>}
+        {tab==="students" && view==="list" && stuPart==="families" && <FamiliesView students={current}/>}
 
         {/* Fees tab (Studio F5) */}
+        {tab==="fees" && <StudioOffice students={current} logs={logs}/>}
         {tab==="fees" && <FeesView students={students} logs={logs} onPatch={patchStudent} overrides={overrides}/>}
 
         {/* Schedule tab: Week / New times / Requests (Studio M1) */}
@@ -7902,8 +7619,9 @@ function App() {
             students={current}
             logs={logs}
             overrides={overrides}
-            onLog={setLogging}
-            onAbsence={setAbsenceTarget}
+            onLog={(st, date) => { setLogDate(typeof date === "string" ? date : null); setLogging(st); }}
+            onAbsence={(st, date) => { setAbsencePreset(typeof date === "string" ? { date } : null); setAbsenceTarget(st); }}
+            onEdit={setEditing} onEditLog={(st, lg) => { setEditLog(lg); setLogging(st); }}
             onSelect={s=>{setSelected(s);setView("detail");setTab("students");}}
             onAdd={()=>setShowAdd(true)}
             onSaveOverride={saveOverride}
@@ -7918,7 +7636,7 @@ function App() {
         )}
 
         {/* Urgent banner */}
-        {tab==="students" && urgent.length > 0 && view==="list" && (
+        {tab==="students" && urgent.length > 0 && view==="list" && stuPart==="list" && (
           <div className="rounded-2xl p-4 mb-6 flex flex-wrap items-center gap-3" style={{background:"#fbe3da",border:"1.5px solid #f3c3b3"}}>
             <span style={{width:10,height:10,borderRadius:"50%",background:"#e4572e",flexShrink:0}}/>
             <div>
@@ -7929,7 +7647,7 @@ function App() {
         )}
 
         {/* List view */}
-        {tab==="students" && view==="list" && (
+        {tab==="students" && view==="list" && stuPart==="list" && (
           <>
             {students.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 mb-5 no-print">
@@ -7937,35 +7655,6 @@ function App() {
                 <input value={search} onChange={e=>setSearch(e.target.value)}
                   placeholder="Search students…"
                   className="input" style={{width:"200px",flexShrink:0}}/>
-
-                {/* Grade filter */}
-                <select value={filterGrade} onChange={e=>setFilterGrade(e.target.value)}
-                  className="input" style={{width:"auto",flexShrink:0}}>
-                  <option value="All">All grades</option>
-                  {GRADES.map(g=><option key={g} value={g}>{g}</option>)}
-                  <option value="__none">No grade</option>
-                </select>
-
-                {/* Track filter */}
-                <div className="flex gap-1 bg-slate-100 rounded-xl p-1" style={{flexShrink:0}}>
-                  {[["All","All"],["exam","With exam"],["general","No exam"]].map(([val,label])=>(
-                    <button key={val} onClick={()=>setFilterTrack(val)}
-                      className="px-3 py-1 rounded-lg text-xs font-semibold transition-all"
-                      style={filterTrack===val?{background:"white",color:"#26296b",boxShadow:"0 1px 4px #0001"}:{color:"#7a7ca6"}}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Sort */}
-                <select value={sortBy} onChange={e=>setSortBy(e.target.value)}
-                  className="input" style={{width:"auto",flexShrink:0}}>
-                  <option value="name">Sort: Name</option>
-                  <option value="grade">Sort: Grade</option>
-                  <option value="exam">Sort: Exam date</option>
-                  <option value="lastlog">Sort: Last log</option>
-                  <option value="monthcount">Sort: Lessons this month</option>
-                </select>
 
                 {/* Active filter count badge */}
                 {(search || filterGrade!=="All" || filterTrack!=="All") && (
@@ -8077,8 +7766,8 @@ function App() {
           currentMonth={MONTH_NAMES[new Date().getMonth()] + " " + new Date().getFullYear()}
           lastLog={!editLog ? logs.filter(l=>l.studentId===logging.id).sort((a,b)=>b.date.localeCompare(a.date))[0] : null}
           keysNow={latestKeys(logs.filter(l=>l.studentId===logging.id))}
-          onSave={saveLog}
-          onClose={()=>{setLogging(null);setEditLog(null);}}
+          onSave={saveLog} defaultDate={logDate}
+          onClose={()=>{setLogging(null);setEditLog(null);setLogDate(null);}}
         />
       )}
     </div>

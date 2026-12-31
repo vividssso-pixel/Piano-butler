@@ -15,8 +15,8 @@ const rpc = () => { let v; Object.defineProperty(window, 'supabase', { configura
   const { p, errs } = await open(b, file, { w: W, h: 850, db: d, studio, now: '2027-03-01T09:00:00', dsf: 1, init: [clip, rpc] });
   await p.waitForTimeout(700);
   // 5 Today: To do above the studio office
-  const yTodo = await p.locator('[data-testid=today-todo]').boundingBox(), yOff = await p.locator('text=Studio office').first().boundingBox();
-  ok(yTodo && yOff && yTodo.y < yOff.y, 'Today: To do first');
+  const yTodo = await p.locator('[data-testid=today-todo]').boundingBox(), yParts = await p.locator('[data-testid=sched-parts]').boundingBox();
+  ok(yTodo && yParts && yTodo.y < yParts.y, 'Schedule: To do above the parts (Studio M11)');
   if (W <= 420) { const a = await p.locator('[data-testid=todo-requests]').boundingBox(), c = (await n(p, '[data-testid=todo-times]')) ? await p.locator('[data-testid=todo-times]').boundingBox() : a; ok(a && c && Math.abs(a.y - c.y) < 4, 'Today: the two To do buttons sit on one line on a phone (M5: the label on its own line above)'); }
   // 7 New times on a phone: the list; tap a time -> Offer
   await p.click('.pb-tab:has-text("Schedule")'); await p.waitForTimeout(400); await p.click('[data-testid=sched-part-times]'); await p.waitForTimeout(600);
@@ -46,7 +46,7 @@ const rpc = () => { let v; Object.defineProperty(window, 'supabase', { configura
   await p.click('[data-testid=detail-findtime]'); await p.waitForTimeout(600);
   ok(await p.getAttribute('[data-testid=sched-part-times]', 'aria-selected') === 'true', 'Find a time opens Schedule › New times');
   // 3 Families
-  await p.click('.pb-tab:has-text("Families")'); await p.waitForTimeout(700);
+  await p.click('.pb-tab:has-text("Students")'); await p.waitForTimeout(300); await p.click('[data-testid=stu-part-families]');   // Studio M11: Families is Students › Family links await p.waitForTimeout(700);
   ok(await n(p, '[data-testid=fam-row][data-student=s6] [data-testid=fam-copy-times]') === 1 && await n(p, '[data-testid=fam-row][data-student=s6] [data-testid=fam-copy-msg]') === 0, 'Families: Zoe (no time) has the times message, not the lesson-change one');
   ok(await n(p, '.pb-act.quiet[data-testid^=fam-copy]') === 0, 'Families: copy buttons are buttons (not quiet text)');
   ok(/Make links for 6 without one/.test(await p.textContent('[data-testid=fam-make-all]')), 'Families: make links counts families with no time too');
