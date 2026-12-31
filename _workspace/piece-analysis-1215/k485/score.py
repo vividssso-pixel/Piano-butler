@@ -69,7 +69,7 @@ S = {
  108: ("bes''4.( g''8) e''4 r8 g''", "e'4 r bes'4.( g'8) | c'!4 s des'2"), 109: ("bes''8( g'') bes'' bes'' bes''( g'') bes'' bes''", "<c'! e'>4 clefB <des des'> <c! c'!> <des des'>"),
  110: ("bes''2~ 3{ bes''8 b''! c'''! } 3{ cis''' d''' cis''' }", "<c! c'!>2 r2"), 111: ("3{ c'''!8 b'' bes'' } 3{ a'' aes'' g'' } 3{ ges'' f''! e'' } 3{ ees'' d'' des'' }", "R"),
  112: (tune("c''!", "bes'", "a'", "g'!", "f'!"), two("a!", "c'!", "f!")), 113: ("bes'4.( g'8) e'4 r", two("bes", "c'!", "g")),
- 114: ("jS:c''! c'''!2 g:bes'' a''4 g:g'' f''!", two("a", "c'!", "f!")), 115: ("bes''4.( g''8) e''4 r8 e''", two("bes", "cis'", "g")),
+ 114: ("jS:c''! c'''!2 g:bes'' a''4 g:g'' f''!", two("a", "c'!", "f!")), 115: ("bes''4.( g''8) e''4 r8 e''", two("bes", "cis'!", "g")),
  116: ("a''8( f''! d'') d'' g''( e'' c''!) c''", "f!8( a d' a e g c'! g)"), 117: ("f''!8( d'' bes') bes' e''( c''! a') a'", "d8( f! bes f c! e a e)"),
  118: ("a'8( gis') r gis' e''( d'') r d''", "r4 <bes, d> r <bes, gis>"), 119: ("a''8( gis'') r gis'' f'''! d''' f''' d'''", "clefT r4 <bes d'> r <bes gis'>"),
  120: ("3{ cis'''8 e''' cis''' } 3{ bes'' a'' g''! } 3{ f''! a'' g'' } 3{ f'' e'' d'' }", "a'4 cis' d' f'! | r4 a2.~"), 121: ("3{ cis''8 e'' cis'' } 3{ bes' a' g' } 3{ f'! a' g' } 3{ f' e' d' }", "e'4 clefB cis d f! | a4 a,2.~"),

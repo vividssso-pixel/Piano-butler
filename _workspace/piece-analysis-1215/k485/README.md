@@ -30,3 +30,9 @@ Shared files changed, small and for long pieces: `onepage/lib.py` (own width on 
 ## Her call
 - DECIDED, her 29 Dec 22:21 "as in the score" (her copy): bar 41, last left-hand note, is F sharp; the theme's small notes are quick, on the beat. Nothing to change: the page already plays both.
 - Open: royal talks (none now).
+
+## 31 Dec 2026, before the first student gets it (her 21:41, 21:53)
+- Compared again with her scan, bars 1-167, both hands, by two new readers from 3x crops: no wrong, missing or extra note. Left on purpose: small notes round the trills have two beams (her copy three), some reminder signs.
+- Changed: a sharp printed on C in the left hand of bar 115 (C natural stands in the bar before); nine sentences on the analysis page. The sound is the same, note for note.
+- Every one of the 53 parts of the practice page played to its end with sound (test browser, 390 wide); visitor, phone, iPad and computer sizes. Real database: a visitor is refused, both active student links are let in. Not checked: a real iPad, Safari.
+- Finger numbers: she asked (21:53). None are on the page. Not to be copied from her scan (a modern edition); the edition of 1871 has its own and is free to use.
