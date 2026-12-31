@@ -23,7 +23,7 @@ const STRIPE = 'https://api.stripe.com/v1';
 const STRIPE_VERSION = '2024-06-20';
 export const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{8,200}$/;
 const TOKEN_RE = /^[a-f0-9]{48,128}$/;
-const BACK_RE = /^[a-z0-9-]{1,60}\.html$/;
+const BACK_RE = /^(analysis\/)?[a-z0-9-]{1,90}\.html$/;   // a page in buy/, or a piece page
 
 function siteUrl(env: Env) { return (env.SITE_URL || 'https://thepianobutler.com').replace(/\/+$/, ''); }
 
@@ -72,7 +72,7 @@ export async function handleCreateCheckout(req: Request, d: Deps): Promise<Respo
   if (liveBlocked(d.env)) return json({ ok: false, reason: 'live_blocked' }, 503, h);
   const b = await readJson(req);
   const pid = b && typeof b.product_id === 'string' ? b.product_id : '';
-  const back = b && typeof b.back === 'string' && BACK_RE.test(b.back) ? b.back : 'note-writer-1.html';
+  const back = b && typeof b.back === 'string' && BACK_RE.test(b.back) ? b.back : 'index.html';
   const list = await d.rpc('pb_products_public', {});
   const p = Array.isArray(list) ? list.find((x: any) => x.id === pid) : null;
   if (!p) return json({ ok: false, reason: 'product' }, 404, h);
@@ -80,7 +80,7 @@ export async function handleCreateCheckout(req: Request, d: Deps): Promise<Respo
   const f = new URLSearchParams();
   f.set('mode', 'payment');
   f.set('success_url', `${site}/buy/success.html?session_id={CHECKOUT_SESSION_ID}`);
-  f.set('cancel_url', `${site}/buy/${back}?cancelled=1`);
+  f.set('cancel_url', `${site}/${back.startsWith('analysis/') ? back : 'buy/' + back}?cancelled=1`);
   f.set('line_items[0][quantity]', '1');
   f.set('line_items[0][price_data][currency]', p.currency);
   f.set('line_items[0][price_data][unit_amount]', String(p.price_cents));
@@ -120,10 +120,18 @@ async function claimToLink(d: Deps, args: { p_token: string | null; p_session_id
   const c = await d.rpc('pb_claim_download', args);
   if (!c || !c.ok) return { ok: false, reason: (c && c.reason) || 'not_found', title: c && c.title,
     downloads: c && c.downloads, max_downloads: c && c.max_downloads, expires_at: c && c.expires_at };
-  const url = await d.signUrl(c.file_path, c.download_name);
-  if (!url) return { ok: false, reason: 'file' };
-  return { ok: true, url, title: c.title, token: c.token, downloads: c.downloads, max_downloads: c.max_downloads,
-    expires_at: c.expires_at };
+  // one file, several (a set), or none (a piece: a page it opens). Before migration Q the answer held one file_path.
+  const files = Array.isArray(c.files) ? c.files : c.file_path ? [{ title: c.title, path: c.file_path, name: c.download_name }] : [];
+  const links: { title: string; url: string }[] = [];
+  for (const f of files) {
+    const url = await d.signUrl(f.path, f.name);
+    if (!url) return { ok: false, reason: 'file' };
+    links.push({ title: f.title, url });
+  }
+  const opens = Array.isArray(c.opens) ? c.opens : [];
+  if (!links.length && !opens.length) return { ok: false, reason: 'file' };
+  return { ok: true, url: links.length ? links[0].url : null, files: links, opens, title: c.title, token: c.token, test: c.test,
+    downloads: c.downloads, max_downloads: c.max_downloads, expires_at: c.expires_at };
 }
 
 // ── verify-session: { session_id } (the success page) or { token } (a saved / fresh link) → a 5-minute file link ──

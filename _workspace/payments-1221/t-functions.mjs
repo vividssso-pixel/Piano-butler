@@ -25,7 +25,8 @@ await db.exec(`create role anon nologin; create role authenticated nologin; crea
   grant execute on function auth.uid() to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
-await db.exec(fs.readFileSync(path.join(root, 'migrations/2026-12-21_phaseJ_payments.sql'), 'utf8'));
+await db.exec(`alter table auth.users add column email_confirmed_at timestamptz; create table public.student_links(token text, active boolean)`);
+for (const m of ['2026-12-21_phaseJ_payments', '2026-12-29_phaseN_who-opens-what', '2026-12-31_phaseO_my-books', '2026-12-31_phaseP_piece-pages', '2026-12-31_phaseQ_shop-all']) await db.exec(fs.readFileSync(path.join(root, `migrations/${m}.sql`), 'utf8'));
 await db.exec(`grant all on all tables in schema public to service_role`);
 const rpc = async (fn, args) => {
   const names = Object.keys(args);
@@ -89,7 +90,9 @@ ok(new URLSearchParams(stripeCalls.at(-1).init.body).get('line_items[0][price_da
 x = await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-1-studio', back: 'note-writer-1.html' }));
 ok(x.b.ok && new URLSearchParams(stripeCalls.at(-1).init.body).get('line_items[0][price_data][unit_amount]') === '1999', 'studio licence: A$19.99');
 x = await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-1', back: '../../evil.html' }));
-ok(new URLSearchParams(stripeCalls.at(-1).init.body).get('cancel_url') === 'https://thepianobutler.com/buy/note-writer-1.html?cancelled=1', 'a strange back page is ignored');
+ok(new URLSearchParams(stripeCalls.at(-1).init.body).get('cancel_url') === 'https://thepianobutler.com/buy/index.html?cancelled=1', 'a strange back page is ignored');
+x = await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-1', back: 'analysis/satie-gymnopedie-1.html' }));
+ok(new URLSearchParams(stripeCalls.at(-1).init.body).get('cancel_url') === 'https://thepianobutler.com/analysis/satie-gymnopedie-1.html?cancelled=1', 'cancelled on a piece page: back to it');
 x = await call(shop.handleCreateCheckout, req({ product_id: 'no-such-book' })); ok(x.s === 404 && x.b.reason === 'product', 'unknown product: 404');
 await db.exec(`update public.products set active = false where id = 'note-writer-1-studio'`);
 x = await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-1-studio' })); ok(x.s === 404, 'a product switched off cannot be bought');
@@ -148,6 +151,12 @@ const failSign = { ...deps(), signUrl: async () => null };
 await db.exec(`update purchases set downloads = 0 where stripe_session_id='${A}'`);
 x = await call(shop.handleVerifySession, req({ token: tokA }), failSign); ok(x.b.ok === false && x.b.reason === 'file', 'file missing in the bucket: a clear error');
 ok(signed.every(p => p === 'note-writer/book-1.pdf'), 'only the product file is ever signed');
+// a set and a piece
+await db.exec(`update public.products set active = true where id in ('note-writer-set','piece-mozart-k485')`);
+const mk2 = async id => (await call(shop.handleCreateCheckout, req({ product_id: id }))).b.url.split('/').pop();
+const S = await mk2('note-writer-set'); pay(S); x = await call(shop.handleVerifySession, req({ session_id: S })); ok(x.b.ok && x.b.files.length === 8 && x.b.files[1].url.includes('book-2.pdf') && x.b.test === true, 'the set: eight links');
+const K = await mk2('piece-mozart-k485'); pay(K); x = await call(shop.handleVerifySession, req({ session_id: K })); ok(x.b.ok && x.b.files.length === 0 && x.b.url === null && x.b.opens[0].url === '/analysis/mozart-rondo-d-major-k485.html', 'a piece: the page it opens');
+await db.exec(`delete from purchases where stripe_session_id in ('${S}','${K}')`);
 
 // ── stripe-webhook ──
 const ev = (s, type = 'checkout.session.completed', live = false) => JSON.stringify({ id: 'evt_' + s.id.slice(-8), type, livemode: live, data: { object: s } });

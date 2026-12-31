@@ -75,7 +75,7 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
       <ul class="what">
         <li>66 A4 pages, a PDF to print at home. All you need is a pencil and a piano</li>
         <li>For beginners of any age</li>
-        <li>Download straight after paying. The file is yours to keep; the link works for 30 days</li>
+        <li>Download straight after paying. The file is yours to keep. Lost it? Sign in with the email you paid with</li>
       </ul>
       <p class="note">Secure payment by Stripe. Prices in Australian dollars. Stripe emails you a receipt.</p>
     </div>
@@ -152,7 +152,7 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
   }
   (async function(){
     if (/[?&]cancelled=1/.test(location.search)) showErr('Payment cancelled. Nothing was charged.');
-    $('mode').hidden = false; // v1 is test mode only (the Edge Function refuses live keys)
+    post(SB_URL + '/rest/v1/rpc/pb_shop_test', {}).then(function(t){ $('mode').hidden = t.body === false; });   // "Test mode" until real sales start (migration Q)
     var r = await post(SB_URL + '/rest/v1/rpc/pb_products_public', {});
     if (r.status === 200 && Array.isArray(r.body)) draw(r.body);
     else { $('opts').innerHTML = ''; showErr('Prices could not be loaded. Check the internet connection and reload the page.'); }

@@ -36,7 +36,7 @@ input:focus-visible,button:focus-visible,main a:focus-visible{outline:3px solid 
 ul{list-style:none;margin:10px 0 0;padding:0;border-top:1.5px solid #26296b}
 li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #e2e1ec}
 li b{display:block;font-size:16.5px;line-height:1.35}li span{font-size:14px;color:#6d6f9c}
-.dl{flex:none;min-height:44px;padding:0 18px;border:1.5px solid #26296b;border-radius:99px;background:#fff;color:#26296b;font:700 15px Inter,sans-serif;cursor:pointer}
+.dl{flex:none;min-height:44px;padding:0 18px;border:1.5px solid #26296b;border-radius:99px;background:#fff;color:#26296b;font:700 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .dl:hover{background:#26296b;color:#fff}
 footer{max-width:560px;width:100%;margin:0 auto;padding:0 20px 24px;font-size:12px;color:#6d6f9c}
 </style>
@@ -72,7 +72,7 @@ footer{max-width:560px;width:100%;margin:0 auto;padding:0 20px 24px;font-size:12
   <section id="s-in" hidden>
     <h1>My account</h1>
     <p>Signed in as <b id="who"></b></p>
-    <h2>My books</h2>
+    <h2>What I bought</h2>
     <div id="books"></div>
     <div id="teacher" hidden><h2>Teacher</h2><p><a href="/teacher-dashboard.html">Open the dashboard</a> · <a href="/admin-shop.html">Shop</a></p></div>
     <p style="margin-top:36px"><button class="quiet" id="out" type="button">Sign out</button></p>
@@ -136,13 +136,14 @@ footer{max-width:560px;width:100%;margin:0 auto;padding:0 20px 24px;font-size:12
     show('s-in'); $('who').textContent = user.email || ''; $('teacher').hidden = true; line('One moment…');
     sb.rpc('pb_my_access', { p_token: null }).then(function(a){ $('teacher').hidden = !(a.data && a.data.who === 'admin'); }, function(){});
     var r; try { r = await sb.rpc('pb_my_books'); } catch (e) { r = { error: e }; }
-    if (r.error || !r.data || !r.data.ok) { line('Your books could not load. Please open this page again in a minute.'); return; }
-    if (!r.data.books.length) { line('Books you buy with this email appear here, to download again whenever you need them.'); return; }
+    if (r.error || !r.data || !r.data.ok) { line('This could not load. Please open this page again in a minute.'); return; }
+    if (!r.data.books.length) { line('What you buy with this email appears here, to use again whenever you need it.'); return; }
     var ul = document.createElement('ul');
     r.data.books.forEach(function(k){
       var li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
       b.textContent = k.title; s.textContent = day(k.bought) + (k.free ? ' · A gift' : '') + (k.test ? ' · Test' : '') + (k.refunded ? ' · Refunded' : '');
       d.append(b, s); li.append(d);
+      if (k.open && !k.refunded && /^\/[a-z0-9\/._-]+$/.test(k.open)) { var o = document.createElement('a'); o.className = 'dl'; o.href = k.open; o.textContent = 'Open'; o.setAttribute('aria-label', 'Open ' + k.title); li.append(o); }
       if (k.file && !k.refunded) { var g = document.createElement('button'); g.type = 'button'; g.className = 'dl'; g.textContent = 'Download'; g.setAttribute('aria-label', 'Download ' + k.title); g.onclick = function(){ get(k.id, g); }; li.append(g); }
       ul.append(li);
     });

@@ -43,7 +43,7 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
   <h1 id="h">Getting your download…</h1>
   <p class="sub" id="sub">One moment while we check the payment.</p>
   <div id="box"><div class="msg wait">Checking…</div></div>
-  <p class="help">Trouble with the file? <button type="button" class="mailus">Email us</button> and we will fix it.</p>
+  <p class="help">Trouble? <button type="button" class="mailus">Email us</button> and we will fix it.</p>
   <footer>© 2026 Piano Butler. All rights reserved.</footer>
 </div>
 <script src="email-us.js"></script>
@@ -74,17 +74,20 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
     $('box').innerHTML = '<div class="msg warn"></div>'; $('box').firstChild.textContent = r[1];
   }
   function done(j){
+    $('mode').hidden = !j.test;
+    var files = Array.isArray(j.files) ? j.files : [{ title: j.title, url: j.url }], opens = Array.isArray(j.opens) ? j.opens : [];
     $('h').textContent = 'Thank you!';
-    $('sub').textContent = 'Your book is ready.';
+    if (!files.length) { piece(j, opens); return; }
+    $('sub').textContent = files.length > 1 ? 'Your books are ready.' : 'Your book is ready.';
     var left = Math.max(0, j.max_downloads - j.downloads);
     var saveUrl = location.origin + location.pathname + '?t=' + encodeURIComponent(j.token);
     var c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<div class="title"></div><a class="dl" id="dl" rel="noopener">Download the PDF</a>' +
+    c.innerHTML = '<div class="title"></div><div id="dls"></div>' +
       '<div class="meta" id="meta"></div><div class="save"><b>Keep this link</b> to download again on another device:' +
       '<code id="save"></code><button type="button" class="copy" id="copy">Copy link</button></div>';
     c.querySelector('.title').textContent = j.title;
-    c.querySelector('#dl').href = j.url;
-    c.querySelector('#meta').textContent = left + ' of ' + j.max_downloads + ' downloads left, until ' + fmtDate(j.expires_at) + '. Each visit to this page makes a new download link.';
+    files.forEach(function(f){ var a = document.createElement('a'); a.className = 'dl'; a.rel = 'noopener'; a.href = f.url; a.textContent = files.length > 1 ? 'Download ' + f.title : 'Download the PDF'; c.querySelector('#dls').append(a, ' '); });
+    c.querySelector('#meta').textContent = 'The buttons work for five minutes; open this page again for new ones. ' + left + ' of ' + j.max_downloads + ' visits left, until ' + fmtDate(j.expires_at) + '. After that, sign in with the email you paid with.';
     c.querySelector('#save').textContent = saveUrl;
     $('box').innerHTML = ''; $('box').appendChild(c);
     $('copy').onclick = function(){
@@ -93,8 +96,17 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
     // the address bar now holds the saved link, not the Stripe session id
     try { history.replaceState(null, '', '?t=' + encodeURIComponent(j.token)); } catch (e) {}
   }
+  // a piece: no file, a page that opens. Its link carries the purchase, so this device needs no sign-in.
+  function piece(j, opens){
+    $('sub').textContent = 'It is yours, and it is open on this device now.';
+    var c = document.createElement('div'); c.className = 'card'; c.innerHTML = '<div class="title"></div><div id="dls"></div><p class="meta">On another device, <a href="/account.html" style="color:inherit">sign in</a> with the email you paid with.</p>';
+    c.querySelector('.title').textContent = j.title;
+    opens.forEach(function(o){ if (!/^\/[a-z0-9\/._-]+$/.test(o.url)) return; var a = document.createElement('a'); a.className = 'dl'; a.href = o.url + '#k=' + encodeURIComponent(j.token); a.textContent = opens.length > 1 ? 'Open ' + o.title : 'Open the piece'; c.querySelector('#dls').append(a, ' '); });
+    $('box').innerHTML = ''; $('box').appendChild(c);
+    try { history.replaceState(null, '', '?t=' + encodeURIComponent(j.token)); } catch (e) {}
+  }
   (async function(){
-    if (/^cs_test_/.test(sid) || tok) $('mode').hidden = false;
+    if (/^cs_test_/.test(sid)) $('mode').hidden = false;
     if (!sid && !tok) { fail('session'); return; }
     var body = tok ? { token: tok } : { session_id: sid };
     var j = null;
@@ -108,7 +120,7 @@ footer{margin-top:40px;font-size:12px;color:var(--soft)}
       if (!(j && j.reason === 'unpaid' && !tok)) break;
       await new Promise(function(res){ setTimeout(res, 2500); });
     }
-    if (j && j.ok && /^https:\/\//.test(j.url)) done(j); else fail(j && j.reason);
+    if (j && j.ok && (/^https:\/\//.test(j.url) || (j.opens && j.opens.length))) done(j); else fail(j && j.reason);
   })();
 })();
 </script>

@@ -177,9 +177,9 @@ tr:last-child td{border-bottom:0}
       PR.map(function(p){
         return '<tr data-pid="' + esc(p.id) + '"><td data-l="Product">' + esc(p.title) + '</td><td data-l="Licence">' + esc(p.licence) + '</td>' +
           '<td data-l="Price" class="n">' + money(p.price_cents) + '</td><td data-l="List price" class="n">' + (p.list_price_cents ? money(p.list_price_cents) : '—') + '</td>' +
-          '<td data-l="File" style="font-size:12px">' + esc(p.file_path) + '</td>' +
+          '<td data-l="File" style="font-size:12px">' + (p.file_path ? esc(p.file_path) : /^piece-/.test(p.id) ? 'opens a page' : 'a set of files') + '</td>' +
           '<td data-l="On sale"><label class="switch"><input type="checkbox" data-a="active"' + (p.active ? ' checked' : '') + '> ' + (p.active ? 'On' : 'Off') + '</label></td></tr>';
-      }).join('') + '</tbody></table><p class="sub" style="margin-top:6px">Prices are placeholders until you say yes; they change in Supabase (Table editor &gt; products).</p>';
+      }).join('') + '</tbody></table><p class="sub" style="margin-top:6px">Switch a product on only when its real file is in the private store and you have checked it. In test mode anybody can use Stripe\u2019s public test card, so switch it off again after a test. Prices and titles change in Supabase (Table editor &gt; products).</p>';
   }
   function drawAll(){ drawTiles(); drawPurchases(); drawTotals(); drawProducts(); }
   async function load(){
