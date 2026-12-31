@@ -36,3 +36,4 @@ Shared files changed, small and for long pieces: `onepage/lib.py` (own width on 
 - Changed: a sharp printed on C in the left hand of bar 115 (C natural stands in the bar before); nine sentences on the analysis page. The sound is the same, note for note.
 - Every one of the 53 parts of the practice page played to its end with sound (test browser, 390 wide); visitor, phone, iPad and computer sizes. Real database: a visitor is refused, both active student links are let in. Not checked: a real iPad, Safari.
 - Finger numbers: she asked (21:53). None are on the page. Not to be copied from her scan (a modern edition); the edition of 1871 has its own and is free to use.
+- **After a rebuild (`page.py`) put two lines back before `</head>`: the lock (`lib/pb-lock.js`) and the calmer look (`lib/pb-piece.css`, `lib/pb-piece.js`).** aaeabb5b lost the second for a few minutes (never pushed alone); the next commit put it back.
