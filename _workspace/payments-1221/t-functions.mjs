@@ -132,6 +132,7 @@ pay(T, 'teacher@example.test');
 x = await call(shop.handleVerifySession, req({ session_id: T })); ok(x.b.ok && x.b.title.includes('studio licence'), '3-D Secure confirmed (card 4000 0027 6000 3184): studio licence file');
 // Stripe's own coupons
 ok(form1.get('allow_promotion_codes') === 'true', 'the payment page has a place for a promotion code');
+ok(form1.get('payment_method_types[0]') === 'card' && ![...form1.keys()].some(k => k.startsWith('payment_method_types') && k !== 'payment_method_types[0]'), 'cards only on the payment page');
 const gift = (id, o = {}) => Object.assign(sessions.get(id), { status: 'complete', payment_status: 'no_payment_required', amount_total: 0, customer_details: { email: 'student@example.test' }, payment_intent: null }, o);
 const mk = async () => (await call(shop.handleCreateCheckout, req({ product_id: 'note-writer-1' }))).b.url.split('/').pop();
 const G = await mk(); gift(G);

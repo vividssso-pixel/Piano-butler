@@ -88,6 +88,7 @@ export async function handleCreateCheckout(req: Request, d: Deps): Promise<Respo
   f.set('metadata[product_id]', p.id);
   f.set('payment_intent_data[metadata][product_id]', p.id);
   f.set('customer_creation', 'if_required');
+  f.set('payment_method_types[0]', 'card');   // cards only, Apple Pay and Google Pay with them; no Zip, Klarna or WeChat Pay (her 1 Jan 2027)
   f.set('allow_promotion_codes', 'true');   // Stripe's own coupons: she makes the codes in Stripe (her 30 Dec 2026)
   const s = await stripe(d, 'POST', '/checkout/sessions', f);
   if (s.status !== 200 || !s.body || typeof s.body.url !== 'string') {
