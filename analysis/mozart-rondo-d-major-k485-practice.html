@@ -235,7 +235,7 @@ function posIn(s,x){var k=0;while(k<s.at.length-2&&x>=s.at[k+1])k++;return s.p[k
 
 function lay(bars,o){var t=0,seq=[],q=60/BPM/(o.rate||1);bars.forEach(function(b,i){var st=D.stretch[b],at=[t],p=segs(b);for(var k=0;k+1<p.length;k++){t+=q*(p[k+1]-p[k])*(st?st[k]:1);at.push(t)}seq.push({b:b,i:i,t:at[0],at:at,p:p,n:D.len[b]})});
  var T=function(i,p){var s=seq[i];if(!s)return t;if(p<0)return s.t+p*q;if(p>=s.n)return p===s.n?s.at[s.at.length-1]:T(i+1,p-s.n);var k=0;while(p>=s.p[k+1])k++;return s.at[k]+(p-s.p[k])/(s.p[k+1]-s.p[k])*(s.at[k+1]-s.at[k])};
- var ev=[];seq.forEach(function(s,i){(byBar[s.b]||[]).forEach(function(n){if(o.hand!=null&&n[4]!==o.hand)return;var held=n[7]===2&&i>0&&D.next[seq[i-1].b]===s.b,on=n[7]===1&&seq[i+1]&&D.next[s.b]===seq[i+1].b;ev.push({n:n,t0:T(i,n[1]),t1:T(i,n[1]+n[2]),s1:T(i,n[1]+(n[7]===1&&!on?n[2]:n[6])),strike:!held})})});
+ var ev=[];seq.forEach(function(s,i){(byBar[s.b]||[]).forEach(function(n){if(o.hand!=null&&n[4]!==o.hand)return;var held=n[7]===4||n[7]===2&&i>0&&D.next[seq[i-1].b]===s.b,on=n[7]===1&&seq[i+1]&&D.next[s.b]===seq[i+1].b;ev.push({n:n,t0:T(i,n[1]),t1:T(i,n[1]+n[2]),s1:T(i,n[1]+(n[7]===1&&!on?n[10]||n[2]:n[6])),strike:!held})})});
  return{seq:seq,ev:ev,end:t,T:T}}
 window.pbLay=lay;
 

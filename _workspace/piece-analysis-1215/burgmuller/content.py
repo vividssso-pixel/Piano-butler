@@ -30,7 +30,7 @@ PIECES = [
   words=[f'{W("dolce","dolce")} means sweetly.', 'The answer starts like bar 7, but lower and softer.',
    f'It stays in {W("aminor","A minor")}, the home key, and rests on A.', 'The first time, play bar 27 and go back to bar 12. The second time, skip bar 27 and play bar 28.', '“Listen” here plays both: bars 24 to 27, then bars 24, 25, 26 and 28. Bar 28 is also where the next piece starts.'],
   more='The rhythm of bars 24-26 is close to bars 7-9, but the harmony no longer leaves A minor: A stays at the bottom of the left hand throughout. E is tied from bar 25 into bar 26.', terms=['dolce', 'tie', 'accent', 'endings', 'aminor']),
- dict(id='p7', bars=(28, 31), sec='Coda', t='Higher than ever', line='The runs come one last time, up to the highest note.',
+ dict(id='p7', bars=(28, 31), sec='Coda', t='Higher than ever', line='The runs climb once more, up to the highest note.',
   words=[f'This is the {W("coda","coda")}: the ending. One more set of runs, louder and louder.', 'Bar 31 reaches the highest note of the whole piece.', 'Move your whole arm, so your hand arrives early.'],
   more='Runs from A, D, A and D (bars 28-31), rising to the A above the top ledger lines in bar 31. The left hand rocks between A minor and D minor chords.', terms=['coda', 'cresc', 'aminor']),
  dict(id='p8', bars=(32, 33), sec='Coda', t='Both hands together', line='Both hands run down together. Then one strong chord.',

@@ -32,7 +32,7 @@ PIECES = [
  dict(t='To the top, one last time', line='The tune climbs to its high A one last time.', words=['Bars 66 to 70 are the same notes as bars 27 to 31.', 'The D at the end of bar 70 leads into the ending. Listen: something will change.'], more='Every note of bars 66-70 is the same as in bars 27-31.'),
  dict(t='The dark ending', line='It starts like the bright ending. Then one note turns it dark.',
   words=['D leads up to a long G, as before. But in bar 72 the G sinks to F♮, not to F♯.', f'That one key changes everything. Now we are going to {W("dminor","D minor")}.', 'The left hand stays on a low E for six bars.', 'In bars 74 and 75 the right hand plays E D C two times. Before, it was C♯ D E, going up!', 'The last chord has F♮ in it. It sounds dark and quiet. Let it fade.',
-   f'D major and D minor have the same home note, D. D minor is the {NM("parallel","parallel minor")} of D major.', 'So compare [[39|bar 39]] and [[78|bar 78]]: the same home note, once bright, once dark. So the piece begins in D major and ends in D minor.',
+   f'D major and D minor have the same home note, D. D minor is the {NM("parallel","parallel minor")} of D major.', 'So compare [[39|bar 39]] and [[78|bar 78]]: the same home note, once bright, once dark. The piece begins in D major and ends in D minor.',
    f'The opposite exists too: a piece in a minor key that ends on a major chord. In D minor the last chord would then have F♯, not F♮. That raised note is a {NM("picardy","Picardy third")}. See our sheet <a href="../printables/cadences-and-non-chord-notes.html">Cadences and non-chord notes</a>.'],
   more='The low E lasts from bar 71 to bar 76. Bar 77 is the same chord as bar 38, A minor seventh; then comes D minor, where bar 39 had D major. Compare bar 39 and bar 78: only F♯ or F♮ is different. The slowing in bars 76-78 is ours.'),
 ]
@@ -68,7 +68,7 @@ T = {
  'tie': ('Tie', 'A curved line between two notes that are the same. Play once, and hold for both.', 'bars 9-12, 19-21, 25-26, 30-31, and again in the second half', [9, 12]),
  'sharp': ('Sharp ( ♯ )', 'Play the very next key to the right. The two sharps at the start of each line make every F and C sharp.', 'F♯ and C♯, the whole piece, unless a natural stands before the note', [5, 6]),
  'natural': ('Natural ( ♮ )', 'Takes the sharp away: play the plain white key.', 'F♮ first in bar 21, C♮ first in bar 22', [21, 22]),
- 'maj7': ('Major seventh chord', 'A major chord with one more note on top, just one key below the next home note. G B D, and F♯.', 'bars 1-16 take turns: on G, on D', [1, 2]),
+ 'maj7': ('Major seventh chord', 'A major chord with one more note on top, just one key below the note the chord is named after. On G: G B D, and F♯.', 'bars 1-16 take turns: on G, on D', [1, 2]),
  'dmajor': ('D major', 'Music where D feels like home. It sounds bright. D, F♯, A.', 'the end of the first half', [38, 39]),
  'dminor': ('D minor', 'Music where D feels like home, but darker. D, F♮, A.', 'the end of the piece', [77, 78]),
  'pickup': ('Pickup (upbeat)', 'A note before the bar line that leads into the strong beat.', 'the last D of bars 26, 31, 65 and 70', [26, 27]),

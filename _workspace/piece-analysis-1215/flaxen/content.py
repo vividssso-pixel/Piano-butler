@@ -53,7 +53,7 @@ KNOW = [
 ]
 T = {
  'ternary': ('Ternary form', 'A plan in three parts: A B A. The first part comes back after a different middle.', 'A from bar 1, B from bar 19, A′ from bar 24', None),
- 'plagal': ('Plagal cadence', 'Chord IV, then chord I. It sounds soft, like the “Amen” at the end of a hymn.', 'C♭ major to G♭ major, bars 2-3', [2, 3]),
+ 'plagal': ('Plagal cadence', 'The chord on note 4 (IV), then the chord on note 1, home (I). It sounds soft, like the “Amen” at the end of a hymn.', 'C♭ major to G♭ major, bars 2-3', [2, 3]),
  'rolled': ('Rolled chord', 'A wavy line before a chord. Play the notes quickly one after the other, from the lowest to the highest.', 'bars 12, 36, 37 and 38', [12, 12]),
  'pedalpoint': ('Pedal point', 'A bass note that is held or repeated while the music above it changes.', 'the low G♭ in bars 12-13', [12, 13]),
  'triplet': ('Triplet', 'Three notes in the time of two.', 'bars 22, 23 and 35', [22, 22]),

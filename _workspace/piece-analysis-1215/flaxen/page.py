@@ -14,7 +14,7 @@ build(sys.argv[1], dict(maxw=lambda p, k: max([vb(n) for n, _ in _m[f"{p['id']}-
  stretch={4: [1, 1.03, 1.05], 7: [1, 1.03, 1.08], 11: [1, 1.08, 1.2], 16: [1, 1, 1.08], 18: [1, 1.02, 1.08], 19: [.92] * 3, 20: [.9] * 3, 21: [.88, .88, 1], 22: [.96, .98, 1.02], 23: [1, 1.08, 1.2], 27: [1, 1.12, 1.22], 32: [1, 1.03, 1.06], 33: [1.03, 1.05, 1.07], 34: [1.1, 1.13, 1.16], 35: [1.18, 1.22, 1.3], 36: [1.25] * 3, 37: [1.25] * 3, 38: [1.25] * 3, 39: [1.25] * 3},
  names={'A': 'A', 'B': 'B', 'A2': 'A′'}, cls={'A': 'A', 'B': 'B', 'A2': 'A2'},
  parts=[(0, 18, 'A', 'A'), (18, 23, 'B', 'B'), (23, 39, 'A2', 'A′')],
- keys=[(0, 11, 'M', 'G♭ major'), (11, 18, 'm', 'on the way'), (18, 21, 'M', 'E♭ major'), (21, 23, 'm', '…'), (23, 39, 'M', 'G♭ major')],
+ keys=[(0, 11, 'M', 'G♭ major'), (11, 18, 'm', 'on the way'), (18, 21, 'M', 'E♭ major'), (21, 23, 'm', 'moving'), (23, 39, 'M', 'G♭ major')],
  left0=lambda bars: 14 if bars[0] == 1 else 11.4,
  home={0: 'The tune, alone.', 4: 'An answer in chords.', 7: 'The tune again.', 11: 'The climb.', 13: 'Quick, quick, long.', 16: 'Down the steps.', 18: 'E♭ major: a little livelier.', 21: 'The top line, twice.', 23: 'Very soft chords.', 27: 'The tune, high above.', 32: 'A whisper.', 35: 'The last chord.'},
  h1='The girl with the flaxen hair', sub='Claude Debussy (1862-1918) · Preludes, Book 1, No. 8 · 1910',
