@@ -12,6 +12,11 @@ rd = lambda f: nocom(open(os.path.join(HERE, f)).read())
 W = lambda k, t: f'<button class="w" data-t="{k}">{t}</button>'
 BAD = ('TODO', 'Director', 'her yes', 'pending', 'AMEB', 'ABRSM', 'Trinity', ' exam', 'Grade', 'Series 19', '&amp;amp;')
 LASTMAX = {}
+SHOP = {'bach-sinfonia-13-a-minor-bwv-799': 'bach-bwv799', 'beethoven-fur-elise': 'beethoven-fur-elise', 'burgmuller-arabesque-op100-2': 'burgmuller-arabesque', 'debussy-la-fille-aux-cheveux-de-lin': 'debussy-flaxen-hair',
+        'mozart-minuet-f-major-k2': 'mozart-k2', 'mozart-rondo-d-major-k485': 'mozart-k485', 'mozart-sonata-c-major-k545-first-movement': 'mozart-k545-1', 'satie-gymnopedie-1': 'satie-gymnopedie-1'}
+def look(slug, n):
+    """the head lines of every piece page: the calmer look and the lock with its price (her 1 Jan 2027: up to 8 small pieces A$8, 9 to 18 A$12, 19 or more A$15; the shop's own prices are in migration Q)"""
+    return f'<link rel="stylesheet" href="/lib/pb-piece.css?v=1231"><script src="/lib/pb-piece.js?v=1231"></script><script src="/lib/pb-lock.js?v=1231" data-id="piece/{SHOP[slug]}" data-price="A${8 if n <= 8 else 12 if n <= 18 else 15}"></script>'
 def build(SITE, c):
     """c: dict, see the page.py files. Bars are keys of `order` (an ending's second bar may have its own key, e.g. 108).
     A phrase may start before the bar line: `tail` = {bar: the key of its end part}; both parts stand in `order`, with their own length in `bl`, and the
@@ -156,7 +161,7 @@ def build(SITE, c):
         OPEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'open.json')))      # pages she has opened (her kit writes the slug here, so a rebuild keeps them open)
         ROBOTS, HELD = ('index, follow', 'false') if c['slug'] in OPEN else ('noindex, nofollow', 'true')
         head = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="{ROBOTS}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Piano Butler</title><meta name="description" content="{d}"><link rel="canonical" href="https://thepianobutler.com/analysis/{nm}.html"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="article"><meta property="og:site_name" content="Piano Butler">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held={HELD};gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('topline.css') if tl else ''}{rd('practice.css') if kind else ''}</style></head><body{bodyc}>'''
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D232EW4QWF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-D232EW4QWF');function pbEv(n,p){{try{{p=p||{{}};p.page='{nm}';p.held={HELD};gtag('event',n,p)}}catch(e){{}}}}</script><style>{css}{RY.css() if ry else ''}{rd('barlink.css') if not kind else ''}{rd('topline.css') if tl else ''}{rd('practice.css') if kind else ''}</style>{look(c['slug'], len(pieces))}</head><body{bodyc}>'''
         out = head + defs + bd + '<script>var D=' + json.dumps(dd, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') + ';</script><script>' + rd('beat.js') + rd('tempo.js') + '</script><script>' + eng + (rd('topline.js') if tl else RY.js() if ry else '') + (rd('barlink.js') if not kind else '') + (rd('practice.js') if kind else '') + '</script></body></html>\n'
         vis = re.sub(r'<script.*?</script>|<style.*?</style>', '', out, flags=re.S)
         for bad in BAD: assert bad not in vis, bad

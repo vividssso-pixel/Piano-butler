@@ -31,11 +31,10 @@ build(sys.argv[1], dict(maxw=lambda p, k: max([vb(n) for n, _ in _m[f"{p['id']}-
  speedtext='The speed is beats in a minute. 132 is the speed of “Listen”. It is our choice: Mozart wrote only the word Allegro. Where our sound slows a little, the beat slows with it.',
  about='We engraved the score ourselves. We typed the notes from a modern copy, and left out its fingering and its small, added signs for loud and soft. The signs we print are the ones it prints large. Two readers then compared our score with that copy, note by note. We also looked at it beside the edition of 1871, page by page. The sound plays this same score with sampled piano notes. Most of its loud and soft, its little slowings and its trills are ours.',
  topline=True, KNOW=KNOW, T=T, CHECK=CHECK, SOURCES=SOURCES))
-# after the build: the parts have names here, not letters; and the two head lines of 31 Dec (the calmer look, the lock), which a rebuild used to lose
-HEAD = '<link rel="stylesheet" href="/lib/pb-piece.css?v=1231"><script src="/lib/pb-piece.js?v=1231"></script><script src="/lib/pb-lock.js?v=1231" data-id="piece/mozart-k485" data-price="A$15"></script>'
+# after the build (the head lines, the look and the lock, come from onepage/lib.py)
 for s in ('', '-practice'):
     f = sys.argv[1] + '/analysis/mozart-rondo-d-major-k485' + s + '.html'; t = open(f, encoding='utf-8').read()
-    assert t.count('</style></head>') == 1; t = t.replace('</style></head>', '</style>' + HEAD + '</head>').replace('Tap a letter or a number', 'Tap a name or a number')
+    t = t.replace('Tap a letter or a number', 'Tap a name or a number')
     t = re.sub(r'(<b class="tl [^"]*">[^<]*</b><button class="btn ghost ptab">\d+</button>)', r'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap">\1</span>', t)   # a part's name never stands alone at the end of a row
     t = t.replace('</style><link', '\n@media (min-width:700px) and (max-width:1099px){#map .lscr.long .ls.wd{font-size:13px;padding:0 5px;width:auto;min-width:0}}</style><link', 1)   # iPad: four names and 27 numbers in two rows
     open(f, 'w', encoding='utf-8').write(t)

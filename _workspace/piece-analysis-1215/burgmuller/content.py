@@ -3,7 +3,7 @@ W = lambda k, t: f'<button class="w" data-t="{k}">{t}</button>'
 NM = lambda k, t: f'<b class="nm">{W(k, t)}</b>'          # a thing is named: the term in bold, its card opens (MODEL.md section 13)
 PIECES = [
  dict(id='p1', bars=(1, 6), sec='A', t='The runs climb', line='Two bars of soft chords. Then quick little runs climb higher and higher.',
-  words=[f'The piece is {W("scherzando","Allegro scherzando")}: fast and playful. {W("metronome","♩ = 152")} is its speed.', f'The left hand starts alone: {W("p","soft")}, short {W("chord","chords")}, one on each beat.', f'Then the right hand runs, {W("legg","lightly")}: four {W("semiquaver","semiquavers")}, and a {W("staccato","short landing note")}. A {W("slur","slur")} joins them.',
+  words=['Bars 1 and 2 are the introduction. A starts in bar 3, with the runs.', f'The piece is {W("scherzando","Allegro scherzando")}: fast and playful. {W("metronome","♩ = 152")} is its speed.', f'The left hand starts alone: {W("p","soft")}, short {W("chord","chords")}, one on each beat.', f'Then the right hand runs, {W("legg","lightly")}: four {W("semiquaver","semiquavers")}, and a {W("staccato","short landing note")}. A {W("slur","slur")} joins them.',
    'Each run lands higher than the one before: A, E, A, E.', f'{W("cresc","cresc.")} means: get louder, little by little.'],
   more='The figure is four semiquavers and a staccato quaver under one slur, then a quaver rest. Bar 3 turns round a five-finger position (A B C B A); bars 4-6 climb through five notes each, from A, from D and from the A an octave higher. The left hand plays A minor chords, with D minor in bar 5. The wedges (very short) are printed in bars 1 and 2 only.',
   terms=['legg', 'semiquaver', 'slur', 'staccato', 'cresc', 'aminor']),
@@ -44,8 +44,8 @@ KNOW = [
   'Title page, 1851: “25 études faciles et progressives … composées et doigtées expressément pour l’étendue des petites mains” (25 easy and progressive studies, composed and fingered expressly for the reach of small hands). The fingering on this page is his, from that edition.'),
  ('The name', [f'An {W("arabesque","arabesque")} is a pattern of curling lines.', 'The word was first used for decoration on buildings.', 'Can you see the curl? Look at the shape of bar 3.'],
   'Grove’s Dictionary of Music (1879): first an architectural term, for ornament in the Arabic style. That bar 3 looks like a curl is our own idea.'),
- ('How it is made', [f'One tiny idea: four quick notes and a short landing note ([[3|bar 3]]). A small idea that keeps coming back is a {NM("motif","motif")}.', 'You hear it in more than half of the bars.', 'The plan: A, then B, then A again, a little changed (we write A′). Then an ending, called the coda.'],
-  'The figure (four semiquavers and a staccato quaver) is in 18 of the 33 printed bars: 3-6, 12-16, 20-23 and 28-32. The section names are our reading of the notes: introduction 1-2, A 3-11, B 12-19, A′ 20-27, coda 28-33.'),
+ ('How it is made', [f'One tiny idea: four quick notes and a short landing note ([[3|bar 3]]). A small idea that keeps coming back is a {NM("motif","motif")}.', 'You hear it in more than half of the bars.', f'The plan is A B A′: {NM("ternary","ternary form")}. A comes first, B is different, and then A comes back, a little changed. (A′ means: A again, with something changed.)', f'Before A there is a short {NM("intro","introduction")}: two bars of soft chords. After A′ there is an ending, the coda.'],
+  'The figure (four semiquavers and a staccato quaver) is in 18 of the 33 printed bars: 3-6, 12-16, 20-23 and 28-32. The parts: introduction 1-2, A 3-11, B 12-19, A′ 20-27, coda 28-33. Because B and A′ are repeated together, some books call this plan rounded binary form.'),
  ('At the piano', ['Every climbing run fits one hand: five fingers, five keys.', 'Keep the left hand short and light, so the runs can shine.', 'Start slowly. The printed speed is very quick!'],
   'The first edition prints ♩ = 152. “Listen” on this page plays at that speed; “Slow” starts at half of it, 76; you can set your own speed.'),
 ]
@@ -80,6 +80,8 @@ T = {
  'perfect': ('Perfect cadence (V to I)', 'The last two chords of a phrase: from the chord on note 5 to the chord on note 1, home. A full stop in music.', 'G seventh to C, bars 9-10 and 9-11', [9, 10]),
  'leading': ('Leading note', 'Note 7 of a key, one semitone below home. It wants to step up to the home note.', 'G♯ in bars 12 and 14', [12, 13]),
  'imperfect': ('Imperfect cadence (half close)', 'A phrase stops on the chord on note 5. It is a comma, not a full stop.', 'the chord of E, bar 19', [18, 19]),
+ 'ternary': ('Ternary form', 'A plan in three parts: A B A. The first part comes back after a different middle.', 'A from bar 3, B from bar 12, A′ from bar 20', None),
+ 'intro': ('Introduction', 'A few bars before the first tune starts.', 'bars 1-2', [1, 2]),
  'coda': ('Coda', 'An extra part that ends the piece.', 'bars 28-33', [28, 33]),
  'etude': ('Étude', 'French for study: a piece that trains one skill.', 'the runs in both hands', None),
  'arabesque': ('Arabesque', 'A pattern of curling, winding lines; in music, a piece with a decorated tune.', 'the title', [3, 4]),

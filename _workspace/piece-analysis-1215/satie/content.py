@@ -43,8 +43,8 @@ KNOW = [
   'The word comes from ancient Sparta. When a magazine printed the piece on 18 August 1888, it was called “Gymnopédie (danse antique)”, an antique dance, with lines from a poem by Satie’s friend J. P. Contamine de Latour that uses the word (Henle preface and notes).'),
  ('He published it himself', ['In 1895 Satie published the piece himself. It is printed in red ink.', 'His own address is at the foot of the page: 6 rue Cortot, Paris.', 'Claude Debussy, another composer, wrote a version for orchestra. People heard it in Paris in 1897.'],
   'The 1895 print is the score we typed from. It is dedicated to Mademoiselle Jeanne de Bret. Debussy orchestrated the first and third Gymnopédies; they were played on 20 February 1897 in the Salle Érard, conducted by Gustave Doret (Henle preface).'),
- ('How it is made', ['Two halves. They start the same and end differently. The plan is A B, then A B′. (B′ means: B again, with something changed.)', 'The first half ends bright, in D major. The second ends dark, in D minor.', 'The notes of bars 40 to 71 are the notes of bars 1 to 32. Learn the first half, and only seven new bars are left!'],
-  'A: bars 1-21 and 40-60. B: bars 22-39. B′: bars 61-78. The new bars are 72-78, and bar 77 is bar 38 again. The low note on beat 1 and the held chord on beat 2 are in 72 of the 78 bars. The section names are our reading.'),
+ ('How it is made', [f'The music has two parts, A and B. A plan of two parts is called {NM("binary","binary form")}.', 'You hear them twice: A B, then A B′. (B′ means: B again, with something changed.)', 'So the piece has two halves. They start the same and end differently. The first half ends bright, in D major. The second ends dark, in D minor.', 'The notes of bars 40 to 71 are the notes of bars 1 to 32. Learn the first half, and only seven new bars are left!'],
+  'A: bars 1-21 and 40-60. B: bars 22-39. B′: bars 61-78. The new bars are 72-78, and bar 77 is bar 38 again. The low note on beat 1 and the held chord on beat 2 are in 72 of the 78 bars. Where A ends and B begins is our reading.'),
  ('At the piano', ['The low note must last for the whole bar. But your hand has to jump up to the chord!', f'So use the right {W("pedal","pedal")}. Press it just after each low note. At the next low note, let it up and press it again. That is called changing the pedal.', 'Jump early. Then wait above the keys, and play exactly on beat 2.', 'Let the tune sing. Keep the chords softer than the tune.'],
   'The 1895 print has no pedal marks and no fingering, and does not say which hand plays the chords. On this page the left hand plays the low notes and the chords, and the right hand plays the tune and, in bars 37-39 and 76-78, the upper notes.'),
 ]
@@ -58,6 +58,7 @@ T = {
  'rest': ('Rest', 'A sign for silence. This one lasts one beat. (The small rest under the tune is for the left hand’s chord. It waits too.)', 'right hand, beat 1 of bars 5, 13, 44 and 52', [5, 5]),
  'chord': ('Chord', 'Notes played together, usually three or more.', 'on beat 2 of almost every bar', [1, 2]),
  'lent': ('Lent et douloureux', 'French. Slow, and sad, as if something hurts. Say: lahn ay doo-loo-RUH.', 'the top of the first page', [1, 4]),
+ 'binary': ('Binary form', 'A plan in two parts: A B.', 'A from bar 1, B from bar 22; again from bars 40 and 61', None),
  'pp': ('pp (pianissimo)', 'Very soft.', 'bars 1, 5, 13, 40, 44 and 52', [1, 2]),
  'p': ('p (piano)', 'Soft.', 'bars 22 and 61', [22, 23]),
  'f': ('f (forte)', 'Loud. In a quiet piece like this, a full, warm sound, not a hard one.', 'bars 9 and 48', [9, 10]),

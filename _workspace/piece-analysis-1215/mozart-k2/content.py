@@ -31,8 +31,8 @@ KNOW = [
   'The book was begun in 1759 for Maria Anna (“Nannerl”) Mozart. The leaf with K. 2 has been lost since Nissen’s time, so the piece is known only from his printed copy. The editor of the modern edition is certain that the leaf came from Nannerl’s book, and assumes that Leopold was the writer (Wolfgang Plath, New Mozart Edition IX/27/1, 1982).'),
  ('What it is', [f'It is a {W("minuet","minuet")}: a dance with three beats.', 'Count 1 2 3, 1 2 3.', 'K. 2 is its number in the big list of Mozart’s music.'],
   'K. (or KV) stands for the catalogue that Ludwig von Köchel published in 1862.'),
- ('How it is made', ['One small pattern: two quavers and two crotchets. It is in 17 of the 24 bars!', 'Every four bars, the tune stops on a long note.', 'The plan: A, then B, then A again with a new left hand (we write A′).'],
-  'A: bars 1-8. B: bars 9-16. A′: bars 17-24. The pattern is in bars 1-3, 5, 6, 9-11, 13-15, 17-19 and 21-23; bar 7 has the triplet instead; bars 4, 8, 12, 16, 20 and 24 have a minim and a crotchet. The section names are our reading.'),
+ ('How it is made', ['One small pattern: two quavers and two crotchets. It is in 17 of the 24 bars!', 'Every four bars, the tune stops on a long note.', f'The plan is {NM("roundedbinary","rounded binary form")}. Binary means two parts. The first part is A.', 'The second part starts with new music, B. Then A comes back with a new left hand (we write A′). That return makes it round.'],
+  'A: bars 1-8. B: bars 9-16. A′: bars 17-24. The pattern is in bars 1-3, 5, 6, 9-11, 13-15, 17-19 and 21-23; bar 7 has the triplet instead; bars 4, 8, 12, 16, 20 and 24 have a minim and a crotchet. The first part is bars 1-8, the second part bars 9-24. Some books call this plan ternary form, because you hear A B A′.'),
  ('At the piano', [f'Join the first three notes of the pattern under one {W("slur","slur")}. Then lift, and play the last note lightly.', 'Feel the first beat of every bar a little more.', 'The left hand plays one note at a time. Let it sing quietly under the tune.'],
   'The slurs are the ones printed in the edition of 1878. In the bars of the 1828 print that we could see, only bar 12 has one, so they are probably an editor’s help. The edition of 1878 gives no fingering: use the fingers in your own book.'),
 ]
@@ -59,9 +59,10 @@ T = {
  'dim7': ('Diminished seventh chord', 'Four notes, each a minor 3rd above the last. It sounds tense and wants to move on.', 'F♯ A C E♭, bar 9', [9, 10]),
  'perfect': ('Perfect cadence (V to I)', 'The last two chords of a phrase: from the chord on note 5 to the chord on note 1, home. A full stop in music.', 'C to F, bars 23-24', [23, 24]),
  'repeat': ('Repeat sign', 'A double bar line with two dots. Go back and play that part again.', 'the end of bar 8', [8, 8]),
+ 'roundedbinary': ('Rounded binary form', 'A plan in two parts. The second part ends with the tune of the first part.', 'part 1: bars 1-8. Part 2: bars 9-24', None),
  'pause': ('Pause (fermata)', 'Hold the note longer than it is written.', 'bar 20', [20, 20]),
 }
-PICS = {k: list(range(h[0], h[1] + 1)) for k, (_, _, _, h) in T.items() if h[1] - h[0] < 2}
+PICS = {k: list(range(h[0], h[1] + 1)) for k, (_, _, _, h) in T.items() if h and h[1] - h[0] < 2}
 CHECK = [('Which rhythm is in most of the bars?', 'Two quavers and two crotchets.'), ('Which note do bars 5, 6 and 7 start on?', 'Middle C.'),
  ('How are bars 13 to 16 like bars 9 to 12?', 'They are the same, one step lower, in both hands.'), ('What is the surprise in bar 20?', 'The left hand plays D, not F. Then we wait on the pause.')]
 SOURCES = ['<i>Wolfgang Amadeus Mozarts Werke</i>, Series 22, No. 2, Leipzig: Breitkopf &amp; Härtel, 1878, plate W.A.M. 2.4. (public domain). Seen on <a href="https://imslp.org/wiki/Minuet_in_F_major,_K.2_(Mozart,_Wolfgang_Amadeus)" rel="noopener">IMSLP, No. 56677</a>. We typed every note from it.',
