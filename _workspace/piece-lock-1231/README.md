@@ -6,4 +6,6 @@ Her words, 31 Dec: 20:53 "링크만 보낼 수있는데 다른사람한테는 �
 - No struck-out price: it has never been sold at A$15.
 - Honest limit: the files are public (site and repository). It keeps out a visitor, not somebody who reads the code.
 - Tests: `python3 _workspace/piece-lock-1231/t-lock.py .` (46), `node _workspace/sql-tests/phaseP-sqltest.mjs` (7). Not tested: Safari, a real phone, the real database.
-- Next: the same line on the other piece pages (their markup differs: test each); buying (a product row + `pb_opens`).
+- 31 Dec 21:19, her "응 그렇게 하자": on all eight pieces of this frame (`pages.py <site root>` puts the line in; run it again after a rebuild). `t-all.py`: every piece, visitor and student.
+- NOT locked: the older frame (Rondo K. 545 third movement, Clair de lune, Bach BWV 906, Chopin étude), the beginner songs, previews and the Villa-Lobos guide. They are held and unlinked.
+- Next: buying (a product row + `pb_opens`).
