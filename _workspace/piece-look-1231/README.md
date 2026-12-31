@@ -6,3 +6,5 @@ Two lines in the page's <head> after `</style>` (before the lock's line): `<link
 - Only Play is solid coral; a button that is on is pale navy. The letters above the practice numbers are words (they were never buttons). No yellow in the plan.
 - iPad: all 27 numbers in view (two rows). Phone: the number line fades at its edge.
 - Test: `t-look.py .` (48) and `t-look-all.py .` (256: 320, 390, 820, 1280 px). Not seen: a real iPad or phone, Safari.
+
+31 Dec 22:25-22:27 (Library): on a computer the number line stands in the text column (it was 1080 px wide), its two buttons on a row that scrolls away; practice pages have Names again (note names on the picture under the keys and on the lit keys; on by default, kept on the device). Both live only in lib/pb-piece.css and lib/pb-piece.js.
