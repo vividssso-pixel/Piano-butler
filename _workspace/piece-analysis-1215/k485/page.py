@@ -6,7 +6,7 @@ from content import *
 from score import *
 from engrave import P as PP, JOINS, B
 for x, y in zip(PIECES, PP):
-    s = B(y[1], y[2]); up = s[0] in BASE; x.update(id=y[0], show=s, sec=y[3], span=f"bars {LABEL[BASE.get(s[0], s[0])]}-{LABEL[BASE.get(s[-1], s[-1])]}" + (', from beat 2' if up else ''))
+    s = B(y[1], y[2]); up = s[0] in BASE; x.update(id=y[0], show=s, sec='A' if y[3] == 'B' else y[3], span=f"bars {LABEL[BASE.get(s[0], s[0])]}-{LABEL[BASE.get(s[-1], s[-1])]}" + (', from beat 2' if up else ''))
 assert len(PIECES) == len(PP) == 27 and sum((x['show'] for x in PIECES), []) == SORDER
 H = SHEARD; NH = len(H); n1 = len(H1); i1 = H1.index; i2 = lambda b: 2 * n1 + H2.index(b)
 def twice(f): return f(0) + f(n1)
@@ -15,8 +15,8 @@ _m = json.load(open('eng/meta.json')); vb = lambda n: float(re.search(r'viewBox=
 build(sys.argv[1], dict(maxw=lambda p, k: max([vb(n) for n, _ in _m[f"{p['id']}-{k}"]] + [{'w': 96, 'n': 50}[k]]), maxj=62, count_at='mid', slug='mozart-rondo-d-major-k485', ev='k485', bpm=132, bar=4, order=SORDER, bl=SBL, label=SLABEL, tail=TAIL, cstart={TAIL[b]: x for b, x in CUT.items()},
  rep_start=REP_START, rep_end=REP_END, volta={}, heard=H, pieces=PIECES, joins=JOINS, pics=PICS, rates=[.35, .5, .7, .85, 1],
  stretch={35: [1, 1, 1.02, 1.06], 52: [1, 1, 1, 1.06], 59: [1, 1.03, 1.06, 1], 94: [1, 1.02, 1.06, 1.12], 111: [1, 1, 1.03, 1.08], 124: [1, 1, 1.02, 1.05], 135: [1, 1, 1, 1.08], 147: [1, 1, 1, 1.08], 155: [1, 1, 1.03, 1.06], 164: [1, 1, 1.05, 1.08], 165: [1.1, 1.12, 1.16, 1.2], 166: [1.22, 1.22, 1.24, 1.24], 167: [1.3, 1.3, 1, 1]},
- names={'A': 'A', 'B': 'B', 'C': 'Middle', 'A2': 'A′', 'E': 'Closing'}, cls={'A': 'A', 'B': 'B', 'C': 'C', 'A2': 'A', 'E': 'B'},
- parts=twice(lambda k: [(k, k + i1(21), 'A', 'A again' if k else 'A'), (k + i1(21), k + n1, 'B', 'B again' if k else 'B')]) + [(i2(60), i2(95), 'C', 'Middle'), (i2(95), i2(348), 'A2', 'A′'), (i2(348), NH, 'E', 'Closing')],
+ names={'A': 'Exposition', 'C': 'Development', 'A2': 'Recapitulation', 'E': 'Coda'}, cls={'A': 'A', 'C': 'C', 'A2': 'A', 'E': 'B'},
+ parts=twice(lambda k: [(k, k + n1, 'A', 'Exposition again' if k else 'Exposition')]) + [(i2(60), i2(95), 'C', 'Development'), (i2(95), i2(348), 'A2', 'Recapitulation'), (i2(348), NH, 'E', 'Coda')],
  keys=twice(lambda k: [(k, k + i1(21), 'M', 'D major'), (k + i1(21), k + i1(36), 'm', 'on the way'), (k + i1(36), k + n1, 'M', 'A major')]) +
       [(i2(60), i2(71), 'm', 'on the way'), (i2(71), i2(278), 'M', 'G major'), (i2(278), i2(95), 'm', 'back to D'), (i2(95), i2(103), 'M', 'D major'), (i2(103), i2(112), 'm', 'D minor'), (i2(112), i2(118), 'M', 'F'), (i2(118), i2(125), 'm', 'D min.'), (i2(125), i2(136), 'M', 'D major'), (i2(136), i2(142), 'M', 'B♭'), (i2(142), i2(348), 'M', 'D'), (i2(348), NH, 'M', 'D major')],
  left0=lambda bars: 10.6 if bars[0] == 1 else 7.8,
@@ -31,3 +31,11 @@ build(sys.argv[1], dict(maxw=lambda p, k: max([vb(n) for n, _ in _m[f"{p['id']}-
  speedtext='The speed is beats in a minute. 132 is the speed of “Listen”. It is our choice: Mozart wrote only the word Allegro. Where our sound slows a little, the beat slows with it.',
  about='We engraved the score ourselves. We typed the notes from a modern copy, and left out its fingering and its small, added signs for loud and soft. The signs we print are the ones it prints large. Two readers then compared our score with that copy, note by note. We also looked at it beside the edition of 1871, page by page. The sound plays this same score with sampled piano notes. Most of its loud and soft, its little slowings and its trills are ours.',
  topline=True, KNOW=KNOW, T=T, CHECK=CHECK, SOURCES=SOURCES))
+# after the build: the parts have names here, not letters; and the two head lines of 31 Dec (the calmer look, the lock), which a rebuild used to lose
+HEAD = '<link rel="stylesheet" href="/lib/pb-piece.css?v=1231"><script src="/lib/pb-piece.js?v=1231"></script><script src="/lib/pb-lock.js?v=1231" data-id="piece/mozart-k485" data-price="A$15"></script>'
+for s in ('', '-practice'):
+    f = sys.argv[1] + '/analysis/mozart-rondo-d-major-k485' + s + '.html'; t = open(f, encoding='utf-8').read()
+    assert t.count('</style></head>') == 1; t = t.replace('</style></head>', '</style>' + HEAD + '</head>').replace('Tap a letter or a number', 'Tap a name or a number')
+    t = re.sub(r'(<b class="tl [^"]*">[^<]*</b><button class="btn ghost ptab">\d+</button>)', r'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap">\1</span>', t)   # a part's name never stands alone at the end of a row
+    t = t.replace('</style><link', '\n@media (min-width:700px) and (max-width:1099px){#map .lscr.long .ls.wd{font-size:13px;padding:0 5px;width:auto;min-width:0}}</style><link', 1)   # iPad: four names and 27 numbers in two rows
+    open(f, 'w', encoding='utf-8').write(t)

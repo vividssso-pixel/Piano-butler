@@ -32,7 +32,7 @@ PIECES = [
  dict(t='Scales, a stop, and a trill', line='The right hand flies up. The bass climbs under it, one small step at a time.',
   words=[f'Bar 47 is a {W("scale","scale")} of A. Bar 48 is a scale with G♮, so it belongs to D.', 'Listen to the lowest notes: C♯, D, D♯, E. They push the music up.', f'Bars 49 and 50 go up and down through one chord: D♯, F♯, A, C. It is a {NM("dim7","diminished 7th chord")}. Every note is short.', f'In bar 52 there is a long {W("trill","trill")} on B. Three small notes start it, and two small notes end it.', 'Then the music lands on the chord of A. The first big journey is over.'],
   more='The octaves in the left hand: C♯ (end of bar 47), D (bar 48), D♯ (bar 49), E (bar 51). Bar 52 is E seventh and bar 53 is A, with C♯ in the bass: we have arrived in A major. Our trill has 21 notes. Yours may have fewer.'),
- dict(t='The closing tune', line='A quiet tune ends the first part. Then you play it all again.',
+ dict(t='The closing tune', line='A quiet tune ends the exposition. Then you play it all again.',
   words=['The right hand has a gentle new tune, high up.', 'The left hand has two lines in one. The low A comes back after every note. The other notes go down by small steps: A, G♯, G♮, F♯, F♮, E, D.', 'Bars 55 and 56 are bars 53 and 54 again, a little decorated.', f'Bar 59 has the {W("repeat","repeat sign")}. Go back to bar 1.'],
   more='Bar 56 has the notes of bar 54 with E added in front and a quick E D. Bar 57 decorates bar 55, and its last three notes are an octave lower. Bar 59 holds the chord of E seventh over A for two beats, then A.'),
  dict(t='Loud and low, soft and high', line='Both hands play the theme together, low and loud. Then a soft answer.',
@@ -77,7 +77,7 @@ PIECES = [
  dict(t='Now it is true', line='A big climb, a second trill, and this time D major really comes.',
   words=['Bar 144 starts on a very low A in the left hand. Then the right hand climbs for two bars.', f'In bar 146 there are three little signs like a wave: {W("shorttrill","short trills")}. Three quick notes each.', 'The left hand plays the same kind of semiquavers as the right hand did in bar 125.', 'The trill in bar 147 is again on E. Now it lands on D, in bar 148.'],
   more='Bars 144-145 stand on A. Bar 146 is D with A in the bass, bar 147 is A seventh, bar 148 is D: the perfect cadence that bar 136 did not give. Bars 134-135 and 146-147 have the same two chords.'),
- dict(t='The closing tune at home', line='The quiet tune from the end of the first part, now in D major.',
+ dict(t='The closing tune at home', line='The coda begins with the quiet tune from the end of the exposition, now in D major.',
   words=['Bars 148 to 152 are bars 53 to 57, a 5th lower. Only the last three notes of bar 152 stay high. The first time the tune was in A major. Now it is at home.', 'The left hand goes down by small steps again, with a low D in between.', 'In bar 153 the little turn from bar 5 comes back, two times. Then triplets fall in bar 154.', 'Bar 155 waits on the chord of A. Five times C♯: it wants to go to D.'],
   more='The right hand and the left hand of bars 149-151 are bars 54-56, a 5th lower. In bar 152 the right hand has the same tune, but its last three notes stay high. Bar 153: G and D.'),
  dict(t='The theme says goodbye', line='The left hand makes slow waves over a deep D. The theme comes back, low and soft.',
@@ -90,14 +90,14 @@ PIECES = [
 KNOW = [
  ('Who and when', ['Wolfgang Amadeus Mozart wrote it in Vienna. He was 29 years old.', 'We know the day. At the end he wrote: “Mozart mp le 10 de Janvier 1786 à Vienne”. That is 10 January 1786.', 'In the same months he was writing his opera <i>The Marriage of Figaro</i>.'],
   'The date stands after the last bar line of Mozart’s own manuscript, which is now in The Morgan Library & Museum in New York. He wrote the date in French.'),
- ('He did not call it a rondo', ['Mozart wrote only one word at the top: Allegro.', 'The title Rondo stands on a print of 1792, after his death.', f'A {W("rondo","rondo")} is a piece where one theme keeps coming back. So the name fits, but it is not his.'],
+ ('He did not call it a rondo', ['Mozart wrote only one word at the top: Allegro.', 'The title Rondo stands on a print of 1792, after his death.', f'A {W("rondo","rondo")} is a piece where one theme keeps coming back. So the name fits a little. But it is not his, and the plan of the piece is a different one.'],
   'The preface of the Henle edition says that an earlier print by Artaria in 1786 is possible, but no copy of it is known.'),
  ('Who was Charlotte?', ['Mozart wrote a name on the last page: “Pour Mad:selle Charlotte de W…”. That means: for Miss Charlotte de W…', 'The rest of the name cannot be read. It seems to be smeared or scratched out.', 'Nobody knows for sure who she was.'],
   'The Henle preface mentions one idea: perhaps she belonged to the family of two Counts named Wrbna. They are on a list of people who paid for Mozart’s concerts in March 1784. It has not been proved.'),
  ('He used the tune twice', ['Three months before, Mozart finished a piece for piano, violin, viola and cello.', 'In its last movement this theme comes for a moment, and never comes back.', 'Here he takes the same tune and makes a whole piece of it.'],
   'The piece is the Piano Quartet in G minor, K. 478, dated 16 October 1785: third movement, from bar 60. The preface of the Henle edition points this out.'),
- ('How it is made', ['One theme travels. You hear it in D, B minor, A, G, D minor, F and B♭ major. In the end it comes home to D.', 'Part A is at home in D. Part B goes to A major and ends with a quiet closing tune. Then you repeat A and B.', 'The middle part goes through other keys. A′ brings the theme home, but with dark turns and a surprise. The closing part stays in D.'],
-  'A: bars 1-20. B: bars 21-59. Middle: bars 60-94. A′: bars 95-148. Closing: bars 148-167. The closing tune comes first in A major (bars 53-59) and at the end in D major (bars 148-155). That is what happens in sonata form too, so this rondo has something of both. The letters are ours.'),
+ ('How it is made', [f'The plan is {NM("sonataform","sonata form")}. It has an <span style="white-space:nowrap">{NM("exposition","exposition")},</span> a <span style="white-space:nowrap">{NM("development","development")},</span> a {NM("recapitulation","recapitulation")} and a <span style="white-space:nowrap">{NM("coda","coda")}.</span>', 'Many pieces in this form have two different themes. This one has only one, and it comes back all the time. That is why it feels like a rondo too.', 'The exposition begins in D major and ends in A major. Then you repeat it. The development goes through other keys.', 'The recapitulation brings the theme home to D, with dark turns and a surprise. The coda says goodbye in D.'],
+  'Exposition: bars 1-59. Development: bars 60-94. Recapitulation: bars 95-148. Coda: bars 148-167. In the exposition the theme is in A major from bar 36, and the left hand has it from bar 43. In the recapitulation that left-hand tune is in D major, from bar 125: the second key has come home. William E. Caplin, who writes about musical form, also calls this piece sonata form, and his recapitulation begins in bar 95 too.'),
 ]
 T = {
  'allegro': ('Allegro', 'Italian. Fast and cheerful. Say: a-LEH-gro.', 'the top of the first page, the only word Mozart wrote there', [1, 4]),
@@ -129,6 +129,11 @@ T = {
  'crescendo': ('Crescendo ( cresc. )', 'Italian. Louder, little by little.', 'bars 157 and 161', [156, 158]),
  'calando': ('Calando', 'Italian. Softer and softer, and usually a little slower.', 'bar 164', [164, 167]),
  'pp': ('Pianissimo ( pp )', 'Italian. Very soft.', 'bar 166', [166, 167]),
+ 'sonataform': ('Sonata form', 'A plan in three big parts: exposition, development, recapitulation. Often a coda follows. Many first movements of sonatas and symphonies are made like this.', 'the whole piece', None),
+ 'exposition': ('Exposition', 'The first big part. It shows the music for the first time, and it moves from the home key to a second key.', 'bars 1-59, from D major to A major', None),
+ 'development': ('Development', 'The part in the middle. It takes ideas from the exposition through other keys.', 'bars 60-94', None),
+ 'recapitulation': ('Recapitulation', 'The music of the exposition comes back, and now it ends in the home key.', 'bars 95-148', None),
+ 'coda': ('Coda', 'Italian. A tail: music added at the end to finish the piece.', 'bars 148-167', None),
  'rondo': ('Rondo', 'A piece where one theme comes again and again, with other music in between.', 'the theme starts in bars 1, 9, 21 and 36, and also in bars 43, 60, 71, 95, 103, 112, 125, 138, 158 and 162', None),
 }
 PICS = {k: list(range(h[0], h[1] + 1)) for k, (_, _, _, h) in T.items() if h and h[1] - h[0] < 1}
@@ -138,4 +143,5 @@ CHECK = [('Which chord does the theme fall through in bar 1?', 'The chord of D m
 SOURCES = ['Wolfgang Amadeus Mozart, Rondo in D major, K. 485, own manuscript, Vienna, 10 January 1786. The Morgan Library &amp; Museum, New York, Heineman MS 154: <a href="https://www.themorgan.org/music/manuscript/115407" rel="noopener">digital copy</a>.',
  'Mozart, <i>Rondo D-dur</i> (Nr. 19), ed. Sigmund Lebert, Stuttgart: Cotta, 1871 (public domain). Bayerische Staatsbibliothek, <a href="https://www.digitale-sammlungen.de/en/view/bsb11134704" rel="noopener">digital copy</a>. Read beside our score.',
  'Mozart, <i>Rondo in D major K. 485</i>, ed. Ullrich Scheideler, Munich: G. Henle Verlag, HN 895, <a href="https://www.henle.de/media/fd/15/39/1690886051/0895-1690886051-sync.pdf" rel="noopener">preface</a> (date, dedication, title, first print, the theme in K. 478) and <a href="https://www.henle.de/media/f3/1c/d7/1697725640/0895-1697725640-sync.pdf" rel="noopener">comments</a> (the pp in bar 166).',
- 'The letters A and B, the speed, most of the loud and soft in the sound, and the way the ornaments are played are our own.']
+ 'William E. Caplin, “Formal Function versus Thematic Content: Mozart’s Rondo in D, K. 485”: <a href="https://williamcaplin.com/download/thematic-content-vs-formal-function.pdf" rel="noopener">chapter</a> (sonata form; where the parts begin).',
+ 'Where exactly we cut the pieces, the speed, most of the loud and soft in the sound, and the way the ornaments are played are our own.']

@@ -12,9 +12,9 @@ H = SHEARD; NH = len(H); n1, n2 = len(H1), len(H2); a2 = 2 * n1; b3 = a2 + n2; i
 def twice(f): return f(0) + f(1)
 build(sys.argv[1], dict(count_at='mid', slug='mozart-sonata-c-major-k545-first-movement', ev='k545i', bpm=126, bar=4, order=SORDER, bl=SBL, label=SLABEL, tail=TAIL, cstart={TAIL[b]: x for b, x in CUT.items()}, next={28: 29},
  rep_start=REP_START, rep_end=REP_END, volta={}, heard=H, pieces=PIECES, joins=JOINS, pics=PICS, rates=[.35, .5, .7, .85, 1], stretch={12: [1, 1, 1, 1.05], 41: [1, 1, 1.03, 1.1], 73: [1, 1, 1.1, 1.3]},
- names={'A': 'A', 'B': 'B', 'C': 'Middle', 'A2': 'A′', 'B2': 'B′'}, cls={'A': 'A', 'B': 'B', 'C': 'C', 'A2': 'A', 'B2': 'B'},
+ names={'A': 'A', 'B': 'B', 'C': 'Development', 'A2': 'A′', 'B2': 'B′'}, cls={'A': 'A', 'B': 'B', 'C': 'C', 'A2': 'A', 'B2': 'B'},
  parts=twice(lambda k: [(k * n1, k * n1 + i1(13), 'A', 'A again' if k else 'A'), (k * n1 + i1(13), (k + 1) * n1, 'B', 'B again' if k else 'B')]) +
-       twice(lambda k: [(i2(29) + k * n2, i2(42) + k * n2, 'C', 'Middle again' if k else 'Middle'), (i2(42) + k * n2, i2(58) + k * n2, 'A2', 'A′ again' if k else 'A′'), (i2(58) + k * n2, a2 + (k + 1) * n2, 'B2', 'B′ again' if k else 'B′')]),
+       twice(lambda k: [(i2(29) + k * n2, i2(42) + k * n2, 'C', 'Development again' if k else 'Development'), (i2(42) + k * n2, i2(58) + k * n2, 'A2', 'A′ again' if k else 'A′'), (i2(58) + k * n2, a2 + (k + 1) * n2, 'B2', 'B′ again' if k else 'B′')]),
  keys=twice(lambda k: [(k * n1, k * n1 + i1(13), 'M', 'C major'), (k * n1 + i1(13), (k + 1) * n1, 'M', 'G major')]) +
       twice(lambda k: [(i2(29) + k * n2, i2(42) + k * n2, 'm', 'minor keys'), (i2(42) + k * n2, i2(50) + k * n2, 'M', 'F major'), (i2(50) + k * n2, i2(58) + k * n2, 'M', 'back to C'), (i2(58) + k * n2, a2 + (k + 1) * n2, 'M', 'C major')]),
  left0=lambda bars: 8 if bars[0] == 1 else 5.2,
