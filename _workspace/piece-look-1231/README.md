@@ -8,3 +8,5 @@ Two lines in the page's <head> after `</style>` (before the lock's line): `<link
 - Test: `t-look.py .` (48) and `t-look-all.py .` (256: 320, 390, 820, 1280 px). Not seen: a real iPad or phone, Safari.
 
 31 Dec 22:25-22:27 (Library): on a computer the number line stands in the text column (it was 1080 px wide), its two buttons on a row that scrolls away; practice pages have Names again (note names on the picture under the keys and on the lit keys; on by default, kept on the device). Both live only in lib/pb-piece.css and lib/pb-piece.js.
+
+31 Dec 23:15 (Library): Names is also on the score itself: each name takes the free place nearest its note (onScore in lib/pb-piece.js); on by default (her word).
