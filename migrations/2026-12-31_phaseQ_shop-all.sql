@@ -22,7 +22,7 @@ create policy product_files_admin on public.product_files for select to authenti
 alter table public.pb_content add column if not exists url text check (url is null or url ~ '^/[a-z0-9/._-]{1,200}$');
 
 -- ── 2. the products, all OFF ──────────────────────────────────────────────────────────────────────────────────────
--- Prices: Note Writer 12 and 79, Rhythm Writer 12 and 20 for two (decided); Scales 8, 8, 12, Chords 12, Diary 6 (her 29 Dec yes); a piece 15 (31 Dec, on its page).
+-- Prices: Note Writer 12 and 79, Rhythm Writer 12 and 20 for two (decided); Scales 8, 8, 12, Chords 12, Diary 6 (her 29 Dec yes); a piece by its number of small pieces: up to 8 = 8, 9 to 18 = 12, 19 or more = 15 (her 1 Jan 2027 yes).
 -- Books 5 to 8 carry no subtitle yet: their contents are still being put in the new order.
 insert into public.products (id, title, licence, price_cents, file_path, download_name, active, sort) values
   ('note-writer-2', 'Note Writer Book 2: The whole staff',                    'personal', 1200, 'note-writer/book-2.pdf', 'Note Writer Book 2.pdf', false, 20),
@@ -43,13 +43,13 @@ insert into public.products (id, title, licence, price_cents, file_path, downloa
   ('chords',        'Chords',                                                 'personal', 1200, 'scales/chords.pdf', 'Chords.pdf', false, 240),
   ('practice-diary','Practice Diary: 12 weeks',                               'personal',  600, 'practice-diary/practice-diary.pdf', 'Practice Diary.pdf', false, 250),
   ('piece-mozart-k485',          'Mozart: Rondo in D, K. 485 (analysis and practice)',                   'personal', 1500, null, null, false, 310),
-  ('piece-mozart-k545-1',        'Mozart: Sonata in C, K. 545, first movement (analysis and practice)',  'personal', 1500, null, null, false, 320),
-  ('piece-bach-bwv799',          'Bach: Sinfonia 13 in A minor, BWV 799 (analysis and practice)',        'personal', 1500, null, null, false, 330),
-  ('piece-debussy-flaxen-hair',  'Debussy: The girl with the flaxen hair (analysis and practice)',       'personal', 1500, null, null, false, 340),
-  ('piece-beethoven-fur-elise',  'Beethoven: Für Elise (analysis and practice)',                         'personal', 1500, null, null, false, 350),
-  ('piece-satie-gymnopedie-1',   'Satie: Gymnopédie No. 1 (analysis and practice)',                      'personal', 1500, null, null, false, 360),
-  ('piece-burgmuller-arabesque', 'Burgmüller: L’arabesque (analysis and practice)',                      'personal', 1500, null, null, false, 370),
-  ('piece-mozart-k2',            'Mozart: Minuet in F, K. 2 (analysis and practice)',                    'personal', 1500, null, null, false, 380)
+  ('piece-mozart-k545-1',        'Mozart: Sonata in C, K. 545, first movement (analysis and practice)',  'personal', 1200, null, null, false, 320),
+  ('piece-bach-bwv799',          'Bach: Sinfonia 13 in A minor, BWV 799 (analysis and practice)',        'personal', 1200, null, null, false, 330),
+  ('piece-debussy-flaxen-hair',  'Debussy: The girl with the flaxen hair (analysis and practice)',       'personal', 1200, null, null, false, 340),
+  ('piece-beethoven-fur-elise',  'Beethoven: Für Elise (analysis and practice)',                         'personal', 1200, null, null, false, 350),
+  ('piece-satie-gymnopedie-1',   'Satie: Gymnopédie No. 1 (analysis and practice)',                      'personal', 1200, null, null, false, 360),
+  ('piece-burgmuller-arabesque', 'Burgmüller: L’arabesque (analysis and practice)',                      'personal',  800, null, null, false, 370),
+  ('piece-mozart-k2',            'Mozart: Minuet in F, K. 2 (analysis and practice)',                    'personal',  800, null, null, false, 380)
 on conflict (id) do nothing;
 
 insert into public.product_files (product_id, sort, title, file_path, download_name)
