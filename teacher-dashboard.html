@@ -7067,6 +7067,7 @@ function App() {
       const uid = session.user.id;
       setUserId(uid);
       setUserEmail((session.user && session.user.email) || "");
+      _supabase.rpc("pb_is_admin").then(({ data }) => { if (data === true) try { localStorage.setItem("pb_not_counted", "1"); } catch (e) {} }, () => {});   // her own visits are not counted (build-site.py)
 
       const [{ data: sData, error: sErr }, { data: lData, error: lErr }, { data: oData, error: oErr }] = await Promise.all([
         _supabase.from("students").select("*").eq("user_id", uid).order("created_at"),

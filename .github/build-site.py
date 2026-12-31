@@ -17,6 +17,11 @@ ROOT = {'CNAME', 'ads.txt', 'robots.txt', 'sitemap.xml', 'auth.js', 'butler-engi
         'data_technical_ameb.js', 'drills.app.js', 'og-image.png', 'piano-butler-logo.svg'}   # and every root .html
 NEVER = re.compile(r'(^|/)Syllabus/|(^|/)\.|\.(md|py|sh|command|tgz|zip|bak)$|^drills\.src\.html$')
 
+# Her own visits are not counted (her 1 Jan 2027 "내건 빼고 세줘야지"). A device that opened account.html, the dashboard or the shop
+# admin as the owner keeps pb_not_counted = 1; this line, put before the Google tag of every page that goes out, turns the tag off there.
+TAG = re.compile(rb'<script async(?:="")? src="https://www\.googletagmanager\.com/gtag/js\?id=G-D232EW4QWF">')
+OFF = b"<script>try{if(localStorage.getItem('pb_not_counted')==='1')window['ga-disable-G-D232EW4QWF']=true}catch(e){}</script>"
+
 def wanted(f):
     if NEVER.search(f): return False
     if '/' not in f: return f in ROOT or f.endswith('.html')
@@ -46,9 +51,17 @@ def main(out):
         return 1
     for need in ('index.html', 'CNAME', 'sitemap.xml', 'robots.txt', 'drills.html', 'drills.app.js'):
         if need not in out_set: print('STOPPED: missing', need); return 1
+    off = 0
     for f in go:
-        t = os.path.join(out, f); os.makedirs(os.path.dirname(t) or '.', exist_ok=True); shutil.copyfile(f, t)
+        t = os.path.join(out, f); os.makedirs(os.path.dirname(t) or '.', exist_ok=True)
+        if f.endswith('.html'):
+            b = open(f, 'rb').read(); m = TAG.search(b)
+            if m: b = b[:m.start()] + OFF + b[m.start():]; off += 1
+            elif b'googletagmanager.com/gtag/js' in b: print('note: her own visits are still counted on', f)
+            open(t, 'wb').write(b)
+        else: shutil.copyfile(f, t)
     print(f'{len(go)} files published, {len(tracked) - len(go)} kept back')
+    print(f'{off} pages leave the owner out of the visitor numbers')
     tops = sorted({f.split("/")[0] for f in tracked if '/' in f} - {f.split("/")[0] for f in go})
     print('folders kept back:', ', '.join(tops))
     return 0

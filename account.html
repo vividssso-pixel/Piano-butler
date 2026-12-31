@@ -74,7 +74,7 @@ footer{max-width:560px;width:100%;margin:0 auto;padding:0 20px 24px;font-size:12
     <p>Signed in as <b id="who"></b></p>
     <h2>What I bought</h2>
     <div id="books"></div>
-    <div id="teacher" hidden><h2>Teacher</h2><p><a href="/teacher-dashboard.html">Open the dashboard</a> · <a href="/admin-shop.html">Shop</a></p></div>
+    <div id="teacher" hidden><h2>Teacher</h2><p><a href="/teacher-dashboard.html">Open the dashboard</a> · <a href="/admin-shop.html">Shop</a></p><p>Your own visits on this device are not counted in the visitor numbers.</p></div>
     <p style="margin-top:36px"><button class="quiet" id="out" type="button">Sign out</button></p>
   </section>
 
@@ -134,7 +134,7 @@ footer{max-width:560px;width:100%;margin:0 auto;padding:0 20px 24px;font-size:12
   function line(t){ var p = document.createElement('p'); p.textContent = t; $('books').replaceChildren(p); }
   async function inside(user){
     show('s-in'); $('who').textContent = user.email || ''; $('teacher').hidden = true; line('One moment…');
-    sb.rpc('pb_my_access', { p_token: null }).then(function(a){ $('teacher').hidden = !(a.data && a.data.who === 'admin'); }, function(){});
+    sb.rpc('pb_my_access', { p_token: null }).then(function(a){ var me = !!(a.data && a.data.who === 'admin'); $('teacher').hidden = !me; if (me) try { localStorage.setItem('pb_not_counted', '1'); } catch (e) {} }, function(){});
     var r; try { r = await sb.rpc('pb_my_books'); } catch (e) { r = { error: e }; }
     if (r.error || !r.data || !r.data.ok) { line('This could not load. Please open this page again in a minute.'); return; }
     if (!r.data.books.length) { line('What you buy with this email appears here, to use again whenever you need it.'); return; }
