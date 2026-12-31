@@ -141,7 +141,7 @@ def build(SITE, c):
 <div class="tempo cg"></div></div><p class="msg" id="pHint" style="min-height:0"></p>
 <p class="legend"><b>Beat</b>: an orange box on the score stands on the beat you hear; the first beat is stronger. <b>Click</b>: you hear it. <b>Count</b>: the words 1 + 2 + under the box (say “and” for +). <b>Count-in</b>: one bar before each start. <b>Speed</b>: − and + change it by one (hold to run); <b>Tap</b> sets it to the beat you tap; the mark on the slider is “At speed”. {c['speedtext']} On a phone, the ⋯ button holds Beat, Click, Count, Count-in and Loop.</p>
 <h4>Three in a row</h4><p>Play it on your piano. Tap a circle each time it goes well. A slip? Start the row again.</p><div class="row dots"><button class="dot" aria-label="Good, 1"></button><button class="dot" aria-label="Good, 2"></button><button class="dot" aria-label="Good, 3"></button><button class="btn ghost" id="pReset">Start again</button></div><p class="msg" id="starmsg"></p>
-<div class="parent"><b>For parents:</b> pick one piece, set the speed to {round(c['bpm'] * c['rates'][1])}, and press Play together. Three good tries earn a star (kept on this device).</div></section>
+<div class="parent"><b>Where to start:</b> pick one piece and press Slow. Listen once, then play along on your piano. Three good tries in a row earn you a star (kept on this device).</div></section>
 <div class="src"><p>© 2026 Piano Butler. All rights reserved.</p></div></main>'''
     used = set(re.findall(r'data-t="(\w+)"', ana)); assert used <= set(T), used - set(T); assert used == set(T), f'a word without a place in the text: {set(T) - used}'
     css = rd('page.css') + rd('beat.css')
