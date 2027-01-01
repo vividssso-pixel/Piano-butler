@@ -28,8 +28,35 @@ MEAN = {                                  # printed: (shown, language, meaning)
  'dolce': ('dolce', 'it', 'sweetly'),
  'Risoluto': ('Risoluto', 'it', 'boldly, sure of yourself'),
  'calando': ('calando', 'it', 'softer and softer, and usually a little slower'),
+ # the older pages (marks_old.py)
+ 'Andante très expressif': ('Andante très expressif', 'fr', 'at a walking pace, with great feeling'),
+ 'con sordina': ('con sordina', 'it', 'with the mute (muted, very soft)'),
+ 'Tempo rubato': ('Tempo rubato', 'it', 'the time may bend a little'),
+ 'm.d.': ('m.d. (main droite)', 'fr', 'the right hand plays these notes'),
+ 'peu à peu cresc. et animé': ('peu à peu cresc. et animé', 'fr', 'little by little, louder and livelier'),
+ 'dim. molto': ('dim. molto (diminuendo molto)', 'it', 'much softer, little by little'),
+ 'un poco mosso': ('un poco mosso', 'it', 'a little more moving'),
+ 'En animant': ('En animant', 'fr', 'getting livelier'),
+ 'più cresc.': ('più cresc. (più crescendo)', 'it', 'louder still, little by little'),
+ 'Calmato': ('Calmato', 'it', 'calm'),
+ 'a Tempo 1º': ('a Tempo 1º (a tempo primo)', 'it', 'back to the first speed'),
+ 'morendo jusqu’à la fin': ('morendo jusqu’à la fin', 'fr', 'dying away to the end'),
+ 'Allegretto': ('Allegretto', 'it', 'fairly fast, a little slower than Allegro'),
+ 'legato': ('legato', 'it', 'smoothly, each note joined to the next'),
+ 'Andantino': ('Andantino', 'it', 'a little faster than Andante (a walking pace)'),
+ 'sempre legato': ('sempre legato', 'it', 'always smooth'),
+ 'sempre legatissimo': ('sempre legatissimo', 'it', 'always as smooth as you can'),
+ 'agitato': ('agitato', 'it', 'restless, excited'),
+ 'rit.': ('rit. (ritardando)', 'it', 'slower, little by little'),
+ 'lento': ('lento', 'it', 'slow'),
+ 'Ped. ✻': ('Ped. and ✻', '', 'press the right pedal, and let it up at the star'),
+ 'Trois Nouvelles Etudes': ('Trois Nouvelles Etudes', 'fr', 'three new studies'),
+ 'Etudes de Perfection de la Méthode des Méthodes': ('Etudes de Perfection de la Méthode des Méthodes de Moscheles et Fétis', 'fr', 'advanced studies from the “Method of Methods” by Moscheles and Fétis'),
+ 'Fantasie': ('Fantasie', 'de', 'fantasia, a piece free in form'),
+ 'C-moll': ('C-moll', 'de', 'C minor'),
+ 'Die zu dieser Fantasie': ('Die zu dieser Fantasie gehörende unvollendete Fuge wird im Anhang II mitgetheilt', 'de', 'The unfinished fugue that belongs to this fantasia is printed in Appendix II.'),
 }
-LET = {'pp': ('pp (pianissimo)', 'very soft'), 'p': ('p (piano)', 'soft'), 'mf': ('mf (mezzo forte)', 'half loud'), 'f': ('f (forte)', 'loud'), 'sf': ('sf (sforzando)', 'suddenly strong')}
+LET = {'ppp': ('ppp (pianississimo)', 'as soft as you can'), 'sfp': ('sfp (sforzando-piano)', 'one strong note, then soft at once'), 'rf': ('rf (rinforzando)', 'suddenly stronger'), 'poco f': ('poco f (poco forte)', 'a little loud'), 'più f': ('più f (più forte)', 'louder still'), 'pp': ('pp (pianissimo)', 'very soft'), 'p': ('p (piano)', 'soft'), 'mf': ('mf (mezzo forte)', 'half loud'), 'f': ('f (forte)', 'loud'), 'sf': ('sf (sforzando)', 'suddenly strong')}
 def letters(S, bars):
     """the letters printed in these bars, in order: DYN and DYN_UP {(bar, place): letters}, TEXT {bar: [(where, text, kind)]} (burgmuller), PP {bars} (elise)"""
     cut, tail = getattr(S, 'CUT', {}), getattr(S, 'TAIL', {}); got = []
@@ -62,5 +89,7 @@ def of(S, svgs, bars, beat='crotchets'):
         assert t in MEAN, f'a printed word without its meaning: {t!r} (onepage/marks.py)'
         out.append(MEAN[t])
         if m: out.append((f'♩ = {m[2]}', '', f'{m[2]} {beat} in a minute'))
-    out += [(LET[t][0], 'it', LET[t][1]) for t in letters(S, bars)]
+    return line(out + [(LET[t][0], 'it', LET[t][1]) for t in letters(S, bars)])
+def line(out):
+    """out: [(shown, language, meaning)]"""
     return '<p class="marks"><b>On the score</b>' + ''.join(f'<span><i{f" lang={chr(34)}{l}{chr(34)}" if l else ""}>{html.escape(a)}:</i> {html.escape(z)}</span>' for a, l, z in out) + '</p>' if out else ''
