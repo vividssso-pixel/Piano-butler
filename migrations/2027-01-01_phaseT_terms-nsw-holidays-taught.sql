@@ -1,12 +1,12 @@
--- Phase S (1 Jan 2027, her 19:43-19:48): terms follow the NSW public school terms, and the school holidays are
+-- Phase T (1 Jan 2027, her 19:43-19:48): terms follow the NSW public school terms, and the school holidays are
 -- teaching weeks.
 --   * Term 1 2027 starts on Wed 3 Feb, the students' first day (was Thu 28 Jan, the first staff day), in the defaults
 --     used where her settings hold no terms (the dashboard's STUDIO_DEFAULT says the same).
 --   * A day between two terms is no longer a day with no lesson: she teaches in the school holidays, and a student who is
 --     away is taken off for those weeks on the dashboard (a skip for each week, which pb_sessions already leaves out).
 --     pb_day_off now says why only for a closed range ("Christmas break") or a Settings day (public holidays).
--- Nothing else changes. Run after phase R (already run). Supabase > SQL Editor > New query > paste all > Run. Safe to run again.
--- Test: _workspace/sql-tests/phaseS-sqltest.mjs.
+-- Nothing else changes. Run after phase R (already run). (Named T: phase S is the Director's private piece pages.). Supabase > SQL Editor > New query > paste all > Run. Safe to run again.
+-- Test: _workspace/sql-tests/phaseT-sqltest.mjs.
 
 -- The teacher's terms, Settings days and closed ranges, merged with the defaults. Not callable by families.
 create or replace function public.pb_studio_off(p_teacher uuid)
@@ -49,7 +49,7 @@ as $$
   from s;
 $$;
 
--- Why a day has no lesson ('' when it has one): a closed range or a Settings day. Days between terms are lessons (phase S).
+-- Why a day has no lesson ('' when it has one): a closed range or a Settings day. Days between terms are lessons (phase T).
 create or replace function public.pb_day_off(p_off jsonb, p_day date)
 returns text
 language sql
