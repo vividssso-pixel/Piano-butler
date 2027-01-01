@@ -2,6 +2,8 @@ name: Deploy to GitHub Pages
 
 # Only the files the public site needs are published (.github/build-site.py), not the whole repository.
 # force_orphan: the gh-pages branch keeps the newest version only, so files taken out do not stay in its history.
+# Paid piece pages (1 Jan 2027): with the secret PB_PAGE_SECRET (repository Settings > Secrets and variables > Actions)
+# they go out as a shell + the full page encrypted (.github/pb_private.py); without it they go out whole, as before.
 on:
   push:
     branches:
@@ -20,8 +22,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Encryption library for the paid pages
+        run: python -m pip install --quiet "cryptography>=42"
+
       - name: Choose the public files
-        run: python3 .github/build-site.py _site
+        env:
+          PB_PAGE_SECRET: ${{ secrets.PB_PAGE_SECRET }}
+        run: python .github/build-site.py _site
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v3

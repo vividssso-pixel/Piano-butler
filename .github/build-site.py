@@ -8,6 +8,8 @@ A file goes out only if it is tracked by git AND named below. Everything else st
 A NEW top-level folder that visitors need must be added to DIRS.
 The run STOPS (and the live site stays as it was) when a page that goes out names a file of ours that would be left behind."""
 import os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pb_private   # paid piece pages: a shell + the full page encrypted (1 Jan 2027)
 from urllib.parse import unquote
 
 DIRS = ['ABRSM', 'AMusA', 'CertP', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'LMusA', 'Prelim', 'Trinity',
@@ -51,17 +53,28 @@ def main(out):
         return 1
     for need in ('index.html', 'CNAME', 'sitemap.xml', 'robots.txt', 'drills.html', 'drills.app.js'):
         if need not in out_set: print('STOPPED: missing', need); return 1
-    off = 0
+    secret = os.environ.get('PB_PAGE_SECRET', '').strip()
+    if secret and not re.fullmatch(r'[a-f0-9]{64}', secret):
+        print('STOPPED: PB_PAGE_SECRET must be 64 hex characters (openssl rand -hex 32).'); return 1
+    off = sealed = 0; whole = []
     for f in go:
         t = os.path.join(out, f); os.makedirs(os.path.dirname(t) or '.', exist_ok=True)
         if f.endswith('.html'):
             b = open(f, 'rb').read(); m = TAG.search(b)
             if m: b = b[:m.start()] + OFF + b[m.start():]; off += 1
             elif b'googletagmanager.com/gtag/js' in b: print('note: her own visits are still counted on', f)
+            if pb_private.locked_id(b.decode('utf-8', 'ignore')):
+                if secret:
+                    try: shell, pbx = pb_private.publish(f, b, secret)
+                    except Exception as e: print('NOTE: the paid page', f, 'could not be sealed and is NOT published this time:', e); continue
+                    open(t, 'wb').write(shell); open(t[:-5] + '.pbx', 'wb').write(pbx); sealed += 1; continue
+                whole.append(f)
             open(t, 'wb').write(b)
         else: shutil.copyfile(f, t)
     print(f'{len(go)} files published, {len(tracked) - len(go)} kept back')
     print(f'{off} pages leave the owner out of the visitor numbers')
+    print(f'{sealed} paid pages published as a shell + the full page encrypted')
+    if whole: print(f'NOTE: PB_PAGE_SECRET is not set, so {len(whole)} paid pages went out WHOLE, as before 1 Jan 2027: ' + ', '.join(whole[:4]) + ' …')
     tops = sorted({f.split("/")[0] for f in tracked if '/' in f} - {f.split("/")[0] for f in go})
     print('folders kept back:', ', '.join(tops))
     return 0
