@@ -9,4 +9,4 @@ function data() { const d = db(); const ex = (id, f) => { const r = d.students.f
     await p.click('[data-testid=fees-mode-term]'); await p.waitForTimeout(300);
     for (const t of await p.$$eval('[data-testid^=term-]', a => a.map(x => x.getAttribute('data-testid')))) { await p.click(`[data-testid=${t}]`); await p.waitForTimeout(250); o.push(t + ' ' + (await p.textContent('[data-testid=fees-totals]')).replace(/\s+/g,' ').replace(/Download.*/,'')); }
     res[f] = o; console.log(f, errs.length ? errs : 'no errors'); }
-  const same = JSON.stringify(res['base.html']) === JSON.stringify(res['new.html']); res['new.html'].forEach(x => console.log(x)); console.log(same ? 'TOTALS IDENTICAL' : 'TOTALS DIFFER'); await b.close(); })();
+  const same = JSON.stringify(res['base.html']) === JSON.stringify(res['new.html']); res['new.html'].forEach((x, i) => console.log((x === res['base.html'][i] ? 'same ' : 'DIFF ') + x + (x === res['base.html'][i] ? '' : '   | was ' + res['base.html'][i].split(' ').slice(1, 4).join(' ')))); console.log(same ? 'TOTALS IDENTICAL' : 'TOTALS DIFFER'); await b.close(); })();

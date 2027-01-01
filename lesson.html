@@ -240,14 +240,13 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outli
   function demoFrom(){ var p = syd(new Date()); return ymdUTC(new Date(Date.UTC(p.y, p.mo - 1, p.d + 42))); }
   function ymdUTC(c){ return c.getUTCFullYear() + '-' + String(c.getUTCMonth() + 1).padStart(2, '0') + '-' + String(c.getUTCDate()).padStart(2, '0'); }
   var YMD = /^\d{4}-\d{2}-\d{2}$/;
-  // why a day has no lesson ('' when it has one): a closed range, a Settings day, or a day on or after the first
-  // term's first day that is in no term (Studio phase K; the dashboard's stOffWhy and the server's pb_day_off).
+  // why a day has no lesson ('' when it has one): a closed range or a Settings day (Studio phase K; since M13 / phase S
+  // the school holidays between terms are lessons, as on the dashboard and in the server's pb_day_off).
   function dayOff(ymd){
     var off = info && info.off; if (!off || typeof off !== 'object') return '';
     var cl = Array.isArray(off.closed) ? off.closed : [], days = Array.isArray(off.days) ? off.days : [], terms = (Array.isArray(off.terms) ? off.terms : []).filter(function(t){ return t && YMD.test(t.start) && YMD.test(t.end); });
     for (var i = 0; i < cl.length; i++) { var c = cl[i]; if (c && YMD.test(c.from) && ymd >= c.from && ymd <= (YMD.test(c.to) ? c.to : c.from)) return c.label || 'Studio closed'; }
     if (days.indexOf(ymd) >= 0) return 'No lesson';
-    if (terms.length && ymd >= terms.map(function(t){ return t.start; }).sort()[0] && !terms.some(function(t){ return ymd >= t.start && ymd <= t.end; })) return 'Holidays';
     return '';
   }
   var skipped = [];   // usual lessons left out because the studio is closed: [{ t, why }]

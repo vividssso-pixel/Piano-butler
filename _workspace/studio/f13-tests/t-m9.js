@@ -74,7 +74,7 @@ const clip = () => { window.__CLIP = []; Object.defineProperty(navigator, 'clipb
   await p.screenshot({ path: `m9-drag-${W}.png`, fullPage: false });
   await p.click('[data-testid=cf-pending-move]'); await p.waitForTimeout(800);
   const ov = await p.evaluate(() => (window.__DB.lesson_overrides || []).filter(o => o.student_id === 's2'));
-  ok(ov.length === 1 && ov[0].from_week === '2027-01-25' && ov[0].slot_idx === 1, 'Move: a from-this-week change from the term\'s first week (' + JSON.stringify(ov[0] || {}) + ')');
+  ok(ov.length === 1 && ov[0].from_week === '2027-02-01' && ov[0].slot_idx === 1, 'Move: a from-this-week change from the term\'s first week (' + JSON.stringify(ov[0] || {}) + ')');
   x = await ex('s2');
   ok(x.confirm && x.confirm['2027-T1'].st === 'moved', 'Confirm keeps it as moved');
   ok(await n(p, '[data-testid=cf-picked] [data-testid=cf-copy-tell]') === 1 && /let the family know/.test(await p.textContent('[data-testid=cf-picked]')), 'then: "let the family know" with the message');
