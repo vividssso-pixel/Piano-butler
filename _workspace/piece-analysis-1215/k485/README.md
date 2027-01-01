@@ -5,9 +5,9 @@ Pages: `analysis/mozart-rondo-d-major-k485.html` and `-practice.html` (noindex, 
 
 ## Sources
 - Her scan (modern copy, 7 pages): every note, slur and dot typed from it. Left out: its fingering and its small italic loudness signs. Kept: the large ones (f 60, 64; p 66, 156, 158, 162; cresc. 157, 161; calando 164; pp 166).
-- Cotta, Stuttgart 1871, ed. Lebert (public domain; Bayerische Staatsbibliothek bsb11134704, scans 5-11): looked at page by page beside ours, not note by note.
+- Cotta, Stuttgart 1871, ed. Lebert (public domain; Bayerische Staatsbibliothek bsb11134704, scans 5-11): compared note by note, all 167 bars, both hands, 1 Jan 2027 (two independent readers, one forwards, one backwards; same list; the main author zoomed bars 5, 41, 115, 120, 154). Every difference (we keep her copy, her 29 Dec "as in the score"): LH quaver 4 of bars 5 6 13 14 99 100 is B (ours A), of 75 76 is E (ours D); 41 last LH chord F natural (ours F sharp); 115 LH C natural (ours C sharp); 89 LH D a dotted crotchet (ours held the bar); 120 LH low A from beat 1 (ours beat 2); 154 LH D+G (ours G); 27 RH has a turn (ours none); 162 RH no small A (ours has one).
 - Henle HN 895, preface and comments (PDF links in content.py SOURCES): all the history.
-- The autograph (Morgan, Heineman MS 154): NOT compared. Henle: bar 41, last left-hand note, has no sign in the autograph (Henle reads F natural; her copy and 1871 print F sharp; ours F sharp). Bar 166: the place of pp is unclear.
+- The autograph (Morgan, Heineman MS 154): NOT compared. Henle: bar 41, last left-hand note, has no sign in the autograph (Henle and 1871 read F natural; her copy F sharp; ours F sharp). Bar 166: the place of pp is unclear.
 
 ## Our choices
 - Small notes on the beat, quick (as the little staff over bar 1 of her copy). 1871 writes them out as even quavers; the page says so.
