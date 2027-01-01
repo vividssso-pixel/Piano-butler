@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """eng/heads.json -> notes.json: [bar, pos, len, midi, hand, loudness, sound length, flag (1 a tie starts, 2 held), id, name], in crotchets.
-Printed loudness: f in 60 and 64, p in 66, 156, 158, 162, cresc. in 157 and 161, calando in 164, pp in 166. All other loudness is ours.
+Printed loudness: f in 60 and 64, p in 62, 66, 156, 158, 162, cresc. in 157 and 161, calando in 164, pp in 166. All other loudness is ours.
 Small notes start ON the beat and are quick (semiquaver, then the main note), as the little staff over bar 1 of her copy shows. Trills start on the written note; short trills are note, above, note;
 turns are above, note, below, note. The notes of trills and turns that are not printed are extra rows with ids from 9000. Checked against LilyPond's own MIDI of the whole."""
 import json, mido

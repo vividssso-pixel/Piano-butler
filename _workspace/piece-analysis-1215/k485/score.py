@@ -87,14 +87,14 @@ S = {
  148: ("d''4 r r8 d''^ e''^ fis''^", "clefB r8 d d' d cis' d c'! d"), 149: ("g''2( fis''8 e'' d'' cis'')", "b8 d bes d a d g d"), 150: ("a''4.( fis''8) d'' d''^ e''^ fis''^", LDS),
  151: ("a''8( g''4 a''16 g'' fis''8 e'' d'' cis'')", "b!8 d bes d a d g d"), 152: ("a''4(~ a''16 fis'' a'' fis'') d''8 d''^ e''^ fis''^", LDS),
  153: (turnfig("g''", "a''", "fis''", "gis''") + ' ' + turnfig("a''", "b''", "gis''", "ais''"), "<d b>2 <d fis>"),
- 154: ("3{ b''8( cis''' d''' } 3{ cis''' b'' a''! } 3{ g''! a'' g'' } 3{ fis'' e'' d'') }", "g4 r r2"), 155: ("q:d'' cis''4 cis''8. cis''16 cis''4 cis''", "<a e' g'>1"),
+ 154: ("3{ b''8( cis''' d''' } 3{ cis''' b'' a''! } 3{ g''! a'' g'' } 3{ fis'' e'' d'') }", "<d g>4 r r2"), 155: ("q:d'' cis''4 cis''8. cis''16 cis''4 cis''", "<a e' g'>1"),
  156: ("d''4 r r2", CT), 157: ("R", "d,8( cis e, cis g, cis e, cis)"), 158: (tune("a'", "g'", "fis'", "e'", "d'"), CT), 159: ("q:d' cis'4 cis'8. cis'16 cis'4 cis'", CC),
  160: ("d'4 r r2", CT), 161: (tune("g'", "fis'", "e'", "d'", "cis'"), CC), 162: ("g:a' a''2 g:g'' fis''4 g:e'' d''", CT), 163: ("q:d'' cis''4 cis''8. cis''16 cis''4 cis''", CC),
  164: ("d''2 d''8 cis'' b' cis'' | s2 g'2", "d,8( a, fis, a, a,, a, e, a,)"), 165: ("d''2 d''8 cis'' b' cis'' | fis'2 g'", "d,8( a, fis, a, a,, a, e, a,)"),
  166: ("<fis' d''>4 r <fis' d''> r", "d,4 r <d, d> r"), 167: ("<fis' d''>2 r", "<d, d>2 r")}
 for a, b in {30: 28, 31: 29, 33: 32, 45: 43, 46: 44, 95: 9, 96: 2, 97: 3, 98: 4, 99: 5, 100: 5, 132: 131, 140: 138, 141: 139}.items(): S[a] = S[b]
 S[45] = (S[43][0], S[43][1]); S[36] = S[36]
-DYN = {(60, 0): 'f', (64, 0): 'f', (66, 0): 'p', (156, 0): 'p', (157, 0): 'cresc.', (158, 0): 'p', (161, 0): 'cresc.', (162, 0): 'p', (164, 2): 'calando', (166, 2): 'pp'}
+DYN = {(60, 0): 'f', (62, 0): 'p', (64, 0): 'f', (66, 0): 'p', (156, 0): 'p', (157, 0): 'cresc.', (158, 0): 'p', (161, 0): 'cresc.', (162, 0): 'p', (164, 2): 'calando', (166, 0): 'pp'}
 ORDER = list(range(1, 168)); LAST = 167; BL = {b: 4 for b in ORDER}; LABEL = {b: str(b) for b in ORDER}
 REP_END = {59}; REP_START = set()
 CUT = {b: 1 for b in (16, 53, 78, 90, 148)}; TAIL = {b: b + 200 for b in CUT}; BASE = {t: b for b, t in TAIL.items()}      # the cadence lands on beat 1; what comes after it begins the next piece
