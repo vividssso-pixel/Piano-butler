@@ -9,7 +9,10 @@ async function open(b, file, { w = 1280, h = 900, now = '2027-03-01T09:00:00', d
   await p.clock.install({ time: new Date(now) });
   if (process.env.DRILLS_ON === '1') studio = { ...(studio || {}), drillsOn: true };   // Studio K2: older tests see the drills-linked parts
   await p.addInitScript(([db, studio]) => { window.__DB = db; window.__STUDIO = studio; }, [db, studio]);
-  for (const f of (init || [])) await p.addInitScript(f);   // Studio K3: a test's own stubs (e.g. rpc)
+  // Studio M12: every fake client answers rpc (the Director's pb_is_admin call on load); a test's own stub replaces this
+  const defRpc = () => { let v; Object.defineProperty(window, 'supabase', { configurable: true, get: () => v, set: (x) => { const c0 = x.createClient;
+    v = { ...x, createClient: (...a) => { const c = c0(...a); if (!c.rpc) c.rpc = () => Promise.resolve({ data: null, error: { message: 'not in the fake' } }); return c; } }; } }); };
+  for (const f of [defRpc, ...(init || [])]) await p.addInitScript(f);   // Studio K3: a test's own stubs (e.g. rpc)
   if (process.env.FEES_VIEW) await p.addInitScript(v => { try { localStorage.setItem('pb_fees_view_v1', v); } catch (e) {} }, process.env.FEES_VIEW);   // Studio F17: older tests read the cards
   await p.route('**/*', r => {
     const u = r.request().url();
