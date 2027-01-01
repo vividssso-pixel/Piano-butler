@@ -4,6 +4,7 @@ Page order, the one map at the top, the beat square, the signs, pop-up words: MO
 import json, os, re, html
 from signs import unfold
 from beats import edges
+import marks as MK
 import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'royal')); import royal as RY; import topline as TL
 HERE = os.path.dirname(os.path.abspath(__file__)); E = html.escape
 fmt = lambda s: f'{int(round(s)) // 60}:{int(round(s)) % 60:02d}'
@@ -66,6 +67,7 @@ def build(SITE, c):
         s = re.sub(r'width="[^"]+mm" height="[^"]+mm" ', 'aria-hidden="true" ', s, count=1).replace('xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" ', '')
         s = re.sub(r'(scale\([^)]*\))|\.(\d{3})\d+', lambda m: m[1] or '.' + m[2], s); s = re.sub(r' ry="0.000"| x="0.000"', '', s); s = re.sub(r'\s*\n\s*', '', s)
         return dict(svg=s, w=min(100, round(100 * v[2] / maxw, 1)), bars=Bx)
+    import score as SCORE; mk = lambda key, bars: MK.of(SCORE, [open(f'eng/svg/{n}.svg').read() for n, _ in meta[key]], bars)      # the printed words and their meaning (marks.py)
     allw = {k: sorted({vb(n)[2] for p in pieces for n, _ in meta[f"{p['id']}-{k}"]}) for k in 'wn'}; MX = {k: v[-1] for k, v in allw.items()}
     LASTMAX.update(MX); mxw = c.get('maxw', lambda p, k: MX[k])
     L = [dict(wide=[line(n, b, mxw(p, 'w') or allw['w'][-2] * 1.02) for n, b in meta[p['id'] + '-w']], narrow=[line(n, b, c['maxw'](p, 'n') if 'maxw' in c else MX['n']) for n, b in meta[p['id'] + '-n']]) for p in pieces]
@@ -102,7 +104,7 @@ def build(SITE, c):
     if c.get('topline'): talk, rbox = TL.talks(c.get('royal', []), rbox, label)      # the talks stand under the title, a small link at their bars
     for i, p in enumerate(pieces):
         body += f'''<section class="piece" id="piece{i+1}" data-p="{i}"><h3 class="band"><span class="pn {SC[p['sec']]}">{i+1}</span> {E(p['t'])} <small>{p['span']} · {SN[p['sec']]}</small></h3>
-<p>{E(p['line'])}</p><div class="score"></div><div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>{rbox.get(i, "")}
+<p>{E(p['line'])}</p><div class="score"></div>{mk(p['id'] + '-w', p['show'])}<div class="row"><button class="btn listen">▶ Listen ({secs(p['play']):.0f} s)</button><button class="btn ghost slow" data-my="">Slow</button><b class="time" aria-live="polite"></b></div>{rbox.get(i, "")}
 <div class="roll"></div><div class="words">{''.join(f'<p>{w}</p>' for w in p['words'])}</div><details><summary>More detail</summary><p>{p['more']}</p></details>
 <p class="links"><a href="{c['slug']}-practice.html#{i+1}">Practise this →</a></p></section>'''
     know = ''.join(f'<div class="know"><h4>{i+1}. {t}</h4>{"".join(f"<p>{x}</p>" for x in ps)}<details><summary>More detail</summary><p>{E(m)}</p></details></div>' for i, (t, ps, m) in enumerate(c['KNOW']))
@@ -138,8 +140,8 @@ def build(SITE, c):
         else: runs.append([p['sec'], [i]])
     for s, ps in runs: tabs += f'<div class="tabrow"><b class="tl {SC[s]}">{SN[s]}</b>' + ''.join(f'<button class="btn ghost ptab{" join" if "+" in x[1] else ""}">{x[1]}</button>' for x in J if int(x[1].split('+')[0]) - 1 in ps) + '</div>'
     prac = f'''<main>{chips(0)}<p class="kick">Practice</p><h1>{c['h1']}</h1><p class="sub">{c['ptext']}</p>
-<section id="practise"><p class="legend">Tap a number: it plays here.</p><div class="pmap"><div class="ptabs">{tabs}</div>{fw(0)}</div><div class="phd"><h3 id="pTitle"></h3><b class="time" aria-live="polite"></b></div>
-<div class="pblk"><div class="score" id="pScore"></div><div class="kb" id="kb" role="img" aria-label="Piano keys: they light as the notes sound"></div><div class="roll" id="pRoll"></div></div>
+<section id="practise"><p class="legend">Tap a number: it plays here. Each number is a small piece of a few bars, not one bar.</p><div class="pmap"><div class="ptabs">{tabs}</div>{fw(0)}</div><div class="phd"><h3 id="pTitle"></h3><b class="time" aria-live="polite"></b></div>
+<div class="pblk"><div class="score" id="pScore"></div><div id="pMarks"></div><div class="kb" id="kb" role="img" aria-label="Piano keys: they light as the notes sound"></div><div class="roll" id="pRoll"></div></div>
 <div class="cbar" role="group" aria-label="Play and practise"><button class="btn cp" id="pPlay">▶ Play</button>
 <div class="cg tgw"><button class="cmore" aria-expanded="false" aria-label="More: beat, click, count, count-in, loop">⋯</button><div class="tgs" role="group" aria-label="Show and hear the beat"><button data-tg="beat">Beat</button><button data-tg="click">Click</button><button data-tg="words">Count</button><button data-tg="count">Count-in</button><button id="pLoop" aria-pressed="false">Loop</button></div></div>
 <div class="cg hd" role="group" aria-label="Hands"><button class="sel" data-hand="b" aria-pressed="true">Both</button><button data-hand="0" aria-pressed="false">Right</button><button data-hand="1" aria-pressed="false">Left</button></div>
@@ -156,6 +158,7 @@ def build(SITE, c):
         dd = dict(D, lines=L, joins={k: v for k, v in jl.items() if (k[0] == 'j') == bool(kind)})
         ry = bool(rdata) and not kind
         if ry: dd['royal'] = rdata
+        if kind: dd['marks'] = [mk(x[3] if isinstance(x[3], str) else pieces[x[3]]['id'] + '-w', joins[int(x[3][1:])] if isinstance(x[3], str) else pieces[x[3]]['show']) for x in J]
         tl = c.get('topline') and not kind; eng = TL.adapt(rd('engine.js')) if tl else rd('engine.js')
         defs = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + ''.join(f'<path id="{k}" d="{x}"/>' for x, k in sym.items()) + '</defs></svg>'
         OPEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'open.json')))      # pages she has opened (her kit writes the slug here, so a rebuild keeps them open)

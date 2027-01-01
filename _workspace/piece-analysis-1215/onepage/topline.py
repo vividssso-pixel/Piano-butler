@@ -36,7 +36,7 @@ def line(c, spans, NH, total, SC):
     assert first[0][0] == 0 and max(last.values()) == NH
     return f'''<section id="map" aria-label="The piece on one line"><div class="lrow"><button class="btn" id="listenFirst">▶ Whole piece ({total})</button><a class="btn ghost" id="toP" href="{c['slug']}-practice.html">Practice →</a></div>
 <div class="lline"><button id="lineGo" aria-label="Play the whole piece">▶</button><div class="lscr{' long' if len(P) > 22 else ''}">{g}</div></div></section>
-<p class="lhint">Tap a {'name' if len(c['names'][P[0]['sec']]) > 2 else 'letter'} or a number: that part plays, and its score shows in a small window.</p>'''
+<p class="lhint">Tap a {'name' if len(c['names'][P[0]['sec']]) > 2 else 'letter'} or a number: that part plays, and its score shows in a small window. Each number is a small piece of a few bars, not one bar.</p>'''
 def whole(c, M, total):
     return f'''<p>Here is the whole piece again, in the order you hear it, with its keys. {c['maptext']} Tap a {'name' if len(c['names'][c['pieces'][0]['sec']]) > 2 else 'letter'} or a number to play it.</p><div class="mwrap">{M}</div><div class="row"><button class="btn" id="playWhole">▶ Play the whole piece ({total})</button><a class="btn ghost" href="{c['slug']}-practice.html">Practise it →</a></div>'''
 WIN = '''<div class="fw" id="win" hidden><div class="fwh"><p class="fwT" aria-live="polite"></p><button class="fwX">■ Stop</button></div><div class="score"></div><a class="fwl" href="#piece1">Read about this piece ↓</a></div>
