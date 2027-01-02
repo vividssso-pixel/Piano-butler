@@ -2,8 +2,9 @@
 """Paid piece pages on the public site (1 Jan 2027, her "비공개 저장소 작업을 지금 하고").
 
 A page that carries  <script src="/lib/pb-lock.js" data-id="piece/...">  is published as TWO files:
-  <name>.html  a shell: the same page with piece 1 only (the other pieces, the whole piece, the check questions
-               and their score data taken out), so a visitor sees exactly what the lock already showed;
+  <name>.html  a shell: the same page with the free pieces only (data-free on the lock tag; the other pieces' words, the check questions
+               and, on a practice page, their score data taken out; an analysis page keeps the notes and the score, so that the
+               whole piece can be heard: her 2 Jan 2027), so a visitor sees exactly what the lock already showed;
   <name>.pbx   the full page, encrypted (AES-256-GCM; 12-byte nonce, then the ciphertext and tag).
 The key is HMAC-SHA256(PB_PAGE_SECRET, "<id>|<v>"), v = the first 16 hex of the full page's SHA-256.
 The database gives the key (pb_page_key, migration S) only when pb_can_open says yes, so the secret lives
@@ -15,7 +16,7 @@ lib/pb-lock.js fetches the key and the .pbx, decrypts in the browser and shows t
 import hashlib, hmac, json, os, re, sys
 from html.parser import HTMLParser
 
-LOCK_V = '0101s'   # the shell asks for this pb-lock.js, so no browser uses a cached one that knows no shells
+LOCK_V = '0102s'   # the shell asks for this pb-lock.js, so no browser uses a cached one that knows no shells
 LOCK = re.compile(r'<script src="/lib/pb-lock\.js[^"]*" data-id="(piece/[a-z0-9-]{1,60})"([^>]*)></script>')
 
 def locked_id(text):
@@ -60,15 +61,19 @@ def _keep_after_whole(attrs):
     c = ' ' + (attrs.get('class') or '') + ' '
     return attrs.get('id') == 'words' or ' src ' in c or ' words ' in c
 
-def _trim_data(text):
+def _free(text):
+    m = re.search(r'\bdata-free="(\d+)"', LOCK.search(text).group(2)); return max(1, int(m.group(1))) if m else 1
+
+def _trim_data(text, free, whole):
     i = text.find('var D=')
     if i < 0: raise ValueError('no var D=')
     D, end = json.JSONDecoder().raw_decode(text, i + 6)
-    first = {int(b) for b, p in D['pieceOf'].items() if p == 0}
+    first = {int(b) for b, p in D['pieceOf'].items() if p < free}
     if not first: raise ValueError('piece 1 has no bars')
-    D['notes'] = [n for n in D['notes'] if n[0] in first]
-    D['lines'] = [D['lines'][0]] + [{k: [] for k in ln} if isinstance(ln, dict) else [] for ln in D['lines'][1:]]
-    D['joins'] = {k: ([] if re.match(r'^j\d+$', k) else v) for k, v in D['joins'].items()}
+    if not whole:
+        D['notes'] = [n for n in D['notes'] if n[0] in first]
+        D['lines'] = D['lines'][:free] + [{k: [] for k in ln} if isinstance(ln, dict) else [] for ln in D['lines'][free:]]
+    D['joins'] = {k: ([] if re.match(r'^j\d+$', k) and int(k[1:]) >= free - 1 else v) for k, v in D['joins'].items()}
     return text[:i + 6] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + text[end:]
 
 def _wrap_scripts(text):
@@ -84,20 +89,20 @@ def _wrap_scripts(text):
     return head + rest
 
 def make_shell(text):
-    """The page with piece 1 only. Stops (ValueError) if the page is not of the known shape."""
-    kids = _body_kids(text)
+    """The page with the free pieces only. Stops (ValueError) if the page is not of the known shape."""
+    kids = _body_kids(text); free = _free(text)
     cut = []
     after_check = False
     for s, e, tag, a in kids:
         if a.get('id') == 'check': after_check = True
-        if tag == 'section' and 'piece' in (a.get('class') or '').split() and a.get('data-p') not in (None, '0'): cut.append((s, e))
+        if tag == 'section' and 'piece' in (a.get('class') or '').split() and a.get('data-p') is not None and int(a['data-p']) >= free: cut.append((s, e))
         elif after_check and tag == 'details' and not _keep_after_whole(a): cut.append((s, e))   # the check questions; the whole piece's
-        # own controls stay (the page's engine looks for them), its score comes from D.lines, which keeps piece 1 only
+        # own controls stay (the page's engine looks for them), its score comes from D.lines, which an analysis page keeps whole
     out = text
     for s, e in sorted(cut, reverse=True): out = out[:s] + out[e:]
-    out = _trim_data(out)
+    out = _trim_data(out, free, 'id="listenFirst"' in text)
     out = _wrap_scripts(out)
-    if re.search(r'<section class="piece"[^>]*data-p="[1-9]', out): raise ValueError('a later piece is still in the shell')
+    if any(int(x) >= free for x in re.findall(r'<section class="piece"[^>]*data-p="(\d+)"', out)): raise ValueError('a later piece is still in the shell')
     return out
 
 def seal(full: bytes, pid: str, secret: str):

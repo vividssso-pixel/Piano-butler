@@ -9,4 +9,4 @@ for slug,i in P.items():
         p=f'{sys.argv[1]}/analysis/{f}.html'; s=open(p).read()
         if 'lib/pb-lock.js' in s: print('has it ',f); continue
         assert s.count('</style></head>')==1,f
-        open(p,'w').write(s.replace('</style></head>',f'</style><script src="/lib/pb-lock.js?v=1231" data-id="piece/{i}" data-price="A${A.get(i,12)}"></script></head>')); print('added  ',f)
+        open(p,'w').write(s.replace('</style></head>',f'</style><script src="/lib/pb-lock.js?v=0102" data-id="piece/{i}" data-price="A${A.get(i,12)}"></script></head>')); print('added  ',f)
