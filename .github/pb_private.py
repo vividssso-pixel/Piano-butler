@@ -16,11 +16,11 @@ lib/pb-lock.js fetches the key and the .pbx, decrypts in the browser and shows t
 import hashlib, hmac, json, os, re, sys
 from html.parser import HTMLParser
 
-LOCK_V = '0102s'   # the shell asks for this pb-lock.js, so no browser uses a cached one that knows no shells
+LOCK_V = '0102t'   # the shell asks for this pb-lock.js, so no browser uses a cached one that knows no shells
 LOCK = re.compile(r'<script src="/lib/pb-lock\.js[^"]*" data-id="(piece/[a-z0-9-]{1,60})"([^>]*)></script>')
 
 def locked_id(text):
-    m = LOCK.search(text); return m.group(1) if m else None
+    m = LOCK.search(text); return m.group(1) if m and 'data-free="all"' not in m.group(2) else None   # "all": a whole free piece is published as it is
 
 class _Kids(HTMLParser):
     """Offsets of the direct children of <main>."""
@@ -62,9 +62,10 @@ def _keep_after_whole(attrs):
     return attrs.get('id') == 'words' or ' src ' in c or ' words ' in c
 
 def _free(text):
-    m = re.search(r'\bdata-free="(\d+)"', LOCK.search(text).group(2)); return max(1, int(m.group(1))) if m else 1
+    m = re.search(r'\bdata-free="(\d+)"', LOCK.search(text).group(2)); return int(m.group(1)) if m else 1
 
 def _trim_data(text, free, whole):
+    """free 0 (nothing but the story): piece 1's own data stays, because the page's engine starts from it; the page does not show it"""
     i = text.find('var D=')
     if i < 0: raise ValueError('no var D=')
     D, end = json.JSONDecoder().raw_decode(text, i + 6)
@@ -90,7 +91,7 @@ def _wrap_scripts(text):
 
 def make_shell(text):
     """The page with the free pieces only. Stops (ValueError) if the page is not of the known shape."""
-    kids = _body_kids(text); free = _free(text)
+    kids = _body_kids(text); n = _free(text); free = max(1, n)
     cut = []
     after_check = False
     for s, e, tag, a in kids:
@@ -100,7 +101,7 @@ def make_shell(text):
         # own controls stay (the page's engine looks for them), its score comes from D.lines, which an analysis page keeps whole
     out = text
     for s, e in sorted(cut, reverse=True): out = out[:s] + out[e:]
-    out = _trim_data(out, free, 'id="listenFirst"' in text)
+    out = _trim_data(out, free, n > 0 and 'id="listenFirst"' in text)
     out = _wrap_scripts(out)
     if any(int(x) >= free for x in re.findall(r'<section class="piece"[^>]*data-p="(\d+)"', out)): raise ValueError('a later piece is still in the shell')
     return out

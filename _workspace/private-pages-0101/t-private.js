@@ -21,7 +21,7 @@ async function ctxNew(w){const ctx=await b.newContext({viewport:{width:w,height:
   return r.fulfill({status:204,body:''});});
  return ctx;}
 async function state(p){return p.evaluate(()=>({pieces:document.querySelectorAll('section.piece').length,buy:!!document.getElementById('pbBuy'),locked:document.documentElement.classList.contains('pbL'),wait:document.documentElement.classList.contains('pbWait'),full:!document.querySelector('script[data-full]'),yours:(document.getElementById('pbYours')||{}).textContent||'',lines:(window.D&&D.lines||[]).filter(l=>l&&(l.wide||[]).length).length,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,tabs:document.querySelectorAll('.ptab').length,lp:document.querySelectorAll('.lp').length}))}
-for(const pg of pages){ const fullHtml=fs.readFileSync(path.join(ROOT,pg.replace('.html','.full.html')),'utf8'); const fullPieces=(fullHtml.match(/<section class="piece"/g)||[]).length, free=+(fullHtml.match(/data-free="(\d+)"/)||[0,1])[1], whole=fullHtml.includes('id="listenFirst"');
+for(const pg of pages){ const fullHtml=fs.readFileSync(path.join(ROOT,pg.replace('.html','.full.html')),'utf8'); const fullPieces=(fullHtml.match(/<section class="piece"/g)||[]).length, free=+(fullHtml.match(/data-free="(\d+)"/)||[0,1])[1], whole=fullHtml.includes('id="listenFirst"');   // free 0: the story only (the shell keeps piece 1, unseen)
  for(const w of [390,1280]){ allow=true;
   const ctx=await ctxNew(w); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,140))); p.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss()});
   // A visitor
@@ -29,7 +29,7 @@ for(const pg of pages){ const fullHtml=fs.readFileSync(path.join(ROOT,pg.replace
   const lb=await p.$('#listenFirst')||await p.$('#pPlay'); if(lb){await lb.click().catch(()=>{}); await p.waitForTimeout(1500);}
   const lock2=await p.$('.lp[data-p="'+free+'"], .ptab[data-lock]'); if(lock2){await lock2.click({force:true}).catch(()=>{}); await p.waitForTimeout(800);}
   let s=await state(p);
-  ok(s.buy&&!s.full&&s.pieces===(whole?free:0)&&(whole?s.lines>free:s.lines===free)&&s.sw<=s.cw+1&&!errs.length, `${pg} @${w} visitor: shell, price, the free pieces only (pieces ${s.pieces}, lines ${s.lines}) ${errs.join('|')}`);
+  ok(s.buy&&!s.full&&s.pieces===(whole?Math.max(1,free):0)&&(whole&&free?s.lines>free:s.lines===Math.max(1,free))&&!(await p.$eval('#pbBuy',()=>{const e=document.querySelector('#piece1,#pPlay');return !!e.offsetParent}).catch(()=>false))===(free===0)&&s.sw<=s.cw+1&&!errs.length, `${pg} @${w} visitor: shell, price, the free pieces only (pieces ${s.pieces}, lines ${s.lines}) ${errs.join('|')}`);
   // B student link
   calls.length=0; await p.goto('about:blank'); await p.goto('https://t.test/'+pg+'#k='+STU); await p.waitForTimeout(6000); s=await state(p);
   ok(s.full&&!s.buy&&!s.locked&&!s.wait&&s.pieces===fullPieces&&(s.lines>1||fullPieces===0)&&!errs.length&&s.sw<=s.cw+1, `${pg} @${w} student link: full page written in (pieces ${s.pieces}/${fullPieces}, lines ${s.lines}, yours "${s.yours}", tabs ${s.tabs}) ${errs.join('|')}`);

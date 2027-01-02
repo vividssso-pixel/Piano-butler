@@ -15,10 +15,12 @@ BAD = ('TODO', 'Director', 'her yes', 'pending', 'AMEB', 'ABRSM', 'Trinity', ' e
 LASTMAX = {}
 SHOP = {'bach-sinfonia-13-a-minor-bwv-799': 'bach-bwv799', 'beethoven-fur-elise': 'beethoven-fur-elise', 'burgmuller-arabesque-op100-2': 'burgmuller-arabesque', 'debussy-la-fille-aux-cheveux-de-lin': 'debussy-flaxen-hair',
         'mozart-minuet-f-major-k2': 'mozart-k2', 'mozart-rondo-d-major-k485': 'mozart-k485', 'mozart-sonata-c-major-k545-first-movement': 'mozart-k545-1', 'satie-gymnopedie-1': 'satie-gymnopedie-1'}
+OPEN = ()   # the free pieces (Rondo K. 545, Clair de lune) are of the older frame and carry no lock
 def look(slug, n):
     """the head lines of every piece page: the calmer look and the lock with its price (her 1 Jan 2027: up to 8 small pieces A$8, 9 to 18 A$12, 19 or more A$15; the shop's own prices are in migration Q;
-    free to a visitor, her 2 Jan 2027: the whole piece to hear, and the first 1, 2 or 3 small pieces)"""
-    return f'<link rel="stylesheet" href="/lib/pb-piece.css?v=1231"><script src="/lib/pb-piece.js?v=1231"></script><script src="/lib/pb-lock.js?v=0102" data-id="piece/{SHOP[slug]}" data-price="A${8 if n <= 8 else 12 if n <= 18 else 15}" data-free="{1 if n <= 8 else 2 if n <= 18 else 3}"></script>'
+    free to a visitor, her 2 Jan 2027 21:02: two pieces as a whole (OPEN), of the others the story only)"""
+    free = 'all' if slug in OPEN else '0'
+    return f'<link rel="stylesheet" href="/lib/pb-piece.css?v=1231"><script src="/lib/pb-piece.js?v=1231"></script><script src="/lib/pb-lock.js?v=0102b" data-id="piece/{SHOP[slug]}" data-price="A${8 if n <= 8 else 12 if n <= 18 else 15}" data-free="{free}"></script>'
 def build(SITE, c):
     """c: dict, see the page.py files. Bars are keys of `order` (an ending's second bar may have its own key, e.g. 108).
     A phrase may start before the bar line: `tail` = {bar: the key of its end part}; both parts stand in `order`, with their own length in `bl`, and the
