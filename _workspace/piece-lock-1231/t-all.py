@@ -24,7 +24,7 @@ with sync_playwright() as p:
         ok(f'all {N} pieces' in g.inner_text('#pbBuy') and g.is_visible('#piece1 .score') and not g.is_visible('#piece2') and not g.is_visible('#whole') and not g.is_visible('#playWhole') and not g.is_visible('#check'),s+' visitor')
         ok(any((x or '').startswith('piece/') for x in g.asked),s+' asks its own name'); g.click('.lp[data-p="1"]'); g.wait_for_timeout(500); ok(g.evaluate('!pbCur()'),s+' 2 is locked'); g.click('.lp[data-p="0"]'); g.wait_for_timeout(300); ok(g.evaluate('!!pbCur()'),s+' 1 plays'); ok(g.evaluate('document.documentElement.scrollWidth<=innerWidth') and not g.errs,s+' fits '+str(g.errs))
         g=go('-practice.html',0); ok(g.is_visible('#pbBuy') and g.locator('.ptab:not([data-lock])').count()==1 and not g.errs,s+' practice visitor'); t=g.inner_text('#pTitle'); g.click('.ptab >> nth=2'); ok(g.inner_text('#pTitle')==t,s+' practice 2 locked')
-        g=go('.html',1); ok(not g.query_selector('#pbBuy') and g.is_visible(f'#piece{N}') and g.is_visible('#whole') and 'gift for Ann' in g.inner_text('#pbYours') and not g.errs,s+' student')
+        g=go('.html',1); ok(not g.query_selector('#pbBuy') and g.is_visible(f'#piece{N}') and g.is_visible('#whole') and 'Hi Ann!' in g.inner_text('#pbYours') and not g.errs,s+' student')
         g=go('-practice.html',1); g.click('.ptab >> nth=2'); ok(not g.query_selector('[data-lock]') and not g.query_selector('#pbBuy'),s+' practice student')
     br.close()
 print(len(P),'pieces:',n-f,'passed,',f,'failed'); sys.exit(1 if f else 0)
