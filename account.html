@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 6 L16 16 L3 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M29 6 L16 16 L29 26 Z' fill='none' stroke='%2326296b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23e4572e'/%3E%3C/svg%3E">
+<title>My account | Piano Butler</title>
+<!-- One sign-in for the whole site (Director room, 31 Dec 2026; her 30 Dec 23:47-23:51: "전체가 다", email only, no password, a 6-digit code).
+     HELD: noindex, not linked, not in the sitemap, until a mail service is connected in Supabase and she says open.
+     Accounts are the same Supabase accounts as the teacher's dashboard. A new one gets role "learner", so the app never takes it for a teacher.
+     Needs migrations J, N and O. The email's own text must hold the code ({{ .Token }}): _workspace/account-1231/README.md. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lib/pb-header.css?v=1223b">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+html{height:100%}body{margin:0;min-height:100%;display:flex;flex-direction:column;background:#fff;color:#26296b;font-family:Inter,-apple-system,'Segoe UI',sans-serif;line-height:1.55}
+main{flex:1 0 auto;width:100%;max-width:560px;margin:0 auto;padding:44px 20px 56px}
+h1,h2{font-family:'Playfair Display',Georgia,serif;margin:0}h1{font-size:clamp(34px,7vw,46px);font-weight:900;line-height:1.08}
+h2{font-size:24px;font-weight:900;margin:36px 0 6px}
+p{margin:10px 0 0;font-size:16px;color:#4a4d86}
+form{margin-top:26px}label{display:block;font-size:15px;font-weight:700;margin-bottom:8px}
+input{width:100%;min-height:54px;padding:12px 16px;font:500 18px Inter,sans-serif;color:#26296b;background:#fff;border:1.5px solid #8b8db4;border-radius:12px}
+#code{font-size:28px;font-weight:700;letter-spacing:.28em;text-align:center;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,main a:focus-visible{outline:3px solid #e4572e;outline-offset:2px}
+.go{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:12px;background:#26296b;color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
+.go:disabled{background:#6d6f9c;cursor:default}
+.quiet{min-height:44px;padding:0;border:0;background:none;color:#26296b;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.quiet:disabled{color:#6d6f9c;text-decoration:none;cursor:default}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin-top:8px}
+.small{font-size:14px;color:#6d6f9c}main a{color:#26296b}
+.err{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fdece5;color:#a83a19;font-size:15px;font-weight:600}
+ul{list-style:none;margin:10px 0 0;padding:0;border-top:1.5px solid #26296b}
+li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #e2e1ec}
+li b{display:block;font-size:16.5px;line-height:1.35}li span{font-size:14px;color:#6d6f9c}
+.dl{flex:none;min-height:44px;padding:0 18px;border:1.5px solid #26296b;border-radius:99px;background:#fff;color:#26296b;font:700 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.dl:hover{background:#26296b;color:#fff}
+footer{max-width:560px;width:100%;margin:0 auto;padding:0 20px 24px;font-size:12px;color:#6d6f9c}
+</style>
+</head>
+<body>
+<header class="pbh"><div class="pbh-in"><a class="pbh-logo" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3 L18 12 L2 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><path d="M38 3 L22 12 L38 21 Z" fill="none" stroke="#26296b" stroke-width="2"/><circle cx="20" cy="12" r="2.6" fill="#e4572e"/></svg>Piano Butler</a><nav class="pbh-nav" aria-label="Site"><a href="/">Find pieces</a><a href="/practise.html">Learn &amp; Practise</a><a href="/printables.html">Books &amp; Sheets</a></nav></div></header>
+<main>
+  <section id="wait"><p>One moment…</p></section>
+
+  <section id="s-email" hidden>
+    <h1>Sign in</h1>
+    <p>No password. We email you a code, and you type it here. New here? The same step makes your account.</p>
+    <form id="f-email">
+      <label for="email">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+      <button class="go" type="submit">Email me a code</button>
+    </form>
+    <p class="small">Bought a book? Use the email you paid with. Under 13? Use a parent’s email.</p>
+    <p class="small">We keep your email and what you have here, nothing else. <a href="/privacy.html">Privacy</a></p>
+  </section>
+
+  <section id="s-code" hidden>
+    <h1>Check your email</h1>
+    <p>We sent a code to <b id="to"></b>. It can take a minute. If it is not there, look in junk mail.</p>
+    <form id="f-code">
+      <label for="code">The code</label>
+      <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+      <button class="go" type="submit">Sign in</button>
+    </form>
+    <div class="row"><button class="quiet" id="again" type="button">Send a new code</button><button class="quiet" id="other" type="button">Use another email</button></div>
+  </section>
+
+  <section id="s-in" hidden>
+    <h1>My account</h1>
+    <p>Signed in as <b id="who"></b></p>
+    <h2>What I bought</h2>
+    <div id="books"></div>
+    <div id="teacher" hidden><h2>Teacher</h2><p><a href="/teacher-dashboard.html">Open the dashboard</a> · <a href="/admin-shop.html">Shop</a></p><p>Your own visits on this device are not counted in the visitor numbers.</p></div>
+    <p style="margin-top:36px"><button class="quiet" id="out" type="button">Sign out</button></p>
+  </section>
+
+  <div class="err" id="err" role="alert" hidden></div>
+</main>
+<footer>© 2027 Piano Butler. All rights reserved.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var URL_ = 'https://icefqxaccclwasnfzgnp.supabase.co';
+  // The PUBLIC anon key, the same one every Piano Butler page already carries. Not a secret.
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljZWZxeGFjY2Nsd2FzbmZ6Z25wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjgzMTgsImV4cCI6MjA5MjY0NDMxOH0.lZ8BO_L8iOtET8RtUuk9trkf9bQbLqR8K6rKEfPtmtQ';
+  var $ = function(id){ return document.getElementById(id); }, email = '', timer = 0;
+  function show(id){ ['wait','s-email','s-code','s-in'].forEach(function(s){ $(s).hidden = s !== id; }); $('err').hidden = true; }
+  function say(t){ $('err').textContent = t; $('err').hidden = false; }
+  if (!window.supabase) { show('s-email'); $('f-email').hidden = true; say('This page could not load. Check the internet connection and open it again.'); return; }
+  var sb = window.supabase.createClient(URL_, ANON);
+
+  function why(e){
+    var c = (e && (e.code || '')) + '', m = ((e && e.message) || '').toLowerCase();
+    if (/rate_limit/.test(c) || (e && e.status === 429) || /rate limit|security purposes/.test(m)) return 'Too many codes in a short time. Wait a few minutes, then try again.';
+    if (c === 'otp_expired' || /expired|invalid/.test(m) && /token|otp/.test(m)) return 'That code is not right, or it has run out. Check the newest email, or send a new code.';
+    if (c === 'email_address_invalid' || /validate email|invalid format/.test(m)) return 'That email address does not look right. Please check it.';
+    if (c === 'email_address_not_authorized' || /not authorized/.test(m)) return 'Sign-in is not open yet.';
+    return 'That did not work. Check the internet connection and try again.';
+  }
+  function hold(s){       // a new code only once a minute, as the server allows
+    clearInterval(timer); var b = $('again');
+    function tick(){ b.disabled = s > 0; b.textContent = s > 0 ? 'Send a new code in ' + s + ' s' : 'Send a new code'; if (s <= 0) clearInterval(timer); s--; }
+    tick(); timer = setInterval(tick, 1000);
+  }
+  async function send(btn){
+    btn.disabled = true; $('err').hidden = true; var r;
+    try { r = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, data: { role: 'learner' }, emailRedirectTo: location.origin + '/account.html' } }); }
+    catch (e) { r = { error: e }; }
+    btn.disabled = false;
+    if (r.error) { say(why(r.error)); return; }
+    $('to').textContent = email; $('code').value = ''; show('s-code'); $('code').focus(); hold(60);
+  }
+  $('f-email').onsubmit = function(e){ e.preventDefault(); email = $('email').value.trim().toLowerCase(); if (email) send(this.querySelector('.go')); };
+  $('again').onclick = function(){ send(this); };
+  $('other').onclick = function(){ clearInterval(timer); show('s-email'); $('email').focus(); };
+  $('code').oninput = function(){ this.value = this.value.replace(/\D/g, '').slice(0, 10); };
+  $('f-code').onsubmit = async function(e){
+    e.preventDefault(); var b = this.querySelector('.go'), t = $('code').value, r;
+    if (t.length < 6) { say('The code has at least 6 numbers.'); return; }
+    b.disabled = true; $('err').hidden = true;
+    try { r = await sb.auth.verifyOtp({ email: email, token: t, type: 'email' }); } catch (x) { r = { error: x }; }
+    b.disabled = false;
+    if (r.error || !r.data || !r.data.session) { say(why(r.error)); $('code').select(); return; }
+    clearInterval(timer); inside(r.data.session.user);
+  };
+  $('out').onclick = async function(){ this.disabled = true; try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} this.disabled = false; $('email').value = ''; show('s-email'); };
+
+  function day(s){ try { return new Date(s).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+  function line(t){ var p = document.createElement('p'); p.textContent = t; $('books').replaceChildren(p); }
+  async function inside(user){
+    show('s-in'); $('who').textContent = user.email || ''; $('teacher').hidden = true; line('One moment…');
+    sb.rpc('pb_my_access', { p_token: null }).then(function(a){ var me = !!(a.data && a.data.who === 'admin'); $('teacher').hidden = !me; if (me) try { localStorage.setItem('pb_not_counted', '1'); } catch (e) {} }, function(){});
+    var r; try { r = await sb.rpc('pb_my_books'); } catch (e) { r = { error: e }; }
+    if (r.error || !r.data || !r.data.ok) { line('This could not load. Please open this page again in a minute.'); return; }
+    if (!r.data.books.length) { line('What you buy with this email appears here, to use again whenever you need it.'); return; }
+    var ul = document.createElement('ul');
+    r.data.books.forEach(function(k){
+      var li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+      b.textContent = k.title; s.textContent = day(k.bought) + (k.free ? ' · A gift' : '') + (k.test ? ' · Test' : '') + (k.refunded ? ' · Refunded' : '');
+      d.append(b, s); li.append(d);
+      if (k.open && !k.refunded && /^\/[a-z0-9\/._-]+$/.test(k.open)) { var o = document.createElement('a'); o.className = 'dl'; o.href = k.open; o.textContent = 'Open'; o.setAttribute('aria-label', 'Open ' + k.title); li.append(o); }
+      if (k.file && !k.refunded) { var g = document.createElement('button'); g.type = 'button'; g.className = 'dl'; g.textContent = 'Download'; g.setAttribute('aria-label', 'Download ' + k.title); g.onclick = function(){ get(k.id, g); }; li.append(g); }
+      ul.append(li);
+    });
+    $('books').replaceChildren(ul);
+  }
+  async function get(id, b){
+    b.disabled = true; $('err').hidden = true; var r;
+    try { r = await sb.rpc('pb_my_book_link', { p_id: id }); } catch (e) { r = { error: e }; }
+    b.disabled = false;
+    if (!r.error && r.data && r.data.ok) { location.href = '/buy/success.html?t=' + encodeURIComponent(r.data.token); return; }
+    var w = r.data && r.data.reason;
+    say(w === 'too_many' ? 'This book was downloaded 10 times today. Please try again tomorrow.' : w === 'refunded' ? 'This book was refunded, so its download is closed.' : w === 'sign_in' ? 'Please sign in again.' : 'That did not work. Please try again in a minute.');
+  }
+  sb.auth.getSession().then(function(r){ var s = r.data && r.data.session; if (s && s.user) inside(s.user); else { show('s-email'); if (/error_code=/.test(location.hash)) say('That link has run out. Please ask for a new code.'); } }, function(){ show('s-email'); });
+})();
+</script>
+</body>
+</html>
